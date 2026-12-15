@@ -10,7 +10,7 @@ import type { ClassAbbr } from '../src/shared/classCombo'
 import type { GearRow } from '../src/shared/planner/gear'
 import { alignPairsToWorn, buildBisSheet, type BisOptions, type BisSheet } from '../src/shared/planner/bisSheet'
 import { arrangementApplies, canSwap, type BisArrangement } from '../src/shared/planner/bisArrange'
-import { lockable, lockMarks, locksFromMarks, withLock, withoutItem, withoutLock, type BisLocks } from '../src/shared/planner/bisLocks'
+import { lockable, lockList, lockMarks, locksFromMarks, withLock, withoutItem, withoutLock, type BisLocks } from '../src/shared/planner/bisLocks'
 import { CHIP_KEYS, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
 import type { PlanSlotId } from '../src/shared/planner/types'
@@ -168,4 +168,15 @@ test('a locked card trades with none, a stored arrangement that would move it wa
   const ears = sheet([bashing, row('Checkmate', { slots: ['EAR'], flags: ['Lore Item'], stats: { STR: 5 } })], setup({ STR: 'S' }), { locked: { EAR: 'bashing earring' } })
   const laid = alignPairsToWorn(ears, (c) => (c === 'EAR2' ? bashing : undefined), flatModel())
   assert.equal(pickOf(laid, 'EAR'), 'Bashing Earring', 'worn in the other ear, the locked earring stays where it was locked')
+})
+
+test('the Locked chip lists every lock once, in sheet order, and nothing when none is set (owner, 2026-12-15)', () => {
+  assert.deepEqual(lockList({ ANY2: 'c', FEET: 'b', HEAD: 'a', FINGER2: 'a ring', FINGER: 'a ring' }), [
+    { cell: 'HEAD', key: 'a' },
+    { cell: 'FINGER', key: 'a ring' },
+    { cell: 'FINGER2', key: 'a ring' },
+    { cell: 'FEET', key: 'b' },
+    { cell: 'ANY2', key: 'c' }
+  ])
+  assert.deepEqual(lockList({}), [], 'no lock: the chip is not drawn')
 })

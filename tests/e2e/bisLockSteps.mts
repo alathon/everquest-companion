@@ -4,7 +4,8 @@
  * comparison to lock, a "lock worn" button"*): the steps bis-sheet.e2e.mts runs, kept here so the spec stays under the
  * size ceiling. What is proven is the wiring: a Next best row's lock makes it the pick, with the lock on and what it
  * gave up still listed; "Lock worn" is offered only where the worn item is neither the pick nor a Next best row, and
- * makes it the pick; both locks survive a relaunch and unlocking gives the sheet's own picks back. What a lock does to
+ * makes it the pick; the toolbar's "Locked (n)" chip counts them (owner, 2026-12-15) and its Unlock all clears them; both
+ * locks survive a relaunch and unlocking gives the sheet's own picks back. What a lock does to
  * the rest of the loadout (Lore, a two-hander, haste, the caps pass, Hit my targets) is unit-tested
  * (tests/bisLock.test.mts).
  */
@@ -18,6 +19,11 @@ const NEXT = '[data-testid="bis-cell-next"]'
 const ROW = '[data-testid="bis-next-row"]'
 const PICK_LOCK = '[data-testid="bis-item-line"] [data-testid="bis-lock"]'
 const LOCK_WORN = '[data-testid="bis-lock-worn"]'
+const CHIP = '[data-testid="bis-locked"]'
+
+/** The Locked chip's count, 0 when it is not drawn. */
+const chipCount = async (page: Page): Promise<number> =>
+  Number(/\((\d+)\)/.exec((await countOf(page, CHIP)) === 0 ? '' : ((await page.textContent(CHIP)) ?? ''))?.[1] ?? 0)
 
 /** The cells whose lock this spec sets: one by a Next best row, one by Lock worn, each with the pick it had before. */
 export interface Locked {
@@ -97,24 +103,42 @@ async function lockWorn(page: Page, cell: string): Promise<Locked['worn']> {
 
 export async function stepLock(page: Page): Promise<Locked> {
   await page.mouse.move(5, 5)
+  check('no lock yet: the toolbar has no Locked chip', (await countOf(page, CHIP)) === 0)
   const offered = await lockWornRule(page)
   const row = await lockRow(page, offered)
   const worn = offered === undefined ? undefined : await lockWorn(page, offered)
+  const n = [row, worn].filter((l) => l !== undefined).length
+  check(`the toolbar's Locked chip counts the ${String(n)} locks`, await until(async () => (await chipCount(page)) === n, 10_000), String(await chipCount(page)))
   return { row, worn }
 }
 
 /**
  * After a relaunch both locks hold; unlocking each, the last set first (its `before` was read with the other in place),
- * gives the sheet's own pick back, so the later steps see the sheet as before.
+ * gives the sheet's own pick back, so the later steps see the sheet as before: the Lock worn one by its card's lock, the
+ * last one by the Locked chip's Unlock all, after its list has named the item and its slot.
  */
 export async function stepLockKept(page: Page, locked: Locked): Promise<void> {
-  for (const l of [locked.worn, locked.row]) {
-    if (l === undefined) continue
+  const all = [locked.worn, locked.row].filter((l) => l !== undefined)
+  check(`after a relaunch the Locked chip still counts ${String(all.length)}`, await until(async () => (await chipCount(page)) === all.length, 30_000), String(await chipCount(page)))
+  for (const [i, l] of all.entries()) {
     const kept = await until(async () => (await pickName(page, l.cell)) === l.item && (await pickLocked(page, l.cell)), 30_000)
     check(`after a relaunch ${l.cell} still holds its locked item, the lock on (eq.gear.bisLocked)`, kept, `${await pickName(page, l.cell)} / ${l.item}`)
-    await page.locator(card(l.cell)).scrollIntoViewIfNeeded()
-    await page.click(`${card(l.cell)} ${PICK_LOCK}`, { timeout: 10_000 })
+    if (i === all.length - 1) await unlockAll(page, l)
+    else {
+      await page.locator(card(l.cell)).scrollIntoViewIfNeeded()
+      await page.click(`${card(l.cell)} ${PICK_LOCK}`, { timeout: 10_000 })
+    }
     const back = await until(async () => (await pickName(page, l.cell)) === l.before && !(await pickLocked(page, l.cell)), 20_000)
     check(`unlocking ${l.cell} gives the sheet's own pick back`, back, `${await pickName(page, l.cell)} / ${l.before}`)
+    check(`…and the Locked chip counts ${String(all.length - 1 - i)}`, await until(async () => (await chipCount(page)) === all.length - 1 - i, 10_000), String(await chipCount(page)))
   }
+}
+
+/** The Locked chip's list names the last lock and its slot; Unlock all clears it. */
+async function unlockAll(page: Page, l: NonNullable<Locked['row']>): Promise<void> {
+  await page.locator(CHIP).scrollIntoViewIfNeeded()
+  await page.click(CHIP, { timeout: 10_000 })
+  const row = await settle(() => page.textContent('[data-testid="bis-locked-row"]').catch(() => ''), (t) => (t ?? '') !== '', { timeoutMs: 10_000 })
+  check("the Locked chip's list names the item and its slot", (row ?? '').includes(l.item) && (row ?? '').toUpperCase().includes(l.cell), row ?? '')
+  await page.click('[data-testid="bis-locked-all"]', { timeout: 10_000 })
 }

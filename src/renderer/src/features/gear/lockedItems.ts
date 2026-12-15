@@ -20,6 +20,8 @@ export interface LockedItems {
   unlock: (cell: PlanSlotId) => void
   /** unlock the item wherever it is locked (it was excluded) */
   unlockItem: (key: string) => void
+  /** every lock off (the Locked chip's Unlock all) */
+  unlockAll: () => void
   /** why the lock buttons are greyed (no character yet, or still reading it); null when they work */
   blocked: string | null
 }
@@ -36,6 +38,7 @@ export function useLockedItems(): LockedItems {
       lock: (cell, row, rowOf) => change((l) => withLock(l, cell, row, rowOf)),
       unlock: (cell) => change((l) => withoutLock(l, cell)),
       unlockItem: (key) => change((l) => withoutItem(l, key)),
+      unlockAll: () => change(() => ({})),
       blocked: marksBlockedText(snap.status, 'Locked items')
     }),
     [snap]

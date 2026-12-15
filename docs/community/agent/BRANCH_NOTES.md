@@ -493,7 +493,12 @@ where one exists.
       lock moves the cell's lock to it, so the Next best list stays and shows what the lock gave up. `BisCells.LockWorn`
       (`bis-lock-worn`) under the open card's Next best list when the worn item, known to the item data and fitting the
       cell, is neither the pick nor a row. Cards count a third button in their least width (`CardLines.buttons`).
-    - Reset board leaves the locks, as it leaves the excluded items and the arrangement.
+    - Reset board leaves the locks, as it leaves the excluded items and the arrangement (owner, 2026-12-15: stays).
+    - THE LOCKED CHIP (owner, 2026-12-15: yes to a toolbar list of the locks, built like "Excluded (n)"):
+      `BisLocked.tsx` `LockedChip`, beside the Excluded chip, drawn only while a lock is set; its list names each lock's
+      item and slot in sheet order (`bisLocks.lockList`) with Unlock, and Unlock all (`bis-locked`, `-row`, `-back`,
+      `-all`). Both chips are `BisExcluded.MarksChip` (one look; a new per-character item list on the sheet uses it).
+      Lock worn stays in the open card only, and the Pet Den's sheet gets no locks (owner, same day).
     - TRAP: `bisSheet.ts` stood at the 440 code-line lint ceiling (`max-lines`, no ratchet entry may be added); a new
       piece of the sheet goes in a module of its own (430 after this branch).
     - Tests: `bisLock.test.mts` (lore, two-hander both ways, haste, caps pass, Hit my targets, gates, Any slot, the rules,

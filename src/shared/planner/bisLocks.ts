@@ -59,6 +59,14 @@ export function withLock(locks: BisLocks, cell: PlanSlotId, row: Pick<GearRow, '
   return { ...out, [cell]: row.key }
 }
 
+/** The locks in sheet order (`PLAN_SLOTS`), for the toolbar's Locked chip (owner, 2026-12-15). */
+export function lockList(locks: BisLocks): { cell: PlanSlotId; key: string }[] {
+  return PLAN_SLOTS.flatMap((cell) => {
+    const key = locks[cell]
+    return key === undefined ? [] : [{ cell, key }]
+  })
+}
+
 const SEP = ':'
 
 /** The locks as marks, one `cell:key` each. */
