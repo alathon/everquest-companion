@@ -22,11 +22,12 @@
  * Staged on the committed telemetry fixture, as bosses-hide is: the roster needs no kills for this.
  * Run: `node --import tsx tests/e2e/run-all.mts bosses` (or node --import tsx this file).
  */
-import type { Page } from 'playwright-core'
+import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle, settleGone, sleep } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
+import { shootWindow } from './windowShot.mjs'
 
 const NAV_OVERVIEW = '[data-testid="nav-overview"]'
 const NAV_BOSSES = '[data-testid="nav-bosses"]'
@@ -163,7 +164,8 @@ async function sized(page: Page, entry: string, d: string): Promise<{ all: numbe
   return { all, at, w: box?.width ?? 0, h: box?.height ?? 0 }
 }
 
-async function stepSizes(page: Page): Promise<void> {
+/** Each size in each view; with EQ_E2E_SHOTS set, a picture of each (the note's pencil beside the quest clipboard, 2026-12-15). */
+async function stepSizes(app: ElectronApplication, page: Page): Promise<void> {
   for (const [layout, toggle, entry] of [['Tile', TILE, CARD], ['List', LIST, ROW]] as const) {
     await page.click(toggle, { timeout: 15_000 })
     await settle(() => countOf(page, entry), (n) => n > 0, { timeoutMs: 15_000 })
@@ -177,6 +179,7 @@ async function stepSizes(page: Page): Promise<void> {
       const bigger = prev === null || (layout === 'Tile' ? got.w > prev.w : got.h >= prev.h)
       check(`…bigger than the size before it`, bigger, `${String(Math.round(got.w))}x${String(Math.round(got.h))} after ${prev ? `${String(Math.round(prev.w))}x${String(Math.round(prev.h))}` : '-'}`)
       prev = got
+      await shootWindow(app, page, `bosses-${layout.toLowerCase()}-${d}`)
       // a fresh install stores nothing until a size is chosen, and nothing reads as Compact
       check('…the stored word', ((await page.evaluate(() => localStorage.getItem('eq.bossDensity'))) ?? 'compact') === d)
     }
@@ -250,8 +253,9 @@ async function main(): Promise<void> {
       if (!check('the Bosses tab opens', await openBosses(page))) throw new Error('never reached the Bosses tab')
       await stepPanel(page)
       await stepMinis(page)
-      await stepSizes(page)
+      // the note before the sizes, so every size draws both note icons (one boss with a note, the rest without)
       noted = await stepNote(page)
+      await stepSizes(first.app, page)
       if (failures.length) await dumpArtifacts(page, 'bosses-board-FAIL')
     } finally {
       await first.close()

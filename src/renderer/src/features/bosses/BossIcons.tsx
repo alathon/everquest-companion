@@ -2,8 +2,13 @@
 // 2026-12-11; the circle-i left it 2026-12-12): the voidling (a red portal, as voidlings are red in game;
 // hover = its zone and /loc), the gold star when a drop is on your wish list, the gold quest scroll when a
 // quest offered to one of your classes needs the boss (drawn only then; hover = those quests), and your
-// notepad (filled when the boss has a note; hover = its first line). A cell with nothing to say stays a
-// blank of the same width, so a List column's icons line up.
+// note (hover = its first line). A cell with nothing to say stays a blank of the same width, so a List
+// column's icons line up.
+//
+// THE NOTE IS A PENCIL, THE QUEST A CLIPBOARD (owner, 2026-12-15, on the clipboard beside the sticky note:
+// "these icons are too similar"). The clipboard stays the quest mark (the app's quest symbol: Gaps' "Open in
+// Quests"), in the primary gold; the note is a pencil, written lines and a pencil once there is a note
+// (parchment, bright) and a bare pencil to add one (grey), so no two marks share a shape or a colour.
 //
 // Also the notepad's editor (one block: the List's popover and the detail panel).
 
@@ -11,8 +16,8 @@ import { type JSX, useState } from 'react'
 import { Box, Button, Popover, TextField, Typography } from '@mui/material'
 import AssignmentIcon from '@mui/icons-material/Assignment'
 import StarIcon from '@mui/icons-material/Star'
-import StickyNote2Icon from '@mui/icons-material/StickyNote2'
-import StickyNote2OutlinedIcon from '@mui/icons-material/StickyNote2Outlined'
+import EditNoteIcon from '@mui/icons-material/EditNote'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import type { RaidTarget, RaidVoidling } from '@shared/types'
 import { Tooltip } from '../../lib/Tooltip'
 import { VoidlingGlyph } from '../../lib/VoidlingGlyph'
@@ -29,7 +34,7 @@ function Cell({ size, children }: { size: number; children?: JSX.Element | false
   return <Box sx={{ width: size + 2, height: size + 2, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{children}</Box>
 }
 
-/** The notepad icon. `onOpen` gets the icon (List anchors its popover there). */
+/** The note icon: a pencil over written lines when the boss has a note, a bare pencil to add one. `onOpen` gets the icon (List anchors its popover there). */
 export function NoteButton({ name, size, onOpen }: { name: string; size: number; onOpen: (el: HTMLElement) => void }): JSX.Element {
   const note = useRaidNote(name)
   const has = note.text !== ''
@@ -54,7 +59,7 @@ export function NoteButton({ name, size, onOpen }: { name: string; size: number;
       }}
       sx={{ display: 'inline-flex', cursor: 'pointer', borderRadius: 0.5, color: has ? '#e8d9a8' : 'text.disabled', opacity: has ? 1 : 0.7, '&:hover': { opacity: 1, color: has ? '#e8d9a8' : 'text.primary' } }}
     >
-      {has ? <StickyNote2Icon sx={{ fontSize: size }} /> : <StickyNote2OutlinedIcon sx={{ fontSize: size }} />}
+      {has ? <EditNoteIcon sx={{ fontSize: size }} /> : <EditOutlinedIcon sx={{ fontSize: size }} />}
     </Box>
   )
 }
@@ -120,7 +125,7 @@ function NotePopover({ name, anchor, onClose }: { name: string; anchor: HTMLElem
       slotProps={{ paper: { sx: { width: 320, p: 1.25 }, 'data-testid': 'boss-note-popover' } as object }}
     >
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mb: 0.75, color: '#e8d9a8', fontSize: 12, fontWeight: 600 }}>
-        <StickyNote2Icon sx={{ fontSize: 14 }} />
+        <EditNoteIcon sx={{ fontSize: 14 }} />
         Your notes · {name}
       </Box>
       <NoteEditor name={name} autoFocus onDone={close} />

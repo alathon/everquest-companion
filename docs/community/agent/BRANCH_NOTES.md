@@ -1145,6 +1145,9 @@ Traps
   minis Innoruuk's, Nagafen's minis his; each pre-plane raid is its own zone and never shares); written as a loop, since `.filter` over RaidTarget
   trips `eqc/no-domain-munging`. The panel's voidling box copies the loc and opens the Maps tab at the zone
   (`BossView.onOpenMapZone`).
+  NOTE = A PENCIL (owner 2026-12-15: the clipboard and the sticky note were "too similar"): `EditNote` in parchment
+  `#e8d9a8` with a note, `EditOutlined` grey without; the quest stays the gold `Assignment` clipboard. No two marks share a
+  shape or a colour.
 - SECTIONS ARE ZONES (2026-12-12, branch `raid-zones-1212`). A target's `category` in `scrape-bosses.ts` is its
   section; `raidEras.CATEGORY_ORDER` orders them. The four pre-plane raids were one "Open World" section; each now
   sits under its `zone` (Nagafen's Lair, Permafrost Keep, The Hole, Kedge Keep: names `zones.ts` resolves, The Hole
