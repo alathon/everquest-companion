@@ -33,11 +33,13 @@
  *      the arrangement survives Hit my targets and back and a relaunch, and Reset arrangement puts the sheet's own back.
  *  12. the cards stand in aligned rows (owner, 2026-12-13): at 1000, 1280, 1600 and 2228 px, closed, every row's card
  *      tops are level and its cards equally tall; with HEAD open only the cards under it in its column move, by the
- *      same px, and no other card grows; closing it gives the grid back. At 1280, 1600 and 2228 px every card opened
- *      in turn shows its item and Next best names on one line beside their buttons (2026-12-13). The
+ *      same px, and no other card grows; closing it gives the grid back. At whichever of 1280, 1600 and 2228 px has the
+ *      narrowest card (1600 px, 428 px cards, on 2026-12-15) every card opened in turn shows its item and Next best names
+ *      on one line beside their buttons (2026-12-13; a wider card cannot fail where the narrowest passes). The
  *      page never scrolls sideways at 1000, 1280, 1600, 1746, 1920, 2110 and 2228 px (the owner's windows: six cards a row,
  *      the toolbar's first row ending at its edge), nor after the window shrinks from 2560 px with HEAD open; nothing
- *      in or around the page can be scrolled sideways even with no scrollbar (a drag-select scrolls overflow: hidden).
+ *      in or around the page can be scrolled sideways even with no scrollbar (a drag-select scrolls overflow: hidden); with
+ *      Hit my targets picked, at 1000 and 1280 px (its bug was at 1000-1100 px). Steps in bisPackedSteps.mts.
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
  * WAR/MNK/SHM at +11.
@@ -47,11 +49,12 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
-import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle, settleGone } from './appHarness.mjs'
+import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
-import { cardBoxes, expectAlignedCards, type CardBox, expectNamesOnOneLine, expectNoForcedSidewaysScroll, expectNoSidewaysScroll } from './pageGuards.mjs'
+import { cardBoxes, expectAlignedCards, type CardBox, expectNoForcedSidewaysScroll, expectNoSidewaysScroll } from './pageGuards.mjs'
+import { AIMS_WIDTHS, cardWidth, namesAtNarrowestCard, resizeContent, stepHitTargetsAt } from './bisPackedSteps.mjs'
 import { stepSwap, stepSwapKept, type Swapped } from './bisSwapSteps.mjs'
 import { hoverDetails, stepSkillModHover } from './bisHoverSteps.mjs'
 
@@ -210,12 +213,9 @@ async function stepNextBestWords(page: Page): Promise<void> {
   }
 }
 
-/** The window's content to `width` x `height`, then a moment for the layout. */
+/** The window's content to `width` x `height`, then the layout at rest (bisPackedSteps.mts). */
 async function resize(page: Page, width: number, height = 900): Promise<void> {
-  if (APP === null) return
-  const win = await APP.browserWindow(page)
-  await win.evaluate((w, [wd, ht]) => w.setContentSize(wd, ht), [width, height] as const)
-  await page.waitForTimeout(600)
+  if (APP !== null) await resizeContent(APP, page, width, height)
 }
 
 /** The upgrade control's +11 route line shows every word: not cut, not over its box. */
@@ -252,28 +252,6 @@ async function expectHeadPushesItsColumn(page: Page, w: number, was: ReadonlyMap
   check(`[${String(w)} px] …and no card but HEAD is taller than its row's closed height`, grown.length === 0, grown.join(' '))
 }
 
-/** Every card opened in turn: its item name and its Next best names each on one line beside their buttons. */
-async function expectNamesInEveryCard(page: Page, w: number, keys: readonly string[]): Promise<void> {
-  let names = 0
-  let widest = { text: '', px: 0 }
-  for (const key of keys) {
-    const q = `[data-testid="bis-cell"][data-cell="${key}"]`
-    const card = page.locator(q)
-    await card.scrollIntoViewIfNeeded()
-    await card.click({ position: { x: 12, y: 8 } })
-    await until(async () => (await countOf(page, `${q} [data-testid="bis-cell-next"]`)) > 0, 10_000)
-    const r = await expectNamesOnOneLine(page, q, `Best in slot at ${String(w)} px, ${key} open`)
-    names += r.seen
-    if (r.px > widest.px) widest = { text: r.widest, px: r.px }
-    await card.click({ position: { x: 12, y: 8 } })
-    await until(async () => (await countOf(page, '[data-testid="bis-cell-next"]')) === 0, 10_000)
-  }
-  check(`[${String(w)} px] names read in every card`, names > keys.length, String(names))
-  const min = await page.getAttribute('[data-testid="bis-cells"]', 'data-grid-cols-min')
-  const card = await page.evaluate(() => Math.round(document.querySelector('[data-testid="bis-cell"]')?.getBoundingClientRect().width ?? 0))
-  console.log(`  info [${String(w)} px] least card width ${min ?? '?'} px, cards ${String(card)} px; widest name "${widest.text}" ${widest.px.toFixed(0)} px`)
-}
-
 /**
  * THE CARDS STAND IN ALIGNED ROWS (owner, 2026-12-13, on the packed grid's staggered tops: "ewwww ugly", "no longer
  * aligned") AND AN OPEN CARD PUSHES ONLY ITS OWN COLUMN (2026-12-12, an open card's row stretched tall and empty:
@@ -286,6 +264,9 @@ async function stepPacked(page: Page): Promise<void> {
   const win = await APP.browserWindow(page)
   const [w0, h0] = await win.evaluate((w) => w.getContentSize())
   const head = page.locator('[data-testid="bis-cell"][data-cell="HEAD"]')
+  // The card width at each window width the names check could run at (1000 px is one column beside the tier board).
+  const cardPx = new Map<number, number>()
+  let keys: string[] = []
   for (const w of [1000, 1280, 1600, 2228]) {
     await resize(page, w)
     await page.mouse.move(5, 5)
@@ -311,8 +292,13 @@ async function stepPacked(page: Page): Promise<void> {
       return s0 === undefined || Math.abs(b.top - s0.top) > 1 || Math.abs(b.height - s0.height) > 1 || b.left !== s0.left
     }).map((b) => b.key)
     check(`[${String(w)} px] closing HEAD gives the aligned grid back`, shifted.length === 0, shifted.join(' '))
-    if (w !== 1000) await expectNamesInEveryCard(page, w, shut.map((b) => b.key))
+    if (w !== 1000) {
+      cardPx.set(w, await cardWidth(page))
+      keys = shut.map((b) => b.key)
+    }
   }
+  // The names check runs once, in the narrowest card (bisPackedSteps.mts says why).
+  await namesAtNarrowestCard(APP, page, cardPx, keys)
   for (const w of [1000, 1280, 1600, 1746, 1920, 2110, 2228]) {
     await resize(page, w)
     await page.evaluate((q) => document.querySelector(q)?.scrollTo({ top: 0 }), VIEW)
@@ -329,25 +315,8 @@ async function stepPacked(page: Page): Promise<void> {
     await expectNoForcedSidewaysScroll(page, VIEW, `Best in slot at ${String(w)} px, RANGE open`)
     await range.click({ position: { x: 12, y: 8 } })
     await until(async () => (await countOf(page, '[data-testid="bis-next-row"]')) === 0, 10_000)
-    // Hit my targets with a set picked: the target inputs and their notes widen the totals table, which scrolls in
-    // its own box (it shifted the whole page at 1000-1100 px before).
-    await page.click('[data-testid="bis-mode-aims"]', { timeout: 15_000 })
-    await page.click('[data-testid="bis-aims-everything"]', { timeout: 15_000 })
-    await until(async () => (await countOf(page, '[data-testid^="bis-aim-note-"]')) > 0, 30_000)
-    // The page at rest, not mid-click: a button's ripple circle is wider than the button while it fades (~550 ms), so
-    // the forced-scroll guard read the Hit my targets toggle's ripple span as 4 px of sideways scroll whenever the
-    // notes came quickly (measured 2026-12-14: MuiTouchRipple-root in bis-mode-aims, 114 px wide, 118 px of content).
-    await page.mouse.move(5, 5)
-    await settleGone(page, `${VIEW} .MuiTouchRipple-child`, { timeoutMs: 5_000 })
-    await expectNoSidewaysScroll(page, [VIEW], `Best in slot at ${String(w)} px, Hit my targets`)
-    await expectNoForcedSidewaysScroll(page, VIEW, `Best in slot at ${String(w)} px, Hit my targets`)
-    if (w === 1000) {
-      await page.locator('[data-testid="bis-totals"]').scrollIntoViewIfNeeded()
-      await shoot(page, 'bisaligned-page-1000-aims')
-    }
-    await page.click('[data-testid="bis-aims-clear"]', { timeout: 15_000 })
-    await page.click('[data-testid="bis-mode-tier"]', { timeout: 15_000 })
-    await page.waitForTimeout(500)
+    // …and in Hit my targets mode, at the narrow widths its bug was reported at (bisPackedSteps.mts).
+    if (AIMS_WIDTHS.includes(w)) await stepHitTargetsAt(page, w, (name) => shoot(page, name))
   }
   // A WIDE LAYOUT DOES NOT HOLD THE PAGE WIDE: six columns with HEAD open at 2560 px, then the window narrows.
   await resize(page, 2560)
