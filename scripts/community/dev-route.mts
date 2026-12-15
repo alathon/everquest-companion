@@ -9,30 +9,28 @@
 //
 // <log>: the character's archived `eqlog_<Char>_<server>_<from>_to_<to>.log.gz` files and its live
 // `eqlog_<Char>_<server>.txt`, oldest first, read-only (one character only: no alts). Lines are
-// streamed into pieces of at most PIECE_XP experience lines (every progression column stays under
-// its fold cap, so nothing ages out), each piece starting with the zone line it opens in. Each
-// piece is folded by the engine (`parity --snapshots`), and `guideFromLog` (base rate: reincarnation
-// penalty and XP events divided out, as the app does) runs over it with the WHOLE ding and AA
-// history, measuring only the dings that lie inside the piece. Rows are summed across pieces;
-// crawls come from the completion column (`playerCrawls`). The JSON holds final rates only: no
-// character name, no timestamps per row, no wishlist. The scratch pieces are deleted at the end.
+// streamed into pieces of about PIECE_XP experience lines (every progression column stays under
+// its fold cap, so nothing ages out); a piece ends after a login line (a play session is never cut,
+// and the login's absence stays in the piece that saw the logout) and at the end of each file (the
+// app's own archive cuts). Each piece is folded by the engine (`parity --snapshots`); the pieces are
+// joined by the app's archive merge rules and read once by `guideFromLog` at base rate (reincarnation
+// penalty and XP events divided out), as My log is (devRouteLib.mts says why not one read per
+// piece); crawls come from the completion column (`playerCrawls`). The JSON holds final rates only:
+// no character name, no timestamps per row, no wishlist. The scratch pieces are deleted at the end.
 
 import { spawnSync } from 'node:child_process'
 import { createReadStream, createWriteStream, mkdirSync, readFileSync, rmSync, writeFileSync, type WriteStream } from 'node:fs'
 import { basename, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { createGunzip } from 'node:zlib'
-import { guideFromLog } from '../../src/shared/levelingGuideLog'
-import { keptPrices, type KeptPrices } from '../../src/shared/levelingGuideCoin'
-import { playerCrawls } from '../../src/shared/levelingGuideClimbs'
-import type { GuideMode } from '../../src/shared/levelingGuide'
-import type { ProgressionSnap } from '../../src/shared/progressionTypes'
-import type { AASpendEvent, LevelEvent, LootEvent } from '../../src/shared/types'
+import { routeFromPieces, type FoldedPiece } from './devRouteLib.mjs'
 
-/** Experience lines per piece: every progression column stays under its cap (15,000 left the
- *  witness column over its 20,000 on the owner's September group play; the script warns if any piece drops). */
+/** Experience lines per piece before it ends at the next login: every progression column stays
+ *  under its cap (15,000 left the witness column over its 20,000 on the owner's September group
+ *  play; the script warns if any piece drops). */
 const PIECE_XP = 6_000
 const STAMP = /^\[\w{3} (\w{3} \d\d \d\d:\d\d:\d\d \d{4})\] (.*)$/
+const LOGIN = 'Welcome to EverQuest'
 
 interface Args {
   parity: string
@@ -64,25 +62,25 @@ const stampOf = (line: string): number | null => {
   return m ? Date.parse(m[1] ?? '') : null
 }
 
-/** The pieces being written: a new one starts past PIECE_XP experience lines, on a new second, with
- *  the zone line the player is in. */
+/** The pieces being written: once a piece holds PIECE_XP experience lines, the first line of a new
+ *  second after a login starts the next one. */
 class PieceWriter {
   readonly paths: string[] = []
   private out: WriteStream | null = null
   private xp = 0
+  private due = false
   last = -Infinity
-  private zoneLine = ''
   constructor(
     private readonly dir: string,
     private readonly who: string
   ) {}
 
   async write(line: string, ts: number): Promise<void> {
-    if (this.out === null || (this.xp >= PIECE_XP && ts > this.last)) await this.next()
+    if (this.out === null || (this.due && ts > this.last)) await this.next()
     this.out?.write(line + '\n')
     this.last = Math.max(this.last, ts)
     if (line.includes('] You gain ')) this.xp++
-    if (line.includes('] You have entered ') && !line.includes('You have entered an area')) this.zoneLine = line
+    if (this.xp >= PIECE_XP && line.includes(LOGIN)) this.due = true
   }
 
   private async next(): Promise<void> {
@@ -91,10 +89,11 @@ class PieceWriter {
     const path = join(this.dir, `eqlog_${this.who}.p${String(this.paths.length)}.txt`)
     this.paths.push(path)
     this.out = createWriteStream(path)
-    if (this.zoneLine !== '') this.out.write(this.zoneLine + '\n')
     this.xp = 0
+    this.due = false
   }
 
+  /** Ends the piece: the next line starts a new one. */
   async close(): Promise<void> {
     const out = this.out
     if (out !== null) await new Promise((r) => out.end(r))
@@ -112,101 +111,40 @@ async function split(a: Args, who: string): Promise<string[]> {
       const ts = stampOf(line)
       if (ts !== null && ts >= fileStart) await w.write(line, ts)
     }
+    await w.close()
   }
-  await w.close()
   return w.paths
 }
 
-interface Folded {
-  snap: ProgressionSnap
-  levels: LevelEvent[]
-  spends: AASpendEvent[]
-  loot: LootEvent[]
-}
-
-function fold(parity: string, piece: string): Folded {
+function fold(parity: string, piece: string): FoldedPiece {
   const json = `${piece}.json`
   const r = spawnSync(resolve(parity), [basename(piece), '--snapshots'], { cwd: join(piece, '..'), stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 2 ** 31 - 1 })
   if (r.status !== 0) throw new Error(`parity failed on ${piece}: ${String(r.error ?? r.status)}`)
   writeFileSync(json, r.stdout)
   const all = JSON.parse(readFileSync(json, 'utf8')) as { modules: Record<string, { id: string; snapshot: { state: unknown } }> }
   const m = new Map(Object.values(all.modules).map((x) => [x.id, x.snapshot.state]))
-  const leveling = m.get('leveling') as { levels: LevelEvent[]; aaSpends: AASpendEvent[] }
-  return { snap: m.get('progression') as ProgressionSnap, levels: leveling.levels, spends: leveling.aaSpends, loot: m.get('loot') as LootEvent[] }
-}
-
-type Sum = Map<string, (string | number)[]>
-interface Sums {
-  levels: Sum
-  gold: Sum
-  motes: Sum
-  dc: Map<string, [number, number]>
-}
-const add = (sum: Sum, key: string, row: (string | number)[], from: number): void => {
-  const cur = sum.get(key)
-  if (cur === undefined) sum.set(key, [...row])
-  else for (let i = from; i < row.length; i++) cur[i] = Number(cur[i]) + Number(row[i])
-}
-const round = (n: unknown, d: number): number => Math.round(Number(n) * 10 ** d) / 10 ** d
-const day = (ts: number): string => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-
-/** One piece's rows added to the sums; the piece's span returned. */
-function sumPiece(p: Folded & { path: string }, all: { dings: LevelEvent[]; spends: AASpendEvent[]; prices: KeptPrices }, sums: Sums): { from: number; to: number } {
-  const from = Math.min(p.snap.expTs[0] ?? Infinity, p.snap.zoneStart[0] ?? Infinity)
+  const progression = m.get('progression') as { dropped?: number }
   // A piece whose columns hit a fold cap lost its oldest rows: lower PIECE_XP and rerun.
-  if (p.snap.dropped > 0) console.warn(`${basename(p.path)}: ${String(p.snap.dropped)} rows aged out; lower PIECE_XP`)
-  const log = guideFromLog({ ...all, snap: p.snap, loot: p.loot, rate: 'base', window: { from, to: p.snap.lastTs } })
-  for (const r of log.data.levels) add(sums.levels, `${r[0]}|${String(r[1])}|${r[2]}`, [...r], 3)
-  for (const r of log.data.gold) add(sums.gold, `${r[0]}|${String(r[1])}|${r[2]}`, [...r], 3)
-  // motes split by S|G (the mode at the loot), summed as [zone, level, S|G, count]
-  for (const r of log.data.motes) add(sums.motes, `${r[0]}|${String(r[1])}|${String(r[3])}`, [r[0], r[1], r[3] ?? '', r[2]], 3)
-  for (const [zone, runs, avg] of playerCrawls(p.snap, p.loot).rows) {
-    const c = sums.dc.get(zone) ?? [0, 0]
-    sums.dc.set(zone, [c[0] + runs, c[1] + runs * avg])
-  }
-  return { from, to: p.snap.lastTs }
+  if ((progression.dropped ?? 0) > 0) console.warn(`${basename(piece)}: ${String(progression.dropped)} rows aged out; lower PIECE_XP`)
+  return { progression, leveling: m.get('leveling'), loot: m.get('loot') }
 }
+
+const day = (ts: number): string => new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 async function main(): Promise<void> {
   const a = args(process.argv.slice(2))
   const who = /^eqlog_([^_]+_[^_.]+)/i.exec(basename(a.logs[0] ?? ''))?.[1] ?? 'Dev_server'
-  const pieces = (await split(a, who)).map((p) => ({ path: p, ...fold(a.parity, p) }))
-  const dings = pieces.flatMap((p) => p.levels).sort((x, y) => x.ts - y.ts)
-  const spends = pieces.flatMap((p) => p.spends).sort((x, y) => x.ts - y.ts)
-  // kept loot priced over the whole history: a loot sold to a merchant in a later piece keeps its sale
-  const prices = keptPrices(
-    {
-      coinTs: pieces.flatMap((p) => p.snap.coinTs ?? []),
-      coinCopper: pieces.flatMap((p) => p.snap.coinCopper ?? []),
-      coinSold: pieces.flatMap((p) => p.snap.coinSold ?? [])
-    },
-    pieces.flatMap((p) => p.loot)
-  )
-  const sums: Sums = { levels: new Map(), gold: new Map(), motes: new Map(), dc: new Map() }
-  let from = Infinity
-  let to = -Infinity
-  for (const p of pieces) {
-    const span = sumPiece(p, { dings, spends, prices }, sums)
-    from = Math.min(from, span.from)
-    to = Math.max(to, span.to)
-  }
-  const { levels, gold, motes, dc } = sums
+  const paths = await split(a, who)
+  const { from, to, ...rows } = routeFromPieces(paths.map((p) => fold(a.parity, p)))
   const about = `Developer route: final per-level rates from the developer's own play, ${day(from)} to ${day(to)}, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at its merchant sale, else best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].`
-  const rows = {
-    levels: [...levels.values()].filter((r) => Number(r[4]) > 0).map((r) => [r[0], r[1], r[2] as GuideMode, round(r[3], 3), round(r[4], 3)]),
-    gold: [...gold.values()].filter((r) => Number(r[3]) > 0).map((r) => [r[0], r[1], r[2] as GuideMode, round(r[3], 3), round(r[4], 1), round(r[5], 1)]),
-    // a row with no mode (none expected: the log always states one) is written unsplit, All only
-    motes: [...motes.values()].map((r) => (r[2] === '' ? [r[0], r[1], r[3]] : [r[0], r[1], r[3], r[2] as GuideMode])),
-    dc: [...dc].map(([zone, [n, minutes]]) => [zone, n, round(minutes / n, 1)])
-  }
   let text = `{\n  "about": ${JSON.stringify(about)}`
   for (const k of ['levels', 'gold', 'motes', 'dc'] as const) text += `,\n  "${k}": [\n${rows[k].map((r) => `    ${JSON.stringify(r)}`).join(',\n')}\n  ]`
   writeFileSync(a.out, `${text}\n}\n`)
-  for (const p of pieces) {
-    rmSync(p.path, { force: true })
-    rmSync(`${p.path}.json`, { force: true })
+  for (const p of paths) {
+    rmSync(p, { force: true })
+    rmSync(`${p}.json`, { force: true })
   }
-  console.log(`wrote ${a.out}: ${String(pieces.length)} pieces, ${day(from)} to ${day(to)}, ${String(rows.levels.length)} level rows, ${String(rows.gold.length)} gold rows, ${String(rows.dc.length)} crawl zones`)
+  console.log(`wrote ${a.out}: ${String(paths.length)} pieces, ${day(from)} to ${day(to)}, ${String(rows.levels.length)} level rows, ${String(rows.gold.length)} gold rows, ${String(rows.dc.length)} crawl zones`)
 }
 
 await main()

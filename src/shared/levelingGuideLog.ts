@@ -79,13 +79,11 @@ export interface GuideLogInput {
   nextClimb?: (level: number) => number
   /** per climb (`climbKey`), the reincarnations its penalty counts, where the player edited it */
   climbRanks?: Readonly<Record<string, number>>
-  /** Only dings whose whole stretch lies inside this span are measured: a log read in pieces
-   *  (scripts/community/dev-route.mts) must not count a ding at a piece's edge twice. Active time,
-   *  coin and loot outside it are left out too (the Guide's "Since"). */
+  /** Only dings whose whole stretch lies inside this span are measured (the Guide's "Since", a run).
+   *  Active time, coin and loot outside it are left out too. Never a way to read a log in pieces:
+   *  a stretch's level needs the logins and percents up to its next ding (scripts/community/devRouteLib.mts
+   *  joins the pieces first). */
   window?: { from: number; to: number }
-  /** What kept loot is worth (`keptPrices`); absent, worked out from `snap` and `loot`. A log read in
-   *  pieces (dev-route.mts) passes the whole history's, so a loot sold in a later piece keeps its sale. */
-  prices?: KeptPrices
 }
 
 /** A climb's key: the reincarnation that started it, or `pre` for the time before the first. */
@@ -479,7 +477,7 @@ function farmRows(
     if (rows) for (const row of rows) row[4] += copper.reduce((a, c) => a + c, 0) / 1000
   }
   // prices come from every sale on record, the window's or not
-  const prices = input.prices ?? keptPrices(snap, input.loot)
+  const prices = keptPrices(snap, input.loot)
   const motes = new Map<string, MoteRow>()
   for (const ev of loot) {
     if (ev.item.includes(MAJOR_POTENTIAL)) addMote(motes, book, ev)
