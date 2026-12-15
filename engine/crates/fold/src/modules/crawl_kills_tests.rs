@@ -1,4 +1,4 @@
-use super::{invite_of, CrawlKillsModule, RESUME_MS};
+use super::{invite_of, removed_of, CrawlKillsModule, RESUME_MS};
 use crate::event::Event;
 use crate::EqModule;
 use serde_json::{json, Value};
@@ -293,5 +293,80 @@ fn lhranc_and_black_dire_stop_counting_from_the_2026_12_10_hotfix() {
     f.by(after + 40_000, "Black Dire", "Malkil");
     assert_eq!(f.live()["count"], 1, "from the hotfix neither counts");
     assert_eq!(f.live()["kills"].as_array().map(Vec::len), Some(1));
-    assert_eq!(f.live()["petsExcluded"], 0, "and neither is an excluded pet");
+    assert_eq!(
+        f.live()["petsExcluded"],
+        0,
+        "and neither is an excluded pet"
+    );
+}
+
+/// Your removal (the owner's log, 2026-12-14: a death, then `Drywrought has been removed from The
+/// Plane of Fear.` five seconds later) stamps the run, by place: the removal line drops the tier
+/// and keeps `- Group`. A removed run never resumes, even on the same zone line.
+#[test]
+fn your_removal_ends_the_run_and_it_never_resumes() {
+    let mut f = Feed::new();
+    f.create(2_000, "The Plane of Fear", 529);
+    f.zone(20_000, "The Plane of Fear - Group 4 (Refined)");
+    f.mine(30_000, "a samhain");
+    f.line(
+        40_000,
+        "Malkil has been removed from The Plane of Fear - Group.",
+    );
+    assert!(
+        f.live().get("removedTs").is_none(),
+        "a group mate's removal is theirs"
+    );
+    f.line(
+        41_000,
+        "Primitive has been removed from Kedge Keep - Group.",
+    );
+    assert!(
+        f.live().get("removedTs").is_none(),
+        "another place's removal is not this run's"
+    );
+    f.line(
+        45_000,
+        "Primitive has been removed from The Plane of Fear - Group.",
+    );
+    assert_eq!(f.live()["removedTs"], 45_000);
+    f.zone(50_000, "The Plane of Fear");
+    f.zone(60_000, "The Plane of Fear - Group 4 (Refined)");
+    assert_eq!(
+        f.live()["startTs"],
+        60_000,
+        "a group line after a removal is a new instance"
+    );
+    assert!(f.live().get("removedTs").is_none());
+}
+
+/// Removed after you zoned out (the owner's log, 2026-12-14: Veeshan's Peak, 15 s after the
+/// zone line out), the run of that place is still the one stamped.
+#[test]
+fn a_removal_after_you_left_still_ends_the_run() {
+    let mut f = Feed::new();
+    f.line(1_000, "Malkil has asked you to join the instance: Veeshan's Peak - Group 2 (Adaptive).        Would you like to join? Accepting will incur you a charge or replay timer.");
+    f.zone(20_000, "Veeshan's Peak - Group 2 (Adaptive)");
+    f.zone(80_000, "Cabilis");
+    assert_eq!(f.live()["inside"], false);
+    f.line(
+        95_000,
+        "Primitive has been removed from Veeshan's Peak - Group.",
+    );
+    assert_eq!(f.live()["removedTs"], 95_000);
+    assert_eq!(f.live()["evidence"], "invited");
+}
+
+#[test]
+fn the_removal_line_names_who_and_where() {
+    assert_eq!(
+        removed_of("Drywrought has been removed from The Skyfire Mountains - Group."),
+        Some(("Drywrought", "The Skyfire Mountains - Group"))
+    );
+    assert_eq!(removed_of("You have been removed from the group."), None);
+    assert_eq!(removed_of("Malkil has been removed from the group."), None);
+    assert_eq!(
+        removed_of("Drywrought has been removed from The Plane of Fear"),
+        None
+    );
 }

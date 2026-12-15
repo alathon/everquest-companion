@@ -39,6 +39,8 @@ export interface CrawlRun {
   startTs: number
   doneTs?: number
   lastKillTs?: number
+  /** `<You> has been removed from <Zone>.`: the instance is over for you (shared/instanceSlice.ts). */
+  removedTs?: number
   count: number
   you: number
   pet: number
