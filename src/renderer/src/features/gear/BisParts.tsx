@@ -125,7 +125,7 @@ export function LockButton({ lock }: { lock: LockDoor }): JSX.Element {
 /** A card's item: its icon, its name (the link), its buttons (wish list, exclude, and the lock where the sheet locks). */
 export function ItemLine({ row, doors, lock }: { row: GearRow; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
   return (
-    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }}>
+    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }} data-testid="bis-item-line">
       <ItemIcon name={row.name} />
       {/* ONLY THE NAME IS THE LINK (owner: *"if i'm clikcing to the RIGHT of the text for the item name, don't make
           that a hyperlink"*): the box takes the row's width, the link only its text, so a click beside the

@@ -40,6 +40,9 @@
  *      the toolbar's first row ending at its edge), nor after the window shrinks from 2560 px with HEAD open; nothing
  *      in or around the page can be scrolled sideways even with no scrollbar (a drag-select scrolls overflow: hidden); with
  *      Hit my targets picked, at 1000 and 1280 px (its bug was at 1000-1100 px). Steps in bisPackedSteps.mts.
+ *  15. the lock (owner, 2026-12-14): a Next best row's lock makes it the pick; "Lock worn" only where the worn item is
+ *      neither the pick nor a Next best row, and it makes the worn item the pick; both kept after a relaunch, and
+ *      unlocking gives the sheet's own picks back (bisLockSteps.mts).
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
  * WAR/MNK/SHM at +11.
@@ -57,6 +60,7 @@ import { cardBoxes, expectAlignedCards, type CardBox, expectNoForcedSidewaysScro
 import { AIMS_WIDTHS, cardWidth, namesAtNarrowestCard, resizeContent, stepHitTargetsAt } from './bisPackedSteps.mjs'
 import { stepSwap, stepSwapKept, type Swapped } from './bisSwapSteps.mjs'
 import { hoverDetails, stepSkillModHover } from './bisHoverSteps.mjs'
+import { stepLock, stepLockKept, type Locked } from './bisLockSteps.mjs'
 
 const NAV = '[data-testid="nav-gear"]'
 const TAB = '[data-testid="tab-bis"]'
@@ -500,6 +504,7 @@ async function main(): Promise<void> {
     let excluded = ''
     let aimed = ''
     let swapped: Swapped = { chose: [], arranged: [] }
+    let locked: Locked = {}
     const first = async (page: Page): Promise<void> => {
       await pinTrio(page)
       await stepFirstRun(page)
@@ -512,9 +517,11 @@ async function main(): Promise<void> {
       swapped = await stepSwap(page, shoot)
       aimed = await stepAims(page)
       await stepAmplified(page)
+      locked = await stepLock(page)
     }
     const again = async (page: Page): Promise<void> => {
       check('after a relaunch the tab opens with the exclusion', await openTab(page))
+      await stepLockKept(page, locked)
       await stepAmplifiedKept(page)
       await stepAimsKept(page, aimed)
       await stepSwapKept(page, swapped)
