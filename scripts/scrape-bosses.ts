@@ -16,6 +16,11 @@
  *
  *   npm run scrape:bosses -- --offline   from the render cache, zero requests
  *   npm run scrape:bosses -- --refresh   render every page again
+ *
+ * A PORTRAIT LOOKUP IS OPTIONAL (2026-12-15: the P99 wiki answered 403 to King Tranix's revision
+ * check and the throw aborted the whole refresh, so a changed boss page never came in). A wiki that
+ * refuses or fails is named in one warning line and not asked again this run; its cached renders
+ * still serve, and the target keeps the portrait it has, or none (`untilRefused`).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, resolve } from 'path'
@@ -23,6 +28,7 @@ import { fileURLToPath } from 'url'
 import type { BossData, RaidEra, RaidTarget, RaidVoidling } from '../src/shared/types'
 import { renderedPages, type RenderOptions } from './sources/renderCache'
 import type { ApiGet } from './sources/revCache'
+import { isMain } from './sources/isMain'
 import { wikiGet } from './sources/wikiApi'
 
 const RENDER = { offline: process.argv.includes('--offline'), refresh: process.argv.includes('--refresh') }
@@ -231,34 +237,73 @@ async function renderPage(apiBase: string, page: string): Promise<string | null>
   }
 }
 
-/** A page's parsed HTML through the render cache (`cache/rendered/<site>`), or undefined. */
-async function pageHtml(apiBase: string, page: string): Promise<string | undefined> {
+/** A page's parsed HTML through the render cache (`cache/rendered/<site>`), or undefined. Throws when the wiki refuses. */
+async function pageHtmlLive(apiBase: string, page: string, offline = RENDER.offline): Promise<string | undefined> {
   const site = apiBase === P99 ? 'p99' : 'eqlwiki'
-  const opts: RenderOptions = { ...RENDER, dir: `scripts/sources/cache/rendered/${site}` }
+  const opts: RenderOptions = { ...RENDER, offline, dir: `scripts/sources/cache/rendered/${site}` }
   return (await renderedPages([page], (t) => renderPage(apiBase, t), apiOf(apiBase), opts)).get(page)
 }
+
+/**
+ * `ask`, until it first throws (a 403, an outage): then one warning line, and from then on `cached`
+ * only, so a refusing wiki is not asked again this run and never aborts it. A portrait is optional.
+ */
+export function untilRefused<T>(
+  wiki: string,
+  ask: (page: string) => Promise<T>,
+  cached: (page: string) => Promise<T>,
+  warn: (line: string) => void = (l) => console.warn(l)
+): (page: string) => Promise<T> {
+  let refused = false
+  return async (page) => {
+    if (!refused) {
+      try {
+        return await ask(page)
+      } catch (err) {
+        refused = true
+        warn(`  ! ${wiki} refused the lookup for ${page} (${err instanceof Error ? err.message : String(err)}); not asked again this run: its cached pages only, a portrait already held is kept`)
+      }
+    }
+    return cached(page)
+  }
+}
+
+const siteHtml = (apiBase: string, wiki: string): ((page: string) => Promise<string | undefined>) =>
+  untilRefused(wiki, (p) => pageHtmlLive(apiBase, p), (p) => pageHtmlLive(apiBase, p, true))
+const p99Html = siteHtml(P99, 'P99 wiki')
+const eqlHtml = siteHtml(EQL, 'eqlwiki')
+
+/** A page's parsed HTML, live or (after the wiki refused once this run) from the cache only, or undefined. */
+const pageHtml = (apiBase: string, page: string): Promise<string | undefined> => (apiBase === P99 ? p99Html : eqlHtml)(page)
 
 function imgSrcs(html: string): string[] {
   return [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1]).filter((s) => s.includes('/images/'))
 }
 
+/** A page's portrait among its images: an `Npc_*` file first, else the first that `icon` does not match. */
+export function portraitOf(srcs: readonly string[], icon: RegExp): string | undefined {
+  return srcs.find((s) => /Npc_/i.test(s)) ?? srcs.find((s) => !icon.test(s))
+}
+
+/** eqlwiki's images that are no portrait: loot icons, the location marker, a warning, vector art. */
+export const EQL_ICON = /Item_\d+|Map_Icon|WarningIcon|\.svg/i
+
 /** Project 1999 wiki: prefer the "Npc_*" portrait convention. */
 async function p99Image(page: string): Promise<string | undefined> {
   const html = await pageHtml(P99, page)
   if (!html) return undefined
-  const srcs = imgSrcs(html)
-  const pick = srcs.find((s) => /Npc_/i.test(s)) ?? srcs.find((s) => !/Item_|WarningIcon|\.svg/i.test(s))
+  const pick = portraitOf(imgSrcs(html), /Item_|WarningIcon|\.svg/i)
   if (!pick) return undefined
   return pick.startsWith('http') ? pick : P99 + pick
 }
 
 /** EQ Legends wiki fallback: the "Npc_*" portrait when the page has one, as on P99 (Phinigel
- *  Autropos's page shows a Kedge Keep map first), else the first non-loot-icon image. */
+ *  Autropos's page shows a Kedge Keep map first), else the first image that is no icon: not loot, not the
+ *  12px location marker (Faydedar's page, 2026-12-15, has `Map_Icon.png` and no portrait), not a warning. */
 async function eqlImage(page: string): Promise<string | undefined> {
   const html = await pageHtml(EQL, page)
   if (!html) return undefined
-  const srcs = imgSrcs(html)
-  const pick = srcs.find((s) => /Npc_/i.test(s)) ?? srcs.find((s) => !/Item_\d+/i.test(s))
+  const pick = portraitOf(imgSrcs(html), EQL_ICON)
   if (!pick) return undefined
   return pick.startsWith('http') ? pick : EQL + pick
 }
@@ -296,4 +341,4 @@ async function main(): Promise<void> {
   console.log(`\nWrote ${targets.length} targets (${withImg} with images) → ${outPath}`)
 }
 
-void main()
+if (isMain(import.meta.url)) void main()

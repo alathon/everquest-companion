@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-15T05:04:11.812Z",
+  "scrapedAt": "2026-12-15T10:11:18.504Z",
   "targets": [
     {
       "name": "Lord Nagafen",
@@ -393,6 +393,7 @@
         "Plague Caller of Sathir"
       ],
       "zone": "Karnor's Castle",
+      "image": "https://eqlwiki.com/images/thumb/7/7f/Npc_plague_caller_of_sathir.png/900px-Npc_plague_caller_of_sathir.png",
       "era": "kunark",
       "mini": true
     },
@@ -433,6 +434,7 @@
         "Knight of Sathir"
       ],
       "zone": "Karnor's Castle",
+      "image": "https://eqlwiki.com/images/9/93/Npc_knight_of_sathir.png",
       "era": "kunark",
       "mini": true
     },
@@ -500,6 +502,7 @@
         "Trakanon"
       ],
       "zone": "The Ruins of Sebilis",
+      "image": "https://eqlwiki.com/images/thumb/d/de/Npc_trakanon.jpg/900px-Npc_trakanon.jpg",
       "era": "kunark",
       "voidling": {
         "zone": "The Ruins of Sebilis",
@@ -528,6 +531,7 @@
         "Sebilite protector"
       ],
       "zone": "The Ruins of Sebilis",
+      "image": "https://eqlwiki.com/images/b/b7/Sebilite_protector_2.png",
       "era": "kunark",
       "mini": true
     },
@@ -548,6 +552,7 @@
         "Overking Bathezid"
       ],
       "zone": "Chardok",
+      "image": "https://eqlwiki.com/images/thumb/0/0b/Npc_overking_bathezid.png/900px-Npc_overking_bathezid.png",
       "era": "kunark"
     },
     {
@@ -566,6 +571,7 @@
         "Loremaster Piza`tak"
       ],
       "zone": "Chardok",
+      "image": "https://eqlwiki.com/images/thumb/5/50/Npc_loremaster_piza%60tak.png/900px-Npc_loremaster_piza%60tak.png",
       "era": "kunark",
       "mini": true
     },
@@ -586,6 +592,7 @@
         "Grand Advisor Zum`uul"
       ],
       "zone": "Chardok",
+      "image": "https://eqlwiki.com/images/thumb/0/0e/Npc_grand_advisor_zum%60uul.png/900px-Npc_grand_advisor_zum%60uul.png",
       "era": "kunark",
       "mini": true
     },
@@ -596,6 +603,7 @@
         "Commander Grimsnarl"
       ],
       "zone": "Veeshan's Peak",
+      "image": "https://eqlwiki.com/images/f/f1/Npc_commander_grimsnarl.png",
       "era": "kunark"
     },
     {
@@ -605,6 +613,7 @@
         "Venril`s Left Hand"
       ],
       "zone": "Veeshan's Peak",
+      "image": "https://eqlwiki.com/images/thumb/9/9a/Npc_venril%60s_left_hand.png/900px-Npc_venril%60s_left_hand.png",
       "era": "kunark"
     },
     {
@@ -614,6 +623,7 @@
         "Venril Sathir"
       ],
       "zone": "Veeshan's Peak",
+      "image": "https://eqlwiki.com/images/thumb/4/45/Npc_venril_sathir.png/900px-Npc_venril_sathir.png",
       "era": "kunark",
       "level": "65",
       "onlyInZone": true
