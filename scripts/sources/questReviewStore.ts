@@ -44,7 +44,7 @@ export interface StepFacts {
   role?: QuestStep['role']
 }
 
-export type QuestOverride = Partial<Pick<QuestDetail, 'steps' | 'handIns' | 'factionGates' | 'sayLines' | 'prereqQuests' | 'giverLoc' | 'spellings' | 'options'>> & {
+export type QuestOverride = Partial<Pick<QuestDetail, 'steps' | 'handIns' | 'factionGates' | 'sayLines' | 'prereqQuests' | 'giverLoc' | 'spellings' | 'options' | 'guideCuts'>> & {
   /** FACT patches over the rule steps (an override with no SERIOUS difference never states `steps`) */
   stepFacts?: StepFacts[]
 }
@@ -352,7 +352,8 @@ function applyOne(d: QuestDetail, r: QuestReview): QuestDetail {
 
 /** The rules already read everything the override states: its fields compare equal and its FACT patches change no step. */
 function caughtUp(d: QuestDetail, o: QuestOverride): boolean {
-  if (compareReading(o, d).differences.length > 0) return false
+  // a guide cut is no reading the rules could catch up with: it stands while the override does
+  if (o.guideCuts?.length || compareReading(o, d).differences.length > 0) return false
   const steps = d.steps ?? []
   return !o.stepFacts?.length || withStepFacts(steps, o.stepFacts).every((s, i) => sortedJson(s) === sortedJson(steps[i]))
 }

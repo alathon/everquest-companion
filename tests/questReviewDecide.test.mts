@@ -10,7 +10,7 @@ import { rulesHash } from '../scripts/sources/questReviewCompare'
 import { carriedRuling, decideJudge, decideOwner, decideReading, keepOwner, reasonFrom, redecided } from '../scripts/sources/questReviewDecide'
 import type { QuestReview } from '../scripts/sources/questReviewStore'
 import type { QuestDetail } from '../src/shared/quests/types'
-import { LENKA_RULES, lenkaContext, lenkaReading } from './questReviewFixtures.mts'
+import { LENKA_RULES, LENKA_WIKI, lenkaContext, lenkaReading } from './questReviewFixtures.mts'
 
 test('a reading that agrees with the rules is a stamp', () => {
   const rules: QuestDetail = { steps: [{ id: 'x', order: 0, kind: 'give', npc: 'Olunea Miltin', gives: [{ item: 'Snapped Pole' }], text: 'Give the Snapped Pole to Olunea Miltin' }], handIns: [{ item: 'Snapped Pole' }] }
@@ -118,6 +118,22 @@ test('an owner override is validated and stored with no model; --keep re-stamps 
   assert.equal(decideOwner({ ...input, override: { handIns: [{ item: 'Voucher Ticket' }] } }, lenkaContext()).ok, false)
   const kept = keepOwner(res.review, lenkaContext({ pageRev: 180000 }))
   assert.equal(kept.ok && kept.review.pageRev, 180000)
+})
+
+test('an owner override may leave whole page passages out of the Wiki guide: each held to the page, now and on --keep', () => {
+  const cut = "You say, 'Toala sent me'"
+  const input = { override: { handIns: [{ item: 'L.S. Pouch' }, { item: 'Snapped Pole' }], guideCuts: [cut] }, reason: 'prose', note: 'Owner: not needed.' }
+  const res = decideOwner(input, lenkaContext())
+  assert.equal(res.ok && res.review.override?.guideCuts?.[0], cut)
+  const missing = decideOwner({ ...input, override: { ...input.override, guideCuts: ['Hand Lenka three rapiers'] } }, lenkaContext())
+  assert.deepEqual(missing.ok ? [] : missing.faults, ['guide cut not on the page: "Hand Lenka three rapiers"'])
+  const twice = decideOwner({ ...input, override: { ...input.override, guideCuts: ['Lenka'] } }, lenkaContext())
+  assert.equal(twice.ok, false, 'a passage the page holds twice is no one passage')
+  const cutOnly = decideOwner({ ...input, override: { guideCuts: [cut] } }, lenkaContext())
+  assert.equal(cutOnly.ok, true, 'a cut alone is something to override')
+  if (!res.ok) return
+  const fixed = keepOwner(res.review, lenkaContext({ pageRev: 180000, wikitext: LENKA_WIKI.replace(cut, '') }))
+  assert.equal(fixed.ok, false, 'the walkthrough was fixed: the override is rewritten, never re-stamped with a stale cut')
 })
 
 test('retirement: once the rules read what the override says, the same reading is a stamp', () => {

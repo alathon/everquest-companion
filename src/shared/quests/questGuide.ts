@@ -73,6 +73,34 @@ export interface QuestGuideInput {
   wikitext: string
 }
 
+/** What the guide shows where an owner override leaves a passage out (`QuestDetail.guideCuts`). */
+export const QUEST_GUIDE_CUT_LINE = "''The app leaves out a passage of the page here: the quest does not need it. The wiki page still has it.''"
+
+const lf = (s: string): string => s.replace(/\r\n/g, '\n')
+
+/** The cuts that are not one whole passage of the page: empty, not on it, or on it more than once. */
+export function questGuideCutFaults(wikitext: string, cuts: readonly string[] | undefined): string[] {
+  const text = lf(wikitext)
+  return (cuts ?? []).flatMap((raw) => {
+    const c = lf(raw)
+    const at = c.trim() === '' ? -1 : text.indexOf(c)
+    if (at < 0) return [`guide cut not on the page: "${raw.slice(0, 60)}"`]
+    return text.includes(c, at + 1) ? [`guide cut on the page more than once: "${raw.slice(0, 60)}"`] : []
+  })
+}
+
+/** The page's text with each cut (a whole passage, verbatim) replaced by QUEST_GUIDE_CUT_LINE; a cut the text no longer
+ *  holds changes nothing. Run on the raw wikitext, before the first pass. */
+export function questGuideCut(wikitext: string, cuts: readonly string[] | undefined): string {
+  let out = lf(wikitext)
+  for (const raw of cuts ?? []) {
+    const c = lf(raw)
+    const at = c.trim() === '' ? -1 : out.indexOf(c)
+    if (at >= 0) out = out.slice(0, at) + QUEST_GUIDE_CUT_LINE + out.slice(at + c.length)
+  }
+  return out
+}
+
 /** The chunks the build ships: every page with text left after the first pass, in its bucket. */
 export function questGuideBuckets(pages: readonly QuestGuideInput[]): QuestGuideBucket[] {
   const out: QuestGuideBucket[] = Array.from({ length: QUEST_GUIDE_BUCKETS }, () => ({}))

@@ -17,6 +17,7 @@
  */
 import type { QuestEntry } from '../../src/shared/types'
 import type { QuestDetail } from '../../src/shared/quests/types'
+import { questGuideCutFaults } from '../../src/shared/quests/questGuide'
 import type { QuestNames } from './questNames'
 import type { NameIndexes } from './questPack'
 import { barLine, compareReading, contradictionKeys, countedDiffs, describeDiff, hasSerious } from './questReviewCompare'
@@ -178,15 +179,23 @@ export function decideOwner(raw: unknown, ctx: PageContext): OwnerResult {
   const o = checked.value
   const by: ReviewBy = o.by ?? 'owner'
   const { validation, fields } = overrideFaults(o.override, by === 'log' ? (o.evidence ?? []) : undefined, ctx)
-  if (!validation.ok) return { ok: false, faults: validation.unmatched }
+  // a name not on the page or not ours, then a guide cut that is not one passage of the page
+  const faults = validation.ok ? questGuideCutFaults(ctx.wikitext, o.override.guideCuts) : validation.unmatched
+  if (faults.length > 0) return { ok: false, faults }
   const cmp = compareFor(fields, ctx)
-  if (cmp.differences.length === 0) return { ok: false, faults: ['the rules already read the page this way: nothing to override'] }
+  if (cmp.differences.length === 0 && !o.override.guideCuts?.length) return { ok: false, faults: ['the rules already read the page this way: nothing to override'] }
   const review: QuestReview = { page: ctx.page, pageid: ctx.pageid, pageRev: ctx.pageRev, rulesHash: ctx.rulesHash, reviewedAt: ctx.today, by, verdict: 'override', override: overrideFrom(fields, ctx.rules, cmp), reason: o.reason, note: o.note, validation }
   if (o.wikiFix) review.wikiFix = o.wikiFix
-  // a list of options (owner overrides only): a flag on the page, not a difference the comparison reads
-  if (o.override.options === true && review.override) review.override.options = true
   if (by === 'log') review.evidence = o.evidence
-  return { ok: true, review }
+  return { ok: true, review: withOwnerOnly(review, o.override) }
+}
+
+/** The fields only a hand-written override states, neither a difference the comparison reads: a list of options (a flag
+ *  on the page) and the passages the Wiki guide leaves out (`guideCuts`, held to the page by `decideOwner`). */
+function withOwnerOnly(review: QuestReview, o: ReadingFields): QuestReview {
+  const options = o.options === true ? { options: true as const } : {}
+  const cuts = o.guideCuts?.length ? { guideCuts: o.guideCuts } : {}
+  return { ...review, override: { ...review.override, ...options, ...cuts } }
 }
 
 /** `owner --keep`: the stored owner or log override re-stamped at the page's new revision, names checked against it. */
@@ -194,6 +203,9 @@ export function keepOwner(review: QuestReview, ctx: PageContext): OwnerResult {
   if (review.verdict !== 'override' || !review.override) return { ok: false, faults: ['the stored review is no override'] }
   const { validation } = overrideFaults(review.override, review.by === 'log' ? (review.evidence ?? []) : undefined, ctx)
   if (!validation.ok) return { ok: false, faults: validation.unmatched }
+  // a cut passage the new revision no longer holds: the walkthrough was fixed, so the override is rewritten, never kept
+  const cutFaults = questGuideCutFaults(ctx.wikitext, review.override.guideCuts)
+  if (cutFaults.length > 0) return { ok: false, faults: cutFaults }
   return { ok: true, review: { ...review, pageRev: ctx.pageRev, rulesHash: ctx.rulesHash, reviewedAt: ctx.today, validation } }
 }
 

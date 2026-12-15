@@ -210,6 +210,11 @@ export interface QuestDetail {
   /** the page is a list of options, not steps (an owner override, owner 2026-12-11, Bard Lambent Gems): its roots are
    *  independent, no hand-in takes an item back from another, and the quest is done when any root is */
   options?: true
+  /** passages of the page's wikitext, whole and verbatim, that the Wiki guide leaves out (an owner override; owner
+   *  2026-12-14 on Rogue Epic's Vilnius rapier chain: "those are not required to spawn Stanos", "we need to do a patch
+   *  to fix this until someone fixes the walkthrough"). Set only while the override applies, at its revision, so a
+   *  page edit retires it with the override (scripts/vite/questGuidePlugin.ts, shared/quests/questGuide.ts). */
+  guideCuts?: string[]
   /** the page carries `{{Unsolved}}` */
   unsolved?: boolean
   /** the walkthrough names more hand-ins than the steps cover */
