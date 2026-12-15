@@ -49,6 +49,8 @@ interface Curated {
   level?: string
   /** only a kill in `zone` counts (RaidTarget.onlyInZone): another mob of its name lives elsewhere */
   onlyInZone?: boolean
+  /** the game's raid list (achievements export) spells it otherwise than the log (RaidTarget.listName) */
+  listName?: string
 }
 
 // Classic first, then Rulers of Kunark (`era: 'kunark'`). Ordered as the EQL progression:
@@ -131,6 +133,19 @@ const TARGETS: Curated[] = [
   { name: 'Faydedar', category: 'Lake of Ill Omen', era: 'kunark', match: ['Faydedar'], zone: 'Lake of Ill Omen', voidling: { zone: 'Lake of Ill Omen', loc: [-380.6, -327.86, 39.7], source: 'owner log, voidling con + /loc 2026-12-10 23:20:52' } },
   // The Dreadlands voidling opens Karnor's Castle: task 'Fragment of the Void - Drusella Sathir - Weekly' 2026-12-09 19:04:03.
   { name: 'Drusella Sathir', category: "Karnor's Castle", era: 'kunark', match: ['Drusella Sathir'], zone: "Karnor's Castle", voidling: { zone: 'The Dreadlands', loc: [483.52, -1854.5, 26.51], source: 'owner log, voidling con + /loc 2026-12-09 18:55:30' } },
+  // KUNARK RAID MINIS (a tester, relayed by the owner 2026-12-12: "Karnor's Castle, Old Sebilis, and Chardok are
+  // missing minibosses"). SOURCE: THE OWNER'S WORD, "basically any named could be the minis" (2026-12-14), applied to
+  // his log: every named mob slain inside the raid instance (`<zone> - Group`, `- Group N (Word)`) and nowhere else in
+  // the instance's trash, read over the archives, the .bak and the live log. No wiki page names a raid mini here yet
+  // (Nagafen's and Plane of Hate's come from their zone page's raid section). Spelled as the log prints them, in the
+  // order the 2026-12-09 run met them; no voidling of their own: they share the boss's (raidEras.raidVoidlingFor).
+  // Karnor's Castle: each in every tier, 2026-12-09, 12-11 and 12-13.
+  { name: 'Watch Captain Troveg', category: "Karnor's Castle", era: 'kunark', match: ['Watch Captain Troveg'], zone: "Karnor's Castle" },
+  { name: 'Enraged Pawbuster', category: "Karnor's Castle", era: 'kunark', match: ['Enraged Pawbuster'], zone: "Karnor's Castle" },
+  { name: 'Plague Caller of Sathir', category: "Karnor's Castle", era: 'kunark', match: ['Plague Caller of Sathir'], zone: "Karnor's Castle" },
+  { name: 'Atrox Protector', category: "Karnor's Castle", era: 'kunark', match: ['Atrox Protector'], zone: "Karnor's Castle" },
+  { name: 'Praesidium Protector', category: "Karnor's Castle", era: 'kunark', match: ['Praesidium Protector'], zone: "Karnor's Castle" },
+  { name: 'Mortiferous Protector', category: "Karnor's Castle", era: 'kunark', match: ['Mortiferous Protector'], zone: "Karnor's Castle" },
   // Task 'Fragment of the Void - Guardians of the Peak - Weekly' 2026-12-09 20:51:55; all three slain in each tier.
   // Kunark portraits (2026-12-11): every Kunark mob page on eqlwiki names an `imagefilename`
   // (scripts/sources/cache/mobs), but only three files exist on eqlwiki (cache/files/files.json):
@@ -143,13 +158,24 @@ const TARGETS: Curated[] = [
   { name: 'Gorenaire', category: 'Guardians of the Peak', era: 'kunark', match: ['Gorenaire'], zone: 'The Skyfire Mountains', voidling: { zone: 'The Skyfire Mountains', loc: [2731.5, 2873.35, -75.41], source: 'owner log, voidling con + /loc 2026-12-09 20:50:45' } },
   // Task 'Fragment of the Void - Trakanon - Weekly' 2026-12-10 20:59:04.
   { name: 'Trakanon', category: 'Sebilis', era: 'kunark', match: ['Trakanon'], zone: 'The Ruins of Sebilis', voidling: { zone: 'The Ruins of Sebilis', loc: [-1327.0, 93.08, -176.12], source: 'owner log, voidling con + /loc 2026-12-10 20:58:32' } },
+  // Sebilis's minis (the owner's word, as Karnor's above): each in every tier, 2026-12-10. The protector is a rare
+  // ("Sebilite protector - a rare creature -" on its con); the log writes it lowercase mid-sentence, so the match is
+  // the slain-by line's spelling and the board's key folds case.
+  { name: 'Tolapumj', category: 'Sebilis', era: 'kunark', match: ['Tolapumj'], zone: 'The Ruins of Sebilis' },
+  { name: 'Sebilite protector', category: 'Sebilis', era: 'kunark', match: ['Sebilite protector'], zone: 'The Ruins of Sebilis' },
   // Chardok (owner 2026-12-10): killed in 'Chardok - Group' 2026-12-10 00:08:37 (Queen) and 00:09:08 (Overking).
   // No voidling: the log shows the zone entered, no voidling con, so the card shows none.
-  { name: 'Queen Velazul Di`Zok', category: 'Chardok', era: 'kunark', match: ['Queen Velazul Di`Zok'], zone: 'Chardok' },
+  // The export writes the queen `Queen Velazu Di`Zok`; the log, `Velazul` (`listName`: the board reads the export too).
+  { name: 'Queen Velazul Di`Zok', category: 'Chardok', era: 'kunark', match: ['Queen Velazul Di`Zok'], zone: 'Chardok', listName: 'Queen Velazu Di`Zok' },
   { name: 'Overking Bathezid', category: 'Chardok', era: 'kunark', match: ['Overking Bathezid'], zone: 'Chardok' },
   // The game's own list (the achievements export, 'Conqueror of Chardok') has the prince as the third. Killed
-  // 2026-12-09 23:48:32 and 2026-12-11 22:20:29. The export writes the queen `Queen Velazu Di`Zok`; the log, `Velazul`.
+  // 2026-12-09 23:48:32 and 2026-12-11 22:20:29.
   { name: 'Prince Selrach Di`Zok', category: 'Chardok', era: 'kunark', match: ['Prince Selrach Di`Zok'], zone: 'Chardok' },
+  // Chardok's minis (the owner's word, as Karnor's above), in each Chardok raid run: the night of 2026-12-09, 12-11,
+  // and twice on 12-13 (Group 1, Group 2); Grand Advisor Zum`uul from the 12-11 run on.
+  { name: 'Loremaster Piza`tak', category: 'Chardok', era: 'kunark', match: ['Loremaster Piza`tak'], zone: 'Chardok' },
+  { name: 'Grand Lorekeeper Kino Shai`din', category: 'Chardok', era: 'kunark', match: ['Grand Lorekeeper Kino Shai`din'], zone: 'Chardok' },
+  { name: 'Grand Advisor Zum`uul', category: 'Chardok', era: 'kunark', match: ['Grand Advisor Zum`uul'], zone: 'Chardok' },
   // VEESHAN'S PEAK (2026-12-12): the seven names of the game's own list (the achievements export, 'Conqueror of
   // Veeshan's Peak'), in the order the owner's two runs met them; not the classic wiki's dragons (Druushk, Silverwing,
   // Xygoz are in neither the list nor the log). Killed 2026-12-11 00:23 to 00:54 and 2026-12-12 00:20 to 00:46.
@@ -246,7 +272,7 @@ async function main(): Promise<void> {
   for (const t of TARGETS) {
     const image = t.image ?? kept.get(t.name) ?? (await fetchImage(t))
     if (image) withImg++
-    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.level ? { level: t.level } : {}), ...(t.onlyInZone ? { onlyInZone: true } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) })
+    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.level ? { level: t.level } : {}), ...(t.onlyInZone ? { onlyInZone: true } : {}), ...(t.listName ? { listName: t.listName } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) })
     console.log(`  ${image ? '🖼 ' : '·  '}${t.name}`)
   }
   const data: BossData = { scrapedAt: new Date().toISOString(), targets }

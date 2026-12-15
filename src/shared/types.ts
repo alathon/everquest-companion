@@ -840,6 +840,11 @@ export interface RaidTarget {
   era?: RaidEra
   /** its level as the owner's log cons it, when the wiki's page states another fight's (Venril Sathir) */
   level?: string
+  /**
+   * The game's own raid list (`/outputfile achievements`, `<Expansion>: Raids`) names it otherwise than the
+   * log does (`Queen Velazu Di`Zok` for the log's `Queen Velazul Di`Zok`); the board reads both (raidListKills.ts).
+   */
+  listName?: string
   /** the voidling that opens its raid instance, as the owner's log proves it */
   voidling?: RaidVoidling
 }
