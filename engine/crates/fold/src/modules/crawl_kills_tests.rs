@@ -269,3 +269,29 @@ fn the_live_run_lists_its_counted_kills() {
     assert_eq!(f.state()["runs"][0]["count"], 3);
     assert!(f.state()["runs"][0].get("kills").is_none());
 }
+
+/// The 2026-12-10 hotfix: Lhranc and Black Dire no longer count toward a crawl. A kill from the
+/// hotfix on is not counted; one before it keeps the old rule (the owner's own Lhranc kill of
+/// 2026-12-08 13:58 counted).
+#[test]
+fn lhranc_and_black_dire_stop_counting_from_the_2026_12_10_hotfix() {
+    const HOTFIX: i64 = 1_796_936_400_000; // 2026-12-10T21:00:00Z
+    let before = HOTFIX - 3_600_000;
+    let mut f = Feed::new();
+    f.create(before, "The City of Mist", 1);
+    f.zone(before + 10_000, "The City of Mist");
+    f.mine(before + 20_000, "a spectral courier");
+    f.mine(before + 30_000, "Lhranc");
+    assert_eq!(f.live()["count"], 2, "before the hotfix Lhranc counted");
+
+    let after = HOTFIX + 86_400_000;
+    let mut f = Feed::new();
+    f.create(after, "The City of Mist", 2);
+    f.zone(after + 10_000, "The City of Mist");
+    f.mine(after + 20_000, "a spectral courier");
+    f.mine(after + 30_000, "Lhranc");
+    f.by(after + 40_000, "Black Dire", "Malkil");
+    assert_eq!(f.live()["count"], 1, "from the hotfix neither counts");
+    assert_eq!(f.live()["kills"].as_array().map(Vec::len), Some(1));
+    assert_eq!(f.live()["petsExcluded"], 0, "and neither is an excluded pet");
+}

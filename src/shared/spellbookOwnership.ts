@@ -9,6 +9,7 @@
 
 import { spellUpgrade } from './spellKey'
 import { spellNameVariants } from './spellRenames'
+import type { LevelUnlockData, UnlockSpell } from './levelUnlocks'
 
 /** Absent in the query = every spell. */
 export type SpellbookOwnership = 'owned' | 'missing'
@@ -21,4 +22,14 @@ export function spellbookOwnedKeys(book: { names: readonly string[] } | null | u
 export function admitsSpellOwnership(name: string, filter: SpellbookOwnership | undefined, owned: ReadonlySet<string> | null): boolean {
   if (filter === undefined) return true
   return owned !== null && owned.has(spellUpgrade(name).key) === (filter === 'owned')
+}
+
+/**
+ * The Spellbook tab's spells: the offers, plus each spell the game took out of play (`withdrawn`, Conjure Corpse since
+ * 2026-12-15) that this book has. A withdrawn spell is never listed to a player without it, so "I don't have" never
+ * counts it; a necromancer who scribed it before still finds it under "I have".
+ */
+export function spellbookSpells(data: Pick<LevelUnlockData, 'spells' | 'withdrawn'>, owned: ReadonlySet<string> | null): UnlockSpell[] {
+  const kept = owned === null ? [] : (data.withdrawn ?? []).filter((s) => owned.has(spellUpgrade(s.name).key))
+  return kept.length === 0 ? data.spells : [...data.spells, ...kept]
 }
