@@ -121,7 +121,7 @@ step 4.
    part at once: typecheck then lint; `known-reds.sh` (the unit suite with only the known reds
    allowed; the list is empty since 2026-11-27, so the suite must be green) then `cargo test
    --workspace` when an engine input changed since the previous `community-*` tag; and the whole
-   e2e suite (`npm run test:e2e`). The gate costs the e2e wall, about 10 to 16 minutes, not the
+   e2e suite (`npm run test:e2e`). The gate costs the e2e wall, about 8 minutes warm (461 s on 2026-12-14 after the speed-up; one cold engine build adds about 3), not the
    25 the parts took one after another. It stamps the tree it ran on
    (`<git common dir>/eqc-release-gate/<tree>.txt`): a tree already green is not gated again, so
    start it in the background as soon as the trunk holds the release's last merge, and the tag
