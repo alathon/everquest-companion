@@ -9890,6 +9890,10 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   Never count a slain NPC pet (`... pet`, `<Name>`s warder`, `<Name>'s familiar`; shown as
   `petsExcluded`) or a friend slain (a guard, a known player, a summoned pet's name, your pet, a
   one-word name an enemy killed). `X has been slain by You` is the twin of `You have slain X`.
+- Law: an NPC the game stopped counting toward completion is skipped from the instant it stopped, and
+  only by the name the game gives (`crawl_kills_rules.rs NO_CRAWL_CREDIT`, `Ctx.ts`): Lhranc and Black
+  Dire from the 2026-12-10 hotfix (21:00 UTC); a kill before keeps the old rule. The 12-11 hotfix's
+  unnamed "Epic Quest NPCs" are not guessed (plans/2026-12-15-patch-check.md).
 - TRAP: the completion line comes BEFORE the slain line of the kill that finished it, same second.
   Kills of the completion's own second join the finished run (and its copy in `runs`); later ones
   do not.

@@ -47,7 +47,7 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
 | Poison Injection works; landed backstabs can fire contact poisons (Rogue venoms) at its chance. | No code names Poison Injection. The meter books a poison proc under its own spell name from the log's damage line, as any proc (`procdetect.rs`); backstab damage stays the backstab row. | **NO APP CHANGE**. **WAIT FOR LOGS** (a rogue's): a venom proc right after a backstab should book as its own proc row, not into Backstab. |
 | Regrowth of the Grove restores endurance over time; Spiritual Radiance and Spiritual Purity too. | Stacking reads the slots from the player's `spells_us.txt`. | **NO APP CHANGE**; the client diff shows the new slots. |
 | Nature's Recovery and Tunare's Renewal: "not currently available to players". | Both were offered: Druid 60 and 58 on New at this level, and listed under the Spellbook tab's "I don't have". | **BUILT**: two `SPELL_REMOVALS` entries (`main/data/spellRemovalsList.ts`, bar rule 1 from the game's own notes; rule 4: their shared messages live on under Chloroplast and the Elixirs; 0 lines of either spell in the owner's whole history), engine overlay regenerated (`npm run gen:engine-spell-overlay`). A patch that makes them available retires both entries. |
-| Spell: Conjure Corpse no longer drops and can no longer be made. | The spell's source reads "Drop only" (`spells.json obtain.drop`, from the wiki); 11 mobs list the scroll in their drops (`mobs.json`). The app has no "no longer obtainable" source kind and no override layer for `obtain`. | **OWNER QUESTION** Q1. **WIKI EDIT**: the spell page's where-to-obtain and the scroll's drop sources. |
+| Spell: Conjure Corpse no longer drops and can no longer be made. | The spell's source read "Drop only" (`spells.json obtain.drop`, from the wiki); 11 mobs list the scroll in their drops (`mobs.json`). | **BUILT** (Q1, owner's (b)): a `SPELL_REMOVALS` entry flagged `ownersKeep` ("taken out of play, not out of the books"). The unlock fold moves it to `LevelUnlockData.withdrawn`, so it is never offered (New at this level) nor counted under "I don't have"; the spell DB, the alert catalog and the engine overlay keep the row (a necromancer who has it still casts it); the Spellbook tab lists it only to a player whose book has it (`spellbookOwnership.ts spellbookSpells`), and its source reads "No longer obtainable" (new kind `gone`, `spellSource.ts spellSourceOfSpell`), on the spell card too. **WIKI EDIT**: the spell page and the scroll's drop sources. |
 | Spell: Sloth's Healing is now sold by Shaman spell merchants. | `Sloths Healing` has no `obtain` (source "Unknown"). The merchants are not named in the notes. The log's `spellVendors` module shows any merchant the player sees quote or sell it ("seen by you"), and the wiki help offers the row for the page. | **NO APP CHANGE** (no merchant name to add). **WIKI EDIT**: the spell page's vendor rows once a merchant is seen. |
 | Drolvarg Illusion works outside Veeshan's Peak; Drolvarg Disguise description corrected. | Not read. | **NO APP CHANGE**. |
 | Spell window: a range for stat decreases over time ("Decreases Intelligence by 0 to 40"); positive damage shields described right; Shadowed Soul in per-tick values. | The spell window paste (`shared/spellWindow.ts`) keeps the file's words and fills the placeholders from the window's numbers. A "0 to 40" may fill one placeholder with a range. | **WAIT FOR A CAPTURE**: paste one such window after the patch and check the page text. |
@@ -112,24 +112,25 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
 | Game change | App | Action |
 | --- | --- | --- |
 | 12-10: Kunark zone XP modifiers; level 51-60 scrolls drop across Kunark; Symbol of Lativ, Broken Seals, Karnor's raid loot; Lativ, a loyal follower, a corrupt spiritualist spawns; Karnor's solo Protectors; Watch Captain Troveg. | Drops, spawns and XP come from the log and the wiki. | **NO APP CHANGE**; the wiki delta brings the pages. |
-| 12-10: Lhranc (City of Mist) and Black Dire (Mistmoore) no longer count toward Dungeon Crawl completion; 12-11: Epic Quest NPCs not required for crawl credit in Mistmoore, The Hole and others. | The crawl kill tracker (engine `crawl_kills.rs` / `crawl_kills_rules.rs`, `shared/crawlKills.ts`) names neither NPC nor any epic NPC: it counts every qualifying kill toward the crawl's N, so a Lhranc or Black Dire kill now counts one more than the game does. | **OWNER QUESTION** Q3. |
+| 12-10: Lhranc (City of Mist) and Black Dire (Mistmoore) no longer count toward Dungeon Crawl completion; 12-11: Epic Quest NPCs not required for crawl credit in Mistmoore, The Hole and others. | The crawl kill tracker (engine `crawl_kills.rs` / `crawl_kills_rules.rs`, `shared/crawlKills.ts`) counted every qualifying kill toward the crawl's N, so a Lhranc or Black Dire kill read one kill further along than the game. | **BUILT** (Q3, owner: fix it): `crawl_kills_rules.rs NO_CRAWL_CREDIT` skips a death of Lhranc or Black Dire from the 12-10 hotfix's listing stamp (2026-12-10T21:00:00Z); a kill before it keeps the old rule (the owner's Lhranc kill of 2026-12-08 13:58 counted). The 12-11 "Epic Quest NPCs" are not named by the notes, so none is listed: **WAIT** until the game or the owner names one. |
 | 12-10: Cabilis necromancer vendors sell Exile Undead, no longer Track Corpse. | Spell sources: the wiki's vendor rows and the log's sightings. | **WIKI EDIT** both spell pages. |
 | 12-10: Kunark pets multiclass; medallion pieces destroyable; two ground spawns removed. | None. | **NO APP CHANGE**. |
 
 ## Owner questions
 
-- **Q1. Conjure Corpse "no longer drops and can no longer be made".** The Spellbook tab says "Drop only" and 11
-  mobs list the scroll as loot. Options: (a) a new source kind "no longer obtainable" with a small override list
-  for spells the game takes out of play (keeps the spell for necromancers who already have it; leaves it out of
-  "I don't have"); (b) a spell removal like Nature's Recovery (drops it from every offer, also for those who
-  scribed it); (c) only the wiki edit. Default if no answer: (c).
+- **Q1. Conjure Corpse "no longer drops and can no longer be made".** Options were (a) a "no longer obtainable"
+  source kind, (b) a spell removal like Nature's Recovery, (c) only the wiki edit. **Decided 2026-12-14 (owner, via
+  the coordinator): (b)**, never offered or counted missing, and a necromancer who has it scribed still sees it as
+  owned, its source "No longer obtainable". Built as the removal flag `ownersKeep` (section Spells).
 - **Q2. The spellbook export's Source column.** If the post-patch `/outputfile spellbook` carries bought / dropped /
   quest / granted per spell, the app could show the game's own source for spells the player HAS (beside the wiki's
-  and the log's), and learn sources the wiki lacks. Build it once a real export shows the column?
+  and the log's), and learn sources the wiki lacks. Build it once a real export shows the column? **Owner 2026-12-14
+  (via the coordinator): waits for a real post-patch export; nothing built.**
 - **Q3. Crawl credit NPCs (12-10 and 12-11 hotfixes).** Lhranc (City of Mist), Black Dire (Mistmoore) and the Epic Quest
   NPCs no longer count toward a crawl's completion. The kill tracker counts every qualifying kill, so a kill of one of
   them reads one kill further along than the game. Leave their kills out of the count (a small named list in
-  `crawl_kills_rules.rs`), or leave it? Default if no answer: leave it.
+  `crawl_kills_rules.rs`), or leave it? **Decided 2026-12-14 (owner, via the coordinator): fix it**, from the
+  hotfix date; built for the two named NPCs (section hotfixes).
 
 ## Wiki edits (the owner's list)
 
@@ -145,6 +146,10 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
 - Exile Undead / Track Corpse: Cabilis necromancer vendors (12-10 hotfix).
 
 ## What is left
+
+0. The 12-11 hotfix's "Epic Quest NPCs" (Mistmoore, The Hole and others) stop counting toward a crawl, unnamed:
+   add each to `NO_CRAWL_CREDIT` (with the 12-11 listing stamp, 2026-12-11T18:00:00Z) once the game or the owner
+   names it; a finished crawl's count one above the learned need, with such a kill in its list, is the sign.
 
 1. After the client updates: snapshot and diff; add every Kunark teleport rename to `SPELL_RENAMES`; for every
    changed message the corrections layer pins, update `spellCorrections*` and regenerate the overlay; read the
@@ -164,3 +169,6 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
   source scans); `cargo test -p eqlog -p fold` 1,353 passed, 0 failed (`engine-changed.sh`: yes, for
   `faction_log.rs` and the regenerated `spell-overlay.json`). No e2e (WORKFLOW Gate: none for an ordinary merge); the
   specs nearest the change are `spellbook-ownership` and `era-filter` (Kunark voidlings listed).
+- 2026-12-14: merged (f0ec33391). Second pass on the same branch, the owner's answers: Q1 (b) built as the removal
+  flag `ownersKeep` (Conjure Corpse: out of every offer, kept for owners, "No longer obtainable"); Q3 built for
+  Lhranc and Black Dire from the 12-10 hotfix (`NO_CRAWL_CREDIT`); Q2 waits for a real export.

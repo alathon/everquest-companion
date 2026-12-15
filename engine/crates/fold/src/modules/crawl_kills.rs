@@ -281,6 +281,7 @@ impl CrawlKillsModule {
         let players = &self.players;
         let is_player = |name: &str| players.is_player(name);
         let ctx = Ctx {
+            ts,
             me: &self.me,
             pets: &self.pets,
             is_player: &is_player,
