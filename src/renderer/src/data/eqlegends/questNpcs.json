@@ -479,6 +479,7 @@
 "Dragons (ToV West)": {"noPage":true},
 "Dragons (West Wing)": {"noPage":true},
 "Dragoon Szorn": {"zones":["Lesser Faydark"],"level":"45","loc":{"y":-902,"x":1185},"class":"Warrior","factions":["Indigo Brotherhood","King Naythox Thex","King Tearis Thex","Queen Cristanos Thex","The Dead"]},
+"Drakis Bloodcaster": {"zones":["Plane of Sky"],"level":"55","class":"Warrior","factions":["Inhabitants of Air"]},
 "Dran `slug` Rembor": {"zones":["Neriak Foreign Quarter"],"level":"40","loc":{"y":210,"x":-244},"class":"Merchant"},
 "Dranom Ghenson": {"zones":["North Qeynos"],"level":"42","loc":{"y":-88,"x":-74},"class":"Merchant"},
 "Drawna Opimsor": {"zones":["South Qeynos"],"level":"27","loc":{"y":303,"x":-550},"class":"Merchant","factions":["Order of Three"]},
