@@ -19,7 +19,7 @@
 import type { JSX } from 'react'
 import { Box, Paper, Typography } from '@mui/material'
 import type { TargetStatus } from './bossStatus'
-import { chipFacts, entryLabel, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
+import { chipFacts, entryLabel, killCountText, killDateTitle, LIST_KILL_LONG, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { useBossHover } from './BossInfo'
 import { BossIcons } from './BossIcons'
@@ -82,8 +82,8 @@ function KillDate({ s, size, counted }: { s: TargetStatus; size: Size; counted: 
   return (
     <Tooltip title={killDateTitle(s)}>
       <Typography noWrap sx={{ fontSize: size.line, lineHeight: 1.45, color: 'text.secondary' }}>
-        {formatDate(s.lastTs || s.firstTs)}
-        {counted && ` · ${killCountText(s.count)}`}
+        {s.fromList ? LIST_KILL_LONG : formatDate(s.lastTs || s.firstTs)}
+        {counted && !s.fromList && ` · ${killCountText(s.count)}`}
       </Typography>
     </Tooltip>
   )

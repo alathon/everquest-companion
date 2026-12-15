@@ -16,7 +16,7 @@ import { Box, Stack, Typography } from '@mui/material'
 import { hasWish } from '@shared/planner/wishlist'
 import type { TargetStatus } from './bossStatus'
 import type { BossDensity } from './raidBoard'
-import { chipFacts, chipName, entryLabel, killCountText, killDateTitle, type ChipFacts, type EntryProps } from './bossCard'
+import { chipFacts, chipName, entryLabel, killCountText, killDateTitle, LIST_KILL_LONG, LIST_KILL_SHORT, type ChipFacts, type EntryProps } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { BossIcons, voidlingTitle } from './BossIcons'
 import { VoidlingGlyph } from '../../lib/VoidlingGlyph'
@@ -106,10 +106,12 @@ function DateCell({ s, comfortable }: { s: TargetStatus; comfortable: boolean })
       </Typography>
     )
   }
+  // A kill only the achievements export states has no date: the cell names its source (the hover says the rest).
+  const when = s.fromList ? (comfortable ? LIST_KILL_LONG : LIST_KILL_SHORT) : rowDate(s.lastTs || s.firstTs, comfortable)
   return (
     <Tooltip title={killDateTitle(s)}>
       <Typography component="span" sx={{ ...sx, color: 'text.secondary' }}>
-        {rowDate(s.lastTs || s.firstTs, comfortable)}
+        {when}
       </Typography>
     </Tooltip>
   )
@@ -264,7 +266,7 @@ function KillLine({ s, ladder, baseMark, r }: Pick<EntryProps, 's' | 'ladder' | 
   return (
     <Box sx={{ display: 'flex', gap: 1, alignItems: 'baseline', mt: 0.2 }}>
       <DateCell s={s} comfortable />
-      {s.killed && <Typography component="span" sx={{ fontSize: 12, color: 'text.secondary' }}>{killCountText(s.count)}</Typography>}
+      {s.killed && !s.fromList && <Typography component="span" sx={{ fontSize: 12, color: 'text.secondary' }}>{killCountText(s.count)}</Typography>}
     </Box>
   )
 }

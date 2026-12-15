@@ -17,7 +17,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import type { ZoneShort } from '@shared/maps'
 import { useSyncExternalStore } from 'react'
 import type { TargetStatus } from './bossStatus'
-import { chipFacts, killCountText, mobTargetForStatus, tierWord } from './bossCard'
+import { chipFacts, killCountText, LIST_KILL_NOTE, mobTargetForStatus, tierWord } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { useDetail } from './BossInfo'
 import { shownBoss } from './detailStore'
@@ -129,7 +129,9 @@ function KillFacts({ s, lock }: { s: TargetStatus; lock: TierLock[] | undefined 
       )
     ]
   ]
-  if (s.killed) rows.push(['First kill', formatDateTime(s.firstTs)], ['Last kill', formatDateTime(s.lastTs)], ['Kills', killCountText(s.count)])
+  // A kill only the achievements export states has no dates or count to give: its source instead.
+  if (!lock && s.fromList) rows.push(['Source', LIST_KILL_NOTE])
+  else if (s.killed) rows.push(['First kill', formatDateTime(s.firstTs)], ['Last kill', formatDateTime(s.lastTs)], ['Kills', killCountText(s.count)])
   rows.push(['Loot', resetSentence(week)])
   return (
     <Box data-testid="boss-detail-kills" sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 1.25, rowGap: 0.4, fontSize: 12 }}>

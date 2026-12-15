@@ -274,26 +274,35 @@ export function LoadoutSections({
   ...grid
 }: SectionProps & { keep?: (card: TargetStatus) => boolean }): JSX.Element {
   const groups = useLoadoutGroups(list, keep)
-  const undefeated = list.filter((s) => !s.killed || s.lastTs === 0)
+  // A kill only the achievements export states has no time to join on either, but it is a kill: its own section.
+  const undefeated = list.filter((s) => !s.fromList && (!s.killed || s.lastTs === 0))
+  const listOnly = list.filter((s) => s.fromList)
   return (
     <>
       {groups.map((group) => (
         <Section key={group.key} {...grid} rows={group.rows} header={<LoadoutHeader group={group} />} />
       ))}
-      {undefeated.length > 0 && (
-        <Section
-          {...grid}
-          rows={wholeRows(undefeated)}
-          header={
-            <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
-              Not defeated{' '}
-              <Typography component="span" variant="caption" sx={{ color: 'text.secondary' }}>
-                ({undefeated.length})
-              </Typography>
-            </Typography>
-          }
-        />
-      )}
+      <TrailingSection {...grid} list={listOnly} title="Killed, no date (achievements export)" />
+      <TrailingSection {...grid} list={undefeated} title="Not defeated" />
     </>
+  )
+}
+
+/** A section of whole targets after the loadouts, under a plain title and its count; nothing when empty. */
+function TrailingSection({ list, title, ...grid }: SectionProps & { title: string }): JSX.Element | null {
+  if (list.length === 0) return null
+  return (
+    <Section
+      {...grid}
+      rows={wholeRows(list)}
+      header={
+        <Typography variant="subtitle2" sx={{ color: 'text.secondary' }}>
+          {title}{' '}
+          <Typography component="span" variant="caption" sx={{ color: 'text.secondary' }}>
+            ({list.length})
+          </Typography>
+        </Typography>
+      }
+    />
   )
 }
