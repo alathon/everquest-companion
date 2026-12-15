@@ -506,12 +506,12 @@ export async function stepMeterScope(page: Page): Promise<void> {
     note('the log left real members on the roster — the empty-state wording was not exercised')
   }
 
-  // Close the popover and put the preference back on its default, so nothing downstream inherits
-  // a narrowed meter. By its own trigger: the popover has no Escape handler (ScopeStatus.tsx, a
-  // Popper in a ClickAwayListener), so the Escape this pressed never closed it and the wait below
-  // ran out its 8 s on every run (found by the timed-out-wait line, 2026-12-14).
-  await page.click('[data-testid="roster-open"]')
-  await settleGone(page, '[data-testid="roster-popover"]', { timeoutMs: 8_000 })
+  // Escape closes it, as it closes the app's other popovers (ScopeStatus.tsx, a window key
+  // listener while it is open: focus stays on the trigger, outside the portalled popover). Until
+  // 2026-12-14 it had no Escape at all and this step closed it with its own trigger.
+  await page.keyboard.press('Escape')
+  check('Escape closes the roster popover', await settleGone(page, '[data-testid="roster-popover"]', { timeoutMs: 8_000 }))
+  // …then put the preference back on its default, so nothing downstream inherits a narrowed meter.
   await setMeterScope(page, 'everyone', 'nav-combat')
   await settleCount(page, '[data-testid="combat-dashboard"]', 1, { timeoutMs: 20_000 })
   check(

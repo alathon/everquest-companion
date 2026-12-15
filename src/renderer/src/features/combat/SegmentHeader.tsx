@@ -10,6 +10,7 @@
 import { Stack, Typography } from '@mui/material'
 import CircleIcon from '@mui/icons-material/Circle'
 import { CopyButton, KIND_COLOR, fmtDur } from './combatShared'
+import { PetSplitToggle } from './PetSplitToggle'
 import { headlineClockSec } from './headlineClock'
 import { healTotalTitle } from './healRows'
 import { fmtElapsed } from './copyText'
@@ -206,6 +207,8 @@ export function SegmentHeader({
           </Typography>
         </Typography>
         <DpsModeTag mode={mode} tag={dpsTag} />
+        {/* Split pets (owner, 2026-12-14): Outgoing only, the one list that holds pets. */}
+        {mode === 'out' && <PetSplitToggle />}
         {/* NO COPY IN THE HEALING DIMENSION. "Copy this view" means THIS view, and copyText.ts
             serializes damage tables only — a button here would put the damage meter on the
             clipboard while the panel shows healers, which is worse than no button. The heal

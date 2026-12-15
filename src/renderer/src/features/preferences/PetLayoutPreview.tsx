@@ -4,7 +4,7 @@
 // over a fixed sample of you, two pets of yours and a group-mate. Nothing here is clickable.
 //
 // TWO PETS (owner, 2026-12-02) so the "<Owner>'s Pets" switch shows what it does: with it on, the
-// two become one row. Under "Inside your bar" the pets are inside your bar either way, so the
+// two become one row. Under "Inside its owner's bar" the pets are inside your bar either way, so the
 // example also draws your bar opened, where the switch is seen.
 
 import { type JSX } from 'react'

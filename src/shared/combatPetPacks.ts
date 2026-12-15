@@ -19,9 +19,8 @@
 // shared for the same reason: summing domain rows in the renderer trips eqc/no-domain-munging.
 
 import type { SourceView } from './combat'
-import { OWN_PETS_ID, allyPetsId, charmerKeyOf, memberKeyOf } from './combatPetGroups'
+import { OWN_PETS_ID, allyPetsId, charmerKeyOf, memberKeyOf, summedFigures } from './combatPetGroups'
 import { byRate, rankByRate } from './meterRank'
-import { activeSum } from './meterDpsMode'
 
 /** The switch's state as the row builder takes it: on, and whose name your own pets go under. */
 export interface PetPackOpts {
@@ -77,55 +76,13 @@ function ownerOf(s: SourceView, sources: SourceView[], selfName: string | null):
   return name ? { id: allyPetsId(key), label: petsLabel(name) } : null
 }
 
-function sum(sources: readonly SourceView[], pick: (s: SourceView) => number): number {
-  return sources.reduce((n, s) => n + pick(s), 0)
-}
-
-/** Landed detrimental spell/dot hits: the resist rate's denominator less the resists (petRows'). */
-function spellHits(s: SourceView): number {
-  return s.categories.reduce((n, c) => n + (c.category === 'spell' || c.category === 'dot' ? c.hits : 0), 0)
-}
-
 /**
- * The pack's row: every counter summed from the members, the three percentages re-derived from
- * those sums (the same arithmetic as your bar with the pet inside it, petRows.combinedSelf). It has
- * no skills of its own: what it holds is pets, and its drill lists them.
+ * The pack's row: the members' figures summed, the three percentages re-derived from those sums
+ * (`combatPetGroups.summedFigures`, the same arithmetic as an owner's bar with the pets inside it).
+ * It has no skills of its own: what it holds is pets, and its drill lists them.
  */
 function packSource(owner: Owner, kind: SourceView['kind'], members: SourceView[]): SourceView {
-  const hits = sum(members, (s) => s.hits)
-  const misses = sum(members, (s) => s.misses)
-  const crits = sum(members, (s) => s.crits)
-  const resists = sum(members, (s) => s.resists)
-  const swings = hits + misses
-  const casts = sum(members, spellHits) + resists
-  return {
-    id: owner.id,
-    name: owner.label,
-    kind,
-    total: sum(members, (s) => s.total),
-    dps: sum(members, (s) => s.dps),
-    ...activeSum(members),
-    pct: 0,
-    hits,
-    crits,
-    critPct: hits ? (crits / hits) * 100 : 0,
-    ambiguousHits: sum(members, (s) => s.ambiguousHits),
-    ambiguousTotal: sum(members, (s) => s.ambiguousTotal),
-    misses,
-    hitPct: swings ? (hits / swings) * 100 : 100,
-    missBreakdown: {
-      miss: sum(members, (s) => s.missBreakdown.miss),
-      dodge: sum(members, (s) => s.missBreakdown.dodge),
-      parry: sum(members, (s) => s.missBreakdown.parry),
-      riposte: sum(members, (s) => s.missBreakdown.riposte),
-      block: sum(members, (s) => s.missBreakdown.block),
-      absorb: sum(members, (s) => s.missBreakdown.absorb)
-    },
-    resists,
-    resistPct: casts ? (resists / casts) * 100 : 0,
-    skills: [],
-    categories: []
-  }
+  return { id: owner.id, name: owner.label, kind, pct: 0, ...summedFigures(members), skills: [], categories: [] }
 }
 
 /** The pack a row id names, if that row is one. */
@@ -143,7 +100,7 @@ export function packHolding(packed: PackedSources, id: string): PetPack | undefi
  * two pets in the list, hands back the input by reference with no packs, so the switch off builds
  * exactly the rows it built before. A pack ranks by its summed DPS like any row, and its pets by
  * their own (shared/meterRank.ts); every bar width is re-based on the top row's rate, as
- * `petRows.meterSources` does after its fold.
+ * `combatPetGroups.foldPetsIntoMasters` does after its fold.
  */
 export function packPets(sources: SourceView[], opts: PetPackOpts | null): PackedSources {
   if (!opts) return { sources, packs: [] }

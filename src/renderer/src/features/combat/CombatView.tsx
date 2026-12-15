@@ -206,7 +206,9 @@ function useDashboardDrill(view: 'dash' | 'timeline'): DrillMemoryApi {
       // up (that is how you dismiss the search), so leaving the drill alone here is what keeps
       // one keypress from doing two things at once. The popover is portalled to <body>, so a
       // React-level stopPropagation in the picker could never reach this window listener.
-      if (document.querySelector('[data-testid="fight-picker"]')) return
+      // The roster popover owns it the same way (ScopeStatus closes it on Escape and marks the
+      // key handled, which covers the order where its listener ran first and the popover is gone).
+      if (ev.defaultPrevented || document.querySelector('[data-testid="fight-picker"], [data-testid="roster-popover"]')) return
       setDrill(null)
     }
     window.addEventListener('keydown', onKey)
