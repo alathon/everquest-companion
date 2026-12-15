@@ -59,4 +59,9 @@ export async function stepTravelRow(page: Page): Promise<void> {
     folded != null && opened != null && folded !== map.top && opened === map.top,
     `map top ${String(map.top)} → folded ${String(folded)} → opened ${String(opened)}`
   )
+  // One hover per name (owner, 2026-12-14: "Tolan's Darkwood Breastplate (you hold it)" drew as a browser tooltip
+  // over the item's own card): the item chip carries no native title.
+  const titles = await page.evaluate(() => [...document.querySelectorAll('[data-testid="map-travel-items"]')].map((e) => e.getAttribute('title')))
+  if (titles.length === 0) note('no item port lands near this zone — the item chip title check has no subject')
+  else check('an item port chip carries no native title over its item card', titles.every((t) => t === null), `titles: ${titles.join(' | ')}`)
 }

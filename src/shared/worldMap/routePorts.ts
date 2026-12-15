@@ -12,7 +12,11 @@
 //            panel says so with the command that makes it exact.
 //
 // Owned CLICKABLES (an item port that is not used up, held by the player) join either way: the item is the
-// proof. Consumables are left out: the route should not spend a potion without being asked.
+// proof. Consumables are left out: the route should not spend a potion without being asked. A held clickable
+// the character cannot click is left out too (owner 2026-12-14, Tolan's Darkwood Breastplate on a WAR/MNK/SHM:
+// "cant use this chest clicky unless you are a ranger"): a `Must Equip` click needs a class of the loadout on
+// now in the item's class list, and every click its Req Level (`travelRoute.itemPortReasons`, the app's one
+// usability rule). The loadout on now, not every class played: an item is worn by the classes you are.
 //
 // GATE (owner 2026-12-04, M3) lands at the bind point, the zone the log stood in at its last `You feel yourself
 // bind to the area.` (engine `character.rs`; a death never moves it). A Gate leg needs both halves: Gate in the
@@ -20,6 +24,8 @@
 // zone and are ordinary rows.
 
 import type { ZonePort } from '../zoneTravel'
+import type { ClassAbbr } from '../classCombo'
+import { itemPortReasons } from '../travelRoute'
 import type { SpellbookSnapshot } from '../outputs/spellbook'
 import { spellCanonKey } from '../spellKey'
 import { spellNameVariants } from '../spellRenames'
@@ -83,6 +89,9 @@ export interface MyPortsInput {
   classes: readonly string[]
   level: number | null
   owned: (item: string) => boolean
+  /** the classes of the loadout on now (`useCurrentClasses`): who can click a `Must Equip` item; absent or `[]`
+   *  = unknown, which checks nothing */
+  wearing?: readonly ClassAbbr[]
   /** may the route enter this zone */
   open: (zone: string) => boolean
   /** the bind the log saw, its zone as a map stem (null: no zone line before it, or not a zone the app
@@ -132,7 +141,8 @@ function gateOf(inp: MyPortsInput): GateUse | null {
 export function myPorts(rows: readonly ZonePort[], inp: MyPortsInput): MyPorts {
   const casts = rows.filter((p) => p.via !== 'item' && inp.open(p.zone))
   const { kept, source } = ritualsOf(casts, inp)
-  const clicks = rows.filter((p) => p.via === 'item' && p.consumable !== true && p.item !== undefined && inp.open(p.zone) && inp.owned(p.item))
+  const who = { classes: inp.wearing ?? [], level: inp.level }
+  const clicks = rows.filter((p) => p.via === 'item' && p.consumable !== true && p.item !== undefined && inp.open(p.zone) && inp.owned(p.item) && itemPortReasons(p, who).length === 0)
   const best = new Map<string, ZonePort>()
   for (const p of [...kept, ...clicks]) {
     const held = best.get(p.zone)

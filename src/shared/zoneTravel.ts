@@ -34,6 +34,7 @@ import { eraViewOf, zoneHiddenHere, type EraAsk, type EraView } from './eraView'
 import { ZONES, zoneEntryFor, type ZoneEntry } from './zones'
 import { currentEra, eraRank, zoneLeftOut, type Era } from './planner/era'
 import type { MapPoint, ZoneShort } from './maps'
+import type { ClassAbbr } from './classCombo'
 
 /** How the map says you make this crossing. */
 export type ExitKind = 'walk' | 'translocator' | 'portal'
@@ -108,6 +109,14 @@ export interface ZonePort {
   consumable?: boolean
   /** an item port's item page era banner, verbatim (`Velious`); absent = no banner */
   eraTag?: string
+  /** an item port's `Class:` list (`normalizeClasses`), only when it names fewer than every class; absent = any
+   *  class, or the page stated none */
+  classes?: ClassAbbr[]
+  /** an item port's click `Req Level` (`at Level 45` in the item window); absent when the page states none */
+  reqLevel?: number
+  /** an item port whose click needs the item WORN (`Must Equip` in the item window): only a class in `classes`
+   *  can wear it, so only such a class can click it. `Any Slot` and `Can Equip` clicks work from the bags. */
+  mustEquip?: true
 }
 
 /**

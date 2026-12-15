@@ -142,6 +142,19 @@ test('a click cast at a fixed level joins on the spell name: Lizard Blood Potion
   assert.equal(lizard?.consumable, true)
 })
 
+test('an item port carries who may click it: the class list, the Req Level, and whether it must be worn (2026-12-14)', () => {
+  const items = zonePorts().filter((p) => p.via === 'item')
+  const tolan = items.find((p) => p.item === "Tolan's Darkwood Breastplate")
+  // the game's window (owner, 2026-12-14): "Click Effect: Ring of Faydark (Must Equip)", Class: RNG, Required Level: 45
+  assert.deepEqual([tolan?.classes, tolan?.reqLevel, tolan?.mustEquip], [['RNG'], 45, true])
+  const wand = items.find((p) => p.item === 'Thulian Wand')
+  assert.deepEqual([wand?.classes, wand?.reqLevel, wand?.mustEquip], [['WIZ'], 45, undefined], 'Any Slot/Can Equip: clicked from the bags')
+  const potion = items.find((p) => p.item === 'Potion of the Swamp')
+  assert.deepEqual([potion?.classes, potion?.mustEquip], [undefined, undefined], 'Class: ALL states no limit')
+  const limited = items.filter((p) => p.classes !== undefined)
+  assert.ok(limited.length >= 15 && limited.length < items.length, `class-limited item ports: ${String(limited.length)} of ${String(items.length)}`)
+})
+
 test('an item port waits for its item page`s expansion (owner 2026-10-17: out of era is never offered)', () => {
   const items = zonePorts().filter((p) => p.via === 'item')
   const tolan = items.find((p) => p.item === "Tolan's Darkwood Breastplate")

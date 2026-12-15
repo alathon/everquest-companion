@@ -890,6 +890,25 @@ where one exists.
   31 item ports wait today (the Velious-banner greaves, Tolan's breastplate, the Luclin cloak) and the Closest
   port card lost those greaves too. Gate items (Gate Potion, Vial of Swirling Smoke, Dabner's Staff of Recall)
   name no zone and stay out; `Circle of Karana` (Circle of Stones) has no spell row.
+- HOLDING AN ITEM PORT IS NOT USING IT (owner, 2026-12-14, Steamfont's "you hold it" on Tolan's Darkwood
+  Breastplate for his WAR/MNK/SHM: "so this needs to indicate that you have to be ranger, cant use this chest clicky
+  unless you are a ranger"; his item window: "Click Effect: Ring of Faydark (Must Equip)", Class: RNG, Required
+  Level: 45). `main/zonePorts.ts` puts the item's rule on each item port: `classes` (`normalizeClasses`, only when
+  it names fewer than 16), `reqLevel` (the click's `at Level N`), `mustEquip` (`Must Equip` in the click's
+  bracket). THE RULE (`travelRoute.itemPortReasons`, through `planner/usability.unusableReasons`, the one check
+  Best in slot and Exaltations use): a `Must Equip` click needs a class of the LOADOUT ON NOW (`useCurrentClasses`)
+  in the item's list; every click needs its Req Level (the stated level); an unknown class list, loadout or level
+  checks nothing. `Any Slot` / `Can Equip` / consumable clicks are NOT class-checked (they work from the bags;
+  unconfirmed in game, an owner question). Race is not checked: the app does not fold the `/who` race and all 31
+  item ports say ALL. A held item that fails is `need: 'blocked'` ("needs a Ranger", "needs level 45", "needs a
+  Ranger, level 45"; codes past two classes), ranked with `caster`; the World map's `myPorts` drops it
+  (`MyPortsInput.wearing`). Measured 2026-12-14: 18 of 31 item ports have a class list (6 of the 16 in era: the
+  two WIZ amulets, Lost Staff of the Scorned, Tolan's breastplate, all `Must Equip`; Leatherfoot Raider Skullcap
+  and Thulian Wand, `Any Slot`), 14 `Must Equip`. The data's flags can lag the game: Tolan's breastplate reads
+  "Magic Item, Lore Item" where the game shows "Lore Equipped, Attunable".
+- NO NATIVE `title` OVER A CARD HOVER (same report: "Tolan's Darkwood Breastplate (you hold it)" drew as a browser
+  tooltip over the item's card). `TravelRoutes.ItemChip` has no `title`; e2e `mapTravelSteps` checks it. Still
+  true elsewhere in the row: `Casts` keeps a native title over its levels' SpellTooltips.
 - Where to level refuses out-of-era zones, home cities (`city: true`) and locked zones
   (`minLevel`). Levels go through `sortLevel`, so "~19" counts.
 - Drag ends on `buttons===0`, pointercancel and lostpointercapture.
