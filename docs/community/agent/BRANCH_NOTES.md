@@ -252,6 +252,17 @@ where one exists.
   - LAW: nothing on the board reads `roleWeights.ts` but `hasteCredit` and the weapon-kind helpers
     (owner: "without my old calculations"). INT/WIS live only inside MANA, STA only inside HP, by the
     game formulas (MEASURED.md, "BiS sheet research"). Resists are their average unless split.
+  - HP AND MANA A POINT FROM THE CLIENT'S OWN TABLE (2026-12-15, owner: "sure if we know them"; branch
+    `sheet-pools-1215`; MEASURED.md "Class pools and AC soft caps"). Main reads the install's
+    `Resources/basedata.txt` (`main/ipc/classPools.ts`, kept by the file's stamp, never shipped); the renderer asks
+    once (`gear/useClassPools.ts`, held at module level so a remount keeps it) and `useTierModel` hands it to
+    `buildTierModel` (`pools` option) -> `conversionsFor(classes, level, pools)` -> `classPools.poolPoints`. STA: the
+    two largest class pools' HP per STA, added (`HP_POOLS_COUNTED`, from the owner's Perfect Self heals); mana: the
+    best class of that stat's mana per point x `MANA_BAND_100_200` (2.5, classic: the file states no band), one pool
+    per stat as before. A class with no row (no file, a level past it) or no class picked: the classic formulas,
+    unchanged, and `Conversions.hpPools` is absent; the chip menus name the pools and credit TrioForge only when it is
+    set. E2E has no table (its install is a temp folder), so it runs the classic path. NOT applied anywhere: the AC
+    soft cap (`ACMitigation.txt`; what AC it is compared with is not known), Natural Durability, the STA knee.
   - Lane weight = step^(3 - lane), C = 1; step 4 default. A unit = the median over in-era endgame
     rows (drop level over 50 or a revamp era tag), so S means "what a good endgame item carries".
   - BEST column: `GearFilterDeps.tier` -> `derivedOpts(filters, ownedHaste, tier)` ->

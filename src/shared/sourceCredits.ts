@@ -52,6 +52,13 @@ export const SOURCE_CREDITS: readonly SourceCredit[] = [
     where: 'Spells, the suggested buffs: the (i) beside the stacking line'
   },
   {
+    id: 'trioforge',
+    name: 'TrioForge, an EQ Legends gear planner',
+    by: 'dumpstering',
+    what: "it pointed us to the game's own class tables: Best in slot reads HP and mana a point from your EverQuest's Resources/basedata.txt (our own reading of the file and your log; nothing of theirs is copied)",
+    where: "Best in slot, the HP and Mana chips' menus"
+  },
+  {
     id: 'patch-notes',
     name: 'EverQuest Legends patch notes (everquestlegends.com)',
     by: 'Daybreak',

@@ -41,6 +41,7 @@ import { registerOutputsIpc } from './outputs'
 import { registerPerfIpc } from './perf'
 import { registerPlannerIpc } from './planner'
 import { registerCollectionsIpc } from './collections'
+import { registerClassPoolsIpc } from './classPools'
 // After planner.ts on purpose: it reads the item index and the era memo that module already loads.
 import { registerTradeskillsIpc } from './tradeskills'
 import { registerMacrosIpc } from './macros'
@@ -117,6 +118,7 @@ export function registerIpc(): void {
   registerKnowledgeIpc()
   registerPlannerIpc()
   registerCollectionsIpc()
+  registerClassPoolsIpc()
   registerTradeskillsIpc()
   registerMacrosIpc()
   registerSpellSetFilesIpc()
