@@ -968,8 +968,12 @@ where one exists.
   sections `raid`/`rare`); raid first, then the highest dropper level. Era: a pack mob counts when the Maps Era chip
   lists its catalog row (`mobsInZone` + `mobCountsInEra` + `onScreenView`, the mob list's gate, joined on the
   overlay's `itemSupply.mobKey` of the first of a slashed name); a drop only hidden mobs carry is counted in
-  `HiddenByFiltersNote`. Quest and collection marks are wired in the ranking (`LootHereLookups.quest/collection`) but
-  not fed yet.
+  `HiddenByFiltersNote`.
+- QUEST MARK = an item an open step of the Quests tab PLAN still needs more of (held under needed):
+  `questPlanItemNeeds` over `useRouteGraph({ kind: 'plan' })` (the World map's own plan slot, so the graph is built
+  once per plan and evidence), keyed by `sourceItemKey` of the quest's own item spelling. The quest data is the
+  session's one load (`useQuestData`), usually already made by the World map. Quests not in the plan mark nothing.
+  The collection mark is wired in the ranking (`LootHereLookups.collection`) but not fed.
 - WHERE IT RUNS: `ZoneLootHereSource` (memo, props `zone` + `onState`, renders null) mounted by MapBody one deferred
   render after the pane opens (`useDeferredValue(pane.open, false)`), its answer passed down by
   `ZoneLootHereContext`. Never call `useZoneLootHere` / `useWornUpgrades` in MapsView or MapBody directly: the map

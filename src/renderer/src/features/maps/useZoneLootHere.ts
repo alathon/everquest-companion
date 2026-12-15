@@ -5,7 +5,8 @@
 // THE INPUTS, each the app's own: the zone's mobs and drops are the Zone & loot overlay's pack (main/zoneLootPack.ts,
 // `getZoneLoot`, committed data only); the era gate is the Maps tab's Era chip, through the same `mobCountsInEra` the
 // mob list and its pins ask (mobPins.ts `mobRows`); the wish list is `useWishlist`; an upgrade is the Best in slot
-// board against what is worn (gear/useWornUpgrades.ts).
+// board against what is worn (gear/useWornUpgrades.ts); a quest need is an item an open step of the Quests tab plan
+// still needs more of (`questPlanItemNeeds` over the plan graph the World map builds, through its shared slot).
 //
 // WHERE IT RUNS. The Best in slot sheet is a search (50 to 200 ms), and the map re-renders on every pan frame. So the
 // work lives in `ZoneLootHereSource`, a memoized component with one string prop that renders nothing and hands its
@@ -18,12 +19,18 @@ import { sourceItemKey } from '@shared/itemSources'
 import { EMPTY_LOOT_HERE, buildLootHere, marksOf, type LootHere, type LootHereLookups, type LootMarks, type LootUpgrade } from '@shared/lootHere'
 import { metVersion } from '@shared/metInLog'
 import { mobKey as supplyMobKey } from '@shared/planner/itemSupply'
+import { questCountKey } from '@shared/quests/questEvidence'
+import { questPlanItemNeeds } from '@shared/quests/questLootWarn'
 import type { ZoneLootPack } from '@shared/zoneLoot'
 import { mobCountsInEra } from '@shared/zoneLevels'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { useWornUpgrades } from '../gear/useWornUpgrades'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import { mobsInZone } from '../mobs/mobZone'
+import { useQuestData } from '../quests/questData'
+import { useRouteGraph } from '../quests/questGraphHooks'
+import type { QuestRoute } from '../quests/questHistory'
+import { useQuestTabProgress } from '../quests/questProgressSeam'
 import { useWishlist } from '../wishlist/useWishlist'
 import { useMapsEra } from './useMapData'
 
@@ -92,6 +99,29 @@ function useShownMobs(zone: string | null): ReadonlySet<string> {
   }, [zone, era, met])
 }
 
+const PLAN_ROUTE: QuestRoute = { kind: 'plan' }
+const NO_PAGE_STATE: Readonly<Record<string, unknown>> = {}
+const NO_KEYS: ReadonlySet<string> = new Set()
+
+/**
+ * The items an open step of the Quests tab plan still needs more of (held under needed), by the pack's item key. The
+ * plan's graph is the World map's (`useRouteGraph`'s plan slot, built once per plan and evidence); the quest data is
+ * the session's one load, which the World map (the Maps tab's landing view) has usually already made.
+ */
+function useQuestNeeds(): ReadonlySet<string> {
+  const data = useQuestData()
+  const prog = useQuestTabProgress(data)
+  const rg = useRouteGraph(PLAN_ROUTE, data, prog, NO_PAGE_STATE)
+  return useMemo(() => {
+    if (rg === null) return NO_KEYS
+    const needs = questPlanItemNeeds(rg.graph, rg.plan ?? [], data.items, questCountKey)
+    // An index of keys for the marks, built once per plan graph: an item held in full is no longer needed.
+    const keys = new Set<string>()
+    for (const n of needs.values()) if (n.have < n.need) keys.add(sourceItemKey(n.item))
+    return keys
+  }, [rg, data.items])
+}
+
 /** The whole derivation (file header). */
 export function useZoneLootHere(zone: string | null): ZoneLootHereState {
   const pack = useZonePack(zone)
@@ -99,7 +129,8 @@ export function useZoneLootHere(zone: string | null): ZoneLootHereState {
   const wishlist = useWishlist().list
   const wished = useMemo(() => new Set(wishlist.entries.map((e) => e.itemKey)), [wishlist.entries])
   const upgrades = useWornUpgrades()
-  const look = useMemo<LootHereLookups>(() => ({ upgrade: (key) => upgrades.of(key), wished }), [upgrades, wished])
+  const quest = useQuestNeeds()
+  const look = useMemo<LootHereLookups>(() => ({ upgrade: (key) => upgrades.of(key), wished, quest }), [upgrades, wished, quest])
   const loot = useMemo(() => (pack === null ? EMPTY_LOOT_HERE : buildLootHere(pack.mobs, (m) => shown.has(m.key), look)), [pack, shown, look])
   return useMemo(() => {
     const markOf = (item: string): LootMarks | undefined => {

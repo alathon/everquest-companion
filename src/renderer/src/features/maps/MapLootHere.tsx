@@ -150,7 +150,7 @@ export function MapLootHere({ query, mobs, onMob, onOpenLoot }: {
     <Box data-testid="maps-loot-here" sx={{ pt: 0.5 }}>
       <Section title="Upgrades for you" note="Best in slot vs what you wear" testId="maps-loot-upgrades" rows={upgrades} {...row}
         empty={hasDump ? 'Nothing here beats what you wear on your Best in slot board.' : <OutputKindLine kind="inventory" why="to compare drops with what you wear" quiet testId="maps-loot-dump-line" />} />
-      <Section title="On your lists" note="wish list" testId="maps-loot-lists" rows={onLists} empty="Nothing here is on your wish list." {...row} />
+      <Section title="On your lists" note="wish list, quest plan" testId="maps-loot-lists" rows={onLists} empty="Nothing here is on your wish list or still needed by your quest plan." {...row} />
       <Section title="Notable drops" note="magic items of raid and named mobs" testId="maps-loot-notable" rows={shownNotable} total={notable.length} empty="No raid or named mob here drops a magic item." {...row}>
         {notable.length > NOTABLE_FIRST && (
           <Button size="small" sx={{ ml: 0.5 }} data-testid="maps-loot-notable-all" onClick={() => { setAllNotable(!allNotable) }}>
