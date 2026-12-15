@@ -1,10 +1,6 @@
 {
-  "by": "ai",
-  "models": [
-    "haiku",
-    "sonnet"
-  ],
-  "note": "Checklist read in page order; the Eldreth indifferent-faction line is a gate on that step, the pouch/Anson hand-in and the parchment turn-in to Stanos are two steps, Cazic Quill is only an occasional General V`ghera drop, and the walkthrough's skippable Vilnius rapier chain is added. Left out as the page disagrees with itself: Book of Souls spawn loc (-60, +325, 56 checklist; -60, +320 walkthrough; +178, -320 Yendar section), Fleshripper and Painbringer zone (Nagafen's Lair checklist; Solusek's Lair (Sol B) walkthrough), whether level 50 is optional (checklist) or required (walkthrough), and whether Renux always or only if it drops gives the Jagged Diamond Dagger.",
+  "by": "owner",
+  "note": "Owner (2026-12-14), a game fact: the Vilnius rapier chain (Burning Rapier, Martune Rapier, Eyerazzia, Well-Balanced Rapier) is \"not required to spawn Stanos\"; \"we need to do a patch to fix this until someone fixes the walkthrough\": its steps are dropped and the Wiki guide leaves its walkthrough passage out. Also a parse failure (the rules lose the parchment hand-in to Stanos, the Renux kill and the Stanos return). Self-contradictions settled by the newest edit (owner: \"the newest edit wins\"), the Checklist where no revision we hold touched either side: level 50 optional, no Eldreth gate (dubious worked), Renux and the General drop their item only \"if it drops\".",
   "override": {
     "factionGates": [],
     "giverLoc": {
@@ -12,6 +8,9 @@
       "y": 380,
       "z": -80
     },
+    "guideCuts": [
+      "Note that he mispronounces the rogue's name -- he says Malta, but her name is Malka. '''This time, you need:'''\n\n*[[Burning Rapier]] (obtained from a fairly lenthy and irritating quest)\n*[[Martune Rapier]] (from the \"Mistress of Scorn\" in the Plane of Hate)\n*[[Eyerazzia]] (from \"a scareling\" in the Plane of Fear)\n*Well-Balanced Rapier (purchased from various merchants, including the \"Shady Swashbuckler\" in East Commonlands tunnel, for 221pp)\n\n'''Hand him the four rapiers he asked for.'''\n\n: Vilnius the Small says 'You never cease to amaze me! I never thought you Vah Shir types could be so good at this sort of work. I have been stuck here and haven't any more trinkets to give you, but perhaps you could take this pouch to its new owner, since I do not have the time to deliver it myself. He will pay you in full, and you can just keep what he gives you, how does that sound? The owner is a man named Stanos Herkanor, and he or his friend Anson are supposed to meet me in Highpass this evening. Do not waste too much time getting there, he is a secretive man, and I can not guarantee he will be around long. Good luck, and maybe we will meet again. It is always a pleasure working with another professional such as\nyourself!'\n\n{{YouGainExperience}}\n\n* You receive 300 gold from Vilnius the Small.\n* You receive 10 platinum from Vilnius the Small.\n\n'''You get back [[Stanos' Pouch]].'''"
+    ],
     "handIns": [
       {
         "item": "Stanos' Pouch"
@@ -69,18 +68,6 @@
         "item": "Gigantic Zweihander"
       },
       {
-        "item": "Burning Rapier"
-      },
-      {
-        "item": "Martune Rapier"
-      },
-      {
-        "item": "Eyerazzia"
-      },
-      {
-        "item": "Well-Balanced Rapier"
-      },
-      {
         "item": "General's Pouch"
       },
       {
@@ -95,6 +82,7 @@
         "id": "aad3a512",
         "kind": "other",
         "note": "will need assistance from a 50+ rogue if you are not high enough",
+        "optional": true,
         "order": 0,
         "part": "Obtain Stanos' Pouch",
         "role": "action",
@@ -116,94 +104,6 @@
         "zone": "Qeynos Aqueducts"
       },
       {
-        "id": "6e54ebdc",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Burning Rapier"
-          }
-        ],
-        "note": "obtained from a fairly lenthy and irritating quest",
-        "optional": true,
-        "order": 2,
-        "part": "Vilnius side quests (skippable)",
-        "text": "Obtain Burning Rapier"
-      },
-      {
-        "id": "f578986e",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Martune Rapier"
-          }
-        ],
-        "npc": "Mistress of Scorn",
-        "optional": true,
-        "order": 3,
-        "part": "Vilnius side quests (skippable)",
-        "text": "Get Martune Rapier from the Mistress of Scorn",
-        "zone": "Plane of Hate"
-      },
-      {
-        "id": "841ada8e",
-        "kind": "get",
-        "needs": [
-          {
-            "item": "Eyerazzia"
-          }
-        ],
-        "npc": "a scareling",
-        "optional": true,
-        "order": 4,
-        "part": "Vilnius side quests (skippable)",
-        "text": "Get Eyerazzia from a scareling",
-        "zone": "Plane of Fear"
-      },
-      {
-        "coin": "221 platinum",
-        "id": "8c89d63f",
-        "kind": "buy",
-        "needs": [
-          {
-            "item": "Well-Balanced Rapier"
-          }
-        ],
-        "npc": "Shady Swashbuckler",
-        "optional": true,
-        "order": 5,
-        "part": "Vilnius side quests (skippable)",
-        "text": "Buy Well-Balanced Rapier from various merchants",
-        "zone": "East Commonlands tunnel"
-      },
-      {
-        "gives": [
-          {
-            "item": "Burning Rapier"
-          },
-          {
-            "item": "Martune Rapier"
-          },
-          {
-            "item": "Eyerazzia"
-          },
-          {
-            "item": "Well-Balanced Rapier"
-          }
-        ],
-        "id": "28625c28",
-        "kind": "give",
-        "note": "You can skip the three side quests with Vilnius the Small and hand the pouch in directly to Anson",
-        "npc": "Vilnius the Small",
-        "optional": true,
-        "order": 6,
-        "part": "Vilnius side quests (skippable)",
-        "receives": [
-          "Stanos' Pouch"
-        ],
-        "text": "Hand Vilnius the Small the four rapiers",
-        "zone": "Western Plains of Karana"
-      },
-      {
         "id": "f11207d5",
         "kind": "get",
         "needs": [
@@ -213,7 +113,7 @@
         ],
         "note": "He does not always have the piece",
         "npc": "Founy Jestands",
-        "order": 7,
+        "order": 2,
         "part": "Pickpocketing and Travel",
         "text": "Pickpocket Stained Parchment Top from Founy Jestands in North Kaladim.",
         "warn": "If you are caught and he attacks you just run to the zone",
@@ -229,7 +129,7 @@
         ],
         "note": "He does not always have the piece; He depops at 7pm and respawns at 8pm",
         "npc": "Tani N`Mar",
-        "order": 8,
+        "order": 3,
         "part": "Pickpocketing and Travel",
         "text": "Pickpocket Stained Parchment Bottom from Tani N`Mar in Neriak Third Gate.",
         "warn": "A failed Pick pocket will trigger all the NPCS in room to assist",
@@ -267,7 +167,7 @@
         "kind": "give",
         "note": "to spawn Stanos Herkanor",
         "npc": "Anson Mcbale",
-        "order": 9,
+        "order": 4,
         "part": "Pickpocketing and Travel",
         "say": "I need to see Stanos",
         "text": "Hand Stanos' Pouch to Anson Mcbale and say \"I need to see Stanos\" to spawn Stanos Herkanor and then turn both parchment pieces into Stanos in Highpass Hold to receive Combined Parchment.",
@@ -306,8 +206,9 @@
         ],
         "id": "06ea7948",
         "kind": "give",
-        "npc": "Stanos",
-        "order": 10,
+        "note": "Stand behind Anson so that you will not be standing on Stanos' spawn point",
+        "npc": "Stanos Herkanor",
+        "order": 5,
         "part": "Pickpocketing and Travel",
         "receives": [
           "Combined Parchment"
@@ -338,10 +239,6 @@
             "up": false
           }
         ],
-        "gate": {
-          "standing": "Indifferent",
-          "text": "You must have atleast indifferent faction when turning in the items."
-        },
         "gives": [
           {
             "item": "Combined Parchment"
@@ -353,9 +250,9 @@
         ],
         "id": "d55e42c4",
         "kind": "give",
-        "note": "He spawns in the same tower as Cyanelle, at the bookcase next to her",
+        "note": "He spawns in the same tower as Cyanelle; he took the hand-in just fine at dubious faction",
         "npc": "Eldreth",
-        "order": 11,
+        "order": 6,
         "part": "Pickpocketing and Travel",
         "receives": [
           "Scribbled Parchment"
@@ -373,7 +270,7 @@
         "kind": "give",
         "note": "He runs across the zone and is easily spotted because he is wearing an SMR",
         "npc": "Yendar Starpyre",
-        "order": 12,
+        "order": 7,
         "part": "Pickpocketing and Travel",
         "receives": [
           "Tattered Parchment"
@@ -390,8 +287,8 @@
             "item": "Book of Souls"
           }
         ],
-        "note": "10 hr ground spawn",
-        "order": 13,
+        "note": "10 hr ground spawn at -60, +325, 56",
+        "order": 8,
         "part": "Book of Souls",
         "text": "Wizard teleport to Plane of Hate and obtain Book of Souls",
         "warn": "The undead in the Plane of Hate will see through sneak/hide and normal invis",
@@ -408,9 +305,9 @@
         ],
         "id": "31ef837a",
         "kind": "give",
-        "note": "to spawn Renux",
+        "note": "to spawn Renux Herkanor",
         "npc": "Yendar Starpyre",
-        "order": 14,
+        "order": 9,
         "part": "Renux",
         "text": "Give Tattered Parchment and Book of Souls to Yendar Starpyre to spawn Renux. Kill Renux Herkanor , loot Translated Parchment and, if it drops, Jagged Diamond Dagger*.",
         "zone": "Steamfont Mountains"
@@ -445,7 +342,7 @@
         "kind": "kill",
         "note": "Jagged Diamond Dagger, if it drops",
         "npc": "Renux Herkanor",
-        "order": 15,
+        "order": 10,
         "part": "Renux",
         "receives": [
           "Translated Parchment",
@@ -485,8 +382,8 @@
         ],
         "id": "29ed9991",
         "kind": "give",
-        "npc": "Stanos",
-        "order": 16,
+        "npc": "Stanos Herkanor",
+        "order": 11,
         "part": "General V`Ghera",
         "receives": [
           "Sealed Box"
@@ -504,7 +401,7 @@
         "kind": "give",
         "note": "Do use sneak; verify the mob cons indifferent before turning-in",
         "npc": "any of the Dark Elves",
-        "order": 17,
+        "order": 12,
         "part": "General V`Ghera",
         "text": "Travel to Kithicor Forest, hand in a Sealed Box to any of the Dark Elves to spawn General V`ghera. IMPORTANT: Do not use hide or invisibility / IVU while turning in the box, but do use sneak. Verify that you are sneaking but not hidden and that the mob cons i…",
         "warn": "Do not use hide or invisibility / IVU while turning in the box",
@@ -519,12 +416,13 @@
         ],
         "id": "3341ff21",
         "kind": "kill",
-        "note": "He will also occasionally drop a Cazic Quill",
+        "note": "Cazic Quill, if it drops",
         "npc": "General V`ghera",
-        "order": 18,
+        "order": 13,
         "part": "General V`Ghera",
         "receives": [
-          "General's Pouch"
+          "General's Pouch",
+          "Cazic Quill"
         ],
         "text": "Kill General V`ghera. Loot General's Pouch and, if it drops, Cazic Quill*.",
         "zone": "Kithicor Forest"
@@ -539,7 +437,8 @@
         ],
         "note": "or a rare drop from Coercer Q`ioul in Kithicor Forest",
         "npc": "Phinigel Autropos",
-        "order": 19,
+        "optional": true,
+        "order": 14,
         "part": "*Auxiliary Questing",
         "text": "Get Robe of the Kedge from Phinigel Autropos in Kedge Keep or a rare drop from Coercer Q`ioul in Kithicor Forest.",
         "zone": "Kedge Keep"
@@ -554,7 +453,8 @@
         ],
         "note": "or a rare drop from Coercer Q`ioul in Kithicor Forest",
         "npc": "The Ishva Mal",
-        "order": 20,
+        "optional": true,
+        "order": 15,
         "part": "*Auxiliary Questing",
         "text": "Get Robe of the Ishva from The Ishva Mal in Splitpaw or a rare drop from Coercer Q`ioul in Kithicor Forest.",
         "zone": "Splitpaw"
@@ -569,7 +469,8 @@
         ],
         "note": "or a much harder Yendar Starpyre in Steamfont Mountains",
         "npc": "the ghoul arch magus",
-        "order": 21,
+        "optional": true,
+        "order": 16,
         "part": "*Auxiliary Questing",
         "text": "Get Shining Metallic Robes from Ghoul Archmagus in Lower Guk or a much harder Yendar Starpyre in Steamfont Mountains.",
         "zone": "Lower Guk"
@@ -583,7 +484,8 @@
           }
         ],
         "npc": "Oracle of K`Arnon",
-        "order": 22,
+        "optional": true,
+        "order": 17,
         "part": "*Auxiliary Questing",
         "text": "Get Robe of the Oracle from Oracle of K`Arnon in Ocean of Tears.",
         "zone": "Ocean of Tears"
@@ -606,7 +508,8 @@
         "id": "2758534d",
         "kind": "give",
         "npc": "Vilnius the Small",
-        "order": 23,
+        "optional": true,
+        "order": 18,
         "part": "*Auxiliary Questing",
         "receives": [
           "Cazic Quill"
@@ -623,9 +526,11 @@
           }
         ],
         "npc": "Solusek kobold king",
-        "order": 24,
+        "optional": true,
+        "order": 19,
         "part": "*Auxiliary Questing",
-        "text": "Get Fleshripper from Solusek kobold king in Nagafen's Lair."
+        "text": "Get Fleshripper from Solusek kobold king in Nagafen's Lair.",
+        "zone": "Nagafen's Lair"
       },
       {
         "id": "18ec347b",
@@ -636,9 +541,11 @@
           }
         ],
         "npc": "Kobold champion",
-        "order": 25,
+        "optional": true,
+        "order": 20,
         "part": "*Auxiliary Questing",
-        "text": "Get Painbringer from Kobold champion in Nagafen's Lair."
+        "text": "Get Painbringer from Kobold champion in Nagafen's Lair.",
+        "zone": "Nagafen's Lair"
       },
       {
         "id": "0d9166fa",
@@ -650,7 +557,8 @@
         ],
         "note": "live side",
         "npc": "The froglok king",
-        "order": 26,
+        "optional": true,
+        "order": 21,
         "part": "*Auxiliary Questing",
         "text": "Get Mithril Two-Handed Sword from The froglok king in Lower Guk (live side).",
         "zone": "Lower Guk"
@@ -664,7 +572,8 @@
           }
         ],
         "npc": "Karg Icebear",
-        "order": 27,
+        "optional": true,
+        "order": 22,
         "part": "*Auxiliary Questing",
         "text": "Get Gigantic Zweihander from Karg Icebear in Everfrost Peaks.",
         "zone": "Everfrost Peaks"
@@ -687,7 +596,8 @@
         "id": "1912befa",
         "kind": "give",
         "npc": "Vilnius the Small",
-        "order": 28,
+        "optional": true,
+        "order": 23,
         "part": "*Auxiliary Questing",
         "receives": [
           "Jagged Diamond Dagger"
@@ -732,7 +642,7 @@
         "id": "cfaae233",
         "kind": "give",
         "npc": "Stanos Herkanor",
-        "order": 29,
+        "order": 24,
         "part": "Final Turn in",
         "receives": [
           "Ragebringer"
@@ -745,784 +655,16 @@
   "page": "Rogue Epic Quest",
   "pageRev": 204770,
   "pageid": 15202,
-  "reading": {
-    "factionGates": [],
-    "giverLoc": {
-      "x": -210,
-      "y": 380
-    },
-    "handIns": [
-      {
-        "count": 1,
-        "item": "Stanos' Pouch"
-      },
-      {
-        "count": 1,
-        "item": "Stained Parchment Top"
-      },
-      {
-        "count": 1,
-        "item": "Stained Parchment Bottom"
-      },
-      {
-        "count": 1,
-        "item": "Combined Parchment"
-      },
-      {
-        "count": 2,
-        "item": "Bottle of Milk"
-      },
-      {
-        "count": 1,
-        "item": "Scribbled Parchment"
-      },
-      {
-        "count": 1,
-        "item": "Tattered Parchment"
-      },
-      {
-        "count": 1,
-        "item": "Book of Souls"
-      },
-      {
-        "count": 1,
-        "item": "Translated Parchment"
-      },
-      {
-        "count": 1,
-        "item": "Sealed Box"
-      },
-      {
-        "count": 1,
-        "item": "Robe of the Kedge"
-      },
-      {
-        "count": 1,
-        "item": "Robe of the Ishva"
-      },
-      {
-        "count": 1,
-        "item": "Shining Metallic Robes"
-      },
-      {
-        "count": 1,
-        "item": "Robe of the Oracle"
-      },
-      {
-        "count": 1,
-        "item": "Fleshripper"
-      },
-      {
-        "count": 1,
-        "item": "Painbringer"
-      },
-      {
-        "count": 1,
-        "item": "Mithril Two-Handed Sword"
-      },
-      {
-        "count": 1,
-        "item": "Gigantic Zweihander"
-      },
-      {
-        "count": 1,
-        "item": "Burning Rapier"
-      },
-      {
-        "count": 1,
-        "item": "Martune Rapier"
-      },
-      {
-        "count": 1,
-        "item": "Eyerazzia"
-      },
-      {
-        "count": 1,
-        "item": "Well-Balanced Rapier"
-      },
-      {
-        "count": 1,
-        "item": "General's Pouch"
-      },
-      {
-        "count": 1,
-        "item": "Jagged Diamond Dagger"
-      },
-      {
-        "count": 1,
-        "item": "Cazic Quill"
-      }
-    ],
-    "page": "Rogue Epic Quest",
-    "pageRev": 204770,
-    "prereqQuests": [],
-    "problems": [
-      "Book of Souls spawn location differs: -60, +325, 56 (checklist), -60, +320 (walkthrough), +178, -320 (Yendar section).",
-      "Fleshripper and Painbringer zone: Nagafen's Lair (checklist) but Solusek's Lair (Sol B) (walkthrough).",
-      "Renux's Jagged Diamond Dagger: checklist says 'if it drops', the page's NOTE says Renux always drops it.",
-      "Level 50 is called OPTIONAL in the checklist but 'LEVEL 50 required!' in the walkthrough.",
-      "The walkthrough calls the pouch Stanos' Pack; the checklist and steps use Stanos' Pouch.",
-      "The walkthrough sends the pouch back via Vilnius after four rapiers; the checklist does not mention rapiers, and the NOTE says the Vilnius side quests can be skipped. Rapier steps follow the walkthrough.",
-      "Vilnius location: bandit camp at +340, -6700 (Cazic section) but +180, -6715 (walkthrough).",
-      "Dark elf spot for the Sealed Box: a burned-out cabin (checklist text) but a Dark Elf House at +800, +2400 (walkthrough).",
-      "Renux loot Trochilic's Skean, Ravenscale Shoulderpads and Ravenscale Mask, but no step uses them.",
-      "Burning Rapier source is only 'a fairly lenthy and irritating quest', which the page does not name."
-    ],
-    "steps": [
-      {
-        "kind": "other",
-        "note": "will need assistance from a 50+ rogue if you are not high enough",
-        "optional": true,
-        "part": "Obtain Stanos' Pouch",
-        "role": "action",
-        "text": "Acquire level 50"
-      },
-      {
-        "kind": "talk",
-        "note": "at +380, -210 (spawns at 10PM game time)",
-        "npc": "Malka Rale",
-        "optional": true,
-        "part": "Obtain Stanos' Pouch",
-        "receives": [
-          "Stanos' Pouch"
-        ],
-        "say": "I can help",
-        "text": "Find Malka Rale and tell her I can help",
-        "zone": "Qeynos Aqueducts"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Stained Parchment Top"
-          }
-        ],
-        "note": "He does not always have the piece",
-        "npc": "Founy Jestands",
-        "part": "Pickpocketing and Travel",
-        "text": "Pickpocket Stained Parchment Top from Founy Jestands",
-        "warn": "If you are caught and he attacks you just run to the zone",
-        "zone": "North Kaladim"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Stained Parchment Bottom"
-          }
-        ],
-        "note": "He does not always have the piece; he depops at 7pm and respawns at 8pm",
-        "npc": "Tani N`Mar",
-        "part": "Pickpocketing and Travel",
-        "text": "Pickpocket Stained Parchment Bottom from Tani N`Mar",
-        "warn": "A failed Pick pocket will trigger all the NPCS in room to assist",
-        "zone": "Neriak Third Gate"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Highpass Guards",
-            "up": true
-          },
-          {
-            "faction": "Carson McCabe",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Highpass",
-            "up": true
-          },
-          {
-            "faction": "Corrupt Qeynos Guards",
-            "up": true
-          },
-          {
-            "faction": "The Freeport Militia",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "count": 1,
-            "item": "Stanos' Pouch"
-          }
-        ],
-        "kind": "give",
-        "note": "to spawn Stanos Herkanor",
-        "npc": "Anson Mcbale",
-        "part": "Pickpocketing and Travel",
-        "say": "I need to see Stanos",
-        "text": "Hand Stanos' Pouch to Anson Mcbale",
-        "zone": "Highpass Hold"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Highpass Guards",
-            "up": true
-          },
-          {
-            "faction": "Carson McCabe",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Highpass",
-            "up": true
-          },
-          {
-            "faction": "Corrupt Qeynos Guards",
-            "up": true
-          },
-          {
-            "faction": "The Freeport Militia",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "count": 1,
-            "item": "Stained Parchment Top"
-          },
-          {
-            "count": 1,
-            "item": "Stained Parchment Bottom"
-          }
-        ],
-        "kind": "give",
-        "npc": "Stanos",
-        "part": "Pickpocketing and Travel",
-        "receives": [
-          "Combined Parchment"
-        ],
-        "text": "Turn both parchment pieces into Stanos",
-        "zone": "Highpass Hold"
-      },
-      {
-        "coin": "100 platinum",
-        "factions": [
-          {
-            "amount": 400,
-            "faction": "Order of Three",
-            "up": true
-          },
-          {
-            "amount": -100,
-            "faction": "Bloodsabers",
-            "up": false
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "amount": -60,
-            "faction": "Opal Dark Briar",
-            "up": false
-          }
-        ],
-        "gate": {
-          "standing": "Indifferent",
-          "text": "You must have atleast indifferent faction when turning in the items."
-        },
-        "gives": [
-          {
-            "count": 1,
-            "item": "Combined Parchment"
-          },
-          {
-            "count": 2,
-            "item": "Bottle of Milk"
-          }
-        ],
-        "kind": "give",
-        "note": "He spawns in the same tower as Cyanelle, at the bookcase next to her",
-        "npc": "Eldreth",
-        "part": "Pickpocketing and Travel",
-        "receives": [
-          "Scribbled Parchment"
-        ],
-        "text": "Give Combined Parchment, 100pp, and 2 unstacked Bottle of Milk to Eldreth",
-        "zone": "Lake Rathetear"
-      },
-      {
-        "gives": [
-          {
-            "count": 1,
-            "item": "Scribbled Parchment"
-          }
-        ],
-        "kind": "give",
-        "note": "He runs across the zone and is easily spotted because he is wearing an SMR",
-        "npc": "Yendar Starpyre",
-        "part": "Pickpocketing and Travel",
-        "receives": [
-          "Tattered Parchment"
-        ],
-        "say": "book",
-        "text": "Take Scribbled Parchment to Yendar Starpyre",
-        "zone": "Steamfont Mountains"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Book of Souls"
-          }
-        ],
-        "note": "10 hr ground spawn at -60, +325, 56",
-        "part": "Book of Souls",
-        "text": "Wizard teleport to Plane of Hate and obtain Book of Souls",
-        "warn": "The undead in the Plane of Hate will see through sneak/hide and normal invis",
-        "zone": "Plane of Hate"
-      },
-      {
-        "gives": [
-          {
-            "count": 1,
-            "item": "Tattered Parchment"
-          },
-          {
-            "count": 1,
-            "item": "Book of Souls"
-          }
-        ],
-        "kind": "give",
-        "note": "this spawns Renux",
-        "npc": "Yendar Starpyre",
-        "part": "Renux",
-        "text": "Give Tattered Parchment and Book of Souls to Yendar Starpyre",
-        "zone": "Steamfont Mountains"
-      },
-      {
-        "factions": [
-          {
-            "amount": -50,
-            "faction": "Circle Of Unseen Hands",
-            "up": false
-          },
-          {
-            "faction": "Merchants of Qeynos",
-            "up": true
-          },
-          {
-            "amount": -7,
-            "faction": "Corrupt Qeynos Guards",
-            "up": false
-          },
-          {
-            "faction": "Guards of Qeynos",
-            "up": true
-          },
-          {
-            "amount": -5,
-            "faction": "Kane Bayle",
-            "up": false
-          }
-        ],
-        "kind": "kill",
-        "note": "Jagged Diamond Dagger if it drops",
-        "npc": "Renux Herkanor",
-        "part": "Renux",
-        "receives": [
-          "Translated Parchment",
-          "Jagged Diamond Dagger"
-        ],
-        "text": "Kill Renux Herkanor",
-        "warn": "Do not melee her if she is not feared",
-        "zone": "Steamfont Mountains"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Highpass Guards",
-            "up": true
-          },
-          {
-            "faction": "Carson McCabe",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Highpass",
-            "up": true
-          },
-          {
-            "faction": "Corrupt Qeynos Guards",
-            "up": true
-          },
-          {
-            "faction": "The Freeport Militia",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "count": 1,
-            "item": "Translated Parchment"
-          }
-        ],
-        "kind": "give",
-        "npc": "Stanos",
-        "part": "General V`Ghera",
-        "receives": [
-          "Sealed Box"
-        ],
-        "text": "Return Translated Parchment to Stanos",
-        "zone": "Highpass Hold"
-      },
-      {
-        "gives": [
-          {
-            "count": 1,
-            "item": "Sealed Box"
-          }
-        ],
-        "kind": "give",
-        "note": "Do use sneak; verify the mob cons indifferent before turning-in",
-        "npc": "any of the Dark Elves",
-        "part": "General V`Ghera",
-        "text": "Hand a Sealed Box to any of the Dark Elves to spawn General V`ghera",
-        "warn": "Do not use hide or invisibility / IVU while turning in the box",
-        "zone": "Kithicor Forest"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Fallen of Bloody Kithicor",
-            "up": false
-          }
-        ],
-        "kind": "kill",
-        "note": "He will also occasionally drop a Cazic Quill",
-        "npc": "General V`ghera",
-        "part": "General V`Ghera",
-        "receives": [
-          "General's Pouch"
-        ],
-        "text": "Kill General V`ghera",
-        "zone": "Kithicor Forest"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Robe of the Kedge"
-          }
-        ],
-        "note": "or a rare drop from Coercer Q`ioul in Kithicor Forest",
-        "npc": "Phinigel Autropos",
-        "part": "Cazic Quill",
-        "text": "Get Robe of the Kedge from Phinigel Autropos",
-        "zone": "Kedge Keep"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Robe of the Ishva"
-          }
-        ],
-        "note": "or a rare drop from Coercer Q`ioul in Kithicor Forest",
-        "npc": "The Ishva Mal",
-        "part": "Cazic Quill",
-        "text": "Get Robe of the Ishva from The Ishva Mal",
-        "zone": "Splitpaw"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Shining Metallic Robes"
-          }
-        ],
-        "note": "or a much harder Yendar Starpyre in Steamfont Mountains",
-        "npc": "the ghoul arch magus",
-        "part": "Cazic Quill",
-        "text": "Get Shining Metallic Robes from the ghoul arch magus",
-        "zone": "Lower Guk"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Robe of the Oracle"
-          }
-        ],
-        "npc": "Oracle of K`Arnon",
-        "part": "Cazic Quill",
-        "text": "Get Robe of the Oracle from Oracle of K`Arnon",
-        "zone": "Ocean of Tears"
-      },
-      {
-        "gives": [
-          {
-            "count": 1,
-            "item": "Robe of the Kedge"
-          },
-          {
-            "count": 1,
-            "item": "Robe of the Ishva"
-          },
-          {
-            "count": 1,
-            "item": "Shining Metallic Robes"
-          },
-          {
-            "count": 1,
-            "item": "Robe of the Oracle"
-          }
-        ],
-        "kind": "give",
-        "npc": "Vilnius the Small",
-        "part": "Cazic Quill",
-        "receives": [
-          "Cazic Quill"
-        ],
-        "text": "Turn in all four robes to Vilnius the Small",
-        "zone": "Western Plains of Karana"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Fleshripper"
-          }
-        ],
-        "npc": "Solusek kobold king",
-        "part": "Jagged Diamond Dagger",
-        "text": "Get Fleshripper from Solusek kobold king",
-        "zone": "Nagafen's Lair"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Painbringer"
-          }
-        ],
-        "npc": "Kobold champion",
-        "part": "Jagged Diamond Dagger",
-        "text": "Get Painbringer from Kobold champion",
-        "zone": "Nagafen's Lair"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Mithril Two-Handed Sword"
-          }
-        ],
-        "note": "live side",
-        "npc": "The froglok king",
-        "part": "Jagged Diamond Dagger",
-        "text": "Get Mithril Two-Handed Sword from The froglok king",
-        "zone": "Lower Guk"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Gigantic Zweihander"
-          }
-        ],
-        "npc": "Karg Icebear",
-        "part": "Jagged Diamond Dagger",
-        "text": "Get Gigantic Zweihander from Karg Icebear",
-        "zone": "Everfrost Peaks"
-      },
-      {
-        "gives": [
-          {
-            "count": 1,
-            "item": "Fleshripper"
-          },
-          {
-            "count": 1,
-            "item": "Painbringer"
-          },
-          {
-            "count": 1,
-            "item": "Mithril Two-Handed Sword"
-          },
-          {
-            "count": 1,
-            "item": "Gigantic Zweihander"
-          }
-        ],
-        "kind": "give",
-        "npc": "Vilnius the Small",
-        "part": "Jagged Diamond Dagger",
-        "receives": [
-          "Jagged Diamond Dagger"
-        ],
-        "text": "Turn in all four blades to Vilnius the Small",
-        "zone": "Western Plains of Karana"
-      },
-      {
-        "factions": [
-          {
-            "faction": "Highpass Guards",
-            "up": true
-          },
-          {
-            "faction": "Carson McCabe",
-            "up": true
-          },
-          {
-            "faction": "Merchants of Highpass",
-            "up": true
-          },
-          {
-            "faction": "Corrupt Qeynos Guards",
-            "up": true
-          },
-          {
-            "faction": "The Freeport Militia",
-            "up": true
-          }
-        ],
-        "gives": [
-          {
-            "count": 1,
-            "item": "General's Pouch"
-          },
-          {
-            "count": 1,
-            "item": "Jagged Diamond Dagger"
-          },
-          {
-            "count": 1,
-            "item": "Cazic Quill"
-          }
-        ],
-        "kind": "give",
-        "npc": "Stanos Herkanor",
-        "part": "Final Turn in",
-        "receives": [
-          "Ragebringer"
-        ],
-        "text": "Turn in General's Pouch, Jagged Diamond Dagger, and Cazic Quill to Stanos Herkanor",
-        "zone": "Highpass Hold"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Burning Rapier"
-          }
-        ],
-        "note": "obtained from a fairly lenthy and irritating quest",
-        "part": "Long Walkthrough with Dialogue",
-        "text": "Obtain Burning Rapier"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Martune Rapier"
-          }
-        ],
-        "npc": "Mistress of Scorn",
-        "part": "Long Walkthrough with Dialogue",
-        "text": "Get Martune Rapier from the Mistress of Scorn",
-        "zone": "Plane of Hate"
-      },
-      {
-        "kind": "get",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Eyerazzia"
-          }
-        ],
-        "npc": "a scareling",
-        "part": "Long Walkthrough with Dialogue",
-        "text": "Get Eyerazzia from a scareling",
-        "zone": "Plane of Fear"
-      },
-      {
-        "coin": "221 platinum",
-        "kind": "buy",
-        "needs": [
-          {
-            "count": 1,
-            "item": "Well-Balanced Rapier"
-          }
-        ],
-        "npc": "Shady Swashbuckler",
-        "part": "Long Walkthrough with Dialogue",
-        "text": "Buy Well-Balanced Rapier from various merchants",
-        "zone": "East Commonlands tunnel"
-      },
-      {
-        "gives": [
-          {
-            "count": 1,
-            "item": "Burning Rapier"
-          },
-          {
-            "count": 1,
-            "item": "Martune Rapier"
-          },
-          {
-            "count": 1,
-            "item": "Eyerazzia"
-          },
-          {
-            "count": 1,
-            "item": "Well-Balanced Rapier"
-          }
-        ],
-        "kind": "give",
-        "npc": "Vilnius the Small",
-        "part": "Long Walkthrough with Dialogue",
-        "receives": [
-          "Stanos' Pouch"
-        ],
-        "text": "Hand Vilnius the Small the four rapiers",
-        "zone": "Western Plains of Karana"
-      }
-    ],
-    "wikiFix": "Give the Book of Souls one location, state Fleshripper and Painbringer's zone once, and say whether Renux always or only sometimes drops the Jagged Diamond Dagger."
-  },
   "reason": "contradiction",
-  "reviewedAt": "2026-12-14",
-  "ruled": [
-    "factionGates: drops gate Indifferent",
-    "steps: step \"(OPTIONAL) Acquire level 50 (will need assistance \": optional false",
-    "steps: step \"Get Robe of the Ishva from The Ishva Mal in Splitp\": zone Splitpaw against the rules' Kithicor Forest",
-    "steps: step \"Hand Stanos' Pouch to Anson Mcbale and say \"I need\": receives drops Combined Parchment",
-    "steps: step \"Kill General V`ghera. Loot General's Pouch and, if\": receives drops Cazic Quill"
-  ],
+  "reviewedAt": "2026-12-15",
   "rulesHash": "334f68bfa04b",
-  "signals": [
-    "proseSteps",
-    "uncoveredHandIn",
-    "unaccountedItems",
-    "getNeverHandedIn",
-    "pageChanged"
-  ],
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "npc \"Stanos\": not in our data",
-      "npc \"any of the Dark Elves\": not in our data",
-      "zone \"East Commonlands tunnel\": not in our data"
+      "npc \"any of the Dark Elves\": not in our data"
     ]
   },
   "verdict": "override",
-  "wikiFix": "Give the Book of Souls one location; state Fleshripper and Painbringer's zone once (Nagafen's Lair vs Solusek's Lair (Sol B)); say whether level 50 is optional or required; say whether Renux always drops the Jagged Diamond Dagger; add the Vilnius rapier chain (Burning Rapier, Martune Rapier, Eyerazzia, Well-Balanced Rapier to receive Stanos' Pouch) to the checklist or state it is skippable."
+  "wikiFix": "Short Walkthrough: say level 50 is optional (a 50+ rogue can help) and drop \"LEVEL 50 required!\"; drop \"You must have atleast indifferent faction\" or the Long Walkthrough's \"took the hand-in just fine at dubious faction\"; Long Walkthrough: drop the Vilnius rapier chain or mark it optional; drop \"Renux always drops the Jagged Diamond Dagger\"; link [[Stanos Herkanor|Stanos]] where the page links [[Stanos]] or [[Stano]]s; give the Book of Souls one location."
 }
