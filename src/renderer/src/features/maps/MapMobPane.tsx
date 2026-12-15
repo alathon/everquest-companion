@@ -58,7 +58,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import { mobKey } from '@shared/mobKey'
 import type { CrossZoneRow, JumpTarget } from './crossZone'
 // A row's caption and its page door live next door (the file is at the line ceiling).
-import { PANE_ROW_HEIGHT, PinMark, SectionHead, WithRowActions, rowCaption, rowNote, type RowActions } from './MapMobPaneRow'
+import { PANE_ROW_HEIGHT, PinMark, SectionHead, WithRowActions, captionSlot, rowCaption, rowNote, type RowActions } from './MapMobPaneRow'
 import { HitSection } from './MapPaneHits'
 import type { FitColumn, FitMetrics } from '../../lib/columnFit'
 import { useColumnFit } from '../../lib/useColumnFit'
@@ -208,7 +208,7 @@ const Row = memo(function Row(p: RowProps): JSX.Element {
         // A mob's name is its card's anchor, which says all this; a label keeps the plain hover.
         title={row.kind === 'mob' ? undefined : [row.name, rowNote(row)].filter((t) => t != null && t !== '').join(': ')}
         sx={{ my: 0 }}
-        slotProps={{ primary: { variant: 'body2', noWrap: true }, secondary: { variant: 'caption', noWrap: true } }}
+        slotProps={{ primary: { variant: 'body2', noWrap: true }, secondary: captionSlot(row) }}
       />
       {row.kind === 'mob' && <UpgradeMark mob={row.name} />}
       {level !== undefined && level !== '' && (
