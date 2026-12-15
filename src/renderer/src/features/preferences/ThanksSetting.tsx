@@ -85,7 +85,7 @@ function SourceCredits(): JSX.Element {
             {`${c.name}, by ${c.by}`}
           </Typography>
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {`${c.what}. On screen: ${c.where}.`}
+            {c.where === undefined ? `${c.what}.` : `${c.what}. On screen: ${c.where}.`}
           </Typography>
         </Stack>
       ))}
@@ -209,7 +209,8 @@ export function thanksSection(): PrefSection {
           'thanks credit credits attribution wiki wikis eqlwiki project1999 p99 image images icon icons ' +
           'art portrait portraits picture source sources license attribution offline bundled shipped ' +
           'tradeskill tradeskills guide guides author authors zakarsis myztikal kornerstore ' +
-          'almar almars eqlogparser eql info amerzel eqemu stacking kokoro voice rickman sound pack eye of zomm maps',
+          'almar almars eqlogparser eql info amerzel eqemu stacking kokoro voice rickman sound pack eye of zomm maps ' +
+          'patch notes daybreak official everquestlegends',
         content: <ThanksSetting />
       }
     ]
