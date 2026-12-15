@@ -83,9 +83,10 @@ test('one effect, once: the highest rank of a family counts, then the larger', (
 test('the committed data: real items carry their worn effect read off the committed spell list', () => {
   const index = buildGearIndex(itemsJson as unknown as ItemDbFile)
   const by = (name: string): GearRow | undefined => index.rows.find((r) => r.name === name)
-  assert.deepEqual(by('Ragebringer')?.worn, { name: 'Seething Fury', stats: { AC: 9 }, all: { HASTE: 40, AC: 9, ATTACK: 40 }, same: ['HASTE', 'ATTACK'] })
+  // Seething Fury's AC in the game window's numbers (spellAcUnits.json: client 30 / 4 = 7; the wiki writes 9).
+  assert.deepEqual(by('Ragebringer')?.worn, { name: 'Seething Fury', stats: { AC: 7 }, all: { HASTE: 40, AC: 7, ATTACK: 40 }, same: ['HASTE', 'ATTACK'] })
   assert.deepEqual(by('Silver Mask of the Slayer')?.worn, { name: 'Aura of Battle', stats: { ATTACK: 10, HP_REGEN: 2 } })
-  assert.deepEqual(by('Blade of Tactics')?.worn?.stats, { DEX: 40, AC: 12 })
+  assert.deepEqual(by('Blade of Tactics')?.worn?.stats, { DEX: 40, AC: 10 })
   // Swamp Leather Leggings state the effect's level (18): the ramp's top; the sleeves state none: its low end.
   assert.deepEqual(by('Swamp Leather Leggings')?.worn?.stats, { SV_POISON: 20 })
   assert.deepEqual(by('Swamp Leather Sleeves')?.worn?.stats, { SV_POISON: 16 })

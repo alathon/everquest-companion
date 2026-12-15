@@ -1508,6 +1508,24 @@ Traps
   - The existing 3-minute `DEFAULT_MIN_BUFF_MS` in `loadoutCandidates` still applies to every side.
   - Damage shields (15 min at 50) leave Buffs; ruled 2026-12-01, Combat's last role (above).
 
+## Spell AC lines in the game window's numbers (2026-12-14, branch `gear-facts-1215`; requirements/spell-upgrades.md)
+
+- The game's spell window prints AC as the client value / 4, floored (MEASURED.md "Spells": Guardian 80 -> 20, Heart
+  Flutter 30 -> 7, Golem Plating 48 -> 12). The wiki writes most AC lines as value x 0.3, so every AC grant read off
+  the wiki (buff sets, Best in slot's My buffs, spell cards, worn effects, the Pets tab) was up to a fifth high.
+- The fix is DATA, one family of the corrections overlay: `src/main/data/spellAcUnits.json` (110 rows, wiki line ->
+  the same verb, noun and levels with the game's numbers, plus the client's base/formula/cap) read by
+  `spellCorrectionsAcUnits.ts` into `SPELL_CORRECTIONS` (`field: 'effects'`, attribution `db`). No reader changed: the
+  rank rate (`statAtRank`) and the ramp reader take the corrected line as before. Not projected to the engine (the
+  sidecar skips `effects`), so no cargo.
+- Law: never hand-edit the JSON. Re-run `node --import tsx scripts/community/gen-spell-ac-units.mts
+  "<EQ install>/spells_us.txt"` when `tests/spellAcUnits.test.mts` reports a stale row (a delta moved an AC line) or
+  after a patch changes `spells_us.txt`. It reads the client file's AC slot formulas through `shared/spellCalc.ts`
+  and leaves a line alone (and prints it) where the client is unclear: no row, rows that disagree (Courage, Cripple),
+  two AC slots, an unread formula, a flat line on an uncapped formula, a sign the client contradicts.
+- Open: all three windows are a melee/hybrid viewer's. If a caster's window prints value / 3, the rows are a
+  viewer-class question, not a spell one (MEASURED.md names the window that settles it).
+
 ## Spell sources: sold where, drop only (2026-12-08, branch `spell-vendors`; requirements/spell-upgrades.md)
 
 - Owner (Kunark launch): players ask which level 51+ spells are sold and where, which only drop; "well based on
@@ -10038,11 +10056,10 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 ## Items that cannot be leveled up (2026-12-13, branch `no-upgrade-trinkets-1213`; requirements/bis-sheet.md)
 
 - Owner's ruling: "Juggernaut's trinket and the other trinket from that reward chest are NOT mote-able, they are not
-  able to be leveled up at all." Juggernaut's Trinket is confirmed (Karnor's Castle Chest). The second trinket
-  from that chest is not yet named by the owner: he recalls one with two exaltation slots and nothing else; Curio of
-  Rage (RANGE, icon 971, looted from the same Chest, but ATTACK 35 and no exaltation slots in our data) does not match,
-  so only Juggernaut's Trinket is listed. The chest also pays Chausses of War, Thurible of Efficacy, Mask of
-  Efficiency: not trinkets, left upgradeable.
+  able to be leveled up at all." Juggernaut's Trinket is confirmed (Karnor's Castle Chest). The second trinket is
+  Thurible of Efficacy (owner's window, 2026-12-14, branch `gear-facts-1215`: no tier bar; MEASURED.md "No tier
+  bar"). Curio of Rage, Chausses of War and Mask of Efficiency stay upgradeable. The Thurible's wiki page lacks its
+  Lore Equipped / No Trade flags and its second focus (Mana Preservation III): a wiki edit, not an app change.
 - ONE list: `src/shared/itemNotUpgradeable.ts` (`isNotUpgradeable`, `withUpgradeRule`, owner quote beside it). The flag
   `notUpgradeable` rides on `ItemStatBlock` (stamped where a block meets its item, as `penaltiesGrow` is: the worn
   cell in main/ipc/characterSheet.ts) and on `GearRow` (main/planner/gearIndex.ts, optional, no wire bump).

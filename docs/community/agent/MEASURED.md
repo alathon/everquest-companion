@@ -34,6 +34,17 @@ SK, others).
   a tier match the table; Heart Flutter's tick reads 24 -> 27, where the floored 3% gives 26.
   No reading yet for a percent stat (haste), a resist or a regen; the Chloroplast and Form of the
   Bear sheet readings (regen did not move) predate the patch.
+- **A spell window prints AC as the client value / 4, floored** (owner's windows, read 2026-12-14). Guardian
+  (`spells_us.txt` id 389, AC slot base 35, formula 102 = base + level, cap 80) on his WAR/MNK/SHM at 55 (`/who`
+  in the log: `[55 WAR/MNK/SHM]`): "Increases Armor Class by 20 (22)", Guardian IV, `SHM(42) (40)`, Tier 4 1/16,
+  Mana 150 (68), 1:03:00 (2:25:30). 80 / 4 = 20, rank IV 22 by the 3% rule above. Heart Flutter (-30, flat) reads 7;
+  Golem Plating's worn effect (48, flat) reads 12. So it is not caster-level scaling (55 is past the cap) and not the
+  rank rate: the wiki writes most AC lines as value x 0.3 (Guardian "23 (L44) to 24 (L45)", Shroud of the Spirits
+  26-28, Seething Fury 9), a few as value / 4 (Protect 11, Rage 15), some neither (Greater Shielding 28-29 for
+  70-75). Of 148 wiki AC lines with a client row, 94 fit x 0.3, 20 fit / 4 (5 fit both). The app rewrites 110 lines
+  from the client's formulas (`scripts/community/gen-spell-ac-units.mts`, `data/spellAcUnits.json`). All three
+  windows are a melee or hybrid viewer's; whether a caster's window divides by 3 (the emulator counts a caster's
+  spell AC / 3) is not measured: one window of Malkil's (Magician) Shield of the Magi or Greater Shielding settles it.
 - **DoT ticks: 3% per rank** (overturned the shipped 6%, which was fitted on nukes only).
   `scaleSpellDamage(amount, rank, perTick)`; a DD+DoT hybrid's direct hit stays 6%. Odium 387 ->
   445 at V, 468 at VII (exact); Envenomed Bolt 422 -> 473 at IV; Plague 180 -> 199 at IV. A
@@ -280,21 +291,37 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   pre-launch items.json (522e695ed, 2026-12-07): `main/itemLaunchClass.ts`, from the baked
   `data/penalty-items-before-kunark.json` (342 names; `scripts/community/gen-penalty-items-before-kunark.mts`;
   pinned, so a delta needs no re-run). Unknown items shrink. The era banner does NOT split them: the tunic below
-  is Kunark-bannered and old.
+  is Kunark-bannered and old. Plus `MEASURED_GROW` (same file): pages that predate the launch but whose window
+  grew (Rod of Annihilation, 2026-12-14).
   - SHRINK: `-10 <= base < 0` -> `min(0, base + full)`; `base < -10` ->
-    `min(0, base + round(|base| * effective / 10))`, on the straight line, not the merge curve. Source: the
-    wiki slider `scalePrimarySpreadsheetStat`. Windows: Stonemelder's Band (Classic) DEX/AGI -35 reads 0 at
-    +10 (2026-09-28) and -14 at +6 with 8/64 (2026-12-10; the curve would say -13), AC 18 -> 29. Fungus Covered
+    `min(0, base + floor(|base| * log2(totalProgression) / 10))` since 2026-12-14 (the bonus rule's floor and curve,
+    mirrored; it was the wiki slider's `round` on the straight line). Windows: Hammered Golden Hoop +0 -> +1
+    (2026-12-14; HP 75 -> 82 says 0/2) AC -15 -> -14 (the round said -13), HP 75 -> 82, STA 8 -> 9, SV Magic 5 -> 6,
+    SV Void 0 -> 1 (new). Stonemelder's Band (Classic) DEX/AGI -35 reads 0 at +10 (2026-09-28) and -14 at +6 with
+    8/64 (2026-12-10; floored, the curve's 6.17 and the line's 6.125 both give 21), AC 18 -> 29. Fungus Covered
     Scale Tunic (Kunark banner, in EQL since at least 2026-09-09) +2 at 3/4, DEX/AGI -10 -> -8 (2026-12-08).
     Poison Wind Censer (Kunark banner; a baseline name; a +0 and a +3 held by the owner) +3 at 0/8, SV Poison
     -30 -> -21 (2026-12-12; growing would say -39), so a tester's "negative stats on Kunark items grow" is not a
-    rule for every Kunark item.
+    rule for every Kunark item. Line or curve: no penalty window separates them yet.
   - GROW: `-scalePrimary(|base|)`, the bonus rule on the size, sign put back, so toward zero. Bracer of the
     Witless +1 at 1/2 (the owner's Merge Preview, 2026-12-10): Mana -45 -> -52, INT/WIS/CHA -15 -> -17, SV Fire
     -10 -> -11, beside AC 11 -> 12, HP 85 -> 98, STR/STA/DEX 12 -> 13, SV Cold 10 -> 11, Void 1, Weight 3.5 ->
-    3.1. Rounding away from zero says -53/-18; the line floored says -51.
-  - Open: a page the wiki had before the launch for an item EQL first dropped at the launch shrinks here (Rod of
-    Annihilation and Axe of Lost Souls are first named in the owner's log on 2026-12-08).
+    3.1. Rounding away from zero says -53/-18; the line floored says -51. Bracer +1 -> +2 (2026-12-14): AC 12 -> 13,
+    HP 98 -> 102, Mana -52 -> -54, STR/STA/DEX 13 -> 14, INT/WIS/CHA -17 -> -18, SV Fire -11 -> -12, SV Cold 11 ->
+    12, SV Void 1 -> 2, Weight 3.1 -> 2.9. Rod of Annihilation (page Mana -500, INT -200, DMG 60, Delay 40, SV
+    Magic +10, WT 5.0, NEC WIZ MAG ENC) +4 -> +10 (Augmented) (2026-12-14): Mana -700 -> -1000, INT -280 -> -400,
+    Accuracy 10% -> 25%, DMG 84 -> 120, Delay 40, Ratio 2.1 -> 3, SV Magic 14 -> 20, Weight 3.2 -> 0.5, every number
+    on the rules. Not modelled: Dmg Bon 36 -> 52 (the app takes Dmg Bon as the
+    viewer's level bonus, not the item's) and Class NEC WIZ MAG ENC -> MAG on the +10. No SV Void was reported on
+    either Rod window, where the app draws one (its INT and Mana count as triggers though negative): not confirmed.
+  - WHICH ITEMS GROW, the rule that fits all six windows: the ITEM ID (the owner's `/outputfile inventory`,
+    2026-12-13). EQL's own items grow: Bracer of the Witless 181451 (Juggernaut's Trinket 181460 and Thurible of
+    Efficacy 181461 sit beside it). Items from the original game's database shrink: Fungus Covered Scale Tunic 2735,
+    Hammered Golden Hoop 5716, Poison Wind Censer 6205, Stonemelder's Band 14761. The Rod's ID is not in any export
+    yet; it is the one more datum that settles the rule (Malkil holds a +10: his next inventory export). The
+    pre-launch-page proxy fits 5 of 6 (it calls the Rod old: the wiki had Kunark pages since August, the Rod in the
+    first committed items.json). Other fits, unlikely: "a Mana or INT penalty grows" fits 6 of 6 by chance.
+    The app has no ID for an item nobody holds, so it keeps the name proxy plus `MEASURED_GROW`.
 - **When an in-game number disagrees with the app's upgrade math,** diff the live slider source
   (`https://eqlwiki.com/load.php?modules=ext.itemLevelSlider&only=scripts&debug=true`, one
   request) against `src/shared/itemUpgrade.ts` first. The slider has moved since the creator's
@@ -315,6 +342,12 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   sold for coin has that price. A loot-line instant sale was never worn, so `for free` there is a
   genuine zero-value item. Any price reading takes the most frequent priced sale and shows nothing,
   never 0, for an item that only ever sold for free (`derivedPrices`, shared/gaps.ts on gaps-tab).
+- **No tier bar = cannot be upgraded** (owner's windows): Juggernaut's Trinket (2026-12-13) and Thurible of Efficacy
+  (2026-12-14), the two Karnor's Castle Chest trinkets (`shared/itemNotUpgradeable.ts`). The Thurible's window: Lore
+  Equipped, No Trade; Class CLR DRU SHM NEC WIZ MAG ENC; Race ALL; Range; Size LARGE; WT 0.1; Focus Effect: Improved
+  Damage III; Focus Effect: Mana Preservation III. Its wiki page (items.json, 2026-12-14) lacks both flags and the
+  second focus; the class line, slot, size and weight agree. The fix is the page's statsblock (the parser reads two
+  `Focus Effect:` lines and the flag line); the next delta brings it in.
 - **Item DB:** `src/main/data/items.json`, ~11.5k items, keys lowercased names. Use it instead of
   wiki fetches.
 - **Race codes the item window prints** (the install's string files, read 2026-11-29; `RACE_CODES`,

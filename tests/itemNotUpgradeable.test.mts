@@ -1,6 +1,7 @@
 // ITEMS THAT CANNOT BE LEVELED UP (src/shared/itemNotUpgradeable.ts). Owner, 2026-12-13, from playing: "Juggernaut's
 // trinket and the other trinket from that reward chest are NOT mote-able, they are not able to be leveled up at all."
-// Juggernaut's Trinket is confirmed; the second trinket is not yet named (Curio of Rage does not match, so it stays upgradeable).
+// Juggernaut's Trinket is confirmed; the second trinket is Thurible of Efficacy (owner's window, 2026-12-14: no tier
+// bar). Curio of Rage stays upgradeable.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -15,22 +16,27 @@ import items from '../src/main/data/items.json'
 
 const TRINKET = "Juggernaut's Trinket"
 const TRINKET_PAGE = parseStatsBlock('LORE EQUIPPED NO TRADE\n\nSlot: RANGE\n\nAC: 75\n\nSize: LARGE WT: 0.1\n\nClass: WAR PAL RNG SHD MNK BER\n\nRace: ALL')
+const THURIBLE = 'Thurible of Efficacy'
+// The owner's window, 2026-12-14 (the wiki page lacks the flags and the second focus).
+const THURIBLE_PAGE = parseStatsBlock(
+  'LORE EQUIPPED NO TRADE\n\nSlot: RANGE\n\nSize: LARGE WT: 0.1\n\nClass: CLR DRU SHM NEC WIZ MAG ENC\n\nRace: ALL\n\nFocus Effect: Improved Damage III\n\nFocus Effect: Mana Preservation III'
+)
 const RING_PAGE = parseStatsBlock('Slot: FINGERS\n\nAC: 20\n\nSTR: +10\n\nSize: TINY WT: 0.1\n\nClass: ALL\n\nRace: ALL')
 
 const TIERS = [0, 1, 4, 7, 10, 11]
 
-test('Juggernaut\'s Trinket is named, with or without a ` +N`, in any case; the unconfirmed second trinket is not', () => {
-  for (const n of [TRINKET, `${TRINKET} +3`, "juggernaut's trinket +10"]) assert.equal(isNotUpgradeable(n), true, n)
-  for (const n of ['Curio of Rage', 'Chausses of War', 'Thurible of Efficacy', 'Windstriker', 'Engineer\'s Ring']) assert.equal(isNotUpgradeable(n), false, n)
+test('both Karnor\'s Castle Chest trinkets are named, with or without a ` +N`, in any case; other items are not', () => {
+  for (const n of [TRINKET, `${TRINKET} +3`, "juggernaut's trinket +10", THURIBLE, 'thurible of efficacy +2']) assert.equal(isNotUpgradeable(n), true, n)
+  for (const n of ['Curio of Rage', 'Chausses of War', 'Mask of Efficiency', 'Windstriker', 'Engineer\'s Ring']) assert.equal(isNotUpgradeable(n), false, n)
 })
 
-test('it is a real item in the committed data, in the RANGE slot', () => {
+test('they are real items in the committed data, in the RANGE slot', () => {
   const db = items.items as Record<string, { stats?: { slot?: string }; eraTag?: string }>
-  for (const k of [TRINKET]) assert.equal(db[k.toLowerCase()]?.stats?.slot, 'RANGE', k)
+  for (const k of [TRINKET, THURIBLE]) assert.equal(db[k.toLowerCase()]?.stats?.slot, 'RANGE', k)
 })
 
 test('the item window block stays at base numbers at every slider tier and Amplification', () => {
-  for (const [name, page] of [[TRINKET, TRINKET_PAGE]] as const) {
+  for (const [name, page] of [[TRINKET, TRINKET_PAGE], [THURIBLE, THURIBLE_PAGE]] as const) {
     const block = withUpgradeRule(page, name)
     assert.equal(block.notUpgradeable, true)
     for (const tier of TIERS) for (const amp of [false, true]) {

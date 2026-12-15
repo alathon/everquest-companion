@@ -177,6 +177,9 @@ import { COLUMN_CORRECTIONS } from './spellCorrectionsColumns'
 // table words differently from the wiki, each admitted only on logged lines of its own spell. Next
 // door for the code-mass ceiling; that file's header says which logs and how a line was attributed.
 import { WORDING_CORRECTIONS } from './spellCorrectionsWording'
+// THE AC LINES (2026-12-14): effect lines rewritten in the numbers the game's spell window prints (the client value
+// / 4), generated from the client file; that file's header says why and how.
+import { AC_UNIT_CORRECTIONS } from './spellCorrectionsAcUnits'
 
 /**
  * The hand-derived overlay. Ordered by the drift it fixes, not by spell name, because the drifts
@@ -760,5 +763,6 @@ export const SPELL_CORRECTIONS: readonly SpellCorrection[] = [
   ...HEALING_LADDER_CORRECTIONS,
   ...RESIST_FAMILY_CORRECTIONS,
   ...WORDING_CORRECTIONS,
-  ...POLARITY_CORRECTIONS
+  ...POLARITY_CORRECTIONS,
+  ...AC_UNIT_CORRECTIONS
 ]

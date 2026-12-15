@@ -158,7 +158,8 @@ fail if any Best in slot box can scroll sideways, even without a scrollbar.
 8. PRs #31 and #28: retarget to `pr-31-review` / `pr-28-review` so GitHub shows them merged
    (blocked by the permission check on 2026-12-12), then thank the contributor.
 9. Kunark penalties: a game window of a Kunark item whose minus stat grew (the measured Censer
-   and Tunic shrank).
+   and Tunic shrank). ANSWERED 2026-12-14 (owner's windows: Bracer of the Witless and Rod of Annihilation grow, Hammered
+   Golden Hoop shrinks; built on `gear-facts-1215`, MEASURED.md "Penalties": the item ID fits all six).
 10. Mask of War Quest (giver in Kael Drakkel) now out of era: right?
 11. Gear table at 1280 px: stat columns sit behind a sideways scroll; size Gear columns to typical
     text, hide Own/Level by default, or tighter padding?
@@ -169,7 +170,8 @@ fail if any Best in slot box can scroll sideways, even without a scrollbar.
     of the Chardok royal raid door and the VP wall. ANSWERED 2026-12-13 (owner, from playing): Juggernaut's
     Trinket cannot be leveled up at all (built on `no-upgrade-trinkets-1213`, requirements/bis-sheet.md). The second
     trinket from the Karnor's Castle Chest is not yet named: he recalls one with two exaltation slots and nothing
-    else; Curio of Rage does not match that in our data. OPEN: which item is it?
+    else; Curio of Rage does not match that in our data. ANSWERED 2026-12-14: Thurible of Efficacy (his window, no
+    tier bar; built on `gear-facts-1215`).
 
 ## 6. Left for the morning of 2026-12-14
 
@@ -191,14 +193,15 @@ Questions for the owner:
 2. E2E audit: rank the 110 specs by time (con-card 140 s, bis-sheet 114 s), flag ones that repeat
    unit coverage or wait on sleeps, propose cut / merge / turn into unit tests?
 3. Guardian IV: the app reads AC 27 (base 24 at 45+, scaled to rank IV); the owner's window says
-   22. Which is right?
+   22. Which is right? ANSWERED 2026-12-14: the window ("20 base, and it shows 22 at IV"); the window prints
+   the client value / 4, the wiki x 0.3 (built on `gear-facts-1215` for 110 AC lines).
 4. Pet Den: its Era chip sits only on its Best in slot sub-tab but now also filters Wish and
    Exaltations; add a chip there?
 5. Wiki Gaps weight: 19.9 and 20.0 both fit a +1 and +4 window; it takes the whole number and says
    so. Keep, or leave WT as `?`?
 6. Best in slot: the Almar's guides credit moved behind an (i) next to Start from; keep?
 7. The second Karnor's Castle chest trinket (one with two exaltation slots and nothing else):
-   which item? Only Juggernaut's Trinket is marked non-upgradeable.
+   which item? Only Juggernaut's Trinket is marked non-upgradeable. ANSWERED 2026-12-14: Thurible of Efficacy.
 8. Sebilis and Veeshan's Peak Key Quest: the post-delta AI reading lost nothing, so the owner
    override was retired to it ("retirable"); OK?
 

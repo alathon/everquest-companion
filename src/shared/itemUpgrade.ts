@@ -118,22 +118,28 @@
 // no way from the item to tell this". The window carries no flag, and the era banner does not split them (the
 // tunic below is Kunark-bannered and old), so the split is NEW SINCE THE LAUNCH: an item stating a penalty that no
 // item in the last pre-launch items.json (522e695ed, 2026-12-07) did, under its name (main/itemLaunchClass.ts, a
-// baked list). Everything else shrinks, an unknown item included. Set on the block where it meets its item
+// baked list), plus the items a window showed growing though their page predates the launch (Rod of Annihilation;
+// `MEASURED_GROW` there). Everything else shrinks, an unknown item included. Set on the block where it meets its item
 // (`withPenaltyRule`), on the gear row (`GearRow.penaltiesGrow`) and on the served knowledge (`ItemKnowledge`).
-//   SHRINK (`scalePrimary`'s last two rows): the wiki slider's rule (JOS-281 port, 2026-08-12; the row past -10 on
-//     2026-09-28), and on the straight line, `effectiveLevel`, not the merge curve. Windows: Stonemelder's Band
-//     (Classic) DEX/AGI -35 reads 0 at +10 (owner, 2026-09-28) and -14 at +6 with 8/64 (owner, 2026-12-10:
-//     round(35 x 6.125 / 10) = 21; the curve's 6.17 says -13), AC 18 -> 29.
-//     Fungus Covered Scale Tunic (Kunark banner, in the pre-launch data) +2 at 3/4, read after the Kunark patch
-//     (2026-12-08): DEX/AGI -10 -> -8.
+// The item IDs fit a cleaner split (MEASURED.md "Penalties"): the growing Bracer is 181451, the four shrinking items
+// 2735, 5716, 6205 and 14761. The app has no ID for an item nobody holds, so the names stay the rule.
+//   SHRINK (`scalePrimary`'s last two rows): past -10, `base + floor(|base| x log2(totalProgression) / 10)`, the
+//     bonus rule's floor and merge curve mirrored (2026-12-14; it was the wiki slider's `round` on the straight line,
+//     JOS-281 port, the row past -10 on 2026-09-28). Windows: Hammered Golden Hoop +0 -> +1, AC -15 -> -14 (owner,
+//     2026-12-14; the round said -13: round(1.5) = 2). Stonemelder's Band (Classic) DEX/AGI -35 reads 0 at +10
+//     (owner, 2026-09-28) and -14 at +6 with 8/64 (owner, 2026-12-10: floor(35 x 6.17 / 10) = 21; the straight line
+//     floored gives 21 too), AC 18 -> 29. Poison Wind Censer +3 at 0/8, SV Poison -30 -> -21. Fungus Covered Scale
+//     Tunic (Kunark banner, in the pre-launch data) +2 at 3/4, read after the Kunark patch (2026-12-08): DEX/AGI -10
+//     -> -8 (the row at -10 and above: the tier).
 //   GROW (`penaltiesGrow`): the size takes the bonus rule and the sign is put back, `-scalePrimary(-base)`, so
 //     it rounds toward zero. The owner's window, 2026-12-10: Bracer of the Witless +1 at 1/2 (a Merge Preview;
 //     not in the pre-launch data), page Mana -45, INT/WIS/CHA -15, SV Fire -10: Mana -52 (45 + 7.13 floored),
 //     INT/WIS/CHA -17 (15 + 2.38), SV Fire -11 (10 + the tier), beside AC 11 -> 12, HP 85 -> 98, STR/STA/DEX 12 ->
 //     13, SV Cold 10 -> 11, SV Void 1, Weight 3.5 -> 3.1, every bonus on the rules above. Rounding away from zero
 //     says -53 and -18; the straight line floored says -51 (and rounded, it reads AC 13 where the window reads 12).
-//   NOT SETTLED: a page the wiki had before the launch for an item EQL first dropped at the launch (Rod of
-//     Annihilation is first named in the owner's log on 2026-12-08) shrinks here. One such window settles it.
+//     Bracer of the Witless +1 -> +2 (owner, 2026-12-14): Mana -52 -> -54, INT/WIS/CHA -17 -> -18, SV Fire -11 -> -12.
+//     Rod of Annihilation +4 -> +10 (owner, 2026-12-14; page Mana -500, INT -200): Mana -700 -> -1000, INT -280 ->
+//     -400. Its page predates the launch, so it grows by `MEASURED_GROW`, not by the baseline.
 //
 // ============================================================================
 // WEIGHT AT A WHOLE TIER IS EXACT (2026-10-28; was a replicated float artifact)
@@ -335,20 +341,21 @@ export function upgradeStatClass(key: string): UpgradeStatClass {
  *                          from Rulers of Kunark log2(totalProgression) for effective (THE ROUNDING,
  *                          the window fix; the same at a whole tier)
  *   -10 <= base < 0      → min(0, base + full)   penalties SHRINK toward zero, never past it
- *   base < -10           → min(0, base + round(|base| * effective / 10))
+ *   base < -10           → min(0, base + floor(|base| * effective / 10)), effective on the merge curve
  *   base < 0, `penaltiesGrow` → -scalePrimary(-base): the bonus rule on the size, sign put back
  *
  * THE SECOND-TO-LAST ROW joined on 2026-09-28. The slider's source states it (`scalePrimarySpreadsheetStat`,
  * "larger penalties improve by 10% per effective tier"), and the owner's reading agrees:
  * Stonemelder's Band, DEX -35 AGI -35, reads 0 on both at +10. Until then every penalty took the
- * row above it, which read that item -25. THE LAST ROW joined on 2026-12-10, for items new since the Kunark
- * launch (PENALTIES in the header).
+ * row above it, which read that item -25. Its rounding became a floor on the merge curve on 2026-12-14: the
+ * Hammered Golden Hoop's AC -15 reads -14 at +1, where the slider's round says -13 (PENALTIES in the header).
+ * THE LAST ROW joined on 2026-12-10, for items new since the Kunark launch (PENALTIES in the header).
  */
 export function scalePrimary(base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
   const s = normalizeUpgradeState(state)
   if (base === 0) return 0
   if (base < 0 && penaltiesGrow) return -scalePrimary(-base, state)
-  if (base < -10) return Math.min(0, base + excelRound((-base * effectiveLevel(s)) / 10, 0))
+  if (base < -10) return Math.min(0, base + Math.floor((-base * mergeCurveLevel(s)) / 10))
   if (base < 0) return Math.min(0, base + s.full)
   if (base <= 10) return base + s.full
   return Math.floor(base + (base * mergeCurveLevel(s)) / 10)
