@@ -10025,9 +10025,15 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - `FitMetrics.cover` (Gear: 0.95): the share of a column's non-empty cells it fits whole; the long tail ellipsizes
   with its title. Measured 2026-12-12 over the 7,042-item index in the app's font (text only, p50/p95/max px):
   Slot 40/139/236, Zone 94/146/185, Level 15/43/421, Mob 111/158/226, Item 127/208/291. The canvas measure agrees
-  with the drawn text to 0 px (table-fit.e2e `expectMeasureAgrees`); th is 14 px 500 with 6 px a side, td 14 px 400
-  with 16 a side. With every column at its content's p95, the default Gear set needs ~1,290 px; a 1280 window gives
-  the table ~1,013, so AC/HP/MP/Ratio sit past a sideways scroll unless cells are cut (owner's call).
+  with the drawn text to 0 px (table-fit.e2e `expectMeasureAgrees`). Until 2026-12-14 th was 14 px 500 with 6 px a
+  side and td 14 px 400 with 16 a side, and with every column at its p95 the default Gear set needed ~1,290 px where a
+  1280 window gives the list ~1,002 (scrollbar out), so AC/HP/MP/Ratio sat past a sideways scroll.
+- Gear at 1280 (2026-12-14, owner: "size the Gear table's columns to their typical text and tighten the padding",
+  Own and Level kept): th 4 px a side (`HEADER_PAD_PX`), every body cell 8 a side (`TEXT_PAD`, `NUMERIC_PAD`), and
+  the word columns (Item, Own, Source, Slot, Classes, Zone, Mob) at a column `cover` of 0.7 (numbers and Level keep
+  0.95). Drawn in the e2e fixture at 1280: Item 199 (flex), Wish 74, Own 96, Slot 74, Zone 119, Level 69, Mob 142,
+  AC 52, HP 53, MP 56, Ratio 68; floor 993 in a 1002 px pane, 9 px to spare: a wider Own (a bigger dump) or one more
+  stat column scrolls again. 0.75 with 6 px headers was 25 px over. table-fit.e2e `expectGearFits` checks 1280 and 1600.
 
 ## Items that cannot be leveled up (2026-12-13, branch `no-upgrade-trinkets-1213`; requirements/bis-sheet.md)
 

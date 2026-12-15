@@ -12,6 +12,7 @@ import { characterEpoch } from '../../lib/characterEpoch'
 import type { InventoryRow } from '../inventory/reconcile'
 import { buildInvOnlyRows, filterLootEvents, groupLootRows, type GroupRow, type KeyedLoot } from './lootGrouping'
 import { selectInvOnly, showsInvOnly } from './ownedItems'
+import { eraHiddenCount } from './lootFilter'
 import type { LootSort, SortableLootRow } from './lootSort'
 
 export interface LootRowsInput {
@@ -49,6 +50,8 @@ export interface LootRows {
   invOnlyRows: GroupRow[]
   /** countKey → reconciled inventory row, for the O(1) per-row "In inventory" estimate. */
   invByKey: Map<string, InventoryRow>
+  /** Items, looted or held, that the Era chip alone keeps off the list (`eraHiddenCount`); 0 while it limits nothing. */
+  eraHidden: number
 }
 
 // THE LEDGER FOLDS OUTLIVE THE VIEW (lib/kept.ts, the 2026-11-06 renderer pass). The Loot tab
@@ -153,5 +156,14 @@ export function useLootRows({
     [grouped, invOnlyRows]
   )
 
-  return { events, grouped, groupRows, invOnlySource, invOnlyRows, invByKey }
+  // WHAT THE ERA CHIP ALONE HOLDS BACK (owner, 2026-12-14: "just say N items hidden by filters or something"):
+  // the same filters without it, looted and held, minus what it lists. Only while the chip limits.
+  const eraHidden = useMemo(() => {
+    if (inEra === undefined) return 0
+    const looted = filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem })
+    const held = zoneRestricted ? [] : buildInvOnlyRows({ source: invOnlySource, questOnly, match, epicOnly, isEpicItem })
+    return eraHiddenCount([...looted, ...held], inEra, (item) => readMarks(item) !== undefined)
+  }, [inEra, keyed, questOnly, match, epicOnly, isEpicItem, zoneRestricted, invOnlySource, readMarks])
+
+  return { events, grouped, groupRows, invOnlySource, invOnlyRows, invByKey, eraHidden }
 }

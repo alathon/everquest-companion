@@ -42,3 +42,20 @@ export function filterKeyedLoot({
   if (match !== null) list = list.filter((e) => match(e.itemKey))
   return newestFirst(list)
 }
+
+/**
+ * HOW MANY DISTINCT ITEMS THE ERA CHIP ALONE KEEPS OFF THE LIST (owner, 2026-12-14: "just say N items hidden by
+ * filters or something"): rows every other filter admits (`rows`, looted and held-only together) whose release
+ * the chip leaves out, one per counting key. A name whose era marks have not come back yet (`known` false) is not
+ * counted: the filter leaves it out while it waits, but it is not known to be hidden. 0 while the chip limits nothing.
+ */
+export function eraHiddenCount(
+  rows: readonly { countKey: string; item: string }[],
+  inEra: ((item: string) => boolean) | undefined,
+  known: (item: string) => boolean
+): number {
+  if (inEra === undefined) return 0
+  const out = new Set<string>()
+  for (const r of rows) if (!inEra(r.item) && known(r.item)) out.add(r.countKey)
+  return out.size
+}

@@ -98,3 +98,12 @@ test('cover: a big table fits a share of its non-empty cells, so a rare long tai
   const empty = rows(['', '', ''])
   assert.equal(fitColumnPx({ ...NAME, label: 'Own' }, empty, measure, m), headerFloorPx({ ...NAME, label: 'Own' }, measure), 'an all-empty column is its header')
 })
+
+test("a column's own cover wins over the table's: a side column fits its typical text, the rest keep the table's", () => {
+  // 70 short, 30 long: the table's 0.95 holds the long ones, a column's own 0.7 the short ones.
+  const mixed = rows([...Array.from({ length: 70 }, () => 'abc'), ...Array.from({ length: 30 }, () => 'x'.repeat(20))])
+  const m = { ...MUI_TABLE_METRICS, cover: 0.95 }
+  assert.equal(fitColumnPx({ ...NAME, label: '', max: 1000 }, mixed, measure, m), 20 * 7 + PAD, "the table's cover")
+  assert.equal(fitColumnPx({ ...NAME, label: '', max: 1000, cover: 0.7 }, mixed, measure, m), 3 * 7 + PAD, 'its own')
+  assert.equal(fitColumnPx({ ...NAME, label: '', max: 1000, cover: 0.7 }, mixed, measure), 3 * 7 + PAD, 'its own, with no table cover at all')
+})

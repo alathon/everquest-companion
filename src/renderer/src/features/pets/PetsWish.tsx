@@ -13,6 +13,7 @@ import { SortHeadCell } from '../../lib/SortHeadCell'
 import { CellLink } from '../../lib/CellLink'
 import { useEraHidden, useGearIndex, useLeftOut } from '../gear/gearData'
 import { useEraView } from '../../lib/useEraFilter'
+import { EraFilterChip } from '../../components/EraFilterChip'
 import type { GearRow } from '@shared/planner/gear'
 import { dropMobTarget, dropZoneTarget } from '../gear/dropLinks'
 import { useWishlist } from '../wishlist/useWishlist'
@@ -64,7 +65,7 @@ function DropCells({ r }: { r: PetWishRow }): JSX.Element {
 export function PetsWish({ d, filter }: { d: PetsData; filter: PetsFilter }): JSX.Element {
   const index = useGearIndex()
   const { eraHidden: currentEra } = useEraHidden()
-  // The Pet Den's Era menu (set on its Best in slot chip) leaves out the unticked releases here too (owner, 2026-12-14).
+  // The Pet Den's Era menu (its chip on Best in slot and on this card) leaves out the unticked releases here too (owner, 2026-12-14).
   const leftOut = useLeftOut(useEraView('pets', false))
   const eraHidden = useMemo(() => (leftOut === undefined ? currentEra : (row: GearRow): boolean => currentEra(row) || leftOut(row)), [currentEra, leftOut])
   const wishes = useWishlist()
@@ -88,6 +89,9 @@ export function PetsWish({ d, filter }: { d: PetsData; filter: PetsFilter }): JS
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-wish">
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap', mb: 1 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Pet wishlist</Typography>
+        {/* The Pet Den's one Era choice, the same chip as on Best in slot (owner, 2026-12-14). This list always
+            leaves out what is not out yet, so its menu has no such row. */}
+        <EraFilterChip tab="pets" later={false} place="wish" />
         <Typography variant="caption" color="text.secondary">{`Go get these: better for the pet than anything you own for that slot (${d.mode === 'tank' ? 'Tank' : 'Damage'}), ${String(rows.length)} shown`}</Typography>
       </Stack>
       <Box sx={{ overflow: 'auto', maxHeight: 480 }}>

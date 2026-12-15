@@ -76,6 +76,7 @@ import { MadeByLink } from '../../lib/tradeskillLink'
 import { EraChip, DonorName } from '../planner/PlannerChips'
 import {
   NUMERIC_PAD,
+  TEXT_PAD,
   gearCellText,
   gearCellTitle,
   gearColumnIds,
@@ -331,19 +332,19 @@ function IdentityCells({
       )}
       {/* Owned beside Wish list (owner, 2026-12-09); the header order is gearColumnIds'. */}
       {owned !== null && !hidden.has('owned') && (
-        <TableCell data-testid="gear-cell-owned" title={ownedCellTitle(owned)}>
+        <TableCell data-testid="gear-cell-owned" title={ownedCellTitle(owned)} sx={TEXT_PAD}>
           {ownedCellText(owned)}
         </TableCell>
       )}
       {/* one word that cannot wrap ("CRAFTED"): clipped to the 5% column, never pushing the table sideways. No `title`:
           on this cell the row's one popper says where the item comes from (GearRowCompare, owner 2026-12-12). */}
       {!hidden.has('source') && (
-        <TableCell data-testid="gear-cell-source" {...SOURCE_CELL_PROPS} sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <TableCell data-testid="gear-cell-source" {...SOURCE_CELL_PROPS} sx={{ ...TEXT_PAD, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {row.source ?? ''}
         </TableCell>
       )}
-      {!hidden.has('slot') && <TableCell title={row.slots.join(' ')}>{row.slots.join(' ')}</TableCell>}
-      {!hidden.has('classes') && <TableCell title={row.classes.join(' ')}>{classesCellText(row.classes)}</TableCell>}
+      {!hidden.has('slot') && <TableCell title={row.slots.join(' ')} sx={TEXT_PAD}>{row.slots.join(' ')}</TableCell>}
+      {!hidden.has('classes') && <TableCell title={row.classes.join(' ')} sx={TEXT_PAD}>{classesCellText(row.classes)}</TableCell>}
     </>
   )
 }
@@ -392,7 +393,7 @@ const GearLine = memo(function GearLine({
   const line = (
     <TableRow hover data-testid="gear-row" data-item-key={row.key} sx={FIXED_ROW}>
       {/* `data-hover-card`: a name past the column's max ellipsises, and the row's compare card (not a title) says it whole. */}
-      <TableCell data-hover-card={compare === undefined ? undefined : 'name'}>
+      <TableCell data-hover-card={compare === undefined ? undefined : 'name'} sx={TEXT_PAD}>
         {/* THE `+` IS GONE FROM THIS CELL (JOS-325) — it put the row into the selected gear set, and
             the sets are retired. WHAT STANDS IN ITS PLACE IS NOT IT (JOS-335, re-shaped by JOS-343):
             a wish control, writing a document that outlives any pane.
@@ -441,14 +442,14 @@ const GearLine = memo(function GearLine({
       <IdentityCells row={row} owned={owned} wished={wished} wish={wish} hidden={hidden} />
       {showDrops && (
         <>
-          <TableCell data-testid="gear-cell-zone" title={row.dropZones.join(' · ')}>
+          <TableCell data-testid="gear-cell-zone" title={row.dropZones.join(' · ')} sx={TEXT_PAD}>
             <OverflowCell values={row.dropZones} open={dropZoneOpen(row, on.openMapZone)} />
           </TableCell>
           {/* dropLevels[i] IS dropMobs[i]'s level (shared/itemSources.dropDetails, at build), so the title can pair them. */}
-          <TableCell title={row.dropMobs.map((m, i) => `${m}: ${row.dropLevels[i] === '' ? '?' : row.dropLevels[i]}`).join(' · ')}>
+          <TableCell title={row.dropMobs.map((m, i) => `${m}: ${row.dropLevels[i] === '' ? '?' : row.dropLevels[i]}`).join(' · ')} sx={TEXT_PAD}>
             {row.dropLevels[0] ?? ''}
           </TableCell>
-          <TableCell title={row.dropMobs.join(' · ')}>
+          <TableCell title={row.dropMobs.join(' · ')} sx={TEXT_PAD}>
             <OverflowCell values={row.dropMobs} open={dropMobOpen(row, on.openMob)} />
             {/* A made item no mob drops: the tradeskill that makes it, a door to its workbench. */}
             {row.playerCrafted && row.dropMobs.length === 0 && <MadeByLink item={row.name} />}

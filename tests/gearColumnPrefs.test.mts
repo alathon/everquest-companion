@@ -261,7 +261,9 @@ test('every drawn column fits its widest cell, never under its header and never 
     assert.ok((fit.widths[id] ?? 0) <= columnMaxPx(id), `${id} is never over its max`)
   }
   assert.equal(fit.widths.name, columnMaxPx('name'), 'an 80-letter name stops at the name max (280)')
-  assert.equal(fit.widths.zone, Math.ceil('The Overthere +1'.length * 7 + 32), 'the zone cell is its first entry and the +N')
+  // 8 a side since 2026-12-14 (gearColumns.TEXT_PAD: the default set fits a 1280 px window)
+  assert.equal(GEAR_FIT_METRICS.pad, 16)
+  assert.equal(fit.widths.zone, Math.ceil('The Overthere +1'.length * 7 + GEAR_FIT_METRICS.pad), 'the zone cell is its first entry and the +N')
   assert.equal(fit.total, ids.reduce((a, id) => a + (fit.widths[id] ?? 0), 0), 'the table floor is the sum')
 })
 

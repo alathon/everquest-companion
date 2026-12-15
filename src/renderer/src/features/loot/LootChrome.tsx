@@ -55,6 +55,7 @@ import { useFilterState } from '../../lib/useViewHistory'
 import type { EraView } from '@shared/eraView'
 import { useEraView } from '../../lib/useEraFilter'
 import { EraFilterChip } from '../../components/EraFilterChip'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 
 // The grouped table's order survives restarts, the way the Quests tab's does (useQuestList's
 // `eq.questSort`). An unknown stored key falls back to the default rather than sorting by nothing;
@@ -189,6 +190,8 @@ export interface LootToolbarProps extends LootKindSwitches, LootZoneSelectProps 
   groupByItem: boolean
   setGroupByItem: (v: boolean) => void
   invOnlyCount: number
+  /** Items, looted or held, the Era chip alone keeps off the list (useLootRows `eraHidden`). */
+  eraHidden: number
   showInventoryOnly: boolean
   onToggleInventoryOnly: () => void
   countSource: CountSource
@@ -213,6 +216,7 @@ export function LootToolbar({
   setZone,
   history,
   invOnlyCount,
+  eraHidden,
   showInventoryOnly,
   onToggleInventoryOnly,
   countSource,
@@ -249,6 +253,11 @@ export function LootToolbar({
         label="Only epic items"
       />
       <EraFilterChip tab="loot" later={false} />
+      <HiddenByFiltersNote
+        count={eraHidden}
+        title="Items you looted or hold that the Era chip leaves out. Tick their expansion there to list them."
+        testId="loot-era-hidden"
+      />
       <LootZoneSelect zone={zone} setZone={setZone} history={history} />
       {zone === '' && groupByItem && invOnlyCount > 0 && (
         // a lone on/off filter is a switch, like the three beside it (the visual review, 2026-12-12)

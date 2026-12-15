@@ -33,6 +33,7 @@ import { useBookIndex } from './tradeskillData'
 import { DoorsProvider, type TradeskillDoors } from './tradeskillLinks'
 import { benchMemoryNow, rememberLinkedPick, restoreBench, useOpenTradeskill, type BenchMemory } from './tradeskillMemory'
 import { EraFilterChip } from '../../components/EraFilterChip'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { useEraView } from '../../lib/useEraFilter'
 import type { EraAsk } from '@shared/eraView'
 
@@ -43,11 +44,7 @@ export type RouterDoors = Omit<TradeskillDoors, 'onPlanRecipe' | 'canPlan'>
 function EraBar({ eraOnly, setEraOnly, hidden }: { eraOnly: boolean; setEraOnly: (v: boolean) => void; hidden: number }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexShrink: 0 }}>
-      {hidden > 0 && (
-        <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="tradeskills-era-hidden">
-          {hidden} hidden by era
-        </Typography>
-      )}
+      <HiddenByFiltersNote count={hidden} one="recipe" many="recipes" title="Recipes the Era chip leaves out. Tick their expansion there to list them." testId="tradeskills-era-hidden" />
       <EraFilterChip tab="tradeskills" later={!eraOnly} onLater={(later) => setEraOnly(!later)} />
     </Stack>
   )
