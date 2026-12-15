@@ -907,8 +907,10 @@ where one exists.
   and Thulian Wand, `Any Slot`), 14 `Must Equip`. The data's flags can lag the game: Tolan's breastplate reads
   "Magic Item, Lore Item" where the game shows "Lore Equipped, Attunable".
 - NO NATIVE `title` OVER A CARD HOVER (same report: "Tolan's Darkwood Breastplate (you hold it)" drew as a browser
-  tooltip over the item's card). `TravelRoutes.ItemChip` has no `title`; e2e `mapTravelSteps` checks it. Still
-  true elsewhere in the row: `Casts` keeps a native title over its levels' SpellTooltips.
+  tooltip over the item's card). `TravelRoutes.ItemChip` has no `title`. The caster pill (`Casts`), whose levels wear
+  SpellTooltips, has `title=""` (coordinator's call, 2026-12-14): an EMPTY title also stops an ancestor's, here the
+  route line's `title={routeLine}`, which would otherwise draw over the spell cards. Inside the hover card
+  (`plain`, no spell cards) the pill keeps the spell names as its title. e2e `mapTravelSteps` checks both.
 - Where to level refuses out-of-era zones, home cities (`city: true`) and locked zones
   (`minLevel`). Levels go through `sortLevel`, so "~19" counts.
 - Drag ends on `buttons===0`, pointercancel and lostpointercapture.

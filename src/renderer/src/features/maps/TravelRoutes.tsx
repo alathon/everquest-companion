@@ -139,13 +139,19 @@ const CASTER_COLOR = { Wizard: 'info.light', Druid: 'secondary.light' } as const
 /**
  * "Wizard L19·28·37" as a small pill in the class's colour: the class, then each cast's level (dimmer,
  * tabular), each a hover onto its spell. The pill replaces the old "(Wizard L19/28/37, ...)" parentheses.
+ *
+ * ONE HOVER PER LEVEL: its spell card (coordinator's call, 2026-12-14, after the owner's report of a browser
+ * tooltip over the item card in the same row). Where the levels wear spell cards the pill's `title` is EMPTY,
+ * which also stops the route line's own `title` (the Typography around it) from drawing over a card; the
+ * visible "Wizard L19·28·37" names the pill. Inside a hover card (`plain`) there are no spell cards, and the
+ * spell names stay in the title.
  */
 function Casts({ cls, ports, plain }: { cls: 'Wizard' | 'Druid'; ports: readonly ZonePort[]; plain?: boolean }): JSX.Element {
   return (
     <Box
       component="span"
       data-testid="map-travel-caster"
-      title={ports.map((p) => castTitle(cls, p)).join(', ')}
+      title={plain === true ? ports.map((p) => castTitle(cls, p)).join(', ') : ''}
       sx={{
         display: 'inline-flex',
         alignItems: 'baseline',
