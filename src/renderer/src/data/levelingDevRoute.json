@@ -1,5 +1,5 @@
 {
-  "about": "Developer route: final per-level rates from the developer's own play, Aug 12, 2026 to Dec 14, 2026, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at its merchant sale, else best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].",
+  "about": "Developer route: final per-level rates from the developer's own play, Aug 12, 2026 to Dec 15, 2026, computed by the app's own Leveling guide code (scripts/community/dev-route.mts). Levels are base rate (reincarnation penalty and XP events divided out). levels:[zone, ding level, S|G, levels, active hours]; gold:[zone, level, S|G, active hours, pp coin+auto-sold, pp kept loot at its merchant sale, else best vendor]; motes:[zone, level, Major Potential looted, S|G (absent: no split, All only)]; dc:[zone, runs, avg minutes per run].",
   "levels": [
     ["The Ruins of Old Guk 3 (Fused)",43,"G",0.633,0.973],
     ["Temple of Cazic-Thule 4 (Refined)",43,"S",0.367,1.91],
@@ -668,7 +668,7 @@
     ["The Plane of Hate 4 (Refined)",49,"G",0.898,1359.9,1285.7],
     ["Misty Thicket",49,"G",0.037,0.4,0.1],
     ["The Liberated Citadel of Runnyeye",49,"G",0.024,1.2,1],
-    ["The Steamfont Mountains",49,"G",0.189,19.7,0.5],
+    ["The Steamfont Mountains",49,"G",0.385,520.1,0.6],
     ["The Steamfont Mountains",49,"S",3.092,173.3,60.3],
     ["The Plane of Hate 4 (Refined)",50,"G",3.616,4634.9,4809.6],
     ["The Steamfont Mountains",50,"S",0.721,58.1,12.6],
@@ -809,7 +809,7 @@
     ["The Skyfire Mountains",51,"G",0.321,251.7,95.8],
     ["The Skyfire Mountains",51,"S",0.026,18.5,0],
     ["The Overthere",51,"G",0.002,0.8,0],
-    ["The Overthere 1 (Awakened)",51,"G",0.053,10.6,0],
+    ["The Overthere 1 (Awakened)",51,"G",0.053,10.6,1.8],
     ["The Overthere 2 (Adaptive)",51,"G",0.052,9.3,0],
     ["The Warsliks Woods 1 (Awakened)",51,"G",0.018,7.5,0],
     ["Kaesora 3 (Fused)",51,"G",0.124,35.9,3.8],
@@ -873,7 +873,17 @@
     ["Karnor's Castle",48,"G",0.271,413.9,179.7],
     ["Karnor's Castle - Group",48,"G",0.104,3.9,10.7],
     ["Veeshan's Peak - Group",48,"G",0.339,166.7,61.9],
-    ["The Ruins of Sebilis 4 (Refined)",48,"G",0.602,883.3,762.6]
+    ["The Ruins of Sebilis 4 (Refined)",48,"G",0.602,883.3,762.6],
+    ["The Plane of Fear 4 (Refined)",48,"S",0.044,38.4,0],
+    ["The Plane of Fear 4 (Refined)",49,"S",0.023,0.8,0],
+    ["Veeshan's Peak - Group 2 (Adaptive)",49,"G",0.403,179.2,0],
+    ["Trakanon's Teeth",49,"G",0.022,8.2,0],
+    ["Trakanon's Teeth",49,"S",0.04,19.9,0],
+    ["The Ruins of Sebilis",49,"S",0.355,280.7,1711.4],
+    ["The Ruins of Sebilis 3 (Fused)",49,"S",0.288,60.1,0],
+    ["The Ruins of Sebilis 4 (Refined)",49,"S",0.067,21.6,0.2],
+    ["The Ruins of Sebilis 2 (Adaptive)",49,"S",0.293,47.9,0.1],
+    ["Kithicor Forest",49,"G",0.124,8.4,0]
   ],
   "motes": [
     ["Temple of Cazic-Thule 4 (Refined)",42,1,"S"],
