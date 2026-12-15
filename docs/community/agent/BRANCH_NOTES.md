@@ -10107,7 +10107,8 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   able to be leveled up at all." Juggernaut's Trinket is confirmed (Karnor's Castle Chest). The second trinket is
   Thurible of Efficacy (owner's window, 2026-12-14, branch `gear-facts-1215`: no tier bar; MEASURED.md "No tier
   bar"). Curio of Rage, Chausses of War and Mask of Efficiency stay upgradeable. The Thurible's wiki page lacks its
-  Lore Equipped / No Trade flags and its second focus (Mana Preservation III): a wiki edit, not an app change.
+  Lore Equipped / No Trade flags: a wiki edit, not an app change. Its second focus (Mana Preservation III) IS on the
+  page, in `|focus_effect`; the parser dropped it until branch `item-focus-1215` (next section).
 - ONE list: `src/shared/itemNotUpgradeable.ts` (`isNotUpgradeable`, `withUpgradeRule`, owner quote beside it). The flag
   `notUpgradeable` rides on `ItemStatBlock` (stamped where a block meets its item, as `penaltiesGrow` is: the worn
   cell in main/ipc/characterSheet.ts) and on `GearRow` (main/planner/gearIndex.ts, optional, no wire bump).
@@ -10116,3 +10117,14 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   `equippedHaste` reads base; ItemWindow draws no simulation and ItemDetailDialog shows no slider.
 - Gate: tests/itemNotUpgradeable.test.mts (6), plus voidMotes, itemUpgrade*, gearScale*, itemUpgradeSim*. Law: add a
   name to the list only on the owner's word from the game.
+
+## An item page's `|focus_effect` beside its block focus (2026-12-14, branch `item-focus-1215`)
+
+- `buildStats` (src/main/itemLookupParse.ts) kept `|focus_effect` only when the statsblock stated no focus, so a page
+  stating one in each lost the field's. Now both are kept, block first; the same name twice is one line. The template
+  has no click, worn or proc field (every `|name =` across the 11,916 cached item pages counted), so focus is the only one.
+- Data: re-parsed offline with the trunk parser beside the new one (DATA_REFRESH.md, a parser fix to an existing item
+  field): 2 pages differ, only in `stats`, both reproduced by the old parse. Thurible of Efficacy gains Mana
+  Preservation III (the owner's window shows both; MEASURED.md "No tier bar"), Robe of the Foci gains Extended
+  Enhancement II (the wiki's own pack lists both). The first items with two foci: every reader (gear and effect
+  indexes, worn focus, exaltation audit, item window) loops over all effects. Test: `itemLookupParseFixes.test.mts`.
