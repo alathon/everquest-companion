@@ -4,8 +4,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { AA_CORRECTIONS, AA_ROWS, aaFactSources, aaMarks, applyAaCorrections, type AaRow } from '../src/shared/aaOfficial'
-import { aaKey, aaPointsSpent, aaRankOf, rankAas } from '../src/shared/aaRanks'
-import { aaRequirements } from '../src/shared/aaGranted'
+import { aaKey, aaPointsSpent, aaRankCosts, aaRankOf, rankAas } from '../src/shared/aaRanks'
+import { aaGrantedRank, aaRequirements } from '../src/shared/aaGranted'
 import { aaActivation } from '../src/shared/aaLinks'
 import { aaEffect } from '../src/shared/aaEffects'
 import { AA_TABLE, type AaTableRow } from '../src/shared/aaTable.generated'
@@ -223,7 +223,7 @@ test('a plain wiki row gets only its wiki tag', () => {
 })
 
 /** Ranks a later patch added past a 2026-12-01 window: ones no source values yet (`?`, the wiki's Kunark
- *  rank 4 on Unbound Strikethrough) or a later source's (a correction dated after the window). */
+ *  rank 4 on Unbound Strikethrough) or a later source's (Unbound Destruction rank 4, the 12-15 notes). */
 const laterRanks = (r: AaRow): boolean => /\?/.test(`${r.cost} ${r.text}`) || (r.marks ?? []).some((m) => m.date > '2026-12-01')
 
 test("Malkil's Class tab on RNG/WIZ/MAG (2026-12-01): every Cur/Max matches the table, each tagged with his window", () => {
@@ -332,4 +332,17 @@ test('KUNARK: a raise the wiki has caught up with changes nothing; a part-way wi
     const top = applyAaCorrections([{ ...caught[0], cost }]).find((x) => x.name === 'Mental Clarity')
     assert.deepEqual([top?.ranks, top?.cost, fields(top as AaRow)], [8, '2/3/4/5/6/?/?/?', ['cost']], cost)
   }
+})
+
+test("UNBOUND DESTRUCTION (Daybreak's 2026-12-15 notes): rank 4 granted automatically, at no cost, with rank 3", () => {
+  const r = row('Unbound Destruction', 'Wizard')
+  assert.deepEqual([r.ranks, r.cost, aaRankCosts(r)], [4, '0/0/0/0', [0, 0, 0, 0]])
+  assert.match(r.text, /by 2\/4\/6\/\?%\. Requirements: Level 12\/30\/50\/50\.$/, "rank 4's value unknown, its level rank 3's")
+  assert.equal(aaMarks(r, 'ranks')[0].date, '2026-12-15')
+  const at = (level: number): number => aaGrantedRank(r, { level, classes: ['WIZ'] }, () => 0)
+  assert.deepEqual([at(11), at(12), at(49), at(50), at(55)], [0, 1, 2, 4, 4])
+  assert.equal(aaGrantedRank(r, { level: 55, classes: ['WAR'] }, () => 0), 0, 'a Wizard row')
+  // A page that states rank 4 itself, at no cost and a level: the notes change nothing.
+  const page: AaTableRow[] = [{ section: 'class', class: 'Wizard', name: 'Unbound Destruction', ranks: 4, cost: '0/0/0/0', text: 'by 2/4/6/8%. Requirements: Level 12/30/50/50.' }]
+  assert.deepEqual(applyAaCorrections(page).find((x) => x.name === 'Unbound Destruction'), page[0])
 })

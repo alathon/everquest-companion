@@ -52,6 +52,9 @@ export interface AaCorrection {
   /** With `ranks`: the price of one new rank, as the game's window shows it (its Cost column is the next
    *  rank's). It stands when the wiki raises the top too but leaves that price out or states another. */
   costAt?: { rank: number; cost: number }
+  /** With `ranks`: the level one new rank needs, set in the Description's `Requirements: Level` list
+   *  (a cost-0 rank with a level is granted, aaGranted.ts). */
+  levelAt?: { rank: number; level: number }
   /** Cuts the rank count: the game sells no rank past it (Turn Summoned, 2026-12-01). */
   maxRanks?: number
   cost?: string
@@ -370,6 +373,9 @@ const ENTRIES: readonly AaCorrection[] = [
   ...windowTimers(),
   ...kunarkRaises(),
   ...KUNARK_ROWS,
+  // "Unbound Destruction Rank 4 is now granted automatically." The wiki's rev 205653 still says 3 ranks;
+  // rank 4's value is unknown. The notes give it no level: it is granted with rank 3, at 50.
+  { name: 'Unbound Destruction', class: 'Wizard', source: notes('2026-12-15', 'eql-update-notes-12-15-2026'), tip: "Daybreak's 2026-12-15 notes: rank 4 is granted automatically, at no cost.", ranks: 4, costAt: { rank: 4, cost: 0 }, levelAt: { rank: 4, level: 50 } },
   // #26203 beside it, from the owner's window (Special tab, 2026-12-08): 0/3, rank 1 +1% max HP, ranks 2 and 3 unknown.
   // Its "Level: 1" is the real requirement: an earned cost-0 AA, unlike the bought Kunark rows' current-rank panel.
   { name: 'Reincarnation: Race Completionist', source: WINDOW_1208, tip: "The owner's AA window shows Reincarnation: Race Completionist at 0/3; the wiki lacks it.", add: { section: 'special', name: 'Reincarnation: Race Completionist', ranks: 3, cost: '', values: ['1', '?', '?'], text: 'This passive ability increases your maximum hitpoints by 1%. You can raise your rank in this ability by completing all Race Reincarnations. Requirements: Level 1.' } },
@@ -405,12 +411,29 @@ function costTo(row: AaRow, ranks: number, at: AaCorrection['costAt']): string {
   return parts.join('/')
 }
 
+/** The Description's `Requirements: Level <list>`: one level for every rank, or one a rank (`12/30/50`, `51/?/?`). */
+const LEVELS = /(Requirements:\s*Level\s+)((?:\d+|\?)(?:\s*\/\s*(?:\d+|\?))*)/i
+
+/** The Description with one rank's level set in its level list, `?` for any rank between; null when it
+ *  states that level already or states no level list. */
+function levelWith(text: string, ranks: number, at: NonNullable<AaCorrection['levelAt']>): string | null {
+  const m = LEVELS.exec(text)
+  if (m === null) return null
+  const listed = m[2].split('/').map((v) => v.trim())
+  const levels = listed.length === 1 ? Array.from({ length: ranks }, () => listed[0]) : listed
+  if (levels[at.rank - 1] === String(at.level)) return null
+  while (levels.length < at.rank) levels.push('?')
+  levels[at.rank - 1] = String(at.level)
+  return text.replace(LEVELS, `$1${levels.join('/')}`)
+}
+
 /** A rank count raised or cut: a Special row's rank cells padded with `?` or cut to match; a raised
  *  row's effect lists and Cost cell carried to the new count (`?` where no source states a value). */
-const ranksTo = (row: AaRow, ranks: number, at?: AaCorrection['costAt']): Partial<AaRow> => {
+const ranksTo = (row: AaRow, ranks: number, at?: AaCorrection['costAt'], level?: AaCorrection['levelAt']): Partial<AaRow> => {
   if (row.values !== undefined) return { ranks, values: Array.from({ length: ranks }, (_, i) => row.values?.[i] ?? '?') }
   if (ranks <= row.ranks || row.section === 'special') return { ranks }
-  return { ranks, text: padRankLists(row.text, row.ranks, ranks), cost: costTo(row, ranks, at) }
+  const text = padRankLists(row.text, row.ranks, ranks)
+  return { ranks, text: (level === undefined ? null : levelWith(text, row.ranks, level)) ?? text, cost: costTo(row, ranks, at) }
 }
 
 /** A per-rank Cost cell with the window's price for one rank where it says `?` or another price; null when
@@ -425,9 +448,13 @@ function costWith(row: AaRow, at: NonNullable<AaCorrection['costAt']>): Partial<
 /** Each field a correction can change: its new values, or null when the row already holds them. */
 const FIELD_CHANGES: readonly (readonly [AaField, FieldChange])[] = [
   ['name', (row, c) => (c.rename !== undefined && row.name !== c.rename ? { name: c.rename } : null)],
-  ['ranks', (row, c) => (c.ranks !== undefined && row.ranks < c.ranks ? ranksTo(row, c.ranks, c.costAt) : c.maxRanks !== undefined && row.ranks > c.maxRanks ? ranksTo(row, c.maxRanks) : null)],
-  // The wiki raised the top but left out the price the game's window shows for one new rank.
+  ['ranks', (row, c) => (c.ranks !== undefined && row.ranks < c.ranks ? ranksTo(row, c.ranks, c.costAt, c.levelAt) : c.maxRanks !== undefined && row.ranks > c.maxRanks ? ranksTo(row, c.maxRanks) : null)],
+  // The wiki raised the top but left out the price the game's window shows for one new rank, or its level.
   ['cost', (row, c) => (c.costAt !== undefined && c.ranks !== undefined && row.ranks >= c.ranks ? costWith(row, c.costAt) : null)],
+  ['text', (row, c) => {
+    const text = c.levelAt !== undefined && c.ranks !== undefined && row.ranks >= c.ranks ? levelWith(row.text, row.ranks, c.levelAt) : null
+    return text === null ? null : { text }
+  }],
   // A row the game added and the wiki now has, but with no description of its own (2026-12-14: Planar
   // Power's "All five ranks cost a total of 10 AA points.", Radiant Cure's bare timer): the game's words.
   ['text', (row, c) => (c.add !== undefined && c.onPage !== undefined && !c.onPage.test(row.text) ? { text: c.add.text } : null)],
