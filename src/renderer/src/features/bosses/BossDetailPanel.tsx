@@ -17,7 +17,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import type { ZoneShort } from '@shared/maps'
 import { useSyncExternalStore } from 'react'
 import type { TargetStatus } from './bossStatus'
-import { chipFacts, killCountText, LIST_KILL_NOTE, mobTargetForStatus, summaryRows, tierWord } from './bossCard'
+import { chipFacts, killCountText, LIST_KILL_NOTE, mobTargetForStatus, summaryPicks, summaryRows, tierWord } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { useDetail } from './BossInfo'
 import { shownBoss } from './detailStore'
@@ -39,8 +39,12 @@ import type { MobTarget } from '../mobs/mobTarget'
 /** What the panel needs from the board: the statuses, the mode's readers, and the two actions. */
 export interface PanelProps {
   statuses: readonly TargetStatus[]
-  /** the visible roster, for the summary's counts */
+  /** the visible roster, for the summary's counts (no minis while "Show mini bosses" is off) */
   roster: readonly TargetStatus[]
+  /** the same roster before the minis cut, for the summary's need lists: a need is never hidden */
+  needs: readonly TargetStatus[]
+  /** "Show mini bosses": off, a mini in a need list is marked "(mini boss)" */
+  showMinis: boolean
   /** present = THIS WEEK */
   lockOf?: (s: TargetStatus) => TierLock[]
   manualClear?: { baseTs: (s: TargetStatus) => number | undefined; canMarkBase: (s: TargetStatus) => boolean; onToggleBase: (s: TargetStatus) => void }
@@ -282,8 +286,8 @@ function BossDetail({ s, reading, pinned, props }: { s: TargetStatus; reading: B
   )
 }
 
-/** One boss in a summary list, with why it qualifies: the class quests that need it, or its wished drops. A click pins it. */
-function SummaryPick({ s, why, pick }: { s: TargetStatus; why: readonly string[]; pick: 'class' | 'wish' }): JSX.Element {
+/** One boss in a summary list, with why it qualifies: the class quests that need it, or its wished drops. A click pins it, so a mini the board leaves out still opens in full here. */
+function SummaryPick({ s, why, label, pick }: { s: TargetStatus; why: readonly string[]; label: string; pick: 'class' | 'wish' }): JSX.Element {
   const { store } = useDetail()
   return (
     <Box
@@ -302,33 +306,36 @@ function SummaryPick({ s, why, pick }: { s: TargetStatus; why: readonly string[]
         color: pick === 'class' ? 'primary.main' : 'text.secondary'
       }}
     >
-      {s.target.name}
+      {label}
     </Box>
   )
 }
 
-/** The bosses that qualify, as chips; an empty list says "none" (the `:empty` rule, so nothing counts first). */
-function SummaryList({ roster, pick }: { roster: readonly TargetStatus[]; pick: 'class' | 'wish' }): JSX.Element {
+/** The bosses that qualify, as chips; an empty list says "none" (the `:empty` rule, so nothing counts first). Minis too, switch or not. */
+function SummaryList({ needs, showMinis, pick }: { needs: readonly TargetStatus[]; showMinis: boolean; pick: 'class' | 'wish' }): JSX.Element {
   const readings = useBoardReadings()
-  const picks = roster.flatMap((s) => {
-    const facts = readingOf(readings, s.target.name).view?.facts
-    const why = (pick === 'class' ? facts?.classQuests : facts?.wished) ?? []
-    return why.length === 0 ? [] : [{ s, why }]
-  })
+  const picks = summaryPicks(
+    needs,
+    (s) => {
+      const facts = readingOf(readings, s.target.name).view?.facts
+      return (pick === 'class' ? facts?.classQuests : facts?.wished) ?? []
+    },
+    showMinis
+  )
   return (
     <Box
       data-testid={`boss-summary-${pick}`}
       sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, '&:empty::after': { content: '"none of these bosses"', fontSize: 12, color: 'text.disabled' } }}
     >
-      {picks.map(({ s, why }) => (
-        <SummaryPick key={s.target.name} s={s} why={why} pick={pick} />
+      {picks.map(({ s, why, label }) => (
+        <SummaryPick key={s.target.name} s={s} why={why} label={label} pick={pick} />
       ))}
     </Box>
   )
 }
 
 /** The panel with no boss shown: targets per difficulty, in the mode's reading. */
-function Summary({ roster, lockOf }: { roster: readonly TargetStatus[]; lockOf?: (s: TargetStatus) => TierLock[] }): JSX.Element {
+function Summary({ roster, needs, showMinis, lockOf }: { roster: readonly TargetStatus[]; needs: readonly TargetStatus[]; showMinis: boolean; lockOf?: (s: TargetStatus) => TierLock[] }): JSX.Element {
   // Overall: each defeated target once, under its card's chip (D? and OW too), so the rows add up to the tally.
   const counts = summaryRows(roster, lockOf)
   const max = Math.max(1, ...counts.map((c) => c.n))
@@ -352,9 +359,9 @@ function Summary({ roster, lockOf }: { roster: readonly TargetStatus[]; lockOf?:
           : 'Targets by highest difficulty ever killed. D?: the difficulty is not known (no zone line, or only your achievements export says it died).'}
       </Typography>
       <Heading>Bosses your class quests need</Heading>
-      <SummaryList roster={roster} pick="class" />
+      <SummaryList needs={needs} showMinis={showMinis} pick="class" />
       <Heading>Wish-list items drop from</Heading>
-      <SummaryList roster={roster} pick="wish" />
+      <SummaryList needs={needs} showMinis={showMinis} pick="wish" />
     </Box>
   )
 }
@@ -367,5 +374,5 @@ export const BossDetailContent = memo(function BossDetailContent({ props }: { pr
   const name = shownBoss(state)
   const s = name === null ? undefined : props.statuses.find((x) => x.target.name === name)
   if (s) return <BossDetail key={s.target.name} s={s} reading={readingOf(readings, s.target.name)} pinned={state.pinned === name} props={props} />
-  return <Summary roster={props.roster} lockOf={props.lockOf} />
+  return <Summary roster={props.roster} needs={props.needs} showMinis={props.showMinis} lockOf={props.lockOf} />
 })

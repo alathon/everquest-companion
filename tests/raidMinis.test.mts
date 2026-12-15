@@ -110,3 +110,17 @@ test('the drawn roster: minis off leaves them out, a search that names one finds
   const defeated = filterRoster(statuses, { ...base, query: 'protector', defeatedOnly: true, showMinis: false })
   assert.deepEqual(defeated.map((s) => s.target.name), ['Atrox Protector'])
 })
+
+test('a need is never hidden: the summary need lists name a mini with the switch off, marked "(mini boss)"', async () => {
+  const { summaryPicks, MINI_PICK_MARK } = await import('../src/renderer/src/features/bosses/bossCard.ts')
+  assert.equal(MINI_PICK_MARK, '(mini boss)')
+  // a wished drop on a boss and on a mini; nothing on the rest
+  const wished: Record<string, string[]> = { 'Drusella Sathir': ['Spirit Wracked Urn'], 'Plague Caller of Sathir': ['Cap of the Arcanist'] }
+  const whyOf = (s: (typeof statuses)[number]): string[] => wished[s.target.name] ?? []
+  const label = (showMinis: boolean): string[] => summaryPicks(statuses, whyOf, showMinis).map((p) => p.label)
+  assert.deepEqual(label(false), ['Drusella Sathir', 'Plague Caller of Sathir (mini boss)'])
+  assert.deepEqual(label(true), ['Drusella Sathir', 'Plague Caller of Sathir'], 'on: the mini is on the board, no mark')
+  assert.deepEqual(summaryPicks(statuses, whyOf, false)[1].why, ['Cap of the Arcanist'])
+  // the counts' roster leaves the mini out while the need list keeps it
+  assert.ok(!rosterOfMinis(statuses, false).some((s) => s.target.name === 'Plague Caller of Sathir'))
+})

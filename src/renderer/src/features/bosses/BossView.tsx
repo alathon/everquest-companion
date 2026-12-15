@@ -383,7 +383,7 @@ function weekManualClear(
 
 /** The detail panel's props as one object until one of them moves, so the memoized panel stands still. */
 function usePanel(p: PanelProps): PanelProps {
-  return useMemo(() => p, [p.statuses, p.roster, p.lockOf, p.manualClear, p.hiddenOf, p.onToggleHidden, p.onOpenMob, p.onOpenMapZone]) // eslint-disable-line react-hooks/exhaustive-deps
+  return useMemo(() => p, [p.statuses, p.roster, p.needs, p.showMinis, p.lockOf, p.manualClear, p.hiddenOf, p.onToggleHidden, p.onOpenMob, p.onOpenMapZone]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
 /**
@@ -442,7 +442,9 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
   // The toolbar's Era menu does the same for this tab alone (owner, 2026-12-12); a panel's fold stays its own.
   const eraOff = useEraView('bosses', false).off
   const eraPanels = erasInPlay(expansionInPlay).filter((e) => !eraOff.has(e))
-  const roster = useMemo(() => rosterOfMinis(visibleRoster, showMinis).filter((s) => eraPanels.includes(targetEra(s.target))), [visibleRoster, showMinis, eraPanels.join()]) // eslint-disable-line react-hooks/exhaustive-deps
+  // `needs` keeps the minis: the summary's need lists never hide one (coordinator, 2026-12-15); `roster` is what counts.
+  const needs = useMemo(() => visibleRoster.filter((s) => eraPanels.includes(targetEra(s.target))), [visibleRoster, eraPanels.join()]) // eslint-disable-line react-hooks/exhaustive-deps
+  const roster = useMemo(() => rosterOfMinis(needs, showMinis), [needs, showMinis])
 
   // The week's clock, and it is the ONLY one on this view: the ladder, the chips, the tally and
   // — since JOS-237 — the "Defeated only" filter all read this same window. Idle on OVERALL.
@@ -490,7 +492,7 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
   }
 
   const listWidth = useListWidth(statuses, view.density)
-  const panel = usePanel({ statuses, roster, hiddenOf: hidden.has, onToggleHidden: hidden.toggle, onOpenMob, onOpenMapZone, ...weekly })
+  const panel = usePanel({ statuses, roster, needs, showMinis, hiddenOf: hidden.has, onToggleHidden: hidden.toggle, onOpenMob, onOpenMapZone, ...weekly })
 
   // `data-week-clears-ready` (week view only): whether useWeekClears has learned the character. A
   // rung is markable only when it is `true`, so an e2e that finds no markable rung can tell
