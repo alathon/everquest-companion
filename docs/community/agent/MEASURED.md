@@ -663,6 +663,10 @@ that has only AC gives the rate past the AC cap and the units the cap is in.
   Person!` counts only the true race; the Clockwork counter counts kills whose NAME says clockwork.
 - **Log rotation:** the game opens the log by path per write. Moving the live log while EQ runs
   works; the game creates a fresh file on the next line.
+- **Where a class loadout can be changed** (owner, 2026-12-14: "apparently in steamfont you can change loadout").
+  Steamfont Mountains is one such zone, on the owner's word; not seen in a log (a swap prints no line). The app's
+  list of swap zones, each with its witness, is `shared/zoneLoadoutSwap.ts` (cities by the wiki's rule, the
+  zones players tried, and refusals); Steamfont joined it the same day.
 
 ## Alternate advancement: the game window and `/alternateadv list` (2026-11-25, owner's WAR/SHM/MNK)
 
