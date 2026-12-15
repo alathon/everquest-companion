@@ -17,7 +17,8 @@ export const BOSS_LAYOUT_KEY = 'eq.bossView'
 
 /**
  * The stored layout. Absent or foreign is TILE: the portrait grid is the look the tab had before the
- * redesign, so an existing user opens on what they knew and chooses List themselves.
+ * redesign, so an existing user opens on what they knew and chooses List themselves. The switch reads
+ * TILE | LIST, the default first (owner, 2026-12-15).
  */
 export function parseBossLayout(v: string | null): BossLayout {
   return v === 'list' ? 'list' : 'tile'
@@ -53,6 +54,38 @@ export function zoneCount(rows: readonly TargetStatus[], lockOf?: (s: TargetStat
 }
 
 /**
+ * MINI BOSSES (owner, 2026-12-15, on the Kunark panel's 28 tiles: "uh, why are we seeing ALL Mini bosses here? should
+ * be a toggle or something"; "mini's should be off and toggle should be "show mini bosses""). A target is a mini when
+ * bosses.json says so (`mini`, set by scrape-bosses.ts from its source); the board leaves minis out of the roster,
+ * its counts and its sections until the switch is on. Never a list of names here.
+ */
+export const SHOW_MINIS_LABEL = 'Show mini bosses'
+
+/** The switch's stored word: `'1'` is on; absent or anything else is the default, off (minis hidden). */
+export const BOSS_MINIS_KEY = 'eq.bosses.minis'
+
+export const parseShowMinis = (v: string | null): boolean => v === '1'
+
+/** A raid mini, by the data's own mark. */
+export const isMini = (t: { mini?: boolean }): boolean => t.mini === true
+
+/** The roster the board counts: every target with the switch on, the raid bosses alone with it off. */
+export function rosterOfMinis<T extends { target: { mini?: boolean } }>(list: T[], showMinis: boolean): T[] {
+  return showMinis ? list : list.filter((s) => !isMini(s.target))
+}
+
+/**
+ * The note beside the switch while a search shows minis it would otherwise hide ("Mini bosses hidden: showing a
+ * match"), or null when there is nothing to say: the switch is on, or no shown entry is a mini.
+ */
+export function minisSearchNote(shown: readonly { target: { mini?: boolean } }[], showMinis: boolean): string | null {
+  if (showMinis) return null
+  const n = shown.filter((s) => isMini(s.target)).length
+  if (n === 0) return null
+  return `Mini bosses hidden: showing ${n === 1 ? 'a match' : `${String(n)} matches`}`
+}
+
+/**
  * How much each boss shows, smallest to biggest, the same four sizes in List and Tile (owner, 2026-12-12:
  * "let's do 4 sizes on each, biggest being LARGE"). One remembered value for both layouts.
  */
@@ -63,11 +96,17 @@ export type BossDensity = (typeof BOSS_DENSITIES)[number]
 export const BOSS_DENSITY_KEY = 'eq.bossDensity'
 
 /**
+ * The size a player with no saved choice gets: Comfortable, beside the Tile default (owner, 2026-12-15: "also flip
+ * the order so tile is before list and default to tile with comfortable"). Compact until then.
+ */
+export const DEFAULT_BOSS_DENSITY: BossDensity = 'comfortable'
+
+/**
  * The stored density. Every word an earlier build wrote keeps its meaning (compact, comfortable, and the Tile's
- * large of 2026-12-12); absent or foreign is Compact, the tab's default.
+ * large of 2026-12-12), so a saved choice stands; absent or foreign is the default.
  */
 export function parseBossDensity(v: string | null): BossDensity {
-  return (BOSS_DENSITIES as readonly (string | null)[]).includes(v) ? (v as BossDensity) : 'compact'
+  return (BOSS_DENSITIES as readonly (string | null)[]).includes(v) ? (v as BossDensity) : DEFAULT_BOSS_DENSITY
 }
 
 /**

@@ -32,6 +32,8 @@
 
 import type { TargetStatus } from './bossStatus'
 import type { TierLock } from './lockout'
+// RELATIVE value import (node-tested; the raidBoard.ts precedent).
+import { isMini } from './raidBoard'
 
 /** What "defeated" means in one view — see the file header. */
 export type DefeatedTest = (s: TargetStatus) => boolean
@@ -76,13 +78,20 @@ export interface RosterFilter {
    * cards can render (dimmed, carrying the restore control) and consults nothing else.
    */
   showHidden?: boolean
+  /**
+   * The "Show mini bosses" switch (owner, 2026-12-15; raidBoard.ts). `false` leaves the targets bosses.json marks
+   * `mini` off the board, except while the search box names one: a search finds a mini either way, and the view
+   * says so (`minisSearchNote`). Absent = every target, the call shapes that predate the switch.
+   */
+  showMinis?: boolean
 }
 
 /**
- * The roster the view draws: the hide flag, then the search box and the defeated switch, in that
- * order of narrowing. Hidden drops FIRST because it is an identity statement about the roster
- * ("this card is not my raid week") where the other two are momentary narrowings of it — a
- * hidden target that matches the search box is still gone.
+ * The roster the view draws: the hide flag, the minis switch, then the search box and the defeated
+ * switch, in that order of narrowing. Hidden drops FIRST because it is an identity statement about
+ * the roster ("this card is not my raid week") where the others are narrowings of it — a hidden
+ * target that matches the search box is still gone. A hidden MINI is not: the switch is a default
+ * view, not the player's word about one target, so a search that names a mini finds it.
  *
  * Returns the input array itself when no filter is on, so an untouched toolbar cannot churn
  * the memoised sectioning below it.
@@ -91,6 +100,7 @@ export function filterRoster(list: TargetStatus[], f: RosterFilter): TargetStatu
   const q = f.query.trim().toLowerCase()
   let out = list
   if (f.hidden?.size && !f.showHidden) out = out.filter((s) => !f.hidden?.has(s.target.name.toLowerCase()))
+  if (f.showMinis === false && !q) out = out.filter((s) => !isMini(s.target))
   if (f.defeatedOnly) out = out.filter(f.defeated)
   if (q) out = out.filter((s) => s.target.name.toLowerCase().includes(q))
   return out

@@ -37,8 +37,10 @@ const MINI_NAMES = Object.values(MINIS).flat()
 test("the Kunark roster is the game's own raid list, both ways (2026-12-12), plus the minis (2026-12-14)", () => {
   // the export drops an l from the queen and writes an apostrophe where the log has a backtick
   const fold = (n: string): string => n.toLowerCase().replaceAll("'", '`').replace('velazu ', 'velazul ')
-  const bosses = kunark.filter((t) => !MINI_NAMES.includes(t.name))
+  // the data's own mark (`mini`, scrape-bosses.ts) splits them: the minis are these, the bosses the game's list
+  const bosses = kunark.filter((t) => t.mini !== true)
   assert.deepEqual(bosses.map((t) => fold(t.name)).sort(), GAME_LIST.map(fold).sort())
+  assert.deepEqual(kunark.filter((t) => t.mini === true).map((t) => t.name).sort(), [...MINI_NAMES].sort())
   assert.equal(kunark.length, GAME_LIST.length + MINI_NAMES.length)
 })
 
@@ -52,7 +54,7 @@ test("Kunark raid minis (2026-12-14): Karnor's Castle, Sebilis and Chardok, afte
     assert.deepEqual(section.slice(-names.length).map((t) => t.name), names, category)
     const b = section.find((t) => t.name === boss[category])!
     for (const t of section.filter((x) => names.includes(x.name))) {
-      assert.deepEqual([t.match, t.zone, t.era, t.voidling, t.onlyInZone], [[t.name], b.zone, 'kunark', undefined, undefined], t.name)
+      assert.deepEqual([t.match, t.zone, t.era, t.voidling, t.onlyInZone, t.mini], [[t.name], b.zone, 'kunark', undefined, undefined, true], t.name)
       assert.deepEqual(raidVoidlingFor(t, spots, data.targets), raidVoidlingFor(b, spots, data.targets), `${t.name} shares ${b.name}'s voidling`)
     }
   }

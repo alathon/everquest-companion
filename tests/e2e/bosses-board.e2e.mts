@@ -8,21 +8,27 @@
  *      boss is hovered. Resting the pointer on a row shows THAT boss (no circle-i any more, owner
  *      2026-12-12); the panel's pin keeps it while another row is hovered; the close and Escape go back
  *      to the summary; focusing a row shows it.
+ *   0. A fresh install opens on Tile, Comfortable, and the switch reads TILE | LIST (owner, 2026-12-15).
  *   2. The four sizes (Compact, Medium, Comfortable, Large; owner 2026-12-12) in BOTH views: each draws
  *      every entry at that size, each is bigger than the one before, hovering still fills the panel, and
  *      the choice is one stored word that survives the restart below.
  *   3. A note typed in the notepad's popover is saved (the icon fills) and SURVIVES A RESTART: two
  *      launches, one userData dir, through a real process exit. The note is per install (settings
  *      store), so it is the same one the second launch reads.
+ *   4. "Show mini bosses" (owner, 2026-12-15): off on a fresh install, so a mini is not drawn and the Kunark
+ *      panel, Karnor's Castle and the tally count the bosses alone; a search naming a mini finds it with the note;
+ *      on draws it and every count takes the minis back; the switch survives the restart. Which targets are minis
+ *      and the counts themselves are unit-tested (tests/raidMinis.test.mts).
  *
  * Staged on the committed telemetry fixture, as bosses-hide is: the roster needs no kills for this.
  * Run: `node --import tsx tests/e2e/run-all.mts bosses` (or node --import tsx this file).
  */
-import type { Page } from 'playwright-core'
+import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle, settleGone, sleep } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
+import { shootWindow } from './windowShot.mjs'
 
 const NAV_OVERVIEW = '[data-testid="nav-overview"]'
 const NAV_BOSSES = '[data-testid="nav-bosses"]'
@@ -42,6 +48,10 @@ const NOTE = '[data-testid="boss-note"]'
 const NOTE_TEXT = '[data-testid="boss-note-text"]'
 const NOTE_POPOVER = '[data-testid="boss-note-popover"]'
 const NOTE_LINE = 'E2E note: bring fire resist'
+const MINIS = '[data-testid="boss-show-minis"]'
+const MINIS_NOTE = '[data-testid="boss-minis-note"]'
+/** a Karnor's Castle mini (bosses.json `mini`) */
+const A_MINI = '[data-boss="Atrox Protector"]'
 
 async function openBosses(page: Page): Promise<boolean> {
   await page.click(NAV_BOSSES, { timeout: 30_000 })
@@ -65,6 +75,14 @@ async function restOn(page: Page, n: number): Promise<string | null> {
 }
 
 const shownName = (page: Page): Promise<string | null> => page.getAttribute(DETAIL, 'data-boss', { timeout: 2_000 }).catch(() => null)
+
+/** A fresh install (owner, 2026-12-15: "flip the order so tile is before list and default to tile with comfortable"). */
+async function stepDefaults(page: Page): Promise<void> {
+  const cards = await settle(() => countOf(page, `${CARD}[data-density="comfortable"]`), (n) => n > 0, { timeoutMs: 30_000 })
+  check('a fresh install opens on Tile, Comfortable', cards > 0 && (await countOf(page, ROW)) === 0 && (await page.textContent(DENSITY_ON))?.trim() === 'Comfortable')
+  const order = await page.$$eval('[data-testid="boss-layout"] button', (bs) => bs.map((b) => b.getAttribute('data-testid')))
+  check('…and the switch reads TILE | LIST', order.join() === 'boss-layout-tile,boss-layout-list', order.join())
+}
 
 async function stepPanel(page: Page): Promise<void> {
   await page.click(LIST, { timeout: 15_000 })
@@ -110,6 +128,45 @@ async function stepPanel(page: Page): Promise<void> {
   await settleGone(page, DETAIL, { timeoutMs: 8_000 })
 }
 
+/** What the minis switch moves, read in one paint: the switch, a mini drawn, the Kunark panel's, Karnor's Castle's and the tally's denominators. */
+async function minisView(page: Page): Promise<{ on: boolean | null; mini: number; kunark: number; karnor: number; tally: number }> {
+  // the texts only: no named function inside the page (the transpiler's `__name` helper does not exist there)
+  const raw = await page.evaluate(
+    (sel) => ({
+      on: document.querySelector<HTMLInputElement>(`${sel.minis} input`)?.checked ?? null,
+      mini: document.querySelectorAll(sel.mini).length,
+      kunark: document.querySelector('[data-testid="boss-era-panel"][data-era="kunark"] [data-testid="boss-era-tally"]')?.textContent ?? '',
+      karnor:
+        [...document.querySelectorAll('[data-testid="boss-section"]')]
+          .find((n) => n.textContent?.includes("Karnor's Castle (") === true)
+          ?.querySelector('[data-testid="boss-zone-count"]')?.textContent ?? '',
+      tally: document.querySelector('[data-testid="boss-tally"]')?.textContent ?? ''
+    }),
+    { minis: MINIS, mini: A_MINI }
+  )
+  const total = (text: string, re: RegExp): number => Number(re.exec(text)?.[1] ?? -1)
+  return { on: raw.on, mini: raw.mini, kunark: total(raw.kunark, /\/(\d+)\)/), karnor: total(raw.karnor, /\/(\d+)\)/), tally: total(raw.tally, /\/ (\d+) defeated/) }
+}
+
+/** Off on a fresh install, the search exception and its note, then on: every count takes the minis back. Left ON for the restart. */
+async function stepMinis(page: Page): Promise<void> {
+  const off = await settle(() => minisView(page), (v) => v.on === false && v.kunark > 0 && v.karnor > 0, { timeoutMs: 15_000 })
+  check('"Show mini bosses" is in the toolbar, OFF on a fresh install', off.on === false)
+  check('…so a mini is not drawn, and the Kunark panel and Karnor\'s Castle count the bosses alone', off.mini === 0 && off.karnor === 1, JSON.stringify(off))
+  const search = page.getByLabel('Search target')
+  await search.fill('atrox')
+  const found = await settle(() => countOf(page, A_MINI), (n) => n === 1, { timeoutMs: 15_000 })
+  check('a search that names a hidden mini finds it', found === 1)
+  check('…and says so', ((await page.textContent(MINIS_NOTE, { timeout: 8_000 })) ?? '').startsWith('Mini bosses hidden: showing'))
+  await search.fill('')
+  check('…until the search is cleared', await settleGone(page, A_MINI, { timeoutMs: 15_000 }))
+  await page.click(MINIS, { timeout: 8_000 })
+  const on = await settle(() => minisView(page), (v) => v.on === true && v.mini === 1, { timeoutMs: 15_000 })
+  check('switched on, the mini is drawn', on.mini === 1)
+  check('…and every count takes the minis back (Kunark panel, Karnor\'s Castle, the tally)', on.kunark > off.kunark && on.karnor > off.karnor && on.tally > off.tally, `${JSON.stringify(off)} -> ${JSON.stringify(on)}`)
+  check('…with no note (nothing is hidden)', (await countOf(page, MINIS_NOTE)) === 0)
+}
+
 /** Every entry of a view at one size: how many entries, how many at that size, the first one's box. */
 async function sized(page: Page, entry: string, d: string): Promise<{ all: number; at: number; w: number; h: number }> {
   const all = await countOf(page, entry)
@@ -118,7 +175,8 @@ async function sized(page: Page, entry: string, d: string): Promise<{ all: numbe
   return { all, at, w: box?.width ?? 0, h: box?.height ?? 0 }
 }
 
-async function stepSizes(page: Page): Promise<void> {
+/** Each size in each view; with EQ_E2E_SHOTS set, a picture of each (the note's pencil beside the quest clipboard, 2026-12-15). */
+async function stepSizes(app: ElectronApplication, page: Page): Promise<void> {
   for (const [layout, toggle, entry] of [['Tile', TILE, CARD], ['List', LIST, ROW]] as const) {
     await page.click(toggle, { timeout: 15_000 })
     await settle(() => countOf(page, entry), (n) => n > 0, { timeoutMs: 15_000 })
@@ -132,8 +190,9 @@ async function stepSizes(page: Page): Promise<void> {
       const bigger = prev === null || (layout === 'Tile' ? got.w > prev.w : got.h >= prev.h)
       check(`…bigger than the size before it`, bigger, `${String(Math.round(got.w))}x${String(Math.round(got.h))} after ${prev ? `${String(Math.round(prev.w))}x${String(Math.round(prev.h))}` : '-'}`)
       prev = got
-      // a fresh install stores nothing until a size is chosen, and nothing reads as Compact
-      check('…the stored word', ((await page.evaluate(() => localStorage.getItem('eq.bossDensity'))) ?? 'compact') === d)
+      await shootWindow(app, page, `bosses-${layout.toLowerCase()}-${d}`)
+      // a fresh install stores nothing until a size is chosen, and nothing reads as Comfortable (the default since 2026-12-15)
+      check('…the stored word', ((await page.evaluate(() => localStorage.getItem('eq.bossDensity'))) ?? 'comfortable') === d)
     }
     const box = await page.locator(entry).first().boundingBox()
     if (box) await page.mouse.move(box.x + 30, box.y + 20)
@@ -171,6 +230,8 @@ async function launchTwo(log: FixtureLog, userData: string, name: string): Promi
     if (check('the Bosses tab opens again', await openBosses(page))) {
       await settle(() => countOf(page as Page, ROW), (n) => n > 0, { timeoutMs: 30_000 })
       check('…on the List the player chose (remembered)', (await countOf(page, ROW)) > 0)
+      const minis = await settle(() => minisView(page as Page), (v) => v.on === true && v.mini === 1, { timeoutMs: 10_000 })
+      check('…with "Show mini bosses" still on, a mini drawn (remembered)', minis.on === true && minis.mini === 1, JSON.stringify(minis))
       const title = await settle(
         () => page?.getAttribute(`${ROW}[data-boss="${name}"] ${NOTE}`, 'title') ?? Promise.resolve(null),
         (v) => v?.includes(NOTE_LINE) === true,
@@ -201,9 +262,12 @@ async function main(): Promise<void> {
       page = await mainWindow(first.app)
       await page.waitForSelector(NAV_OVERVIEW, { timeout: 60_000 })
       if (!check('the Bosses tab opens', await openBosses(page))) throw new Error('never reached the Bosses tab')
+      await stepDefaults(page)
       await stepPanel(page)
-      await stepSizes(page)
+      await stepMinis(page)
+      // the note before the sizes, so every size draws both note icons (one boss with a note, the rest without)
       noted = await stepNote(page)
+      await stepSizes(first.app, page)
       if (failures.length) await dumpArtifacts(page, 'bosses-board-FAIL')
     } finally {
       await first.close()

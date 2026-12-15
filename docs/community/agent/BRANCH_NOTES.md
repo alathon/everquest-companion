@@ -1201,7 +1201,8 @@ Traps
 - SIZES (owner 2026-12-12: "let's do 4 sizes on each, biggest being LARGE"; "the current large isn't big enough").
   `eq.bossDensity` is compact | medium | comfortable | large (`BOSS_DENSITIES`, smallest first), ONE value for both
   layouts. `parseBossDensity`: every word an earlier build wrote keeps its meaning (compact, comfortable, the Tile
-  large of the same morning); absent or unknown = compact. Share bundles carry the raw word (`replace` merge, no
+  large of the same morning); absent or unknown = `DEFAULT_BOSS_DENSITY`, comfortable since 2026-12-15 (owner: "flip
+  the order so tile is before list and default to tile with comfortable"; the switch reads TILE | LIST), compact before. Share bundles carry the raw word (`replace` merge, no
   schema change). TILE (`BossTile.tsx`, `BossCardTile.tsx` `CARD_SIZE`): Compact = the 56px portrait tile; Medium =
   the pre-redesign card at its Compact density (167236dae^ `TargetCard`: 120px, 70px portrait, chip top-right, tick
   top-left, name, date or ladder, eye bottom-right); Comfortable = 164px card, 104px portrait, name, zone, date ·
@@ -1244,6 +1245,9 @@ Traps
   minis Innoruuk's, Nagafen's minis his; each pre-plane raid is its own zone and never shares); written as a loop, since `.filter` over RaidTarget
   trips `eqc/no-domain-munging`. The panel's voidling box copies the loc and opens the Maps tab at the zone
   (`BossView.onOpenMapZone`).
+  NOTE = A PENCIL (owner 2026-12-15: the clipboard and the sticky note were "too similar"): `EditNote` in parchment
+  `#e8d9a8` with a note, `EditOutlined` grey without; the quest stays the gold `Assignment` clipboard. No two marks share a
+  shape or a colour.
 - SECTIONS ARE ZONES (2026-12-12, branch `raid-zones-1212`). A target's `category` in `scrape-bosses.ts` is its
   section; `raidEras.CATEGORY_ORDER` orders them. The four pre-plane raids were one "Open World" section; each now
   sits under its `zone` (Nagafen's Lair, Permafrost Keep, The Hole, Kedge Keep: names `zones.ts` resolves, The Hole
@@ -1272,6 +1276,22 @@ Traps
   2026-12-14 patch put Faydedar under Lake of Ill Omen). `I` lines are not evidence. On the owner's 2026-12-13
   export every list kill is already in his log, so he sees no D? today. The summary panel (`bossCard.summaryRows`)
   counts each Overall kill once under its card's chip: D4 to D0, D? always, OW when any, so it adds up to the tally.
+- MINI BOSSES (owner 2026-12-15: "uh, why are we seeing ALL Mini bosses here? should be a toggle or something"; "mini's
+  should be off and toggle should be "show mini bosses""). `RaidTarget.mini`, written by `scrape-bosses.ts` (its
+  `Curated.mini`), is the ONLY classifier: never a name list in the renderer. RULE: a mini only where a source names it
+  one (a zone page's raid section: Plane of Hate's "Mini Boss NPCs", Nagafen's Lair's "Mini Boss Drops"; the owner's
+  word for the Kunark nameds), and never a name the game's own raid list (`<Expansion>: Raids`) counts. So Plane of
+  Fear's Dread, Terror, Fright and a dracoliche are bosses (on the list; the wiki calls them minis), as are the
+  Guardians of the Peak, the Chardok royals, Drolvarg Looters and Master Yael (his zone's lone target, not on the list).
+  25 minis: Kunark 12, Nagafen 3, Hate 10; with them off Kunark is 16 targets (exactly the game's list) and Classic 22.
+  The switch (`boss-show-minis`, label `SHOW_MINIS_LABEL`) is off by default and remembered in `eq.bosses.minis`
+  (`'1'` on; `useShowMinis.ts`); not in share bundles, like `eq.bosses.mode`. Off: `rosterOfMinis` drops minis from the
+  ROSTER, so the tally, every era panel's and zone's `x/n`, the summary panel (D? row included) and This Week all count
+  bosses alone; `filterRoster`'s `showMinis: false` drops them from what is drawn EXCEPT while the search box has text
+  (a mini the search names is drawn, and `minisSearchNote` puts "Mini bosses hidden: showing a match" beside the switch,
+  `boss-minis-note`). A hidden (issue #32) target stays gone under a search; a mini does not: the switch is a default
+  view, the hide is the player's word. Kills, celebrations and lockouts of minis still record. Tests:
+  `tests/raidMinis.test.mts` (classification, counts both ways), `bosses-board.e2e.mts` (off, search, on, restart).
 - NOTEPAD. `settingsStore.raidNotes`: one note per boss per install, shared by every character (owner's default),
   keyed by the lowercased boss name through `shared/raidNotes.ts` (`normalizeRaidNotes` / `withRaidNote`; note 4000
   chars, 500 notes, a key past 120 chars is rejected, never cut). IPC `raidNotes:get` / `raidNotes:set`. Renderer

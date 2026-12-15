@@ -845,6 +845,12 @@ export interface RaidTarget {
    * log does (`Queen Velazu Di`Zok` for the log's `Queen Velazul Di`Zok`); the board reads both (raidListKills.ts).
    */
   listName?: string
+  /**
+   * A raid mini, not one of the raid's bosses: the Raid Targets board hides it until "Show mini bosses" is on (owner,
+   * 2026-12-15). Set by scrape-bosses.ts from its source (a zone page's mini-boss list, or the owner's word); absent
+   * is a boss. Never on a name the game's own raid list counts.
+   */
+  mini?: boolean
   /** the voidling that opens its raid instance, as the owner's log proves it */
   voidling?: RaidVoidling
 }

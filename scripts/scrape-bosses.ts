@@ -51,6 +51,15 @@ interface Curated {
   onlyInZone?: boolean
   /** the game's raid list (achievements export) spells it otherwise than the log (RaidTarget.listName) */
   listName?: string
+  /**
+   * A raid MINI, not a raid boss (RaidTarget.mini; the board hides minis until "Show mini bosses" is on, owner
+   * 2026-12-15). Set only where a source names it a mini: the zone page's raid section (Plane of Hate's "Mini Boss
+   * NPCs", Nagafen's Lair's "Mini Boss Drops"), or the owner's word for the Kunark nameds (2026-12-14). Never on a
+   * name the game's own raid list (`<Expansion>: Raids` in the achievements export) counts: that list is the
+   * game's word on what a raid boss is (Plane of Fear's Dread, Terror, Fright and a dracoliche are on it, though
+   * the wiki's zone page calls them minis). A zone's lone target is its boss (Master Yael, not on the list).
+   */
+  mini?: boolean
 }
 
 // Classic first, then Rulers of Kunark (`era: 'kunark'`). Ordered as the EQL progression:
@@ -67,9 +76,9 @@ const TARGETS: Curated[] = [
   // The row writes "Magi Rokyl"; the mob page (which lists Magi as another name), the raid map and the log say Magus.
   // Log names verified: the owner's log slays all three, by these names, in `Nagafen's Lair - Group` and every
   // `- Group N (Word)` tier, 2026-08-20 to 2026-10-06. No portrait: their mob pages name files the wiki lacks.
-  { name: 'King Tranix', category: "Nagafen's Lair", match: ['King Tranix'], zone: "Nagafen's Lair" },
-  { name: 'Warlord Skarlon', category: "Nagafen's Lair", match: ['Warlord Skarlon'], zone: "Nagafen's Lair" },
-  { name: 'Magus Rokyl', category: "Nagafen's Lair", match: ['Magus Rokyl'], zone: "Nagafen's Lair" },
+  { name: 'King Tranix', category: "Nagafen's Lair", match: ['King Tranix'], zone: "Nagafen's Lair", mini: true },
+  { name: 'Warlord Skarlon', category: "Nagafen's Lair", match: ['Warlord Skarlon'], zone: "Nagafen's Lair", mini: true },
+  { name: 'Magus Rokyl', category: "Nagafen's Lair", match: ['Magus Rokyl'], zone: "Nagafen's Lair", mini: true },
   { name: 'Lady Vox', category: 'Permafrost Keep', match: ['Lady Vox'], zone: 'Permafrost Keep' },
   { name: 'Master Yael', category: 'The Hole', match: ['Master Yael'], zone: 'The Hole' },
   // Kedge Keep's dragon-fish (level 53), reported missing from the roster by a 0.12.0 user
@@ -80,28 +89,30 @@ const TARGETS: Curated[] = [
   // faction is named for him, so the spelling is the game's, not the wiki's.
   { name: 'Phinigel Autropos', category: 'Kedge Keep', match: ['Phinigel Autropos'], zone: 'Kedge Keep' },
 
-  // Plane of Fear
+  // Plane of Fear. All five are raid BOSSES here: the game's own raid list (achievements export, "Conqueror of The
+  // Plane of Fear") counts every one, though the wiki's zone page (Raid Instance) calls the four golems/dracoliche minis.
   { name: 'Cazic Thule', category: 'Plane of Fear', p99: 'Cazic Thule (God)', match: ['Cazic Thule', 'Cazic-Thule'], zone: 'Plane of Fear' },
   { name: 'Dread', category: 'Plane of Fear', match: ['Dread'], zone: 'Plane of Fear' },
   { name: 'Terror', category: 'Plane of Fear', match: ['Terror'], zone: 'Plane of Fear' },
   { name: 'Fright', category: 'Plane of Fear', match: ['Fright'], zone: 'Plane of Fear' },
   { name: 'A dracoliche', category: 'Plane of Fear', page: 'A dracoliche', match: ['a dracoliche', 'A dracoliche'], zone: 'Plane of Fear' },
 
-  // Plane of Hate (Innoruuk + minis)
+  // Plane of Hate: Innoruuk and Maestro of Rancor are the raid bosses (the zone page's "Raid Boss NPCs", and the game's
+  // raid list); the other ten are its "Mini Boss NPCs" (eqlwiki `Plane of Hate`, Raid Instance), so `mini`.
   { name: 'Innoruuk', category: 'Plane of Hate', page: 'Innoruuk', match: ['Innoruuk, the Prince of Hate', 'Innoruuk'], zone: 'Plane of Hate' },
   { name: 'Maestro of Rancor', category: 'Plane of Hate', match: ['Maestro of Rancor'], zone: 'Plane of Hate' },
-  { name: 'Lord of Loathing', category: 'Plane of Hate', match: ['Lord of Loathing'], zone: 'Plane of Hate' },
-  { name: 'Lord of Ire', category: 'Plane of Hate', match: ['Lord of Ire'], zone: 'Plane of Hate' },
-  { name: 'Master of Spite', category: 'Plane of Hate', match: ['Master of Spite'], zone: 'Plane of Hate' },
-  { name: 'Mistress of Scorn', category: 'Plane of Hate', match: ['Mistress of Scorn'], zone: 'Plane of Hate' },
-  { name: 'High Priest M`kari', category: 'Plane of Hate', match: ['High Priest M`kari'], zone: 'Plane of Hate' },
+  { name: 'Lord of Loathing', category: 'Plane of Hate', match: ['Lord of Loathing'], zone: 'Plane of Hate', mini: true },
+  { name: 'Lord of Ire', category: 'Plane of Hate', match: ['Lord of Ire'], zone: 'Plane of Hate', mini: true },
+  { name: 'Master of Spite', category: 'Plane of Hate', match: ['Master of Spite'], zone: 'Plane of Hate', mini: true },
+  { name: 'Mistress of Scorn', category: 'Plane of Hate', match: ['Mistress of Scorn'], zone: 'Plane of Hate', mini: true },
+  { name: 'High Priest M`kari', category: 'Plane of Hate', match: ['High Priest M`kari'], zone: 'Plane of Hate', mini: true },
   // eqlwiki titles the page with a capital T (Magi P`Tasa) and a title is case-sensitive after its
   // first letter, so the lowercase name found no page, and no portrait, on either wiki.
-  { name: 'Magi P`tasa', category: 'Plane of Hate', page: 'Magi P`Tasa', p99: 'Magi P`Tasa', match: ['Magi P`tasa'], zone: 'Plane of Hate' },
-  { name: 'Coercer T`vala', category: 'Plane of Hate', match: ['Coercer T`vala'], zone: 'Plane of Hate' },
-  { name: 'Grandmaster R`Tal', category: 'Plane of Hate', match: ['Grandmaster R`Tal'], zone: 'Plane of Hate' },
-  { name: 'Ashenbone Broodmaster', category: 'Plane of Hate', match: ['Ashenbone Broodmaster'], zone: 'Plane of Hate' },
-  { name: 'Avatar of Abhorrence', category: 'Plane of Hate', match: ['Avatar of Abhorrence'], zone: 'Plane of Hate' },
+  { name: 'Magi P`tasa', category: 'Plane of Hate', page: 'Magi P`Tasa', p99: 'Magi P`Tasa', match: ['Magi P`tasa'], zone: 'Plane of Hate', mini: true },
+  { name: 'Coercer T`vala', category: 'Plane of Hate', match: ['Coercer T`vala'], zone: 'Plane of Hate', mini: true },
+  { name: 'Grandmaster R`Tal', category: 'Plane of Hate', match: ['Grandmaster R`Tal'], zone: 'Plane of Hate', mini: true },
+  { name: 'Ashenbone Broodmaster', category: 'Plane of Hate', match: ['Ashenbone Broodmaster'], zone: 'Plane of Hate', mini: true },
+  { name: 'Avatar of Abhorrence', category: 'Plane of Hate', match: ['Avatar of Abhorrence'], zone: 'Plane of Hate', mini: true },
 
   // Plane of Sky (island bosses, in island order)
   { name: 'Thunder Spirit Princess', category: 'Plane of Sky', match: ['Thunder Spirit Princess'], zone: 'Plane of Sky — Island 1' },
@@ -140,16 +151,16 @@ const TARGETS: Curated[] = [
   // (Nagafen's and Plane of Hate's come from their zone page's raid section). Spelled as the log prints them, in the
   // order the 2026-12-09 run met them; no voidling of their own: they share the boss's (raidEras.raidVoidlingFor).
   // Karnor's Castle: each in every tier, 2026-12-09, 12-11 and 12-13.
-  { name: 'Watch Captain Troveg', category: "Karnor's Castle", era: 'kunark', match: ['Watch Captain Troveg'], zone: "Karnor's Castle" },
-  { name: 'Enraged Pawbuster', category: "Karnor's Castle", era: 'kunark', match: ['Enraged Pawbuster'], zone: "Karnor's Castle" },
-  { name: 'Plague Caller of Sathir', category: "Karnor's Castle", era: 'kunark', match: ['Plague Caller of Sathir'], zone: "Karnor's Castle" },
-  { name: 'Atrox Protector', category: "Karnor's Castle", era: 'kunark', match: ['Atrox Protector'], zone: "Karnor's Castle" },
-  { name: 'Praesidium Protector', category: "Karnor's Castle", era: 'kunark', match: ['Praesidium Protector'], zone: "Karnor's Castle" },
-  { name: 'Mortiferous Protector', category: "Karnor's Castle", era: 'kunark', match: ['Mortiferous Protector'], zone: "Karnor's Castle" },
+  { name: 'Watch Captain Troveg', category: "Karnor's Castle", era: 'kunark', match: ['Watch Captain Troveg'], zone: "Karnor's Castle", mini: true },
+  { name: 'Enraged Pawbuster', category: "Karnor's Castle", era: 'kunark', match: ['Enraged Pawbuster'], zone: "Karnor's Castle", mini: true },
+  { name: 'Plague Caller of Sathir', category: "Karnor's Castle", era: 'kunark', match: ['Plague Caller of Sathir'], zone: "Karnor's Castle", mini: true },
+  { name: 'Atrox Protector', category: "Karnor's Castle", era: 'kunark', match: ['Atrox Protector'], zone: "Karnor's Castle", mini: true },
+  { name: 'Praesidium Protector', category: "Karnor's Castle", era: 'kunark', match: ['Praesidium Protector'], zone: "Karnor's Castle", mini: true },
+  { name: 'Mortiferous Protector', category: "Karnor's Castle", era: 'kunark', match: ['Mortiferous Protector'], zone: "Karnor's Castle", mini: true },
   // Not in every tier: two slain in the 2026-12-09 Group 2 (Adaptive) run (20:43:03 and 20:43:19, after Drusella), one
   // in open-world Karnor's Castle 2026-12-13. A proper name ("You bash Knight of Sathir"), so a named: added on the
   // owner's rule (coordinator, 2026-12-14). Its open-world kill counts as one (OW), like any target's.
-  { name: 'Knight of Sathir', category: "Karnor's Castle", era: 'kunark', match: ['Knight of Sathir'], zone: "Karnor's Castle" },
+  { name: 'Knight of Sathir', category: "Karnor's Castle", era: 'kunark', match: ['Knight of Sathir'], zone: "Karnor's Castle", mini: true },
   // Task 'Fragment of the Void - Guardians of the Peak - Weekly' 2026-12-09 20:51:55; all three slain in each tier.
   // Kunark portraits (2026-12-11): every Kunark mob page on eqlwiki names an `imagefilename`
   // (scripts/sources/cache/mobs), but only three files exist on eqlwiki (cache/files/files.json):
@@ -165,8 +176,8 @@ const TARGETS: Curated[] = [
   // Sebilis's minis (the owner's word, as Karnor's above): each in every tier, 2026-12-10. The protector is a rare
   // ("Sebilite protector - a rare creature -" on its con); the log writes it lowercase mid-sentence, so the match is
   // the slain-by line's spelling and the board's key folds case.
-  { name: 'Tolapumj', category: 'Sebilis', era: 'kunark', match: ['Tolapumj'], zone: 'The Ruins of Sebilis' },
-  { name: 'Sebilite protector', category: 'Sebilis', era: 'kunark', match: ['Sebilite protector'], zone: 'The Ruins of Sebilis' },
+  { name: 'Tolapumj', category: 'Sebilis', era: 'kunark', match: ['Tolapumj'], zone: 'The Ruins of Sebilis', mini: true },
+  { name: 'Sebilite protector', category: 'Sebilis', era: 'kunark', match: ['Sebilite protector'], zone: 'The Ruins of Sebilis', mini: true },
   // Chardok (owner 2026-12-10): killed in 'Chardok - Group' 2026-12-10 00:08:37 (Queen) and 00:09:08 (Overking).
   // No voidling: the log shows the zone entered, no voidling con, so the card shows none.
   // The export writes the queen `Queen Velazu Di`Zok`; the log, `Velazul` (`listName`: the board reads the export too).
@@ -177,9 +188,9 @@ const TARGETS: Curated[] = [
   { name: 'Prince Selrach Di`Zok', category: 'Chardok', era: 'kunark', match: ['Prince Selrach Di`Zok'], zone: 'Chardok' },
   // Chardok's minis (the owner's word, as Karnor's above), in each Chardok raid run: the night of 2026-12-09, 12-11,
   // and twice on 12-13 (Group 1, Group 2); Grand Advisor Zum`uul from the 12-11 run on.
-  { name: 'Loremaster Piza`tak', category: 'Chardok', era: 'kunark', match: ['Loremaster Piza`tak'], zone: 'Chardok' },
-  { name: 'Grand Lorekeeper Kino Shai`din', category: 'Chardok', era: 'kunark', match: ['Grand Lorekeeper Kino Shai`din'], zone: 'Chardok' },
-  { name: 'Grand Advisor Zum`uul', category: 'Chardok', era: 'kunark', match: ['Grand Advisor Zum`uul'], zone: 'Chardok' },
+  { name: 'Loremaster Piza`tak', category: 'Chardok', era: 'kunark', match: ['Loremaster Piza`tak'], zone: 'Chardok', mini: true },
+  { name: 'Grand Lorekeeper Kino Shai`din', category: 'Chardok', era: 'kunark', match: ['Grand Lorekeeper Kino Shai`din'], zone: 'Chardok', mini: true },
+  { name: 'Grand Advisor Zum`uul', category: 'Chardok', era: 'kunark', match: ['Grand Advisor Zum`uul'], zone: 'Chardok', mini: true },
   // VEESHAN'S PEAK (2026-12-12): the seven names of the game's own list (the achievements export, 'Conqueror of
   // Veeshan's Peak'), in the order the owner's two runs met them; not the classic wiki's dragons (Druushk, Silverwing,
   // Xygoz are in neither the list nor the log). Killed 2026-12-11 00:23 to 00:54 and 2026-12-12 00:20 to 00:46.
@@ -276,7 +287,7 @@ async function main(): Promise<void> {
   for (const t of TARGETS) {
     const image = t.image ?? kept.get(t.name) ?? (await fetchImage(t))
     if (image) withImg++
-    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.level ? { level: t.level } : {}), ...(t.onlyInZone ? { onlyInZone: true } : {}), ...(t.listName ? { listName: t.listName } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) })
+    targets.push({ name: t.name, category: t.category, match: t.match, zone: t.zone, image, ...(t.era ? { era: t.era } : {}), ...(t.mini ? { mini: true } : {}), ...(t.level ? { level: t.level } : {}), ...(t.onlyInZone ? { onlyInZone: true } : {}), ...(t.listName ? { listName: t.listName } : {}), ...(t.voidling ? { voidling: t.voidling } : {}) })
     console.log(`  ${image ? '🖼 ' : '·  '}${t.name}`)
   }
   const data: BossData = { scrapedAt: new Date().toISOString(), targets }
