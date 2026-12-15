@@ -1191,7 +1191,10 @@ Traps
   bosses alone; `filterRoster`'s `showMinis: false` drops them from what is drawn EXCEPT while the search box has text
   (a mini the search names is drawn, and `minisSearchNote` puts "Mini bosses hidden: showing a match" beside the switch,
   `boss-minis-note`). A hidden (issue #32) target stays gone under a search; a mini does not: the switch is a default
-  view, the hide is the player's word. Kills, celebrations and lockouts of minis still record. Tests:
+  view, the hide is the player's word. A NEED IS NEVER HIDDEN (coordinator 2026-12-15): the summary's class-quest and
+  wish-list chips read `PanelProps.needs` (the roster before the minis cut) through `bossCard.summaryPicks`, a mini
+  marked "(mini boss)" while the switch is off; its chip pins it in the panel, the switch is not flipped. Kills,
+  celebrations and lockouts of minis still record. Tests:
   `tests/raidMinis.test.mts` (classification, counts both ways), `bosses-board.e2e.mts` (off, search, on, restart).
 - NOTEPAD. `settingsStore.raidNotes`: one note per boss per install, shared by every character (owner's default),
   keyed by the lowercased boss name through `shared/raidNotes.ts` (`normalizeRaidNotes` / `withRaidNote`; note 4000

@@ -97,6 +97,31 @@ export function summaryRows(roster: readonly TargetStatus[], lockOf?: (s: Target
   return ow.n > 0 ? [...rows, ow] : rows
 }
 
+/** One boss in the summary's need lists (your class quests, your wish list): why it qualifies and the chip's words. */
+export interface SummaryPick {
+  s: TargetStatus
+  why: readonly string[]
+  label: string
+}
+
+/** The words a mini's need chip adds while "Show mini bosses" is off: the board does not draw it, so the chip says why. */
+export const MINI_PICK_MARK = '(mini boss)'
+
+/**
+ * The summary's need list over `needs`, the roster BEFORE the minis cut: A NEED IS NEVER HIDDEN (coordinator,
+ * 2026-12-15, on the "Show mini bosses" switch). A mini whose drop a class quest or the wish list needs is listed even
+ * while the switch is off, marked `(mini boss)`; its chip pins it in the panel like any other. `whyOf` is the target's
+ * quests or wished drops (empty = it does not qualify).
+ */
+export function summaryPicks(needs: readonly TargetStatus[], whyOf: (s: TargetStatus) => readonly string[], showMinis: boolean): SummaryPick[] {
+  return needs.flatMap((s) => {
+    const why = whyOf(s)
+    if (why.length === 0) return []
+    const marked = !showMinis && s.target.mini === true
+    return [{ s, why, label: marked ? `${s.target.name} ${MINI_PICK_MARK}` : s.target.name }]
+  })
+}
+
 /** Where a date would be, for a kill only the achievements export states: a narrow cell's word, a wide one's. */
 export const LIST_KILL_SHORT = 'export'
 export const LIST_KILL_LONG = 'achievements export'
