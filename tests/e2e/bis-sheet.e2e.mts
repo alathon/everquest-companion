@@ -44,10 +44,10 @@
  *
  * Run: `npm run test:e2e -- bis-sheet`. Set `EQ_E2E_SHOTS=<folder>` for pictures.
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
-import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle, settleGone } from './appHarness.mjs'
 import { mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
@@ -95,12 +95,17 @@ async function shoot(p: Page, name: string): Promise<void> {
   }
 }
 
-/** WAR/MNK/SHM at +11, whatever the log says: the loadout the targets were asked for. */
+/**
+ * WAR/MNK/SHM at +11, whatever the log says: the loadout the targets were asked for. The Gear tab draws its BEST
+ * column too (the core four plus BIS, as the Columns picker stores them), so the relaunch's header check has a
+ * header to read: BEST is not a default column.
+ */
 async function pinTrio(page: Page): Promise<void> {
   await page.waitForSelector(NAV, { timeout: 60_000 })
   await page.evaluate(() => {
     localStorage.setItem('eq.gear.classes', JSON.stringify({ '*': ['WAR', 'MNK', 'SHM'] }))
     localStorage.setItem('eq.gear.upgrade', JSON.stringify({ full: 11, fraction: 0 }))
+    localStorage.setItem('eq.gear.columns', JSON.stringify(['AC', 'HP', 'MP', 'RATIO', 'BIS']))
   })
   await page.reload()
 }
@@ -130,18 +135,26 @@ async function stepFirstRun(page: Page): Promise<void> {
 
 const OUTSIDE_STR = '[data-testid="bis-outside-STR"]'
 
-async function stepBuffs(page: Page): Promise<void> {
+async function stepBuffs(page: Page, dropBook: () => void): Promise<void> {
   const str = async (): Promise<number> => Number((await page.textContent(OUTSIDE_STR)) ?? 'NaN')
   const box = page.locator('[data-testid="bis-count-buffs"] input, input[data-testid="bis-count-buffs"]').first()
   check('My buffs is on', await box.isChecked())
   check('the totals state the STR that is not gear', await until(async () => (await countOf(page, OUTSIDE_STR)) === 1 && (await str()) >= 55, 30_000), String(await str()))
   const why = async (): Promise<string> => (await page.getAttribute(OUTSIDE_STR, 'title')) ?? ''
+  // The staged spellbook's Strength is a suggested buff the character can cast: its hover names it.
   const withBuffs = await until(async () => (await why()).includes('Buffs:'), 30_000)
+  check('a buff in the spellbook export counts: the STR hover names it', withBuffs, await why())
   const on = await str()
   await box.click()
   check('unticked, only race, classes and AAs are left', await until(async () => !(await why()).includes('Buffs:'), 15_000), await why())
-  if (withBuffs) check('…and the number falls', (await str()) < on, `${String(on)} -> ${String(await str())}`)
+  check('…and the number falls', (await str()) < on, `${String(on)} -> ${String(await str())}`)
+  // The export goes before the box is ticked again: the tick asks main for the book once more and finds none, so the
+  // steps after this one judge the sheet with no buff counted, as they always have (the Hit my targets line and its
+  // layout checks read differently with Strength counted).
+  dropBook()
   await box.click()
+  const gone = await until(async () => (await box.isChecked()) && !(await why()).includes('Buffs:') && (await why()).includes('not seen in your spellbook'), 15_000)
+  check('ticked again with the export gone, no buff counts and the hover says why', gone, await why())
 }
 
 /**
@@ -321,6 +334,11 @@ async function stepPacked(page: Page): Promise<void> {
     await page.click('[data-testid="bis-mode-aims"]', { timeout: 15_000 })
     await page.click('[data-testid="bis-aims-everything"]', { timeout: 15_000 })
     await until(async () => (await countOf(page, '[data-testid^="bis-aim-note-"]')) > 0, 30_000)
+    // The page at rest, not mid-click: a button's ripple circle is wider than the button while it fades (~550 ms), so
+    // the forced-scroll guard read the Hit my targets toggle's ripple span as 4 px of sideways scroll whenever the
+    // notes came quickly (measured 2026-12-14: MuiTouchRipple-root in bis-mode-aims, 114 px wide, 118 px of content).
+    await page.mouse.move(5, 5)
+    await settleGone(page, `${VIEW} .MuiTouchRipple-child`, { timeoutMs: 5_000 })
     await expectNoSidewaysScroll(page, [VIEW], `Best in slot at ${String(w)} px, Hit my targets`)
     await expectNoForcedSidewaysScroll(page, VIEW, `Best in slot at ${String(w)} px, Hit my targets`)
     if (w === 1000) {
@@ -477,13 +495,14 @@ async function stepRelaunch(page: Page): Promise<void> {
   await page.click(RESET, { timeout: 15_000 })
   check('Reset brings the default back', await until(async () => (await countOf(page, EDITED)) === 0, 10_000))
 
+  // `pinTrio` stored the BEST column in the Columns choice, so the header is drawn.
   await page.click('[data-testid="tab-gear"]', { timeout: 15_000 })
   const title = await settle(
     () => page.evaluate(() => document.querySelector('[data-col="BIS"]')?.getAttribute('title') ?? null),
     (t) => t !== null,
     { timeoutMs: 30_000 }
   )
-  check('the Gear tab\'s BEST header says it reads the tier list (when the column is shown)', title === null || title.includes('tier list'), String(title))
+  check('the Gear tab\'s BEST header says it reads the tier list', title !== null && title.includes('tier list'), String(title))
 }
 
 async function launchAndRun(log: ReturnType<typeof stageFixture>, userData: string, step: (page: Page) => Promise<void>, name: string): Promise<void> {
@@ -502,6 +521,12 @@ async function main(): Promise<void> {
   buildIfStale()
   const userData = makeUserData()
   const log = stageFixture('e2e-planner.log', { inventory: DUMP_FIXTURE })
+  // A `/outputfile spellbook` export holding the shaman's Strength (SHM 46, STR +67), beside the executable as the
+  // player's own would be. My buffs counts only the suggested buffs the character can cast now (spellSetUsable.ts):
+  // with no export none counts, and the STR hover never says `Buffs:`. `stepBuffs` removes it again, so every later
+  // step judges the sheet the fixture always gave (no buff counted).
+  const book = join(log.installDir, 'Primitive_freeport-Spellbook.txt')
+  writeFileSync(book, '46\tStrength\n')
   try {
     let excluded = ''
     let aimed = ''
@@ -509,7 +534,7 @@ async function main(): Promise<void> {
     const first = async (page: Page): Promise<void> => {
       await pinTrio(page)
       await stepFirstRun(page)
-      await stepBuffs(page)
+      await stepBuffs(page, () => rmSync(book, { force: true }))
       await stepNextBestWords(page)
       await stepPacked(page)
       await stepLooted(page, (...lines) => log.append(...lines))
