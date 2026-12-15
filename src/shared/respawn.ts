@@ -63,7 +63,10 @@
 // zone the fold is currently in (`RespawnSnap.zone`, which is the module's own zone-stay state —
 // the same field that decides whether a gap counts, never a second tracker): the floating window
 // shows that zone and nothing else, and the Timers tab defaults to it with an explicit all-zones
-// view for editing. `respawnInZone` below is the ONE comparison both surfaces call.
+// view for editing. Since 2026-11-03 the floating window, and since 2026-12-14 the Timers tab and
+// Overview's "Respawns here" (owner: "don't restrict by difficulty, show all +0 through +4"), hold
+// every tier and instance of that zone: `respawnInZoneAllTiers` in respawnTiers.ts.
+// `respawnInZone` below is the exact-place comparison; no surface reads it any more.
 //
 // ─────────────────────────────────────────────────────────────────────────────
 // SEEN: THE LOG NAMED IT, SO THE ROW SAYS SO (owner ruling, 2026-08-10, prototype round 3)

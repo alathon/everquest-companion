@@ -6000,6 +6000,38 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - An archive segment captured before this build has no `agreedMs`: an archived-only row keeps the
   wiki floor until the mob is killed again or the segment is re-captured.
 
+## Timers tab: the zone side holds every tier (owner, 2026-12-14; requirements/respawn-first-sight.md) — built, seen in e2e only
+
+Branch `timers-tiers-1215`. Owner: "don't restrict by difficulty, show all +0 through +4".
+
+- Law: the Timers tab's zone side (its switch, the count, Running, Recently killed, and so Clear all
+  and Pin to Overview, which take what the switch shows) is `respawnTiers.ts respawnInZoneAllTiers`:
+  membership by `zones.zoneKey`, the place fold zoneScope.ts calls `allTiers`. Every open tier +0 to
+  +4, your private instance (`[instance N]`) and a crawl (`- Group` / `- Solo`) of the zone are in.
+  The empty zone stays its own bucket. The Respawn overlay's `respawnTierView` reads the same
+  function, so the two cannot disagree on what the zone is. Never a second zone-line parse: the key
+  is `zoneKey`, the name is `zoneBaseName`, the tier is `respawnPlaceOf`.
+- Law: a clock wears its D0-D4 chip (`lib/DifficultyChip.tsx`, the `tierChip.ts` colours on the
+  `TagChip` geometry) only in a TIERED zone: one whose zone line, any clock or any recent kill names
+  a tier, an instance or a crawl (`respawnTieredZones`, `respawnRowTier`). There a bare zone line is
+  D0. An open-world zone with no tier draws no chip and reads as before. The chip shows on All zones
+  too, by the same rule. No tooltip on the chip: the row's hover is the mob card.
+- The title chip and the switch name the zone without its tier (`respawnZoneHeading`); the title
+  adds ` · all tiers` in a tiered zone. The old ` · inst` title is gone from the tab (the overlay
+  keeps `respawnZoneTitle`). Clear all on the zone side clears every tier's clocks (its dialog says
+  "in all tiers of <zone>"): a default taken by the coordinator, the owner's to change.
+- Law: Overview's "Respawns here" card (and the Stat line's respawn cell, its first row) follows the
+  same rule (requirements/overview.md, 2026-12-14): `overviewCards.ts respawnsHere` reads
+  `respawnInZoneAllTiers`, and its rows carry `tier` from `respawnRowTier` over
+  `respawnSnapTieredZones(snap)`, the ONE tiered set the tab reads too. Never give either surface its
+  own filter or chip rule. `respawnInZone` (the exact place) is now read by no surface.
+- Unchanged on purpose: the pre-alert (already every tier through `respawnTierView`) and the Maps
+  pins (`respawnPins.ts`, the tier you stand in only, 2026-11-03). The "N running in other zones"
+  count now counts other zones only, which is what the engine's 60-row cap counts.
+- Tests: `tests/respawnTabTiers.test.mts` (the key over the real zone-line shapes, the filter, the
+  chip's tier, the heading), `tests/overviewCards.test.mts` (the card's every-tier rows and tiers); e2e `respawnTierSteps.mts stepEveryTierOfTheZone` (a +1 clock shows
+  in the +2 with its D1 chip, a +2 kill adds a D2 clock, the switch reads the zone and counts both).
+
 ## Respawn pre-alert (fork #7, requirements/respawn-alert.md)
 
 - Law: the Timers tab decides only WHEN (one setting, store key `respawnAlert`, off / 20 s /

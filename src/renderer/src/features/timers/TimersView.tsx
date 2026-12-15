@@ -83,6 +83,13 @@
 // AND THE SCOPE CAN BE CLEARED (owner ruling, 2026-10-17). Clear all sits beside the scope switch
 // and clears what the switch shows, after a dialog that says how many and where (ClearAllClocks.tsx).
 // A respawn typed on any of those mobs is kept by main and comes back with the next Watch.
+//
+// AND THE ZONE IS EVERY TIER OF IT (owner, 2026-12-14: "don't restrict by difficulty, show all +0
+// through +4"). The zone switch, its count, Running and Recently killed hold every place of the zone
+// you stand in (`respawnInZoneAllTiers`); the title and the switch name the zone without its tier,
+// the title adding "all tiers" in a tiered zone; each clock wears its tier chip. So Clear all on the
+// zone side clears every tier's clocks, which is what the switch shows. An open-world zone with no
+// tier reads exactly as before.
 
 import { memo, useMemo, type JSX } from 'react'
 import {
@@ -101,14 +108,14 @@ import {
   filterRespawnCandidates,
   orderRespawnRows,
   respawnCandidateNote,
-  respawnInZone,
   type RespawnCandidate,
-  type RespawnRow
+  type RespawnRow,
+  type RespawnSnap
 } from '@shared/respawn'
 import { respawnClearPlan } from '@shared/respawnWatchList'
 import { defaultRespawnSavedPick, respawnPickFromTab } from '@shared/respawnSavedPick'
 import { PinToOverview } from '../overview/PinToOverview'
-import { respawnZoneTitle } from '@shared/respawnTiers'
+import { respawnInZoneAllTiers, respawnRowTier, respawnSnapTieredZones, respawnZoneHeading } from '@shared/respawnTiers'
 import type { ZoneShort } from '@shared/maps'
 import type { MobTarget } from '../mobs/mobTarget'
 import Tooltip from '../../lib/Tooltip'
@@ -272,13 +279,16 @@ function ClocksPanel({
   onConfirmSighting,
   onUnwatch,
   onSetCustom,
-  links
+  links,
+  tiered
 }: {
   rows: RespawnRow[]
   nowMs: number
   /** How many clocks the scope is hiding. Stated, never silently dropped. */
   elsewhere: number
   zoneName: string
+  /** The zones with tiers (`respawnSnapTieredZones`): a clock in one wears its tier chip. */
+  tiered: ReadonlySet<string>
   onConfirmSighting: (rowId: string) => void
   /** Round 4: the row's own way out, handed down so the clock carries it instead of a list. */
   onUnwatch: (key: string) => void
@@ -311,6 +321,7 @@ function ClocksPanel({
           onUnwatch={onUnwatch}
           onSetCustom={onSetCustom}
           links={links}
+          tier={respawnRowTier(row.zone, tiered)}
         />
       ))}
     </Stack>
@@ -450,6 +461,30 @@ function DiscoveryPanel({
   )
 }
 
+/**
+ * THE ZONE SIDE OF THE SWITCH: every tier of the zone you stand in (owner, 2026-12-14: "don't
+ * restrict by difficulty, show all +0 through +4"), named without its tier. Kept per snapshot,
+ * because the page re-renders every second and none of this moves with the clock.
+ *
+ * `zoneName` is what the switch and the empty states say; the fold has no zone before the log states
+ * one, and "this zone" is then a claim it cannot make. `allTiers` is true in a tiered zone, and the
+ * title then says so. `tiered` is the zones whose clocks wear a tier chip.
+ */
+function useZoneSide(snap: RespawnSnap): {
+  tiered: ReadonlySet<string>
+  zoneName: string
+  allTiers: boolean
+  hereRows: RespawnRow[]
+  hereRecent: RespawnCandidate[]
+} {
+  const tiered = useMemo(() => respawnSnapTieredZones(snap), [snap])
+  const hereRows = useMemo(() => respawnInZoneAllTiers(snap.rows, snap.zone), [snap.rows, snap.zone])
+  const hereRecent = useMemo(() => respawnInZoneAllTiers(snap.recent, snap.zone), [snap.recent, snap.zone])
+  const heading = respawnZoneHeading(snap.zone, tiered)
+  const zoneName = heading.name.length > 0 ? heading.name : 'Unknown zone'
+  return { tiered, zoneName, allTiers: heading.allTiers, hereRows, hereRecent }
+}
+
 export default function TimersView({
   onOpenMob,
   onOpenMapZone
@@ -478,12 +513,7 @@ export default function TimersView({
   const onSetCustom = useSetCustom()
   const [scope, setScope] = useFilterState<Scope>('timers', 'scope', 'zone')
 
-  // The zone name as the switch and the empty states say it. The fold has no zone before the log
-  // states one, and "this zone" is then a claim it cannot make.
-  // A private instance reads ` · inst`, never its number (owner, 2026-11-03).
-  const zoneName = snap.zone.length > 0 ? respawnZoneTitle(snap.zone) : 'Unknown zone'
-  const hereRows = respawnInZone(snap.rows, snap.zone)
-  const hereRecent = respawnInZone(snap.recent, snap.zone)
+  const { tiered, zoneName, allTiers, hereRows, hereRecent } = useZoneSide(snap)
   const scoped = scope === 'zone' ? hereRows : snap.rows
   // The clock runs only while a row is there to count down.
   const nowMs = useSecondsClock(scoped.length > 0)
@@ -499,7 +529,14 @@ export default function TimersView({
             the nav row has said Timers since the tab existed, and two names for one surface is the
             thing VIEW_LABELS exists to prevent one floor up. */}
         <Typography variant="h6">Timers</Typography>
-        {snap.zone.length > 0 && <Chip size="small" label={zoneName} variant="outlined" />}
+        {snap.zone.length > 0 && (
+          <Chip
+            size="small"
+            label={allTiers ? `${zoneName} · all tiers` : zoneName}
+            variant="outlined"
+            data-testid="timers-zone-title"
+          />
+        )}
       </Stack>
       <Stack direction="row" spacing={1.5} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 2, mt: 1.5 }}>
         <ScopeSwitch
@@ -513,7 +550,7 @@ export default function TimersView({
             deciding which served rows go is not the renderer's job (owner ruling 4). */}
         <ClearAllClocks
           plan={respawnClearPlan(rows, snap.rows)}
-          zone={scope === 'zone' ? zoneName : null}
+          zone={scope === 'zone' ? (allTiers ? `all tiers of ${zoneName}` : zoneName) : null}
           onClear={unwatchMany}
         />
         <RespawnAlertControl />
@@ -534,6 +571,7 @@ export default function TimersView({
             onUnwatch={unwatch}
             onSetCustom={onSetCustom}
             links={links}
+            tiered={tiered}
           />
         </Box>
 
