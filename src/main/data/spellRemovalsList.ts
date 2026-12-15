@@ -360,5 +360,20 @@ export const SPELL_REMOVALS: readonly SpellRemoval[] = [
     reason: null,
     evidence:
       'Official EverQuest Legends patch notes of 2026-12-15 (everquestlegends.com/patch-notes/eql-update-notes-12-15-2026, read 2026-12-14): "Nature`s Recovery and Tunare`s Renewal no longer appear in the unscribed spell list. These spells are not currently available to players." The client keeps the row; no player can learn it. Owner history: 0 lines naming it or printing its two messages.'
+  },
+  // --- TAKEN OUT OF PLAY, KEPT BY WHOEVER HAS IT (2026-12-15 patch; `ownersKeep`) -----------------------------
+  //
+  // The same notes, Spells: "Spell: Conjure Corpse no longer drops and can no longer be made." Every way to learn it
+  // is gone, so it is never offered (New at this level) nor counted missing ("I don't have"); a necromancer who
+  // scribed it before keeps it, so the row stays in the DB, the catalog and the parser, and the Spellbook tab shows
+  // it to a player whose book has it, with the source "No longer obtainable" (owner's ruling 2026-12-14, via the
+  // coordinator: option (b), owners still see it as owned). Nothing is taken from the message tables.
+  {
+    spell: 'Conjure Corpse',
+    verified: '2026-12-15',
+    reason: null,
+    ownersKeep: true,
+    evidence:
+      'Official EverQuest Legends patch notes of 2026-12-15 (everquestlegends.com/patch-notes/eql-update-notes-12-15-2026, read 2026-12-14): "Spell: Conjure Corpse no longer drops and can no longer be made." Before it, the page said Mob Drop (spells.json obtain.drop) and 11 mobs listed the scroll. No player can learn it now; one who has it keeps it.'
   }
 ]

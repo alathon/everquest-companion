@@ -120,7 +120,9 @@ export interface SpellSeller {
   evidence?: StockEvidence | 'wiki'
 }
 
-export type SpellSourceKind = 'sold' | 'drop' | 'quest' | 'unknown'
+/** `gone`: the game took the spell out of play (`UnlockSpell.withdrawn`, 2026-12-15 Conjure Corpse): nothing sells,
+ *  drops or makes it any more, whatever the wiki's page or an old log sighting says. */
+export type SpellSourceKind = 'sold' | 'drop' | 'quest' | 'unknown' | 'gone'
 
 export interface SpellSource {
   kind: SpellSourceKind
@@ -205,6 +207,17 @@ export function spellSourceOf(obtain: SpellObtain | undefined, seen: readonly Ju
   return { kind: sellers.some((s) => s.standing) ? 'sold' : fallback, sellers }
 }
 
+/** A spell's source as the app shows it: `gone` for a spell the game took out of play, else `spellSourceOf`. */
+export function spellSourceOfSpell(spell: { obtain?: SpellObtain; withdrawn?: true } | undefined, seen: readonly JudgedVendorRow[] = []): SpellSource {
+  return spell?.withdrawn === true ? { kind: 'gone', sellers: [] } : spellSourceOf(spell?.obtain, seen)
+}
+
+/** A spell of the unlock data by name (`spellNameKey`), the offers first, then the spells the game took out of play. */
+export function findUnlockSpell<T extends { name: string }>(data: { spells: readonly T[]; withdrawn?: readonly T[] }, name: string): T | undefined {
+  const key = spellNameKey(name)
+  return data.spells.find((s) => spellNameKey(s.name) === key) ?? data.withdrawn?.find((s) => spellNameKey(s.name) === key)
+}
+
 /** How a seller is known, for its line and hover: the wiki, the log on evidence, or the log once. */
 export function spellSellerFromText(s: SpellSeller): string {
   if (!s.seen) return 'the wiki'
@@ -221,6 +234,7 @@ export function spellSellerFromText(s: SpellSeller): string {
 export function spellSourceText(src: SpellSource): string {
   const first = src.sellers.at(0)
   const once = first !== undefined && !first.standing ? ` (seen once at ${first.merchant}: may be a player resell)` : ''
+  if (src.kind === 'gone') return 'No longer obtainable'
   if (src.kind === 'drop') return `Drop only${once}`
   if (src.kind === 'quest') return `Quest${once}`
   if (src.kind === 'unknown' || first === undefined) return 'Unknown'

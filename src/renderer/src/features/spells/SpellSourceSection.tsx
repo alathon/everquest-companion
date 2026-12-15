@@ -13,7 +13,7 @@ import { type JSX, useMemo } from 'react'
 import { Box, Link, Stack, Typography } from '@mui/material'
 import { wikiEditUrl } from '@shared/gapUrls'
 import { zoneBaseName } from '@shared/gapWikiZone'
-import { spellNameKey, spellSellerFromText, spellSourceOf, spellSourceText, spellWhereAddText, type SpellSeller } from '@shared/spellSource'
+import { findUnlockSpell, spellNameKey, spellSellerFromText, spellSourceOfSpell, spellSourceText, spellWhereAddText, type SpellSeller } from '@shared/spellSource'
 import { judgedVendorRowsBySpell } from '@shared/spellVendorStock'
 import { copperText, SPELL_VENDORS_MODULE, type SpellVendorsSnap } from '@shared/spellVendors'
 import { useModule } from '../../lib/useModule'
@@ -41,10 +41,11 @@ function SellerLine({ s }: { s: SpellSeller }): JSX.Element {
 export default function SpellSourceSection({ name }: { name: string }): JSX.Element | null {
   const data = useLevelUnlocks()
   const snap = useModule<SpellVendorsSnap>(SPELL_VENDORS_MODULE)
-  const spell = useMemo(() => data.spells.find((s) => spellNameKey(s.name) === spellNameKey(name)), [data.spells, name])
+  // a spell the game took out of play is found too, so its card says "No longer obtainable"
+  const spell = useMemo(() => findUnlockSpell(data, name), [data, name])
   const src = useMemo(() => {
     const seen = judgedVendorRowsBySpell(snap, data.spells).get(spellNameKey(name))
-    return spellSourceOf(spell?.obtain, seen)
+    return spellSourceOfSpell(spell, seen)
   }, [snap, data.spells, spell, name])
   // A scroll above your level that ranks make usable: "usable at 55 at +10" (owner, Q49: "on our tool sure, on
   // the wiki? no"), from its stated level; drawn only beside sellers, and never in the rows to paste.

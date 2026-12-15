@@ -53,7 +53,7 @@ import { baseLevelOf } from './spellRankLevel'
 import { levelCapNow } from './eraScope'
 import { clampSpellRank } from './spellScale'
 import { compareStatKeys, spellStatText, type SpellStatGrant } from './spellStats'
-import { spellNameKey, spellSourceOf, spellSourceText, type SpellSource } from './spellSource'
+import { spellNameKey, spellSourceOfSpell, spellSourceText, type SpellSource } from './spellSource'
 import type { SpellVendorRow } from './spellVendors'
 import {
   UPGRADE_CATEGORY_LABEL,
@@ -359,7 +359,7 @@ export function spellbookRow(s: UnlockSpell, tier: number, seen?: readonly Spell
     // the same way. Copied before sorting - `s.grants` belongs to the shared dataset.
     grants: [...(s.grants ?? [])].sort((a, b) => compareStatKeys(a.key, b.key)),
     payoff: upgradePayoff(base),
-    source: spellSourceOf(s.obtain, seen),
+    source: spellSourceOfSpell(s, seen),
     tier: t
   }
   Object.assign(row, lineFields(s))

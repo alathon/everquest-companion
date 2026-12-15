@@ -30,7 +30,7 @@ import { applySpellCorrections } from './spellCorrections'
 // Legends does not have is not an inert row, it is the app sending the owner to a vendor for
 // nothing. Invigor reached three of his levels (PAL 22, SHM 24, RNG 30) that way. Applied BEFORE
 // the corrections overlay, the load order `spellDb.ts` states.
-import { applySpellRemovals } from './spellRemovals'
+import { applySpellRemovals, SPELLS_OUT_OF_PLAY } from './spellRemovals'
 // The ERA JOIN (JOS-393), applied here for the reason this module applies the other two: every row
 // here becomes a CARD telling the player what this level just gave them, and `Sloths Healing` —
 // `{{Kunark Era}}`, `Shaman - Level 50+` — is not a spell a level-50 shaman can go and buy on a
@@ -738,7 +738,12 @@ export function buildLevelUnlocks(client: SpellResistTable | null = null): Level
     const listed = [...(skillTable[code] ?? []), ...(discTable[code] ?? [])]
     skills[code] = skillsFor(code, [...(skillTable[code] ?? []), ...aaUnlocks(aas, code, listed)], discTable[code] ?? [], disputed)
   }
-  cached = { spells: unlockSpells(client), skills, general: generalAaUnlocks(aas), scrapedAt: classesJson.scrapedAt }
+  // A spell the game took out of play is folded like any other and then kept apart (spellRemovals.ts ownersKeep):
+  // no surface offers it; the Spellbook tab shows it to a player whose book has it.
+  const all = unlockSpells(client)
+  const withdrawn = all.filter((s) => SPELLS_OUT_OF_PLAY.has(s.name)).map((s): UnlockSpell => ({ ...s, withdrawn: true }))
+  const spells = all.filter((s) => !SPELLS_OUT_OF_PLAY.has(s.name))
+  cached = { spells, withdrawn, skills, general: generalAaUnlocks(aas), scrapedAt: classesJson.scrapedAt }
   cachedClient = client
   return cached
 }

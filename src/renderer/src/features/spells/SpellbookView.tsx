@@ -48,7 +48,7 @@
 
 import { type JSX, memo, startTransition, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { SpellbookSnapshot } from '@shared/outputs/spellbook'
-import { spellbookOwnedKeys } from '@shared/spellbookOwnership'
+import { spellbookOwnedKeys, spellbookSpells } from '@shared/spellbookOwnership'
 import OutputKindLine from '../../components/OutputKindLine'
 import { useSpellbookDump } from '../../lib/useSpellbookDump'
 import { useHistoryScroll, useFilterState } from '../../lib/useViewHistory'
@@ -391,6 +391,8 @@ export default function SpellbookView(): JSX.Element {
   const data = useLevelUnlocks()
   const dump = useSpellbookDump()
   const owned = useMemo(() => spellbookOwnedKeys(dump.book), [dump.book])
+  // The offers, plus a spell the game took out of play that this book has (Conjure Corpse since 2026-12-15).
+  const spells = useMemo(() => spellbookSpells(data, owned), [data, owned])
   // The merchants the log saw offer or sell each scroll (`spell_vendors.rs`), judged stock or seen once
   // (`spellVendorStock.ts`) and grouped once per module move.
   const vendorSnap = useModule<SpellVendorsSnap>(SPELL_VENDORS_MODULE)
@@ -415,8 +417,8 @@ export default function SpellbookView(): JSX.Element {
   // THE CORPUS IS READ ONCE per (catalogue, tier, class picks) and a keystroke only filters and
   // orders it - `spellbookCorpus` states the split, and why the rows it hands out are shared.
   const corpus = useMemo(
-    () => spellbookCorpus(data.spells, deferredTier, deferredQuery.classes, seen),
-    [data.spells, deferredTier, deferredQuery.classes, seen]
+    () => spellbookCorpus(spells, deferredTier, deferredQuery.classes, seen),
+    [spells, deferredTier, deferredQuery.classes, seen]
   )
   const rows = useMemo(() => spellbookRowsOf(corpus, deferredQuery, owned), [corpus, deferredQuery, owned])
   // THE SCREENFUL MOUNTS AFTER THE SHELL HAS PAINTED (the lag sweep, 2026-10-11). The open was one

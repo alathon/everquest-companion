@@ -258,6 +258,9 @@ export interface UnlockSpell {
   /** Where the wiki's spell page says to get it (`SpellEntry.obtain`): vendor rows, a drop, a quest. The
    *  Spellbook's Source column joins it with the log's `spellVendors` (`shared/spellSource.ts`). */
   obtain?: SpellObtain
+  /** The game took it out of play (`spellRemovals.ts ownersKeep`): no player can learn it, one who has it keeps it.
+   *  Only rows of `LevelUnlockData.withdrawn` carry it; its source reads "No longer obtainable". */
+  withdrawn?: true
 }
 
 /** One skill / discipline / innate / AA rank, as classes.json states it for ONE class. */
@@ -282,6 +285,9 @@ export interface UnlockSkill {
 export interface LevelUnlockData {
   /** every spell the DB places for at least one class at a stated level */
   spells: UnlockSpell[]
+  /** spells the game took out of play (`withdrawn`): never offered, never counted missing; the Spellbook tab shows
+   *  one only to a player whose book has it (`spellbookOwnership.ts spellbookSpells`) */
+  withdrawn?: UnlockSpell[]
   /** skills + discs + innates, keyed by /who class code */
   skills: Partial<Record<ClassAbbr, UnlockSkill[]>>
   /** the General AAs, one row per rank: every class can buy them, so they are keyed by no class */
