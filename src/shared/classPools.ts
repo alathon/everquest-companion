@@ -8,15 +8,16 @@
 // THE FILE: no header, ten caret fields a row, 16 classes x levels 1 to 130.
 //   level ^ class ^ HP ^ mana ^ endurance ^ (two small numbers, not read) ^ HP per STA ^ mana per point ^ endurance factor
 // The class is the client's class number, in the order of `spells_us.txt`'s class columns (`spellsUsColumns.json`
-// classOrder: 1 = WAR ... 16 = BER); the four pure melee classes have mana 0 and mana per point 0 (to level 85). HP per STA is HP / 300
-// and mana per point is mana / 200 on every row to level 80, the shape of the classic formulas (MEASURED.md "BiS sheet
-// research"), with Legends' own numbers.
+// classOrder: 1 = WAR ... 16 = BER); the four pure melee classes have mana 0 and mana per point 0 (to level 85). HP per
+// STA is HP / 300 and mana per point is mana / 200 on every row to level 80, the shape of the classic formulas
+// (MEASURED.md "BiS sheet research"), with Legends' own numbers.
 //
-// WHAT THE OWNER'S LOG SETTLED (Perfect Self heals 50% of maximum health, by the client's own text): a trio's maximum HP
-// follows this table's level curve to the hit point, at the DISPLAYED level (the lowest class's), for every class; and of
-// three classes the TWO LARGEST pools count (`HP_POOLS_COUNTED`). Not settled, so not used: how mana pools combine (one
-// pool per casting stat, as before), the endurance formula, the constant and the STA knee the emulators use, Natural
-// Durability's percent. No owner window has checked any of it yet (MEASURED.md names the one that would).
+// WHAT THE OWNER'S LOG SHOWS (Perfect Self heals 50% of maximum health, by the client's own text): a trio's maximum HP
+// follows this table's level curve to 2 HP, at the DISPLAYED level (the lowest class's), for every class. Which pools
+// count: only the TWO LARGEST fit his STA (`HP_POOLS_COUNTED`; his gear read from a dump two days later, the one there
+// is). Not known, so not used: how mana pools combine (one pool per casting stat, as before), the endurance formula, the
+// constant and the STA knee the emulators use, Natural Durability's percent. No owner window has checked any of it yet
+// (MEASURED.md names the one that would).
 //
 // PURE, relative value imports (the shared house rule) so the node test runner loads it.
 
