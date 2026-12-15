@@ -55,13 +55,13 @@ import type { PrefSection } from './PreferencesView'
  * and for a group-mate's once its owner has typed /pet who leader.
  */
 const LAYOUT_LABEL: Record<PetLayout, string> = {
-  nested: 'Inside your bar',
+  nested: 'Inside its owner’s bar',
   separate: 'Its own bar',
   grouped: 'With its owner'
 }
 const LAYOUT_HINT: Record<PetLayout, string> = {
   nested:
-    'Your pet’s damage rides inside your bar, and appears once more as one row inside your breakdown - click it for the pet’s own skills. Your per-skill numbers stay yours; the pet’s damage is never folded into them.',
+    'Each pet’s damage rides inside its owner’s bar, one line per player: yours, and a group-mate’s once the app knows the pet is theirs. Opened, a player’s bar lists each pet as one row - click it for the pet’s own skills. Per-skill numbers stay the player’s own; a pet’s damage is never folded into them. The meters’ Split pets button gives each pet its own line again.',
   separate:
     'Your pet gets its own bar beside yours, and each bar drills into its own skills. The DPS chart’s gold line is you alone; your pet and your group get lines of their own.',
   grouped:
@@ -75,7 +75,7 @@ const LAYOUT_HINT: Record<PetLayout, string> = {
  */
 const TOGETHER_HINT: Record<PetLayout, string> = {
   nested:
-    'Your pets are inside your bar already: opened, your bar lists them as one row, and that row opens to each pet. A group-mate’s pets share one bar.',
+    'Each player’s pets are inside that player’s bar already: opened, the bar lists them as one row, and that row opens to each pet. Pets whose owner has no bar share one.',
   separate: 'One bar for each player’s pets instead of one bar per pet; click it for each pet.',
   grouped: 'The line under each player is all their pets in one; click it for each pet.'
 }
@@ -221,9 +221,9 @@ export function combatSection(): PrefSection {
       },
       {
         id: 'combine-pet',
-        label: 'Where your pet’s damage shows',
+        label: 'Where pets’ damage shows',
         keywords:
-          'pet pets combine merge damage breakdown solo meter drill charm nest source zoom default level owner master group grouped stacked together party leader chart graph line multiple several two kunark bifurcation summoner arte one bar',
+          'pet pets combine merge split roll up damage breakdown solo meter drill charm nest source zoom default level owner master group grouped stacked together party leader chart graph line multiple several two kunark bifurcation summoner arte one bar',
         content: <PetLayoutSetting />
       },
       {

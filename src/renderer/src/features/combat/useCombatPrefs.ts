@@ -31,9 +31,11 @@ import {
   LEGACY_PET_ROW_KEY,
   METER_SCOPE_KEY,
   PET_LAYOUT_KEY,
+  PET_SPLIT_LAYOUT_KEY,
   PETS_TOGETHER_KEY,
   parseHiddenLines,
   petPackOpts,
+  petsSplit,
   readCombatTabScope,
   readDpsMode,
   readMeterScope,
@@ -41,6 +43,7 @@ import {
   readPetsTogether,
   serializeHiddenLines,
   toggleHiddenLine,
+  toggledLayout,
   writeDpsMode,
   writePetsTogether,
   type ChartLineKey,
@@ -157,8 +160,9 @@ function readRaw(key: string): string | null {
 
 /**
  * WHERE A PET'S DAMAGE SHOWS (combatPrefs.PetLayout). Read by the Combat dashboard, the Overview
- * DPS card AND the floating overlay meters; only Preferences > Combat writes it. It replaced the
- * one-bit `eq.combat.petRow` switch, whose stored answer is still read when this key is absent.
+ * DPS card AND the floating overlay meters; Preferences > Combat writes it, and so does the meters'
+ * Split pets toggle (`usePetSplit` below). It replaced the one-bit `eq.combat.petRow` switch, whose
+ * stored answer is still read when this key is absent.
  */
 export function usePetLayout(): [PetLayout, (v: PetLayout) => void] {
   const value = useSyncExternalStore<PetLayout>(
@@ -176,6 +180,23 @@ export function usePetLayout(): [PetLayout, (v: PetLayout) => void] {
     notifyAll()
   }, [])
   return [value, set]
+}
+
+/**
+ * THE METERS' "Split pets" TOGGLE (owner, 2026-12-14; combatPrefs.petsSplit): on while the layout
+ * gives each pet a line of its own, off while every pet is inside its owner's bar. A press writes
+ * the layout key above, so every meter in every window follows (the `storage` event, top of this
+ * file); merging remembers which split layout was on (`PET_SPLIT_LAYOUT_KEY`) so the next press
+ * brings that one back. Drawn on the damage overlay's tools row and the Combat tab's meter header.
+ */
+export function usePetSplit(): [boolean, () => void] {
+  const [layout, setLayout] = usePetLayout()
+  const [remembered, setRemembered] = useRawPref(PET_SPLIT_LAYOUT_KEY)
+  const toggle = useCallback(() => {
+    if (petsSplit(layout)) setRemembered(layout)
+    setLayout(toggledLayout(layout, remembered))
+  }, [layout, remembered, setLayout, setRemembered])
+  return [petsSplit(layout), toggle]
 }
 
 /**

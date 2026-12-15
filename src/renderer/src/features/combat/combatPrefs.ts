@@ -73,9 +73,10 @@ export function readCombatTabScope(raw: string | null, shared: MeterScope): Mete
 // ── where a pet's damage shows ───────────────────────────────────────────────────────────
 
 /**
- * THREE LAYOUTS, ONE CHOICE. `nested` folds your pet into your bar (owner direction, 2026-08-03),
- * `separate` gives it a bar of its own, and `grouped` (Malkil, 2026-10-21) puts each pet whose
- * master is known on the line under that master, over one shared bar (shared/combatPetGroups.ts).
+ * THREE LAYOUTS, ONE CHOICE. `nested` folds each pet into its owner's bar (owner direction,
+ * 2026-08-03, for yours; 2026-12-14, every player's whose owner is known), `separate` gives it a bar
+ * of its own, and `grouped` (Malkil, 2026-10-21) puts each pet whose master is known on the line
+ * under that master, over one shared bar (shared/combatPetGroups.ts).
  * One three-way key rather than a second switch: two booleans make four states, one meaningless.
  */
 export type PetLayout = 'nested' | 'separate' | 'grouped'
@@ -92,6 +93,34 @@ export const LEGACY_PET_ROW_KEY = 'eq.combat.petRow'
 export function readPetLayout(raw: string | null, legacy: string | null): PetLayout {
   if ((PET_LAYOUTS as readonly (string | null)[]).includes(raw)) return raw as PetLayout
   return legacy === null || legacy === '1' ? 'nested' : 'separate'
+}
+
+/**
+ * THE METER'S "Split pets" TOGGLE (owner, 2026-12-14: "automatically roll all pets owned by a player
+ * up into 1, with an option/button/toggle to split pets to separate lines"). Not a second key over
+ * the layout (two keys make states that mean nothing): it is a view of this one. Off is `nested`,
+ * every pet inside its owner's bar; on is either layout that gives each pet a line of its own.
+ */
+export function petsSplit(layout: PetLayout): boolean {
+  return layout !== 'nested'
+}
+
+/**
+ * WHICH SPLIT LAYOUT THE TOGGLE TURNS ON: the one the meter showed when the toggle last merged the
+ * pets, else "With its owner", each pet on the line under its owner. Only a memory for the toggle:
+ * the layout key above stays the one answer every meter reads.
+ */
+export const PET_SPLIT_LAYOUT_KEY = 'eq.combat.petSplitLayout'
+
+/** The remembered split layout, `grouped` for absent or anything else. */
+export function readSplitLayout(raw: string | null): Exclude<PetLayout, 'nested'> {
+  return raw === 'separate' ? 'separate' : 'grouped'
+}
+
+/** The layout one press of the toggle stores: merged from either split layout, else the
+ *  remembered split one. */
+export function toggledLayout(layout: PetLayout, remembered: string | null): PetLayout {
+  return petsSplit(layout) ? 'nested' : readSplitLayout(remembered)
 }
 
 /** Only "Its own bar" makes the DPS chart's gold line you alone, no pet and no group (upstream #91;

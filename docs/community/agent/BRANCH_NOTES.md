@@ -6313,6 +6313,7 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   `petRows.meterPanel`: the Combat tab (`SegmentPanel`), the overlay (`overlay/meterBars.tsx`), the
   Overview card (`DpsCard`, which draws `grouped` as `nested`). The healing meter never reads them.
   Only YOUR `pet` rows fold under Inside your bar; a group-mate's `allyPet` row keeps its own bar there.
+  (Superseded 2026-12-14: every owner's pets fold, next section.)
 - **Pets together** (`eq.combat.petsTogether`, '1'/'0', absent = off; `combatPrefs.readPetsTogether`,
   hook `usePetPack(selfName)`): a switch under the layout buttons, not a fourth layout. It is the
   `pack` argument of `meterPanel` (null = off, and off returns exactly the old panel; pinned against a
@@ -6375,6 +6376,46 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   retired, Gonekn bound); with `EQ_E2E_SHOT_DIR` set it saves three pictures. The Preferences example
   holds two pets since 2026-12-02: `PREVIEW_SHAPE` is nested 2 bars, separate 4, grouped 2 rows of 4
   lines (switch off).
+
+## Damage meters: every player's pets on that player's line, and Split pets (2026-12-14, requirements/meter-pet-split.md)
+
+- **`nested` is now "Inside its owner's bar"**, still the default: EVERY pet whose owner has a row in
+  the list folds into that owner's bar (yours, a group mate's `member`, a non-roster `other`), not only
+  yours. A pet with no owner row keeps its own line (unbound `Pet (X) - owner unknown`, a bound pet
+  whose owner dealt nothing or was scoped out). The section above's "Only YOUR `pet` rows fold"
+  is superseded.
+- **One pairing, three readers**: `combatPetGroups.petsByMaster(sources)` (your `pet` rows and
+  `pets:you` under the `you` row; `allypet:<key>:*` and `allypets:<key>` under the `member:<key>` row of
+  kind member/other) is what the level-1 fold (`foldPetsIntoMasters`), the drill
+  (`petRows.drilledPanel`: an owner's `pets`, a pet's or pack's `parent` via `masterOfPet`) and
+  "With its owner" (`petGroupRows`) all read. A new pet presentation reads it too, never a fourth rule.
+- **The fold is data, in shared** (`foldPetsIntoMasters`, called by `petRows.meterSources` inside
+  `meterPanel`), so every surface (Combat tab, overlay, Overview card, paste) draws the same folded
+  rows; no renderer sums a pet into a row. `summedFigures(rows)` is the ONE row-sum (counters summed
+  from identities, percentages re-derived); the pack row (`combatPetPacks.packSource`) uses it too.
+  Moving `combinedSelf` out of the renderer removed 4 `eqc/no-domain-munging` exemptions
+  (`tests/domainMunging.test.mts` ceiling 78 -> 74).
+- **Time rule**: the merged line's `dps` is its rows' mode rates added (`withDpsMode` runs first):
+  Fight = combined damage over the one fight clock, the same rule as any player row; Active = the
+  own-clock rates added, as "You + pet" always was (review queue 2026-12-13, item A, kept in Active);
+  Both = both sums. Headlines unchanged: level 1 is the scoped share; a drill is owner + its pets
+  (`panelTotals`, `panelRate`). Scope runs BEFORE the fold (`scopeSources` keys an ally pet by its
+  charmer, so owner and pet are kept or dropped together).
+- **Split pets toggle** (`combatPrefs.petsSplit` / `toggledLayout`, hook `useCombatPrefs.usePetSplit`):
+  a VIEW of `eq.combat.petLayout`, not a second key over it. Off = `nested`; a press from `nested`
+  stores the split layout last shown (`eq.combat.petSplitLayout`, written when the toggle merges;
+  absent or unreadable = `grouped`), a press from `separate`/`grouped` stores `nested`. Drawn on the
+  damage overlay's tools row (`overlay-pet-split`, unlocked only, gone with the row at the window
+  floor) and in the Combat tab meter's header (`meter-pet-split`, `PetSplitToggle.tsx`, a paw icon
+  button like the roster's, Outgoing only). NOT on the Combat lens line: no room at 900 px (trap in
+  the DPS mode section). Preferences > Combat keeps the three layouts ("Where pets' damage shows").
+  A stored `separate`/`grouped` is the user's answer and is kept (the toggle reads pressed).
+- The Overview card still draws `grouped` as `nested` (so with Split on it folds every owner's pets);
+  the DPS chart's `petApart` still follows `separate` only.
+- Pinned: `tests/meterPetsMerged.test.mts` (fold, sums, no double count, drill, time rules, scope,
+  toggle vocabulary), `tests/petSplitToggle.test.mts` (the hook's path, wiring), `combatPetPacks`
+  (nested now folds a group mate's pack into him). e2e: `petSplitSteps.mts` (combat-dashboard step 19,
+  overlay-sync beside the DPS row check).
 
 ## Sky Cleanup hand-set count (upstream #73, requirements/sky-cleanup-count.md)
 

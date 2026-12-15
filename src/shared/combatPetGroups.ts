@@ -13,7 +13,7 @@
 // rows to pixels.
 
 import type { SourceView } from './combat'
-import { byRate, rateWidth, topRate } from './meterRank'
+import { byRate, rankByRate, rateWidth, topRate } from './meterRank'
 import { activeSum } from './meterDpsMode'
 
 /** The canonical roster key behind a `member:<key>` source id, or null for any other row. Both the
@@ -80,13 +80,119 @@ export interface PetGroupRow {
 }
 
 /** The source id a pet's damage belongs with: your pet to your row, an ally pet to its charmer's. */
-function masterIdOf(s: SourceView, sources: SourceView[], selfId: string | null): string | null {
+function masterIdOf(s: SourceView, sources: readonly SourceView[], selfId: string | null): string | null {
   if (s.kind === 'pet') return selfId
   if (s.kind !== 'allyPet') return null
   const key = ownerKeyOf(s.id)
   if (key === null) return null
   const master = sources.find((m) => (m.kind === 'member' || m.kind === 'other') && memberKeyOf(m.id) === key)
   return master?.id ?? null
+}
+
+/**
+ * EACH PET UNDER THE ROW IT BELONGS WITH, keyed by that row's id, the pets in list order: your pets
+ * (and "<you>'s Pets", the pack) under your row, a group mate's or another player's under theirs,
+ * matched by the charmer key in the pet's id. Only a pet whose master HAS a row in this list is
+ * listed: an unbound pet, or one whose master dealt nothing or was scoped out, is in no entry and
+ * keeps a row of its own wherever this is read ("With its owner", "Inside its owner's bar").
+ */
+export function petsByMaster(sources: readonly SourceView[]): Map<string, SourceView[]> {
+  const selfId = sources.find((s) => s.kind === 'you')?.id ?? null
+  const out = new Map<string, SourceView[]>()
+  for (const s of sources) {
+    const master = masterIdOf(s, sources, selfId)
+    if (master !== null) out.set(master, [...(out.get(master) ?? []), s])
+  }
+  return out
+}
+
+/** The master row id a pet sits under in `petsByMaster`'s answer, or null when it sits under none. */
+export function masterOfPet(owned: ReadonlyMap<string, readonly SourceView[]>, petId: string): string | null {
+  for (const [master, pets] of owned) if (pets.some((p) => p.id === petId)) return master
+  return null
+}
+
+/** Landed detrimental spell/dot hits: the resist rate's denominator less the resists
+ *  (`main/combat/sourceViews.ts`: melee, slay and ds hits cannot be resisted). */
+function spellHits(s: SourceView): number {
+  return s.categories.reduce((n, c) => n + (c.category === 'spell' || c.category === 'dot' ? c.hits : 0), 0)
+}
+
+function sumOf(rows: readonly SourceView[], pick: (s: SourceView) => number): number {
+  return rows.reduce((n, s) => n + pick(s), 0)
+}
+
+/** The figures a row carries that several rows can be added into. */
+export type SummedFigures = Pick<
+  SourceView,
+  'total' | 'dps' | 'activeDps' | 'hits' | 'crits' | 'critPct' | 'ambiguousHits' | 'ambiguousTotal' | 'misses' | 'hitPct' | 'missBreakdown' | 'resists' | 'resistPct'
+>
+
+/**
+ * SEVERAL ROWS' FIGURES AS ONE: an owner's bar with the pets inside it, and one owner's pets taken
+ * together (combatPetPacks.ts). Every counter is SUMMED FROM IDENTITIES (law 5: a pet's hits are
+ * hits, its crits are crits) and the three percentages are re-derived from those sums by the
+ * engine's own formulas, never blended from the rows' percentages. The name-ambiguity travels with
+ * the damage: folding a pet must not fold away the badge that says some hits may be a hostile twin's.
+ *
+ * `dps` is the rows' rates added, which under the meter's DPS mode is the rule the meter uses for
+ * any row (shared/meterDpsMode.ts): in Fight every row is over the one fight clock, so the sum is the
+ * combined damage over that clock; in Active it is a sum of own-clock rates, as "You + pet" always
+ * was; Both adds the own-clock figures as `activeDps` beside it.
+ */
+export function summedFigures(rows: readonly SourceView[]): SummedFigures {
+  const hits = sumOf(rows, (s) => s.hits)
+  const misses = sumOf(rows, (s) => s.misses)
+  const crits = sumOf(rows, (s) => s.crits)
+  const resists = sumOf(rows, (s) => s.resists)
+  const swings = hits + misses
+  const casts = sumOf(rows, spellHits) + resists
+  return {
+    total: sumOf(rows, (s) => s.total),
+    dps: sumOf(rows, (s) => s.dps),
+    ...activeSum(rows),
+    hits,
+    crits,
+    critPct: hits ? (crits / hits) * 100 : 0,
+    ambiguousHits: sumOf(rows, (s) => s.ambiguousHits),
+    ambiguousTotal: sumOf(rows, (s) => s.ambiguousTotal),
+    misses,
+    hitPct: swings ? (hits / swings) * 100 : 100,
+    missBreakdown: {
+      miss: sumOf(rows, (s) => s.missBreakdown.miss),
+      dodge: sumOf(rows, (s) => s.missBreakdown.dodge),
+      parry: sumOf(rows, (s) => s.missBreakdown.parry),
+      riposte: sumOf(rows, (s) => s.missBreakdown.riposte),
+      block: sumOf(rows, (s) => s.missBreakdown.block),
+      absorb: sumOf(rows, (s) => s.missBreakdown.absorb)
+    },
+    resists,
+    resistPct: casts ? (resists / casts) * 100 : 0
+  }
+}
+
+/**
+ * EVERY PLAYER'S PETS INSIDE THAT PLAYER'S BAR, one line per player (owner, 2026-12-14: "roll all
+ * pets owned by a player up into 1"; requirements/meter-pet-split.md). The "Inside its owner's bar"
+ * layout's level 1, which until then folded only YOUR pets.
+ *
+ * The master keeps its own id, name, kind, skills and categories (its drill lists its own lanes with
+ * the pets as line items, petRows.meterPanel); only the figures are the master's and its pets'
+ * summed (`summedFigures`). A pet with no master row in the list (`petsByMaster`) keeps its own row.
+ * Nothing folded hands back the input BY REFERENCE; otherwise the list is re-ranked and its bar
+ * widths re-based on the top row's rate (shared/meterRank.ts).
+ */
+export function foldPetsIntoMasters(sources: SourceView[]): SourceView[] {
+  const owned = petsByMaster(sources)
+  if (owned.size === 0) return sources
+  const folded = new Set([...owned.values()].flat().map((p) => p.id))
+  const kept = sources
+    .filter((s) => !folded.has(s.id))
+    .map((s) => {
+      const pets = owned.get(s.id)
+      return pets ? { ...s, ...summedFigures([s, ...pets]) } : s
+    })
+  return rankByRate(kept)
 }
 
 /**
@@ -138,15 +244,8 @@ export function petGroupPrintLines(groups: readonly PetGroupRow[]): PetGroupPrin
  * bar width is a rate against the top row's, so the longest bar is the first row.
  */
 export function petGroupRows(sources: SourceView[]): PetGroupRow[] {
-  const selfId = sources.find((s) => s.kind === 'you')?.id ?? null
-  const petsOf = new Map<string, SourceView[]>()
-  const paired = new Set<string>()
-  for (const s of sources) {
-    const master = masterIdOf(s, sources, selfId)
-    if (master === null) continue
-    petsOf.set(master, [...(petsOf.get(master) ?? []), s])
-    paired.add(s.id)
-  }
+  const petsOf = petsByMaster(sources)
+  const paired = new Set([...petsOf.values()].flat().map((p) => p.id))
   const rows = sources
     .filter((s) => !paired.has(s.id))
     .map((lead) => {
