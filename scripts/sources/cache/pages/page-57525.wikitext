@@ -13,6 +13,8 @@ EverQuest Legends introduces melee Stances and magic Invocations that consume En
 
 The books required to learn the Anchored Invocation, Bifurcation Invocation, and Weapon Affinity Stance can be bought from [[a forbidden scribe]] in [[Cabilis]].
 
+If the Teachings books for Weapon Affinity Stance, Anchored Invocation or Bifurcation Invocation are missing, uncheck '''Show only items I can use''' at the bottom left of the merchant window.
+
 == Stances ==
 
 Except for Balanced Stance, all stances require endurance when their effect activates. This endurance cost is decreased by your [[Strategy]] skill.

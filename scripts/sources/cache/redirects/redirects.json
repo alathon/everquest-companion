@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-14T19:47:20.733Z",
+ "updatedAt": "2026-12-15T09:28:08.247Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -5456,6 +5456,10 @@
   {
    "from": "Circlet of shadows",
    "to": "Circlet of Shadows"
+  },
+  {
+   "from": "Circlet of Shadows",
+   "to": "Circlet of Shadow"
   },
   {
    "from": "Circlet of suffering",

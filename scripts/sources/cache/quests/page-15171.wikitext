@@ -50,8 +50,7 @@ __NOTOC__
 :* Give the Refined Mainsi Herb to [[Emkel Kabae]] for the Symbol of Testing
 
 === Symbol of Insanity ===
-* OPTIONAL: Give the Symbol of Testing to [[Kazen Fecae]]
-:* OR Kill [[Kazen Fecae]] (see Kazen's page for more info on the fight)
+* Give the Symbol of Testing to [[Kazen Fecae]]
 * Go to the small inlet east of Emkel and kill [[a bone golem]]
 * Kill [[a failed apprentice]]
 * Kill [[A tortured soul]] and loot the Symbol of Insanity

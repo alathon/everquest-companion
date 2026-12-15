@@ -62,8 +62,8 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 * '''Scout Saoirse'''
   ** Find [[Scout Saoirse]] just inside the zone.
   ** Give her the quest seal to trigger the encounter.
-  ** Kill the spirit near the area where the raid Voidling is found.
-  ** Hand her Totem for Wrapped Ice Bear Totem
+  ** Kill [[The Icebound Spirit]] near the area where the raid Voidling is found, in the ice giant fortress.
+  ** Return the [[Totem of the Ice Bear]] to Scout Saoirse for the [[Wrapped Ice Bear Totem]] and [[Official Seal of the Khati Sha]]. Note that you may need to zone out and back in for her to accept the totem.
 
 {{End}}
 

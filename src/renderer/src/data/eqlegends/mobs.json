@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-14T19:47:20.723Z",
+  "scrapedAt": "2026-12-15T09:28:08.235Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -3138,7 +3138,6 @@
       ],
       "drops": [
         "Rusty Mining Pick",
-        "Eye of RokGus",
         "Burynai Legion Gi",
         "Mountain Death Belt"
       ],
@@ -57904,6 +57903,9 @@
       ],
       "outOfEra": true,
       "image": "?",
+      "commonDrops": [
+        "Jade Ring"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -71710,7 +71712,8 @@
       "image": "npc_an_Alchemist`s_Acolyte.png",
       "relatedQuests": [
         "Crusader's Tests"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "An algae snake",
@@ -89251,7 +89254,6 @@
         "2"
       ],
       "image": "npc_bashil_shralok.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -102871,7 +102873,8 @@
       "drops": [
         "Essence of Dol",
         "Idol of the Thorned",
-        "RukGus' Sticker"
+        "RukGus' Sticker",
+        "Eye of RokGus"
       ],
       "loc": [
         {
@@ -110931,7 +110934,8 @@
       "drops": [
         "Obulus Mantle",
         "Deepwater Helm",
-        "Rod of Annihilation"
+        "Rod of Annihilation",
+        "Spell: Infusion"
       ],
       "loc": [
         {
@@ -120278,6 +120282,31 @@
       "class": "Warrior"
     },
     {
+      "page": "Dreaded wolf",
+      "eraTag": "Classic",
+      "name": "dreaded wolf",
+      "level": "33",
+      "zones": [
+        "Kithicor Forest"
+      ],
+      "drops": [
+        "Torn Page of Magi`kot pg. 1"
+      ],
+      "loc": [
+        {
+          "ns": 880,
+          "ew": 1394
+        }
+      ],
+      "factions": [
+        "Fallen of Bloody Kithicor"
+      ],
+      "factionAmounts": [
+        "-33"
+      ],
+      "image": "npc_dreaded_wolf.png"
+    },
+    {
       "page": "Dreadlord Fanrik",
       "eraTag": "Kunark",
       "name": "Dreadlord Fanrik",
@@ -121228,9 +121257,9 @@
         "Mayong Mistmoore"
       ],
       "factionAmounts": [
-        "-30",
-        "-30",
-        "10"
+        "-20",
+        "-6",
+        "5"
       ],
       "image": "npc_drusella_sathir.png",
       "relatedQuests": [
@@ -162132,7 +162161,6 @@
       "relatedQuests": [
         "Crusader's Tests"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -187801,7 +187829,8 @@
       "image": "npc_lativ.png",
       "relatedQuests": [
         "Claw of the Spiritual Elder Quest#Tier 6 - Claw of the Spiritual Elder"
-      ]
+      ],
+      "class": "Warrior"
     },
     {
       "page": "Lava beetle",
@@ -254835,6 +254864,9 @@
       ],
       "outOfEra": true,
       "image": "?",
+      "commonDrops": [
+        "Broken Seal"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -282781,11 +282813,10 @@
         }
       ],
       "outOfEra": true,
-      "image": "yendar.jpg",
+      "image": "npc_yendar_starpyre.png",
       "relatedQuests": [
         "Rogue Epic Quest"
       ],
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -283931,7 +283962,6 @@
         "10"
       ],
       "image": "npc_zapho_the_ancient.png",
-      "noImage": true,
       "class": "Magician"
     },
     {
