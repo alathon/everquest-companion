@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "The page's Related Quests says \"[[Geozite Tool Quest]] results in the [[Geozite Tool]], needed for Pike #2 and onwards\", and every forge from the Footman's Pike on takes the Geozite Tool (\"obtained by a quest from Drill Master Vygan\"). The AI re-read of 2026-12-13 (revision 204347) kept only Iksar Penance as a prerequisite and dropped the Geozite Tool Quest the earlier reading had (owner, 2026-12-15: \"if we are missing a prereq that's supposed to be there yes fix it\"). The rest is that AI override as it was. The first section says 'Hand in your note' but names no note item. The Crusader Zixo steps say the book comes from the Toilmaster and that a combined bag is turned in, but neither item is named. Iksar Penance is needed only if you did not start as an Iksar Warrior. The final forge gives its trivial as '170?', which is unsure. The Mancatcher Crown is written three ways: a Mancatcher Crown (bought), A Raw Mancatcher Crown (forged), and Legionnaire Mancatcher Crown (final forge). A note under Trooper's Pike says the clue that leads to asking Drill Master Kyg about Footman Moglok is missing.",
+  "note": "The page's Related Quests says \"[[Geozite Tool Quest]] results in the [[Geozite Tool]], needed for Pike #2 and onwards\", and every forge from the Footman's Pike on takes the Geozite Tool (\"obtained by a quest from Drill Master Vygan\"). The AI re-read of 2026-12-13 (revision 204347) kept only Iksar Penance as a prerequisite and dropped the Geozite Tool Quest the earlier reading had (owner, 2026-12-15: \"if we are missing a prereq that's supposed to be there yes fix it\"). The rest is that AI override as it was. The first section says 'Hand in your note' but names no note item. The Crusader Zixo steps say the book comes from the Toilmaster and that a combined bag is turned in, but neither item is named. Iksar Penance is needed only if you did not start as an Iksar Warrior. The final forge gives its trivial as '170?', which is unsure. The Mancatcher Crown is written three ways: a Mancatcher Crown (bought), A Raw Mancatcher Crown (forged), and Legionnaire Mancatcher Crown (final forge). A note under Trooper's Pike says the clue that leads to asking Drill Master Kyg about Footman Moglok is missing. 2026-12-15 delta: the wiki made Iksar Penance a redirect to The Penance (rev 206990, \"Redirect to [[The Penance]]\"; The Penance now carries its Checklist), so the page's [[Iksar Penance]] prerequisite is The Penance.",
   "override": {
     "handIns": [
       {
@@ -65,7 +65,7 @@
       }
     ],
     "prereqQuests": [
-      "Iksar Penance",
+      "The Penance",
       "Geozite Tool Quest"
     ],
     "steps": [
@@ -1157,5 +1157,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Add a Checklist section with one line per act, naming the NPC, zone and items, so the steps can be read without the prose."
+  "wikiFix": "Add a Checklist section with one line per act, naming the NPC, zone and items, so the steps can be read without the prose. Link [[The Penance]] where the page links [[Iksar Penance]] (now a redirect)."
 }

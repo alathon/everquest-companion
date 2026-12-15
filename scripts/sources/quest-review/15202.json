@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Owner (2026-12-14), a game fact: the Vilnius rapier chain (Burning Rapier, Martune Rapier, Eyerazzia, Well-Balanced Rapier) is \"not required to spawn Stanos\"; \"we need to do a patch to fix this until someone fixes the walkthrough\": its steps are dropped and the Wiki guide leaves its walkthrough passage out. Also a parse failure (the rules lose the parchment hand-in to Stanos, the Renux kill and the Stanos return). Self-contradictions settled by the newest edit (owner: \"the newest edit wins\"), the Checklist where no revision we hold touched either side: level 50 optional, no Eldreth gate (dubious worked), Renux and the General drop their item only \"if it drops\".",
+  "note": "Owner (2026-12-14), a game fact: the Vilnius rapier chain (Burning Rapier, Martune Rapier, Eyerazzia, Well-Balanced Rapier) is \"not required to spawn Stanos\": no rapier steps, and the three linked rapiers are notNeeded. Re-stamped at 207094 (2026-12-15 delta): the owner's own wiki edit marks the chain OPTIONAL, makes level 50 optional in the walkthrough, writes Stanos' Pouch, links [[Stanos Herkanor|Stanos]] and gives the Book of Souls one loc, so the guideCuts passage is dropped (the page no longer holds it). The AI re-read at 207094 was not taken: its optional rapier hand-in noted \"not required to spawn Stanos\", which the spawn matcher read as a spawn and made the final Stanos turn-in wait on it; it listed the rapiers as hand-ins (the epic keep list); and it put back the Indifferent standing on Eldreth. Also a parse failure: the rules join the Anson hand-in and the parchment turn-in to Stanos in one step. Self-contradictions settled by the newest edit, the Checklist where no revision we hold touched either side: no Eldreth gate (dubious worked), Renux and the General drop their item only \"if it drops\". Yendar's hand-in spawns Renux (\"to spawn Renux\").",
   "override": {
     "factionGates": [],
     "giverLoc": {
@@ -8,9 +8,6 @@
       "y": 380,
       "z": -80
     },
-    "guideCuts": [
-      "Note that he mispronounces the rogue's name -- he says Malta, but her name is Malka. '''This time, you need:'''\n\n*[[Burning Rapier]] (obtained from a fairly lenthy and irritating quest)\n*[[Martune Rapier]] (from the \"Mistress of Scorn\" in the Plane of Hate)\n*[[Eyerazzia]] (from \"a scareling\" in the Plane of Fear)\n*Well-Balanced Rapier (purchased from various merchants, including the \"Shady Swashbuckler\" in East Commonlands tunnel, for 221pp)\n\n'''Hand him the four rapiers he asked for.'''\n\n: Vilnius the Small says 'You never cease to amaze me! I never thought you Vah Shir types could be so good at this sort of work. I have been stuck here and haven't any more trinkets to give you, but perhaps you could take this pouch to its new owner, since I do not have the time to deliver it myself. He will pay you in full, and you can just keep what he gives you, how does that sound? The owner is a man named Stanos Herkanor, and he or his friend Anson are supposed to meet me in Highpass this evening. Do not waste too much time getting there, he is a secretive man, and I can not guarantee he will be around long. Good luck, and maybe we will meet again. It is always a pleasure working with another professional such as\nyourself!'\n\n{{YouGainExperience}}\n\n* You receive 300 gold from Vilnius the Small.\n* You receive 10 platinum from Vilnius the Small.\n\n'''You get back [[Stanos' Pouch]].'''"
-    ],
     "handIns": [
       {
         "item": "Stanos' Pouch"
@@ -658,7 +655,7 @@
     ]
   },
   "page": "Rogue Epic Quest",
-  "pageRev": 204770,
+  "pageRev": 207094,
   "pageid": 15202,
   "reason": "contradiction",
   "reviewedAt": "2026-12-15",
@@ -671,5 +668,5 @@
     ]
   },
   "verdict": "override",
-  "wikiFix": "Short Walkthrough: say level 50 is optional (a 50+ rogue can help) and drop \"LEVEL 50 required!\"; drop \"You must have atleast indifferent faction\" or the Long Walkthrough's \"took the hand-in just fine at dubious faction\"; Long Walkthrough: drop the Vilnius rapier chain or mark it optional; drop \"Renux always drops the Jagged Diamond Dagger\"; link [[Stanos Herkanor|Stanos]] where the page links [[Stanos]] or [[Stano]]s; give the Book of Souls one location."
+  "wikiFix": "Checklist: split the Anson line in two (give [[Stanos' Pouch]] to [[Anson Mcbale]] and say \"I need to see Stanos\"; give both parchment pieces to [[Stanos Herkanor|Stanos]] for the [[Combined Parchment]]). Walkthrough: drop \"You must have atleast indifferent faction when turning in the items\" (the Long Walkthrough: \"he took the hand-in just fine at dubious faction\"); \"Loot from her the Jagged Diamond Dagger\" against the Checklist's \"if it drops\": say it may not drop; name one zone for Fleshripper and Painbringer (the Checklist's Nagafen's Lair or the walkthrough's Solusek's Lair (Sol B)); write Cazic Quill for Cazic's Quill."
 }

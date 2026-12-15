@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-15T09:28:31.486Z",
+  "scrapedAt": "2026-12-14T19:48:35.106Z",
   "names": {
     "BER": "Berserker",
     "BRD": "Bard",
@@ -967,7 +967,7 @@
     "War Cry": [
       "WAR"
     ],
-    "Warriors Endurance": [
+    "Warrior's Endurance": [
       "WAR"
     ],
     "Weapon Mastery of the Scout": [
@@ -2075,10 +2075,6 @@
         1
       ]
     },
-    "Strikethrough": {
-      "group": "archetype",
-      "activated": false
-    },
     "Strong Root": {
       "group": "class",
       "classes": [
@@ -2372,7 +2368,7 @@
         25
       ]
     },
-    "Warriors Endurance": {
+    "Warrior's Endurance": {
       "group": "class",
       "classes": [
         "WAR"
