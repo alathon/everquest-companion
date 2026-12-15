@@ -13,13 +13,15 @@
 //   - a two-hander in Primary replaces both hands, so the worn side is Primary's score plus Secondary's;
 //   - the item already worn in that cell is no upgrade there;
 //   - the best cell wins; a gain under `MIN_GAIN` points is no upgrade (scores are kept to three places).
-// The caller decides who may wear it (classes, deity, the excluded list) and that a dump exists at all: with no
-// `/outputfile inventory` nothing is known to be worn, and every item would look like an upgrade.
+// WHO MAY HAVE IT is the sheet's own row gate (`sheetUpgrade` -> `bisAdmits`: classes, deity, the excluded list, the
+// Era menu, Obtainable, Owned only), so nothing is called an upgrade that the sheet itself would hide (coordinator,
+// 2026-12-15). The caller decides that a dump exists at all: with no `/outputfile inventory` nothing is known to be
+// worn, and every item would look like an upgrade.
 //
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import type { GearRow } from './gear'
-import { cellScore, fitsCell, type BisCell, type BisOptions } from './bisSheet'
+import { bisAdmits, cellScore, fitsCell, type BisCell, type BisOptions } from './bisSheet'
 import { gearHandedness } from './roleWeights'
 import { equipSlotOf, isAnyCell, type PlanSlotId } from './types'
 
@@ -69,4 +71,12 @@ export function wornUpgrade(row: GearRow, ask: UpgradeAsk): WornUpgrade | undefi
     best = { cell: c.cell, gain, score, wornScore: worn.score, ...(worn.worn === undefined ? {} : { worn: worn.worn }) }
   }
   return best
+}
+
+/** The sheet's own row gate, the same `BisOptions` fields the sheet is searched with. */
+export type SheetGate = Pick<BisOptions, 'classes' | 'deity' | 'admit' | 'owned' | 'held' | 'excluded' | 'listed'>
+
+/** `wornUpgrade` for an item the sheet may use at all (`bisAdmits`); undefined for one it would hide. */
+export function sheetUpgrade(row: GearRow, gate: SheetGate, ask: UpgradeAsk): WornUpgrade | undefined {
+  return bisAdmits(row, gate) ? wornUpgrade(row, ask) : undefined
 }

@@ -5,17 +5,16 @@
 // the worn join) and asks `planner/bisUpgrade.wornUpgrade` of each item: its score in a cell it fits against what is
 // worn there, beside the sheet's cell. So "+12.3 Chest" here is the same number the Best in slot tab's hover would give.
 //
-// WHO MAY WEAR IT is the sheet's gate minus Obtainable: the picked classes and the deity (`usableBy`), the excluded
-// list, and the Best in slot Era menu (`listed`). Obtainable is left out on purpose: a player looking at a zone's loot
-// is asking about that zone, whatever level the Best in slot tab is set to.
+// WHO MAY HAVE IT is the sheet's own row gate (`sheetUpgrade` -> `bisAdmits`, over the options the sheet is searched
+// with): the picked classes and deity, the excluded list, the Era menu, Obtainable and Owned only. So Loot here never
+// calls an item an upgrade that the Best in slot sheet would hide (coordinator, 2026-12-15).
 //
 // NO DUMP, NO UPGRADES. Without `/outputfile inventory` nothing is known to be worn, and every item would beat a bare
 // slot; `hasDump` false makes `of` answer nothing and the caller say which command fills it.
 
 import { useMemo } from 'react'
 import type { LootUpgrade } from '@shared/lootHere'
-import { usableBy } from '@shared/planner/bisSheet'
-import { wornUpgrade, type UpgradeAsk } from '@shared/planner/bisUpgrade'
+import { sheetUpgrade, type UpgradeAsk } from '@shared/planner/bisUpgrade'
 import type { GearRow } from '@shared/planner/gear'
 import { planSlotLabel } from '@shared/planner/types'
 import { useExcludedItems } from './excludedItems'
@@ -40,7 +39,7 @@ export function useWornUpgrades(): WornUpgrades {
   const locked = useLockedItems().locks
   const { classes, deity, model, plus, statCaps, outside, ready } = inputs
   const bis = useBisSheet(inputs.rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded, locked })
-  const { sheet, worn, ranked, hasteRoom, listed, scaled, hasDump } = bis
+  const { sheet, worn, ranked, hasteRoom, scaled, options, hasDump } = bis
   const byKey = useMemo(() => new Map<string, GearRow>(scaled.map((r) => [r.key, r])), [scaled])
   return useMemo(() => {
     const ask: UpgradeAsk = {
@@ -51,8 +50,7 @@ export function useWornUpgrades(): WornUpgrades {
     const kept = new Map<string, LootUpgrade | null>()
     const answer = (key: string): LootUpgrade | null => {
       const row = byKey.get(key)
-      if (row === undefined || excluded.has(key) || !usableBy(row, classes.classes, deity) || listed?.(row) === false) return null
-      const up = wornUpgrade(row, ask)
+      const up = row === undefined ? undefined : sheetUpgrade(row, options, ask)
       return up === undefined ? null : { gain: up.gain, slot: planSlotLabel(up.cell), ...(up.worn === undefined ? {} : { worn: up.worn }) }
     }
     const of = (key: string): LootUpgrade | undefined => {
@@ -65,5 +63,5 @@ export function useWornUpgrades(): WornUpgrades {
       return hit ?? undefined
     }
     return { of, hasDump, ready }
-  }, [sheet, worn, ranked, model, classes.classes, hasteRoom, byKey, excluded, deity, listed, hasDump, ready])
+  }, [sheet, worn, ranked, model, classes.classes, hasteRoom, byKey, options, hasDump, ready])
 }

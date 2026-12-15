@@ -956,8 +956,10 @@ where one exists.
 - UPGRADE = Best in slot's worn compare (`shared/planner/bisUpgrade.ts wornUpgrade`): `cellScore(item)` minus
   `cellScore(worn)` in the same cell, both beside the SHEET's cell (BisCompare.tsx's two calls). Fitting cells only;
   never Ammo or an Any cell; a bare cell is worn 0; a two-hander in Primary is weighed against both hands; the item
-  already worn there is no upgrade; gain under `MIN_GAIN` 0.05 is none; best cell wins. Gate: `usableBy` (classes,
-  deity), the BiS excluded list, the BiS Era menu (`listed`); NOT Obtainable (the player is asking about this zone).
+  already worn there is no upgrade; gain under `MIN_GAIN` 0.05 is none; best cell wins. Gate: the sheet's own row gate
+  (`sheetUpgrade` -> `bisAdmits` over the options the sheet is searched with, `useBisSheet().options`): classes,
+  deity, excluded list, Era menu, Obtainable, Owned only; a held copy passes the reach gate as on the sheet. Loot here
+  never calls an item an upgrade that the sheet would hide (coordinator, 2026-12-15).
   No inventory dump = no upgrades (`hasDump`), the Upgrades section shows the inventory command line instead.
 - The sheet is read through `features/gear/useBisSheet.ts` (`useBisInputs` + `useBisSheet`, moved out of BisView.tsx
   unchanged; BisView reads the same hooks). `useWornUpgrades` answers per item key, memoized until the sheet moves.

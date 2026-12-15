@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildLootHere, marksOf, notableOf, upgradeText, upgradeTitle, type LootHereLookups, type LootUpgrade } from '../src/shared/lootHere'
 import { buildBisSheet } from '../src/shared/planner/bisSheet'
-import { MIN_GAIN, wornUpgrade, type UpgradeAsk } from '../src/shared/planner/bisUpgrade'
+import { MIN_GAIN, sheetUpgrade, wornUpgrade, type SheetGate, type UpgradeAsk } from '../src/shared/planner/bisUpgrade'
 import type { GearRow } from '../src/shared/planner/gear'
 import { CHIP_KEYS, uniformBoard, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
@@ -147,4 +147,18 @@ test('a two-hander in Primary is weighed against both hands worn', () => {
   const off = row('Shield', { slots: ['SECONDARY'], stats: { STR: 6 } })
   assert.equal(wornUpgrade(axe, askWith({ PRIMARY: main, SECONDARY: off })), undefined, '10 against 6 + 6')
   assert.equal(wornUpgrade(axe, askWith({ PRIMARY: main }))?.cell, 'PRIMARY', '10 against 6 with a bare off hand')
+})
+
+test('an upgrade follows the sheet\'s own row gate: Obtainable, Owned only, classes and the excluded list hide it (coordinator, 2026-12-15)', () => {
+  const plate = row('Plate', { stats: { STR: 10 } })
+  const ask = askWith({})
+  const open: SheetGate = { classes: [], deity: null }
+  assert.equal(sheetUpgrade(plate, open, ask)?.cell, 'CHEST', 'nothing hides it: an upgrade')
+  const beyond: SheetGate = { ...open, admit: (r) => r.key !== 'plate' }
+  assert.equal(sheetUpgrade(plate, beyond, ask), undefined, 'Obtainable (the admit gate) refuses it: no upgrade')
+  assert.equal(sheetUpgrade(plate, { ...beyond, held: new Map([['plate', 1]]) }, ask)?.cell, 'CHEST', 'a held copy passes the reach gate, as on the sheet')
+  assert.equal(sheetUpgrade(plate, { ...open, owned: new Map() }, ask), undefined, 'Owned only and not held: no upgrade')
+  assert.equal(sheetUpgrade(plate, { ...open, excluded: new Set(['plate']) }, ask), undefined, 'excluded: no upgrade')
+  assert.equal(sheetUpgrade(row('Robe', { classes: ['WIZ'], stats: { STR: 10 } }), { ...open, classes: ['WAR'] }, ask), undefined, 'another class\'s item: no upgrade')
+  assert.equal(sheetUpgrade(plate, { ...open, listed: () => false }, ask), undefined, 'a release the Era menu leaves out: no upgrade')
 })
