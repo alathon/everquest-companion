@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# release-gate.sh: the FULL pre-tag gate (RELEASING.md, "Before the tag", step 5), every lane at
-# once, stamped by the tree it ran on.
+# release-gate.sh: the FULL pre-tag gate (RELEASING.md step 1; the release skill, "Before the tag",
+# steps 3 and 6), every lane at once, stamped by the tree it ran on.
 #
 # Why it exists (owner, 2026-12-14: "how come it takes us 2-4 hours to get a release out"): the
 # gate ran its parts one after another (typecheck, lint, unit, cargo, then e2e: 25 minutes on
@@ -107,7 +107,11 @@ if [ "$mode" = full ]; then
       else
         echo "release-gate: a gate is running on $rc (pid $rp) and its result can stand for this tree; waiting for it."
         while alive "$rp"; do sleep 15; done
-        echo "release-gate: that gate has finished."
+        if ! green_stamp "$stamps/$(basename "$m" .txt).txt"; then
+          echo "release-gate: that gate ended RED (or left no stamp): fix on a work branch, merge, then run --rerun (it counts the bump and the notes as docs)." >&2
+          exit 1
+        fi
+        echo "release-gate: that gate has finished green."
       fi
     fi
   done

@@ -107,28 +107,47 @@ pushed whenever the work is done and tested, and a release is only ever the deli
 step 4.
 
 1. **Prepare** as for any tester build: read the previous build's notes commit (`Community build
-   0.1.N:`, or `Test build 0.1.0-test.N:` before 0.1.55), check no finished work branch is left
-   unmerged, bump `package.json` to the next plain `0.1.N` and write the notes as a commit titled
-   `Community build 0.1.N: <one line>` on a work branch off `main_community`, with a `NEW IN 0.1.N`
-   section (they become the release notes, so they are written for players,
-   and hold only what changed since the previous version plus the known issues: the cumulative
-   list, the release body's `WHAT THIS BUILD ADDS` section, lives once, on the test.20 release, and
-   every later release links to it). Then regenerate the in-app What's new list on the same branch,
-   `node scripts/community/community-release-notes.mjs`, and commit
-   `src/shared/communityReleaseNotes.ts` (the unit suite fails without it). Merge the branch into
-   `main_community`, and run the full suite there (RULES.md rule 11; `agent/WORKFLOW.md`, Gate)
-   with ONE command, `bash scripts/community/release-gate.sh` (since 2026-12-14). It runs every
-   part at once: typecheck then lint; `known-reds.sh` (the unit suite with only the known reds
-   allowed; the list is empty since 2026-11-27, so the suite must be green) then `cargo test
-   --workspace` when an engine input changed since the previous `community-*` tag; and the whole
-   e2e suite (`npm run test:e2e`). The gate costs the e2e wall, about 8 minutes warm (461 s on 2026-12-14 after the speed-up; one cold engine build adds about 3), not the
-   25 the parts took one after another. It stamps the tree it ran on
-   (`<git common dir>/eqc-release-gate/<tree>.txt`): a tree already green is not gated again, so
-   start it in the background as soon as the trunk holds the release's last merge, and the tag
-   step only reads the stamp (`--status`). After a red, fix on a work branch, merge, and run
-   `--rerun`: typecheck, lint and unit run again (a failing unit test runs again alone first); cargo only if it was red or an engine input
+   0.1.N:`, or `Test build 0.1.0-test.N:` before 0.1.55) and check no finished work branch is left
+   unmerged. **Then start the gate, before the notes and the bump** (owner, 2026-12-15: "as long as
+   it doesn't miss something"): once the trunk holds the release's last merge other than the bump
+   (the delta and its quest review, the guides pull, the developer's route), run
+   `bash scripts/community/release-gate.sh` on `main_community` in the background (RULES.md rule
+   11; `agent/WORKFLOW.md`, Gate). It runs every part of the full suite at once: typecheck then
+   lint; `known-reds.sh` (the unit suite with only the known reds allowed; the list is empty since
+   2026-11-27, so the suite must be green) then `cargo test --workspace` when an engine input
+   changed since the previous `community-*` tag; and the whole e2e suite (`npm run test:e2e`). It
+   costs the e2e wall, about 8 minutes warm (461 s on 2026-12-14 after the speed-up; one cold engine
+   build adds about 3), not the 25 the parts took one after another, and it stamps the tree it ran on
+   (`<git common dir>/eqc-release-gate/<tree>.txt`).
+
+   While it runs, bump `package.json` (and `package-lock.json`'s two version lines) to the next
+   plain `0.1.N` and write the notes as a commit titled `Community build 0.1.N: <one line>` on a
+   work branch off `main_community`, with a `NEW IN 0.1.N` section (they become the release notes,
+   so they are written for players, and hold only what changed since the previous version plus the
+   known issues: the cumulative list, the release body's `WHAT THIS BUILD ADDS` section, lives
+   once, on the test.20 release, and every later release links to it). Then regenerate the in-app
+   What's new list on the same branch, `node scripts/community/community-release-notes.mjs`, and
+   commit `src/shared/communityReleaseNotes.ts` (the unit suite fails without it). Merge the branch
+   into `main_community` and run `bash scripts/community/release-gate.sh` again, in the background.
+   This second run is **the carry**: if the first gate is still running it waits for it (and stops,
+   pointing at `--rerun`, if that gate ends red), then takes
+   its green stamp for the bumped tree when every change since is the version (every changed line a
+   `"version"` line, the files otherwise equal as JSON, the same length: 0.1.99 to 0.1.100 runs the
+   full gate), the What's new notes or docs (`scripts/community/release-carry.mts` decides from the
+   changed lines; `tests/releaseCarry.test.mts` pins the rules). On the bumped tree it still runs
+   typecheck, lint, the WHOLE unit suite and every e2e spec that reaches a version or notes surface
+   (the nav's version chip and notes door, What's new, Preferences > Updates, the nav drawer the
+   version line sits in: 9 of 110 specs on 2026-12-15, 100 s of spec time in that day's gate, so the
+   carry costs about the unit suite's 1.5 to 2 minutes); cargo and the other specs
+   carry, and the stamp says `mode=carry`, `carry_of=<tree>`. Any other change since the green
+   gate runs the full gate instead, and the script names the file that stopped the carry. The tag
+   step only reads the stamp (`--status`).
+
+   After a red, fix on a work branch, merge, and run `--rerun`: typecheck, lint and unit run again
+   (a failing unit test runs again alone first); cargo only if it was red or an engine input
    changed; e2e only the red specs and the specs whose own e2e files changed when the fix touched
-   nothing but test files, else every spec. `--plan` prints what would run.
+   nothing but test files (the bump and the notes count as docs there, and add the version
+   specs), else every spec. `--plan` prints what would run, the carry included.
 2. **The owner says to release.** A release is public the moment it exists and may be mirrored or
    indexed, so this is always the owner's word. Once promoted (step 7) it reaches every install from
    test.20 on within hours.
