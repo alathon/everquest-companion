@@ -23,10 +23,11 @@ import { useMetVersion } from '../../lib/useMetInLog'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import { useWishlist } from '../wishlist/useWishlist'
 import { CROSS_ZONE_LIMIT, crossZoneRows, type CrossZoneRow } from './crossZone'
-import { loadPaneOpen, savePaneOpen, useMapsEra } from './useMapData'
+import { loadPaneOpen, loadPaneView, savePaneOpen, savePaneView, useMapsEra, type PaneView } from './useMapData'
 import type { MapViewport } from './useMapViewport'
 import { useZoneTrack, type ZoneTrack } from './useZoneTrack'
 import { useCrawlMode, type CrawlMode } from './useCrawlMode'
+import type { PinnedCard } from './MapMobCard'
 import {
   filterPaneRows,
   labelRows,
@@ -54,6 +55,8 @@ export interface MapPaneArgs {
   mapId: string
   /** Centre the viewport on a map coordinate — `vp.centerOn`, curried by the caller. */
   onCenter: (x: number, y: number) => void
+  /** The sidebar's view: on "Loot here" the box searches the loot, so the mobs (and their pins) are not filtered. */
+  view?: PaneView
 }
 
 export interface MapPaneState {
@@ -61,6 +64,8 @@ export interface MapPaneState {
   setQuery: (q: string) => void
   /** The mobs currently listed AND pinned. */
   mobs: MobPaneRow[]
+  /** Every mob row of the zone, unfiltered (Loot here names its mobs from these). */
+  allMobs: MobPaneRow[]
   labels: LabelPaneRow[]
   counts: PaneCounts
   /** The pins the surface draws — computed HERE so the list and the map share one walk. */
@@ -79,7 +84,7 @@ export interface MapPaneState {
   mark: (row: MapPaneRow, at?: { x: number; y: number }) => void
 }
 
-export function useMapPane({ zoneName, points, catalog, mapId, onCenter }: MapPaneArgs): MapPaneState {
+export function useMapPane({ zoneName, points, catalog, mapId, onCenter, view = 'mobs' }: MapPaneArgs): MapPaneState {
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<PaneSelection | null>(null)
   // The box echoes every keystroke; only the filtering waits for the paint to settle.
@@ -113,7 +118,7 @@ export function useMapPane({ zoneName, points, catalog, mapId, onCenter }: MapPa
     return m
   }, [allMobs, wishedKeys])
   const allLabels = useMemo<LabelPaneRow[]>(() => labelRows(points), [points])
-  const mobs = useMemo(() => filterPaneRows(allMobs, q), [allMobs, q])
+  const mobs = useMemo(() => (view === 'loot' ? allMobs : filterPaneRows(allMobs, q)), [allMobs, q, view])
   const labels = useMemo(() => filterPaneRows(allLabels, q), [allLabels, q])
   const counts = useMemo(() => paneCounts(allMobs, allLabels), [allMobs, allLabels])
   const drawn = useMemo(() => pinsForRows(mobs), [mobs])
@@ -130,6 +135,7 @@ export function useMapPane({ zoneName, points, catalog, mapId, onCenter }: MapPa
     query,
     setQuery,
     mobs,
+    allMobs,
     labels,
     counts,
     pins: drawn.pins,
@@ -253,6 +259,25 @@ export interface ZonePaneState extends MapPaneState {
   center: (x: number, y: number) => void
   /** Crawl mode: its switch, and the mobs killed this visit that the rows and pins dim. */
   crawl: CrawlMode
+  /** The sidebar's view, the mob list or Loot here (remembered, `eq.maps.paneView`). */
+  view: PaneView
+  setView: (view: PaneView) => void
+  /** The mob card pinned open (MapMobCard.tsx), one at a time; a row's click or a pin's opens it, a zone change closes it. */
+  card: PinnedCard | null
+  openCard: (card: PinnedCard) => void
+  closeCard: () => void
+}
+
+/** The pinned mob card's state: one card, closed when the map changes (a row of another zone means nothing here). */
+function usePinnedCard(mapId: string): Pick<ZonePaneState, 'card' | 'openCard' | 'closeCard'> {
+  const [card, setCard] = useState<PinnedCard | null>(null)
+  const closeCard = useCallback(() => {
+    setCard(null)
+  }, [])
+  useEffect(() => {
+    setCard(null)
+  }, [mapId])
+  return { card, openCard: setCard, closeCard }
 }
 
 /**
@@ -283,6 +308,11 @@ export function useZonePane(args: {
   const reveal = useCallback(() => {
     setOpenState(true)
   }, [])
+  const [paneView, setViewState] = useState<PaneView>(loadPaneView)
+  const setView = useCallback((next: PaneView) => {
+    setViewState(next)
+    savePaneView(next)
+  }, [])
 
   const { centerOn, zoomedIn, view } = vp
   // The view read through a ref, so `onCenter` (and the pane's `select` built on it) keeps one
@@ -304,11 +334,13 @@ export function useZonePane(args: {
     points: data?.points ?? NO_POINTS,
     catalog: MOB_CATALOG,
     mapId: data?.zone ?? '',
-    onCenter
+    onCenter,
+    view: paneView
   })
   // The box echoes every keystroke; only what reaches the IPC and the catalog scan waits for the
   // paint to settle.
-  const query = useDeferredValue(pane.query).trim()
+  // On Loot here the box searches the loot, not every map: no cross-zone search runs.
+  const query = useDeferredValue(paneView === 'loot' ? '' : pane.query).trim()
   const hits = useCrossZoneRows({
     query,
     hits: useCorpusHits({ query, prefs }),
@@ -317,7 +349,8 @@ export function useZonePane(args: {
   })
   const track = useZoneTrack(data)
   const crawl = useCrawlMode(data?.zone ?? null)
-  return { ...pane, open, setOpen, reveal, hits, track, center: onCenter, crawl }
+  const card = usePinnedCard(data?.zone ?? '')
+  return { ...pane, open, setOpen, reveal, hits, track, center: onCenter, crawl, view: paneView, setView, ...card }
 }
 
 /** What the surface needs from the pane: the pins, the selection, the wish-list join, and the
@@ -334,6 +367,8 @@ export interface PaneOverlay {
   toggleTrack: (row: MapPaneRow) => void
   /** Crawl mode's killed-this-visit mobs (`mobKey`s), drawn dimmed. */
   crawled: ReadonlySet<string>
+  /** A pin's click also pins its mob's card beside it (MapMobCard.tsx). */
+  openCard: (card: PinnedCard) => void
 }
 
 export function paneOverlay(pane: ZonePaneState): PaneOverlay | null {
@@ -346,6 +381,7 @@ export function paneOverlay(pane: ZonePaneState): PaneOverlay | null {
     mark: pane.mark,
     tracked: pane.track.ids,
     toggleTrack: pane.track.toggle,
-    crawled: pane.crawl.killed
+    crawled: pane.crawl.killed,
+    openCard: pane.openCard
   }
 }

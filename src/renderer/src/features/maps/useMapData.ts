@@ -67,6 +67,30 @@ export function savePaneOpen(open: boolean): void {
 }
 
 /**
+ * Which view the sidebar shows: the mob list (the default) or "Loot here" (2026-12-14, MapLootHere.tsx). A view, not a
+ * search, so it is remembered across restarts like the open state; only "Loot here" is stored.
+ */
+export const PANE_VIEW_KEY = 'eq.maps.paneView'
+export type PaneView = 'mobs' | 'loot'
+
+export function loadPaneView(): PaneView {
+  try {
+    return localStorage.getItem(PANE_VIEW_KEY) === 'loot' ? 'loot' : 'mobs'
+  } catch {
+    return 'mobs'
+  }
+}
+
+export function savePaneView(view: PaneView): void {
+  try {
+    if (view === 'loot') localStorage.setItem(PANE_VIEW_KEY, 'loot')
+    else localStorage.removeItem(PANE_VIEW_KEY)
+  } catch {
+    // A refused write keeps this session's choice; the next launch opens on the mob list.
+  }
+}
+
+/**
  * Whether the "Closest port" strip under the toolbar is open — the pane's twin (owner,
  * 2026-09-12: *"be collapsible so someone doesn't have to use up much space on the map page if
  * they don't want to"*). Same shape, same tier, same default: open until you close it, and only the

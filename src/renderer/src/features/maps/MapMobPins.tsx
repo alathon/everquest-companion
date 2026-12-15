@@ -41,14 +41,19 @@ import { mobPortraitUrl } from './mobArt'
 import type { MobPin, MobPaneRow, PlacedPin } from './mobPins'
 import type { MapViewport } from './useMapViewport'
 import { coordText } from './waypoint'
+import { upgradeText, type LootUpgrade } from '@shared/lootHere'
+import { CARD_DOOR, type PinnedCard } from './MapMobCard'
+import { useZoneLoot } from './useZoneLootHere'
 
 /** Name, level, the spot in the /waypoint's order (`?` for a height the page did not state) and
- *  spawn share exactly as the page states them, plus any wish-list drops. */
-function pinText(row: MobPaneRow, pin: MobPin, wished?: readonly string[]): string {
+ *  spawn share exactly as the page states them, plus any wish-list drops and the best upgrade it drops
+ *  (useZoneLootHere.ts, 2026-12-14). */
+function pinText(row: MobPaneRow, pin: MobPin, wished?: readonly string[], upgrade?: { item: string; upgrade: LootUpgrade }): string {
   const level = row.level === undefined ? '' : ` (${row.level})`
   const share = pin.pct === undefined ? '' : ` - ${String(pin.pct)}% of spawns`
   const wish = wished == null || wished.length === 0 ? '' : ` - drops ${wished.join(', ')} (wish list)`
-  return `${row.name}${level} at ${coordText(pin)}${share}${wish}`
+  const up = upgrade === undefined ? '' : ` - upgrade: ${upgrade.item} ${upgradeText(upgrade.upgrade)}`
+  return `${row.name}${level} at ${coordText(pin)}${share}${wish}${up}`
 }
 
 export interface MapMobPinsProps {
@@ -72,6 +77,8 @@ export interface MapMobPinsProps {
   onToggleTrack: (row: MobPaneRow) => void
   /** Crawl mode: mobs killed this visit (`mobKey`s), drawn faint. */
   crawled: ReadonlySet<string>
+  /** A click also pins the mob's card beside the pin (MapMobCard.tsx). */
+  onCard: (card: PinnedCard) => void
 }
 
 /** A pin's opacity: raised when selected, faint when Crawl mode says you killed it here. */
@@ -81,7 +88,8 @@ function pinOpacity(selected: boolean, crawled: boolean): number {
 }
 
 export function MapMobPins(props: MapMobPinsProps): JSX.Element {
-  const { pins, vp, selectedId, wishes, onMark, onCopy, tracked, onToggleTrack, crawled } = props
+  const { pins, vp, selectedId, wishes, onMark, onCopy, tracked, onToggleTrack, crawled, onCard } = props
+  const { mobUpgradeOf } = useZoneLoot()
   const { toScreen } = vp
   // The hovered pin's key. Its text is drawn INSTANTLY as DOM beside the pin — the same deferred
   // -text gesture the label layer's dots use, and for the same reason the surface bans poppers
@@ -117,6 +125,7 @@ export function MapMobPins(props: MapMobPinsProps): JSX.Element {
             data-testid="maps-mob-pin"
             data-wished={wished == null ? undefined : 'true'}
             data-crawled={killed ? 'true' : undefined}
+            {...{ [CARD_DOOR]: '' }}
             title={`${pinText(row, pin, wished)}\nDouble-click: copy /waypoint. Right-click: ${tracked.has(row.id) ? 'untrack' : 'track'}.`}
             // Keyboard-reachable (mapPinChrome.tsx): a pin is a control, and a control a
             // keyboard cannot reach is a mouse-only feature on a surface the pane already
@@ -134,7 +143,11 @@ export function MapMobPins(props: MapMobPinsProps): JSX.Element {
             // on a pin (400 of them in Kael Drakkel is a lot of un-draggable map). The surface
             // takes pointer capture only once the pointer has MOVED (useMapViewport.ts), so a
             // still click — and a double-click — still lands here.
-            onClick={mark}
+            onClick={(e) => {
+              mark()
+              const r = e.currentTarget.getBoundingClientRect()
+              onCard({ row, rect: { left: r.left, top: r.top, width: r.width, height: r.height }, placement: 'right-start' })
+            }}
             onDoubleClick={(e) => {
               e.stopPropagation()
               onCopy(pin, row.name)
@@ -168,7 +181,7 @@ export function MapMobPins(props: MapMobPinsProps): JSX.Element {
           lift={PIN_PX}
           color={wishes.has(hovered.row.id) ? wishColor : pinColor}
           art={mobPortraitUrl(hovered.row.name, getBossData().targets)}
-          text={pinText(hovered.row, hovered.pin, wishes.get(hovered.row.id))}
+          text={pinText(hovered.row, hovered.pin, wishes.get(hovered.row.id), mobUpgradeOf(hovered.row.name))}
         />
       )}
     </div>

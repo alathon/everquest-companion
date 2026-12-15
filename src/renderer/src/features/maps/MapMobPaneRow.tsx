@@ -8,7 +8,8 @@
 // returns a node rather than a string because the wished drop names inside it are links.
 
 import type { JSX, ReactNode } from 'react'
-import { Box, IconButton, ListItem, Stack } from '@mui/material'
+import { Box, IconButton, ListItem, Stack, Typography } from '@mui/material'
+import PlaceIcon from '@mui/icons-material/Place'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import BookmarkIcon from '@mui/icons-material/Bookmark'
@@ -202,5 +203,39 @@ export function WithPageDoor({ onOpen, children }: { onOpen: () => void; childre
     }>
       {children}
     </ListItem>
+  )
+}
+
+/** The pin affordance: present exactly when the row has a real coordinate behind it. `wished`
+ *  swaps it into the wish lane (`success.main`) — the same rule the surface's pins paint by,
+ *  and its own tone because the /loc crosshair owns `info` (MapMobPins.tsx header). */
+export function PinMark({ locatable, wished }: { locatable: boolean; wished?: boolean }): JSX.Element {
+  return (
+    <Box sx={{ width: 18, display: 'flex', justifyContent: 'center', flexShrink: 0, pt: 0.25 }}>
+      {locatable ? (
+        <PlaceIcon
+          data-testid="maps-pane-pin"
+          sx={{ fontSize: 15, color: wished === true ? 'success.main' : 'warning.main' }}
+        />
+      ) : (
+        // Deliberately EMPTY, not a greyed pin: a dimmed marker still reads as "there is a
+        // position here, somewhere", and there is not.
+        <Box sx={{ width: 15 }} />
+      )}
+    </Box>
+  )
+}
+
+/** The heading that names an AUTHORITY. Every list in this pane sits under exactly one. */
+export function SectionHead({ title, note }: { title: string; note: string }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'baseline', px: 1 }}>
+      <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+        {title}
+      </Typography>
+      <Typography variant="caption" sx={{ color: 'text.disabled' }} noWrap>
+        {note}
+      </Typography>
+    </Stack>
   )
 }

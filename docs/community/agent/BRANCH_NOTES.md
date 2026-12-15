@@ -939,6 +939,49 @@ where one exists.
 
 - **Zone picker lists only client zones (2026-12-13).** A map pack made for regular EverQuest (Brewall) adds hundreds of stems EQL lacks. The rule is read from the install, never listed: a stem is a zone when `<stem>.s3d` or `<stem>.eqg` is in the install root (`_obj`/`_chr` files have other stems; the Freeport zones ship only as `.eqg`). Sub-layers (`_1`, `_2`) are already one stem in the pack scan. Only the picker filters (`hiddenZoneStems`); the other readers of `zones` (Other zones, travel, search) still see every installed map. Kept regardless: the zone on screen and `auto` (the log zone). Null from main (no root, unreadable, no zone file at all) hides nothing. Typed text equal to a hidden stem reveals it (`filterPickerZones`).
 
+## Zone page: the mob card and Loot here (owner, 2026-12-14, branch `zone-page-1215`; requirements/map-improvements.md)
+
+- ONE MOB CARD. The Zone page's card is `lib/hoverCards.tsx MobCard` (the Timers and factions hover), extended by three
+  MUI-free slots: `notes` (more `MobCardNote` blocks: "Where:" from the row's pins, "Resists:"), `drops.render` (a drop
+  name drawn by the caller: the item card anchor and the marks) and `drops.max` (quick card 8, pinned 60; the overlay's
+  default stays 6, plain text). Never a second card. `features/maps/MapMobCard.tsx` feeds it.
+- Resists are the con card's own: `resistProfile` -> `conCardChips` -> `notableChips`, worded by
+  `overlay/conCardRows.ts chipLabelParts` (ConCard's ChipLabel reads the same function). Cached per mob name for the
+  window's life.
+- Hover = MUI Tooltip (`MOB_CARD_SLOT_PROPS`, `disableInteractive`, 350 ms, left of the pane); a row click selects as
+  before AND pins the card (`useZonePane` `card`, one at a time, closed on a zone change, Escape, its x, a click
+  outside that is not on a popper/hover card). An unlocatable row (disabled button) takes the click on its name span
+  (`pointerEvents: auto`). A map pin's click pins the card beside the pin; its hover stays the instant DOM name card
+  (JOS-143) with "upgrade: X +n Slot" added to the text. Mob rows lost their native `title` (the card says it).
+- UPGRADE = Best in slot's worn compare (`shared/planner/bisUpgrade.ts wornUpgrade`): `cellScore(item)` minus
+  `cellScore(worn)` in the same cell, both beside the SHEET's cell (BisCompare.tsx's two calls). Fitting cells only;
+  never Ammo or an Any cell; a bare cell is worn 0; a two-hander in Primary is weighed against both hands; the item
+  already worn there is no upgrade; gain under `MIN_GAIN` 0.05 is none; best cell wins. Gate: `usableBy` (classes,
+  deity), the BiS excluded list, the BiS Era menu (`listed`); NOT Obtainable (the player is asking about this zone).
+  No inventory dump = no upgrades (`hasDump`), the Upgrades section shows the inventory command line instead.
+- The sheet is read through `features/gear/useBisSheet.ts` (`useBisInputs` + `useBisSheet`, moved out of BisView.tsx
+  unchanged; BisView reads the same hooks). `useWornUpgrades` answers per item key, memoized until the sheet moves.
+- LOOT HERE = `shared/lootHere.ts buildLootHere` over the Zone & loot overlay's pack (`getZoneLoot`, main's
+  zoneLootPack.ts; every mob incl. trash, drop groups opened). Each item once, in the first section it earns:
+  Upgrades (gain desc) > On your lists (wish, then quest, then collection) > Notable. NOTABLE RULE: a magic item
+  (`isMagicItem`, the overlay's "magic gear = rare"; no drop rates are committed) dropped by a raid or named mob (pack
+  sections `raid`/`rare`); raid first, then the highest dropper level. Era: a pack mob counts when the Maps Era chip
+  lists its catalog row (`mobsInZone` + `mobCountsInEra` + `onScreenView`, the mob list's gate, joined on the
+  overlay's `itemSupply.mobKey` of the first of a slashed name); a drop only hidden mobs carry is counted in
+  `HiddenByFiltersNote`. Quest and collection marks are wired in the ranking (`LootHereLookups.quest/collection`) but
+  not fed yet.
+- WHERE IT RUNS: `ZoneLootHereSource` (memo, props `zone` + `onState`, renders null) mounted by MapBody one deferred
+  render after the pane opens (`useDeferredValue(pane.open, false)`), its answer passed down by
+  `ZoneLootHereContext`. Never call `useZoneLootHere` / `useWornUpgrades` in MapsView or MapBody directly: the map
+  re-renders every pan frame and the sheet is a 50-200 ms search.
+- The sidebar has two views, Mobs | Loot here (`eq.maps.paneView`, only "loot" stored). On Loot here the search box
+  filters the loot rows (item + mob names, `filterPaneRows`), the mob list and its pins are NOT filtered by it, and no
+  cross-zone search runs. A mob named in a loot row opens its card (and rings its pin) only when it is on the mob list
+  (named, or a common that drops a wished item); a common mob is plain text.
+- File moves at the line ceiling: `MapPaneHits.tsx` (the Other zones section), `PinMark`/`SectionHead` into
+  MapMobPaneRow.tsx, the row's card anchors (`MobRowName`, `UpgradeMark`, `cardAt`) in MapMobCard.tsx, the view
+  toggle (`PaneViewToggle`) in MapLootHere.tsx. Tests: tests/lootHere.test.mts, e2e `zone-page`.
+
 ## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
 
 Zone graph corrections (2026-12-08)
