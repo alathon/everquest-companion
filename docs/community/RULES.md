@@ -161,9 +161,7 @@ and 4).
     original's `main` is ever merged, take its version of the file whole.
 
 14. **`AGENTS.md` is left as the original author wrote it.** The fork's one five-word pointer
-    line is its only edit. `tests/agentsDoc.test.mts` caps the file at 20,000 words and it sits
-    five under (2026-11-19: 19,995 by the test's own count), so nothing can be added without
-    turning the suite red. Fork rules live here, not there; `CLAUDE.md` at the root is the hook
+    line is its only edit. Fork rules live here, not there; `CLAUDE.md` at the root is the hook
     that carries the full pointer. Whether the fork takes the file over and rewrites it is the
     owner's decision, still open.
 
