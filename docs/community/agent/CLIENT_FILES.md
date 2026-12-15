@@ -70,3 +70,9 @@ before the release after a patch.
   section "Client files (2026-12-08)".
 - 2026-12-08 08:00: a second client update the same morning, caught by the backups (`2026-12-08_0307` ->
   `2026-12-08_0800`): Word of Redemption's heal 7500 -> 2500, nothing else.
+- 2026-12-09 16:40 (snapshot `2026-12-09_1640`): Torment of Argli, the +11 Fragment text, Cabilis faction ranges
+  (`plans/2026-12-10-patch-check.md`).
+- 2026-12-15 patch: notes read 2026-12-14 evening, client not yet patched (launcher "All files are up to date" at
+  18:56, snapshot unchanged). Notes-only work and the rows the client diff must settle:
+  `plans/2026-12-15-patch-check.md`. Today's client still prints `You being to feel healed by the snail.`
+  (`spells_us_str.txt` 74066), the baseline for the notes' spelling and grammar fixes.

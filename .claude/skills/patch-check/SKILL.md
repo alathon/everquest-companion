@@ -9,6 +9,14 @@ The procedure and its traps are in `docs/community/agent/CLIENT_FILES.md`; read 
 are Daybreak's: never commit, ship or paste whole files. Everything below is read only on the
 owner's install.
 
+0. **First session of the day, and whenever a patch is mentioned: the official notes.**
+   `node scripts/community/patch-notes-check.mjs` prints the entries on
+   https://www.everquestlegends.com/patch-notes newer than `docs/community/agent/patch-notes-checked.json`
+   (exit 2 when there is one; `--text` prints their words). Nothing newer: one line to the owner, done. A newer
+   entry: this whole check, its bullets against the code in the write-up (step 5), and `--record` on the work
+   branch once the write-up is there. Notes can be posted before the client patches: the snapshot then prints
+   "unchanged" (the launcher's `.DownloadInfo.txt` says "All files are up to date"); build what the notes alone
+   settle and leave the client rows for the next launch (2026-12-15 write-up).
 1. **Snapshot** (from the repo root, Node 24):
    `node scripts/community/client-files-snapshot.mjs`. It prints "unchanged" when no file moved
    since the last backup; then there is nothing to check unless the owner says the game patched (the
