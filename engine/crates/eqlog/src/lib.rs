@@ -184,6 +184,21 @@ mod tests {
         assert!(out.starts_with(r#"{"kind":"unknown""#), "{out}");
     }
 
+    /// The end of an instance (`Wanderling has been removed from The Plane of Fear - Group.`) is
+    /// no line family of the parser: the `crawlKills` module reads it from the unknown line, as it
+    /// reads an invite.
+    #[test]
+    fn an_instance_removal_is_left_unknown() {
+        let p = bare();
+        for raw in [
+            "[Mon Dec 14 19:46:03 2026] Wanderling has been removed from The Plane of Fear.",
+            "[Mon Dec 14 19:52:02 2026] Wanderling has been removed from The Skyfire Mountains - Group.",
+        ] {
+            let out = parse_one(&p, raw);
+            assert!(out.starts_with(r#"{"kind":"unknown""#), "{out}");
+        }
+    }
+
     /// The Dungeon Crawl pays out of a chest, not a corpse: the same four sentences with
     /// `Reward Chest` where the corpse was, and the chest is the source.
     #[test]

@@ -16,6 +16,11 @@
 //!   first), so kills of that same second still join the finished run. Later kills do not.
 //! - A completion outside any known instance (an instance the log gave no sign of) finishes the
 //!   zone stay instead, counted from its zone line.
+//! - `<You> has been removed from <Zone>.` (the game's own end of an instance: a death, a kick,
+//!   the crawl closing, leaving the group, or some minutes after you zoned out) stamps
+//!   `removedTs` on the run of that zone, and a removed run never resumes. The game prints it for
+//!   group mates too, so only your own name counts. The XP overlay's Instance filter reads it
+//!   (`shared/instanceSlice.ts`).
 //! - `runs` keeps the newest `RUNS_CAP` completed runs, oldest first. A rebirth clears it all.
 //! - The live run (and the stay) also keeps each counted kill, `kills: [{ t, n, c }]` (time, the
 //!   slain name, who got it), for the Dungeon Crawl 100% mark (owner, 2026-12-08: "We want to
@@ -103,6 +108,9 @@ pub struct Run {
     done_ts: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     last_kill_ts: Option<i64>,
+    /// `<You> has been removed from <Zone>.`: the instance is over for you.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    removed_ts: Option<i64>,
     count: i64,
     you: i64,
     pet: i64,
@@ -228,6 +236,7 @@ impl CrawlKillsModule {
         }
         let resumable = self.run.as_ref().is_some_and(|r| {
             r.done_ts.is_none()
+                && r.removed_ts.is_none()
                 && r.zone == line
                 && r.away_since.is_none_or(|a| ts - a <= RESUME_MS)
         });
@@ -311,8 +320,9 @@ impl CrawlKillsModule {
         self.inside
     }
 
-    /// An unparsed line: a player shown, or an invite to an instance.
-    fn on_line(&mut self, ev: &Event) {
+    /// An unparsed line: a player shown, an invite to an instance, or your removal from one. True
+    /// when the published state moved.
+    fn on_line(&mut self, ev: &Event) -> bool {
         let text = message_text_of(ev.raw());
         self.players.line(text, ev.ts());
         if let Some(line) = invite_of(text) {
@@ -322,7 +332,28 @@ impl CrawlKillsModule {
                 exact: true,
                 instance: None,
             });
+            return false;
         }
+        match removed_of(text) {
+            Some((who, zone)) if !self.me.is_empty() && id_key(who) == self.me => {
+                self.on_removed(ev.ts(), zone)
+            }
+            _ => false,
+        }
+    }
+
+    /// Your removal from `zone` (`- Group` / `- Solo` kept, no tier) ends the run of that place.
+    fn on_removed(&mut self, ts: i64, zone: &str) -> bool {
+        let place = zone_tier(zone).0;
+        let Some(run) = self
+            .run
+            .as_mut()
+            .filter(|r| r.removed_ts.is_none() && zone_tier(&r.zone).0 == place)
+        else {
+            return false;
+        };
+        run.removed_ts = Some(ts);
+        true
     }
 
     fn state(&self) -> Value {
@@ -342,6 +373,16 @@ pub fn invite_of(text: &str) -> Option<String> {
     let (zone, _) = rest.split_once(".  ")?;
     let zone = zone.strip_suffix(" 0 (Normal)").unwrap_or(zone).trim();
     (!zone.is_empty()).then(|| zone.to_string())
+}
+
+/// `Drywrought has been removed from The Plane of Fear - Group.` → (`Drywrought`, `The Plane of
+/// Fear - Group`). The game's own end of an instance, printed for you and for group mates alike;
+/// `has been removed from the group.` is the group's line, not this one.
+pub fn removed_of(text: &str) -> Option<(&str, &str)> {
+    let (who, rest) = text.split_once(" has been removed from ")?;
+    let zone = rest.strip_suffix('.')?.trim();
+    let one_word = !who.is_empty() && !who.contains(' ');
+    (one_word && !zone.is_empty() && zone != "the group").then_some((who, zone))
 }
 
 impl EqModule for CrawlKillsModule {
@@ -388,10 +429,7 @@ impl EqModule for CrawlKillsModule {
                 self.pets.uncharm(ev.str("mob").unwrap_or_default());
                 false
             }
-            Kind::Unknown | Kind::SelfWho => {
-                self.on_line(ev);
-                false
-            }
+            Kind::Unknown | Kind::SelfWho => self.on_line(ev),
             _ => false,
         };
         if changed {

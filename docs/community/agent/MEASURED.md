@@ -240,7 +240,8 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   Mana and End qualify the synthetic SV Void (Bloodsoaked shows Void 1 with only those). Only a BONUS qualifies:
   Rod of Annihilation (INT -200, Mana -500, SV Magic +10) shows no SV Void at +4 or +10 (2026-12-14, one screenshot),
   so its two penalties are not triggers (`synthesizesVoidSave`, de-level alike; 65 items in items.json lost the line,
-  Stonemelder's Band and Poison Wind Censer among them; a window of either confirms). A RANGE bow
+  Stonemelder's Band and Poison Wind Censer among them; Stonemelder's Band's +0 and +6 windows confirm it, 2026-12-14,
+  below: AC its one bonus beside two penalties, no SV Void line at either). A RANGE bow
   gains Accuracy (Windstriker +10: +25%, its page states none). Weight at a whole tier is exact
   decimal arithmetic (Windstriker +10 reads 0.4 from 4.0; the double artifact said 0.5).
   **After the Kunark patch (2026-12-08, game windows) still a floor, but between tiers on the merge
@@ -288,7 +289,8 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
 - **The regens qualify the synthetic SV Void** (2026-11-28, game window): Talisman of Kejaar
   Kerrath +10 states only HP/Mana/End Regen (2 -> 12, +1 a tier) and shows SV. Void 10. Bloodstar
   Pendant +8 at 43/256: AC 5 -> 13, attributes 9 -> 17, saves 5 -> 13, Void 8, every number as the
-  rules give it. Whether one qualifying stat is enough is not measured (the slider says two).
+  rules give it. One qualifying stat is not enough (the slider's two): Stonemelder's Band +6 (2026-12-14, AC its
+  only bonus, AGI/DEX penalties) shows no SV Void line.
 - **Penalties: an older item's shrink toward 0, an item NEW SINCE THE KUNARK LAUNCH grows them** (owner,
   2026-12-10: "the old stuff did shrink to 0, the new kunark stuff appears to do the opposite, but there is no
   way from the item to tell this"). New = stating a penalty under no name an item stated one under in the last
@@ -302,7 +304,11 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
     mirrored; it was the wiki slider's `round` on the straight line). Windows: Hammered Golden Hoop +0 -> +1
     (2026-12-14; HP 75 -> 82 says 0/2) AC -15 -> -14 (the round said -13), HP 75 -> 82, STA 8 -> 9, SV Magic 5 -> 6,
     SV Void 0 -> 1 (new). Stonemelder's Band (Classic) DEX/AGI -35 reads 0 at +10 (2026-09-28) and -14 at +6 with
-    8/64 (2026-12-10; floored, the curve's 6.17 and the line's 6.125 both give 21), AC 18 -> 29. Fungus Covered
+    8/64 (2026-12-10; floored, the curve's 6.17 and the line's 6.125 both give 21), AC 18 -> 29. Its +0 and +6
+    windows again (2026-12-14, the owner's): +0 Lore Equipped, Attunable, Class ALL, Ear, Tier 0 0/1, AC 18,
+    AGI/DEX -35, Value 75p 1g 9s 5c, no exaltation slots; +6 Lore Equipped, No Trade, Tier 6 8/64, AC 29, AGI/DEX
+    -14, Focus, Click, Worn and Proc Exaltation slots (all empty). Neither has an SV Void line: one bonus beside
+    penalties gives none (the SV Void bullet above, the rule merged 2026-12-14). Fungus Covered
     Scale Tunic (Kunark banner, in EQL since at least 2026-09-09) +2 at 3/4, DEX/AGI -10 -> -8 (2026-12-08).
     Poison Wind Censer (Kunark banner; a baseline name; a +0 and a +3 held by the owner) +3 at 0/8, SV Poison
     -30 -> -21 (2026-12-12; growing would say -39), so a tester's "negative stats on Kunark items grow" is not a
@@ -2025,3 +2031,26 @@ overlaps the first archive). Counts are parser events before and after branch `p
   Undead 108,261 in all, split into three tokens before, one after. `Twincast` (860, `Critical Twincast` 168) is
   one word and was already one token. `(Wild Rampage)` (19) still splits into Wild + Rampage, which keeps it a
   rampage for the round counts.
+
+## Instance lines (2026-12-14, the owner's log, archives and .bak, Aug 12 to Dec 14, merged and deduped)
+
+For the XP overlay's Instance filter (BRANCH_NOTES "XP overlay Instance filter"). An instance = a start line
+followed by its zone line within 10 minutes; 444 of them.
+- `Player <Name> creating instance <Zone> <Id>.`: 288 (Aug 14 to Dec 14), every one naming the log's own
+  character; no group mate's creation is ever printed. `<Zone>` is the base name; the zone line 8 to 30 s later
+  carries the tier: `The Plane of Fear - Group 4 (Refined)`, `New Sebilis Expedition 4 (Refined)`, or the bare
+  name (`The Ruins of Sebilis`, `The Plane of Fear`), the same line as the open world's.
+- A group mate's instance: `<Mate> has asked you to join the instance: <zone line>.        Would you like to
+  join? ...` then `<You> has been added to <Zone>.` (160, no tier, `- Group` kept), then LOADING and the zone
+  line the invite named: 156 instances (Aug 12 to Dec 14). The creator's log prints `<Mate> has been added to`
+  and `<Mate> has been removed from` for the others.
+- `<You> has been removed from <Zone>.` (no tier, `- Group` kept): 350 of your own, 3 of group mates. 344
+  instances ended by one: 257 while still inside (then LOADING and the outside zone line), 87 some time after
+  you zoned out (12 s to 20 min, median about 3 min; once 2 s after `You have been removed from the group.`).
+  Of the 350: 8 within 30 s of a death, 91 within 15 min of a Dungeon Crawl completion, 250 with no other line
+  saying why. No other end line: no expiry or `/leave` text in the log.
+- 100 instances (23%) print no removal before the next instance starts: mostly a crawl completed, then a gate
+  or evac out. 4,332 experience lines fell while out of an instance that had not ended (4,173 of them after
+  those 100).
+- LOADING out and back into the same instance's zone line: 42 times; 11 logins straight back into one.
+- Deaths inside an instance: 142; only 8 were followed by the removal.

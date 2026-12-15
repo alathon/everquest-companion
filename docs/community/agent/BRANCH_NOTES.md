@@ -5455,6 +5455,43 @@ without a design question; the before/after pictures were taken with a throwaway
 - The XP overlay's title-bar New session is the same press as the Loot bar's and the zone meter's.
   Marks are app-wide (not per character) and not stored: a relaunch goes back to the login.
 
+## XP overlay Instance filter (a tester, relayed by the owner 2026-12-14; requirements/xp-overlay.md) — built, seen in e2e only
+
+Branch `xp-instance-1215`. What the log shows, counted: MEASURED.md "Instance lines".
+
+- ONE instance tracker: the engine's `crawlKills` live run (`crawl_kills.rs`), which already starts
+  an instance on `Player <You> creating instance <Zone> <Id>.`, on an invite (`invite_of`), or on a
+  `- Group` / `- Solo` zone line. Never a second one. The end is `<You> has been removed from
+  <Zone>.` read in `on_line` (`removed_of`, as the invite is; the parser leaves it `unknown`, pinned
+  by `eqlog` `an_instance_removal_is_left_unknown`): `removedTs` on the run whose place
+  (`zone_tier(..).0`) matches; your own name only (the game prints group mates' removals too).
+- A removed run never resumes (`step_for`), so the same zone line after a removal is a new instance
+  (a `- Group` line) or a plain stay. This also stops a crawl run swallowing the next instance's kills.
+- Slice id `instance` (`timeslice.ts`), offered only where `availableSlices(.., { instance: true })`
+  asks (the XP overlay), always offered there; the overlay keeps a stored `instance` pick without
+  `resolveSliceId` (which would drop it to `All`). Range: the run's zone line to `removedTs` (no
+  tail), or the live edge. Membership: ALWAYS the exact zone line (`zoneHalfOf(.., 'exactTier')`),
+  whatever the app-wide tier choice; the tier toggle is hidden on it. So XP and time out of the
+  instance never count, and the rates divide by time inside, as `Zone` does.
+- Active / paused / ended (`shared/instanceSlice.ts instanceRead`): ended once `removedTs`; else
+  active when the progression's last zone line equals the run's (`zoneIdKey`), else paused. Not the
+  run's `inside`: that one stops resuming after `RESUME_MS`; the numbers follow the zone timeline,
+  so the label does too.
+- Title `Instance` / `Instance · paused` / `Instance · ended` / `Instance · none`
+  (`overlay/xpInstance.tsx xpTitle`); span caption `<zone line> instance #<id>[, paused|, ended]`.
+  With no instance the rows give way to one sentence (`xp-no-instance`). The finished instance
+  stays until the next one starts (default taken, owner question open).
+- `crawlKills` is read by the XP window only while `Instance` is picked (`useOverlayModule`'s
+  `enabled`); the picker row says what it measures without it.
+- TRAP: about a quarter of instances print no removal (a crawl finished and left by gate or
+  evac, a logout): they stay paused until the next instance. No other end line exists; a death
+  ends one only when the removal follows (8 of 142 deaths inside).
+- TRAP: an instance's zone line can be the open world's own (`The Plane of Fear`, `The Ruins of
+  Sebilis`). Zoning back into that open world before a removal reads as back in; the log cannot
+  tell them apart. A removal from inside comes BEFORE the LOADING, so the usual case is right.
+- Tests: `tests/instanceSlice.test.mts`, `crawl_kills_tests.rs`, `fold/tests/instance_lines.rs`
+  (raw line shapes through the real parser), e2e `xp-overlay.e2e.mts stepInstance`.
+
 ## Stat line overlay (owner, 2026-11-27; plans/2026-11-27-overview-widgets.md)
 
 - Kind `statLine`: one line of picked stats. List and picker operations `shared/statLine.ts`;
