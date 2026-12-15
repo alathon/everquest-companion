@@ -14,7 +14,8 @@
 //   |statsblock    = the in-game item window's text, <br>-separated (flags, Slot,
 //                    Class/Race, AC/HP/attributes, SV *, WT/Size, Skill/Atk Delay/DMG,
 //                    `Effect:` / `Combat Effect:` / `Click Effect:` lines)
-//   |focus_effect  = a focus effect name, OUTSIDE the stats block ("Spell Haste II")
+//   |focus_effect  = a focus effect name, OUTSIDE the stats block ("Spell Haste II"); kept
+//                    beside any `Focus Effect:` line the block states (a duplicate name once)
 //   |relatedquests = * [[Quest Page|Label]] …   (bulleted link list)
 //   |dropsfrom     = zone heading + * [[mob]] bullets (PARSED — see the census below)
 //   |notes         = freeform prose (lore, quirks) — our one-line summary
@@ -780,9 +781,12 @@ function buildStats(statsBlock: string, focusRaw: string | null): ItemStatBlock 
   // The wiki draws a rogue-usable piercer's BACKSTAB from its DMG when the page states none.
   const stats = wikiDefaultBackstab(parseStatsBlock(statsBlock))
   // `|focus_effect` lives OUTSIDE the stats block (Djarn's Amethyst Ring, Golden
-  // Efreeti Boots) but the game window shows it as just another effect line.
+  // Efreeti Boots) but the game window shows it as just another effect line. It is a focus of
+  // its own, not a fallback: Thurible of Efficacy states `Focus Effect: Improved Damage III` in
+  // its block AND `|focus_effect = Mana Preservation III`, and both are kept. Only the same
+  // focus stated twice by name is folded to one line.
   const focus = focusRaw ? cleanSummary(focusRaw) : undefined
-  if (focus && !stats.effects.some((e) => e.kind === 'focus')) {
+  if (focus && !stats.effects.some((e) => e.kind === 'focus' && e.name === focus)) {
     stats.effects.push({ kind: 'focus', name: focus })
   }
   return stats
