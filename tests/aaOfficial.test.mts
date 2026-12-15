@@ -22,8 +22,15 @@ const row = (name: string, cls?: string): AaRow => {
 const fields = (r: AaRow): string[] => (r.marks ?? []).map((m) => m.field)
 
 test('the generated table is untouched: the wiki cache still says what it said', () => {
-  assert.equal(AA_TABLE.find((r) => r.name === 'Rampage')?.ranks, 1)
-  assert.ok(AA_TABLE.some((r) => r.name === 'Unbounded Strikethrough'))
+  // Invariants, not the page's numbers (rev 205653 took up several corrections): no page row carries a
+  // mark, every page row a correction raised keeps the page's count, and an added row is not on the page.
+  assert.ok(AA_TABLE.every((r) => !('marks' in r)))
+  const raised = AA_ROWS.filter((r) => aaMarks(r, 'ranks').length > 0 && aaMarks(r, 'row').length === 0)
+  assert.ok(raised.length > 0)
+  for (const r of raised) {
+    const page = AA_TABLE.find((p) => p.name === r.name && p.class === r.class)
+    assert.ok(page !== undefined && page.ranks !== r.ranks, r.name)
+  }
   assert.ok(!AA_TABLE.some((r) => r.name === 'Strike As One'))
 })
 
@@ -58,9 +65,9 @@ test('Valiant and Abyssal Steed: removed, out of the points and the pickers; a l
   assert.equal(aaPointsSpent(paladin).points, 5, 'Holy Steed only: the 9 were refunded')
 })
 
-test('Unbound Strikethrough: renamed by the notes, so the log matches it exactly, not as a near name', () => {
+test('Unbound Strikethrough: the page names it as the notes do (rev 205653), so the log matches it exactly, not as a near name', () => {
   const r = row('Unbound Strikethrough', 'Ranger')
-  assert.deepEqual(fields(r), ['name'])
+  assert.ok(!fields(r).includes('name'), 'the page caught up: no rename')
   assert.ok(!AA_ROWS.some((x) => x.name === 'Unbounded Strikethrough'))
   const ranked = rankAas([spend('Unbound Strikethrough'), spend('Unbound Strikethrough', 2)], {})
   const hit = ranked.find((x) => x.key === 'Unbound Strikethrough')
@@ -215,6 +222,10 @@ test('a plain wiki row gets only its wiki tag', () => {
   assert.deepEqual(tags(row('Adamant Will')), ['text:wiki'])
 })
 
+/** Ranks a later patch added past a 2026-12-01 window: ones no source values yet (`?`, the wiki's Kunark
+ *  rank 4 on Unbound Strikethrough) or a later source's (a correction dated after the window). */
+const laterRanks = (r: AaRow): boolean => /\?/.test(`${r.cost} ${r.text}`) || (r.marks ?? []).some((m) => m.date > '2026-12-01')
+
 test("Malkil's Class tab on RNG/WIZ/MAG (2026-12-01): every Cur/Max matches the table, each tagged with his window", () => {
   const seen: [string, string, number][] = [
     ["Companion's Fury", 'Magician', 1], ["Conjurer's Efficiency", 'Magician', 5], ['Elemental Form', 'Magician', 1], ["Hunter's Attack Power", 'Ranger', 26],
@@ -223,14 +234,14 @@ test("Malkil's Class tab on RNG/WIZ/MAG (2026-12-01): every Cur/Max matches the 
   ]
   for (const [name, cls, n] of seen) {
     const r = row(name, cls)
-    assert.equal(r.ranks, n, name)
+    assert.ok(r.ranks === n || (r.ranks > n && laterRanks(r)), name)
     assert.ok(aaFactSources(r).some((f) => f.field === 'ranks' && f.by === 'game' && f.tip.includes(`${String(n)}/${String(n)}`)), name)
   }
 })
 
 test("reuse timer groups (2026-12-01): the game's window over the wiki's Ability Timer(s); the refresh stays", () => {
   const fixed: [string, string | undefined, number, number][] = [
-    ['Exodus', undefined, 3, 106], ['Innate Camouflage', undefined, 2, 103], ['Mend Companion', undefined, 2, 104],
+    ['Exodus', undefined, 3, 106], ['Mend Companion', undefined, 2, 104],
     ['Mana Burn', 'Wizard', 7, 115], ['Strong Root', 'Wizard', 2, 105], ['Turn Summoned', 'Magician', 5, 112],
     ['Cannibalization', 'Shaman', 2, 101], ['Area Taunt', 'Warrior', 2, 100], ['War Cry', 'Warrior', 3, 108]
   ]
@@ -248,20 +259,32 @@ test("reuse timer groups (2026-12-01): the game's window over the wiki's Ability
   for (const name of ['Gather Party', 'Origin', 'Quick Buff', 'Mass Group Buff', 'Rampage', 'Spell Casting Subtlety', "Companion's Fury", 'Elemental Form', 'Improved Familiar', 'Purify Body', 'Dragon Force', 'Heroic Leap']) {
     assert.equal(aaMarks(row(name), 'timer').length, 0, name)
   }
+  // Innate Camouflage: the page states the window's 103 since rev 205653, so its correction retired.
+  assert.match(row('Innate Camouflage').text, /Ability Timer\(s\): 103\. /)
+  assert.equal(aaMarks(row('Innate Camouflage'), 'timer').length, 0)
   const plain: AaTableRow[] = [{ section: 'general', name: 'Exodus', ranks: 1, cost: '1', text: 'Ability Activation ID: 43 - Refresh Time: 1:12:00 - Ability Timer(s): 106. x' }]
   assert.deepEqual(applyAaCorrections(plain).find((r) => r.name === 'Exodus'), plain[0], 'the wiki caught up: no change')
 })
 
-test("KUNARK (2026-12-08): 26 higher tops and 10 new rows from the owner's AA window and /alt list; no value or price guessed", () => {
+test("KUNARK (2026-12-08): the window's tops and new rows the page lacks, its prices the page leaves out; no value or price guessed", () => {
+  // 26 raised tops and 10 new rows on 2026-12-08. The page's rev 205653 states 18 of those tops (11 with
+  // the window's price too, retired) and has Planar Power and Radiant Cure, without their descriptions.
   const raised = AA_ROWS.filter((r) => aaMarks(r, 'ranks').some((m) => m.date === '2026-12-08'))
-  assert.equal(raised.length, 26)
+  const priced = AA_ROWS.filter((r) => aaMarks(r, 'ranks').length === 0 && aaMarks(r, 'cost').some((m) => m.date === '2026-12-08'))
+  assert.equal(raised.length + priced.length, 15)
+  assert.deepEqual(priced.map((r) => r.name).sort(), ['Ambidexterity', 'Double Riposte', 'First Aid', 'Healing Boon', 'Mastery of the Past', 'Mental Clarity', 'Quick Damage'])
   // The bought rows; the Special tab's Race Completionist (also 2026-12-08) is checked below.
   const added = AA_ROWS.filter((r) => r.section !== 'special' && aaMarks(r, 'row').some((m) => m.date === '2026-12-08'))
-  assert.deepEqual(added.map((r) => r.name).sort(), ['Distant Strike', 'Energetic Attunement', 'Innate Enlightenment', 'Living Shield', 'Planar Power', 'Rabid Bear', 'Radiant Cure', 'Strikethrough', 'Technique of Master Wu', 'Virulent Paralysis'])
-  // A raised top: the wiki's prices, the window's next price, `?` past it; the effect lists padded with `?`.
+  assert.deepEqual(added.map((r) => r.name).sort(), ['Distant Strike', 'Energetic Attunement', 'Innate Enlightenment', 'Living Shield', 'Rabid Bear', 'Strikethrough', 'Technique of Master Wu', 'Virulent Paralysis'])
+  const described = AA_ROWS.filter((r) => r.section !== 'special' && aaMarks(r, 'text').some((m) => m.date === '2026-12-08') && aaMarks(r, 'row').length === 0 && aaMarks(r, 'ranks').length === 0)
+  assert.deepEqual(described.map((r) => r.name).sort(), ['Planar Power', 'Radiant Cure'])
+  // A top the page raised: its prices, the window's next price where it has `?`; the effect lists padded with `?`.
+  const aid = row('First Aid')
+  assert.deepEqual([aid.ranks, aid.cost], [8, '1/1/1/3/6/9/12/?'])
+  assert.match(aid.text, /bind wound to 80\/90\/100\/100\/100\/100\/\?\/\?% /)
   const ie = row('Innate Eminence')
-  assert.deepEqual([ie.ranks, ie.cost], [15, `3/3/3/3/3/3${'/?'.repeat(9)}`])
-  assert.match(ie.text, /by 2\/4\/6\/8\/10(\/\?){10} points\. Requirements: Level 1\.$/)
+  assert.deepEqual([ie.ranks, ie.cost, ie.marks], [15, `3/3/3/3/3/3/3${'/?'.repeat(8)}`, undefined], 'the page states the window, no mark')
+  assert.match(ie.text, /by 2\/4\/6\/8\/10(\/\?){10} points\. Requirements: Level 1\./)
   const wrath = row('Unbound Wrath', 'Warrior')
   assert.deepEqual([wrath.ranks, wrath.cost], [4, '0/0/0/5'], "the wiki's 'free at every rank' carried, rank 4 at the window's 5")
   assert.match(wrath.text, /10\/20\/30\/\?%\. Requirements: Level 12\/30\/50\.$/, 'the level list is left as the wiki states it')
@@ -287,18 +310,26 @@ test("KUNARK (2026-12-08): 26 higher tops and 10 new rows from the owner's AA wi
   assert.match(st.text, /riposte by 10\/15\/\?%\. Requirements: Level 51\/53\/\?\.$/)
   assert.deepEqual(aaRequirements(st)?.levels.slice(0, 2), [51, 53])
   // Rank 1 at 51 (the Next Rank panel; owner, 2026-12-08), never the current-rank panel's "Level: 1"; higher ranks unknown.
-  for (const r of added) {
+  const pp = row('Planar Power')
+  assert.deepEqual([pp.cost, aaEffect(pp).values.slice(0, 4)], ['2/2/2/2/2', ['+5', '+10', '+15', '+20']], "the page's prices, the owner's lists' values")
+  for (const r of [...added, ...described]) {
     const req = aaRequirements(r)
     assert.equal(req?.levels[0], 51, r.name)
     if (r.name !== 'Strikethrough') assert.ok(req?.levels.slice(1).every((l) => Number.isNaN(l)), r.name)
   }
-  assert.equal(aaMarks(row('First Aid'), 'ranks')[0].tip, "The game's AA window shows First Aid at 6/8, rank 7 costing 12.")
+  assert.equal(aaMarks(row('First Aid'), 'cost')[0].tip, "The game's AA window shows First Aid at 6/8, rank 7 costing 12.")
 })
 
-test('KUNARK: a raise the wiki has caught up with changes nothing; a part-way wiki keeps its own prices', () => {
-  const caught: AaTableRow[] = [{ section: 'general', name: 'Combat Fury', ranks: 6, cost: '1/2/3/4/6/8', text: 'by 1/2/3/5/7/9%. Requirements: Level 1.' }]
-  assert.deepEqual(applyAaCorrections(caught).find((r) => r.name === 'Combat Fury'), caught[0])
-  const partway: AaTableRow[] = [{ section: 'general', name: 'Combat Fury', ranks: 5, cost: '1/2/3/4/6', text: 'by 1/2/3/5/7%. Requirements: Level 1.' }]
-  const r = applyAaCorrections(partway).find((x) => x.name === 'Combat Fury')
-  assert.deepEqual([r?.ranks, r?.cost, r?.text], [6, '1/2/3/4/6/?', 'by 1/2/3/5/7/?%. Requirements: Level 1.'], "the window's price is rank 5's, which the page already states")
+test('KUNARK: a raise the wiki has caught up with changes nothing; a part-way wiki keeps its own prices; the window price stands', () => {
+  // Mental Clarity: the window shows 4/8, rank 5 costing 6.
+  const caught: AaTableRow[] = [{ section: 'archetype', name: 'Mental Clarity', ranks: 8, cost: '2/3/4/5/6/7/8/9', text: 'by 1/2/3/4/5/6/7/8. Requirements: Level 1.' }]
+  assert.deepEqual(applyAaCorrections(caught).find((r) => r.name === 'Mental Clarity'), caught[0])
+  const partway: AaTableRow[] = [{ section: 'archetype', name: 'Mental Clarity', ranks: 6, cost: '2/3/4/5/6/7', text: 'by 1/2/3/4/5/6. Requirements: Level 1.' }]
+  const r = applyAaCorrections(partway).find((x) => x.name === 'Mental Clarity')
+  assert.deepEqual([r?.ranks, r?.cost, r?.text], [8, '2/3/4/5/6/7/?/?', 'by 1/2/3/4/5/6/?/?. Requirements: Level 1.'], "the window's price is rank 5's, which the page already states")
+  // The page at the window's top (rev 205653) but with rank 5's price `?`, or another price: the window's.
+  for (const cost of ['2/3/4/5/?/?/?/?', '2/3/4/5/7/?/?/?']) {
+    const top = applyAaCorrections([{ ...caught[0], cost }]).find((x) => x.name === 'Mental Clarity')
+    assert.deepEqual([top?.ranks, top?.cost, fields(top as AaRow)], [8, '2/3/4/5/6/?/?/?', ['cost']], cost)
+  }
 })

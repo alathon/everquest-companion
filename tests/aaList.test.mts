@@ -154,7 +154,8 @@ test("A STALE LIST says nothing of the row it printed three times: the purchase 
 test("OWNER'S MAXED LIST (2026-11-25): only the Kunark patch's new ranks and rows are left to buy", () => {
   const board = aaBoard(ranks({ list: OWNER }), { classes: WSM, own: true })
   const recs = aaRecommend(board, 50)
-  const kunark = new Set(AA_ROWS.filter((r) => (r.marks ?? []).some((m) => m.date === '2026-12-08')).map((r) => r.name))
+  // The patch's rows and ranks: a 2026-12-08 correction, or a rank the page (rev 205653) leaves unvalued (`?`).
+  const kunark = new Set(AA_ROWS.filter((r) => (r.marks ?? []).some((m) => m.date === '2026-12-08') || /\?/.test(`${r.cost} ${r.text}`)).map((r) => r.name))
   assert.ok(recs.items.length > 0)
   for (const i of recs.items) assert.ok(kunark.has(i.b.r.row.name), i.b.r.key)
   assert.ok(aaLeft(board).count > 0)
@@ -325,11 +326,13 @@ test("A SPELL TIER IS NO AA RANK: a Shaman's `Stoicism VI` makes no sixth Stoici
   }
 })
 
-test('A SPELL TIER past the AA rank count is the spell (Divine Aura IV, Rampage V); the AA casts Divine Aura I and Rampage II still count', () => {
+test('A SPELL TIER past the AA rank count is the spell (Divine Aura V, Rampage V); the AA casts Divine Aura I and Rampage II still count', () => {
   const rampage = AA_ROWS.find((r) => r.name === 'Rampage')?.ranks
   assert.equal(rampage, 4, "four ranks since the Kunark patch (the owner's window)")
-  const spells = ranks({ activations: [tier('Divine Aura', 4), tier('Rampage', 5)] }, {}, ['CLR', 'ENC', 'WAR'])
-  assert.deepEqual([row(spells, 'Divine Aura').source, row(spells, 'Divine Aura').max], ['none', 1])
+  // The Cleric AA's count is the page's (4 since rev 205653); the tier one past it is the spell.
+  const aura = AA_ROWS.find((r) => r.name === 'Divine Aura')?.ranks ?? 0
+  const spells = ranks({ activations: [tier('Divine Aura', aura + 1), tier('Rampage', 5)] }, {}, ['CLR', 'ENC', 'WAR'])
+  assert.deepEqual([row(spells, 'Divine Aura').source, row(spells, 'Divine Aura').max], ['none', aura])
   assert.deepEqual([row(spells, 'Rampage').source, row(spells, 'Rampage').max], ['none', 4])
   const own = ranks({ activations: [tier('Divine Aura', 1), tier('Rampage', 2)] }, {}, ['CLR', 'WAR'])
   assert.deepEqual([row(own, 'Divine Aura').rank, row(own, 'Divine Aura').source], [1, 'activated'])
@@ -367,7 +370,8 @@ test('aaUseCounts: a passive AA a spell shares the name with takes no use line; 
     return r
   }
   assert.deepEqual([1, 5].map((n) => aaUseCounts(at('Stoicism'), n)), [false, false])
-  assert.deepEqual([1, 2].map((n) => aaUseCounts(at('Divine Aura'), n)), [true, false])
+  const aura = at('Divine Aura').ranks
+  assert.deepEqual([1, aura, aura + 1].map((n) => aaUseCounts(at('Divine Aura'), n)), [true, true, false])
   assert.deepEqual([4, 5].map((n) => aaUseCounts(at('Rampage'), n)), [true, false])
   assert.deepEqual([1, 9].map((n) => aaUseCounts(at('Combat Fury'), n)), [true, true])
 })

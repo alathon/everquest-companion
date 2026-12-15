@@ -15,6 +15,7 @@
  * src/shared/tradeskillAa.ts, tested against the committed table. A row that does not have the
  * four cells, or whose rank count is no number, is named in `skipped`, never guessed at.
  */
+import { padRankLists } from '../../src/shared/aaRankLists'
 import { plain, tableRows } from './classWiki'
 
 /** One row of the General AAs table. */
@@ -78,6 +79,21 @@ export function rankCost(cost: string, ranks: number): string {
   return [...known, ...Array.from({ length: ranks - priced }, () => '?')].join('/')
 }
 
+/**
+ * A Description with the wiki's leading rank label taken off and its per-rank lists carried to the row's
+ * count with `?`. Since the 2026-12-14 page a raised row's text opens `''Ranks 1–4''<br>` (read `Ranks 1 - 4 `)
+ * or `''Rank 1''<br>`: the text states those ranks only, so `1/2/3/4 point(s)` on 8 ranks is
+ * `1/2/3/4/?/?/?/? point(s)`, the form aaOfficial.ts gives a raised row. A later label (`Rank 7 Requires
+ * level 51 ...`) stays, as does `Rank 1:` (Conjurer's Efficiency's own per-rank text). A label past the
+ * rank count is kept as written, never guessed at.
+ */
+export function rankText(text: string, ranks: number): string {
+  const m = /^Ranks?\s+1(?:\s+-\s+(\d+))?\s+(?=\S)/.exec(text)
+  if (m === null) return text
+  const stated = Number(m[1] ?? '1')
+  return stated > ranks ? text : padRankLists(text.slice(m[0].length), stated, ranks)
+}
+
 /** The text between the `== General AAs ==` heading and the next heading of its level. */
 function generalSection(wt: string): string | null {
   const start = /^==\s*General AAs\s*==\s*$/m.exec(wt)
@@ -111,7 +127,7 @@ export function parseGeneralAas(wt: string): GeneralAaScan {
     if (cells.length === 0) continue
     const fault = rowFault(cells)
     if (fault !== null) scan.skipped.push(`${cells[0] === '' ? '(unnamed row)' : cells[0]}: ${fault}`)
-    else scan.rows.push({ name: cells[0], ranks: Number(cells[1]), cost: rankCost(cells[2], Number(cells[1])), text: cells[3] })
+    else scan.rows.push({ name: cells[0], ranks: Number(cells[1]), cost: rankCost(cells[2], Number(cells[1])), text: rankText(cells[3], Number(cells[1])) })
   }
   return scan
 }
