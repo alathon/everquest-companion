@@ -28,7 +28,8 @@ import { useColumnFit } from '../../lib/useColumnFit'
 import type { FitMetrics } from '../../lib/columnFit'
 import { BossBoard } from './BossBoard'
 import type { PanelProps } from './BossDetailPanel'
-import { BOSS_DENSITIES, BOSS_DENSITY_KEY, BOSS_LAYOUT_KEY, LIST_COLUMN, parseBossDensity, parseBossLayout, zoneSections, type BossDensity, type BossLayout } from './raidBoard'
+import { BOSS_DENSITIES, BOSS_DENSITY_KEY, BOSS_LAYOUT_KEY, LIST_COLUMN, SHOW_MINIS_LABEL, minisSearchNote, parseBossDensity, parseBossLayout, rosterOfMinis, zoneSections, type BossDensity, type BossLayout } from './raidBoard'
+import { useShowMinis } from './useShowMinis'
 import { untilReset, hasCreditedAmbiguousKill, type LockoutWindow, type TierLock } from './lockout'
 import { useLockoutWeek } from './useLockoutWeek'
 import { useWeekClears, type WeekClearsApi } from './useWeekClears'
@@ -237,6 +238,10 @@ function BossToolbar({
     onDefeatedOnlyChange: (v: boolean) => void
     byLoadout: boolean
     onByLoadoutChange: (v: boolean) => void
+    /** "Show mini bosses" (owner, 2026-12-15): off leaves the minis out; `minisNote` says when a search shows some anyway. */
+    showMinis: boolean
+    onShowMinisChange: (v: boolean) => void
+    minisNote: string | null
     /** How many targets are hidden (issue #32). Zero ⇒ the switch is not drawn at all. */
     hiddenCount: number
     showHidden: boolean
@@ -294,6 +299,16 @@ function BossToolbar({
         }
         label="By class loadout"
       />
+      <FormControlLabel
+        control={<Switch data-testid="boss-show-minis" checked={filters.showMinis} onChange={(e) => filters.onShowMinisChange(e.target.checked)} />}
+        label={SHOW_MINIS_LABEL}
+        title={`${SHOW_MINIS_LABEL}: off (the default) shows the raid bosses alone, and every count follows; a search still finds a mini boss.`}
+      />
+      {filters.minisNote !== null && (
+        <Typography data-testid="boss-minis-note" variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
+          {filters.minisNote}
+        </Typography>
+      )}
       {/* THE HIDE FLAG'S PEEK (issue #32): drawn only while something IS hidden, so the toolbar
           pays nothing until the feature is used, and labelled with the count because the number
           is the whole reason to flip it — "what am I not seeing". While on, hidden cards render
@@ -383,6 +398,8 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
   // Sectioning: progression category (the default — it is what the roster is for) or the class
   // loadout you were running. A DISPLAY choice; nothing about the kills themselves changes.
   const [byLoadout, setByLoadout] = useHistoryState('bosses', 'byLoadout', false)
+  // Mini bosses off by default (owner, 2026-12-15): out of the roster, so out of every count below too.
+  const [showMinis, setShowMinis] = useShowMinis()
   const view = useBoardView()
   // Names of bosses currently flashing, and the id of the active confetti burst.
   const [flashing, setFlashing] = useState<Set<string>>(new Set())
@@ -424,7 +441,7 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
   // The toolbar's Era menu does the same for this tab alone (owner, 2026-12-12); a panel's fold stays its own.
   const eraOff = useEraView('bosses', false).off
   const eraPanels = erasInPlay(expansionInPlay).filter((e) => !eraOff.has(e))
-  const roster = useMemo(() => visibleRoster.filter((s) => eraPanels.includes(targetEra(s.target))), [visibleRoster, eraPanels.join()]) // eslint-disable-line react-hooks/exhaustive-deps
+  const roster = useMemo(() => rosterOfMinis(visibleRoster, showMinis).filter((s) => eraPanels.includes(targetEra(s.target))), [visibleRoster, showMinis, eraPanels.join()]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The week's clock, and it is the ONLY one on this view: the ladder, the chips, the tally and
   // — since JOS-237 — the "Defeated only" filter all read this same window. Idle on OVERALL.
@@ -445,8 +462,8 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
   // Typing echoes at once; the entries follow (the standing search rule).
   const asked = useDeferredValue(query)
   const filtered = useMemo(
-    () => filterRoster(statuses, { query: asked, defeatedOnly, defeated, hidden: hidden.keys, showHidden }),
-    [statuses, asked, defeatedOnly, defeated, hidden.keys, showHidden]
+    () => filterRoster(statuses, { query: asked, defeatedOnly, defeated, hidden: hidden.keys, showHidden, showMinis }),
+    [statuses, asked, defeatedOnly, defeated, hidden.keys, showHidden, showMinis]
   )
 
   const filteredByEra = useMemo(() => byEra(filtered), [filtered])
@@ -497,6 +514,9 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
           onDefeatedOnlyChange: setDefeatedOnly,
           byLoadout,
           onByLoadoutChange: setByLoadout,
+          showMinis,
+          onShowMinisChange: setShowMinis,
+          minisNote: minisSearchNote(filtered, showMinis),
           hiddenCount: hidden.size,
           showHidden,
           onShowHiddenChange: setShowHidden

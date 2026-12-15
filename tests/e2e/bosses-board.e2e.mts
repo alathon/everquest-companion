@@ -14,6 +14,10 @@
  *   3. A note typed in the notepad's popover is saved (the icon fills) and SURVIVES A RESTART: two
  *      launches, one userData dir, through a real process exit. The note is per install (settings
  *      store), so it is the same one the second launch reads.
+ *   4. "Show mini bosses" (owner, 2026-12-15): off on a fresh install, so a mini is not drawn and the Kunark
+ *      panel, Karnor's Castle and the tally count the bosses alone; a search naming a mini finds it with the note;
+ *      on draws it and every count takes the minis back; the switch survives the restart. Which targets are minis
+ *      and the counts themselves are unit-tested (tests/raidMinis.test.mts).
  *
  * Staged on the committed telemetry fixture, as bosses-hide is: the roster needs no kills for this.
  * Run: `node --import tsx tests/e2e/run-all.mts bosses` (or node --import tsx this file).
@@ -42,6 +46,10 @@ const NOTE = '[data-testid="boss-note"]'
 const NOTE_TEXT = '[data-testid="boss-note-text"]'
 const NOTE_POPOVER = '[data-testid="boss-note-popover"]'
 const NOTE_LINE = 'E2E note: bring fire resist'
+const MINIS = '[data-testid="boss-show-minis"]'
+const MINIS_NOTE = '[data-testid="boss-minis-note"]'
+/** a Karnor's Castle mini (bosses.json `mini`) */
+const A_MINI = '[data-boss="Atrox Protector"]'
 
 async function openBosses(page: Page): Promise<boolean> {
   await page.click(NAV_BOSSES, { timeout: 30_000 })
@@ -110,6 +118,43 @@ async function stepPanel(page: Page): Promise<void> {
   await settleGone(page, DETAIL, { timeoutMs: 8_000 })
 }
 
+/** What the minis switch moves, read in one paint: the switch, a mini drawn, the Kunark panel's, Karnor's Castle's and the tally's denominators. */
+function minisView(page: Page): Promise<{ on: boolean | null; mini: number; kunark: number; karnor: number; tally: number }> {
+  return page.evaluate(
+    (sel) => {
+      const total = (text: string | null | undefined, re: RegExp): number => Number(re.exec(text ?? '')?.[1] ?? -1)
+      const section = [...document.querySelectorAll('[data-testid="boss-section"]')].find((n) => n.textContent?.includes("Karnor's Castle ("))
+      return {
+        on: document.querySelector<HTMLInputElement>(`${sel.minis} input`)?.checked ?? null,
+        mini: document.querySelectorAll(sel.mini).length,
+        kunark: total(document.querySelector('[data-testid="boss-era-panel"][data-era="kunark"] [data-testid="boss-era-tally"]')?.textContent, /\/(\d+)\)/),
+        karnor: total(section?.querySelector('[data-testid="boss-zone-count"]')?.textContent, /\/(\d+)\)/),
+        tally: total(document.querySelector('[data-testid="boss-tally"]')?.textContent, /\/ (\d+) defeated/)
+      }
+    },
+    { minis: MINIS, mini: A_MINI }
+  )
+}
+
+/** Off on a fresh install, the search exception and its note, then on: every count takes the minis back. Left ON for the restart. */
+async function stepMinis(page: Page): Promise<void> {
+  const off = await settle(() => minisView(page), (v) => v.on === false && v.kunark > 0 && v.karnor > 0, { timeoutMs: 15_000 })
+  check('"Show mini bosses" is in the toolbar, OFF on a fresh install', off.on === false)
+  check('…so a mini is not drawn, and the Kunark panel and Karnor\'s Castle count the bosses alone', off.mini === 0 && off.karnor === 1, JSON.stringify(off))
+  const search = page.getByLabel('Search target')
+  await search.fill('atrox')
+  const found = await settle(() => countOf(page, A_MINI), (n) => n === 1, { timeoutMs: 15_000 })
+  check('a search that names a hidden mini finds it', found === 1)
+  check('…and says so', ((await page.textContent(MINIS_NOTE, { timeout: 8_000 })) ?? '').startsWith('Mini bosses hidden: showing'))
+  await search.fill('')
+  check('…until the search is cleared', await settleGone(page, A_MINI, { timeoutMs: 15_000 }))
+  await page.click(MINIS, { timeout: 8_000 })
+  const on = await settle(() => minisView(page), (v) => v.on === true && v.mini === 1, { timeoutMs: 15_000 })
+  check('switched on, the mini is drawn', on.mini === 1)
+  check('…and every count takes the minis back (Kunark panel, Karnor\'s Castle, the tally)', on.kunark > off.kunark && on.karnor > off.karnor && on.tally > off.tally, `${JSON.stringify(off)} -> ${JSON.stringify(on)}`)
+  check('…with no note (nothing is hidden)', (await countOf(page, MINIS_NOTE)) === 0)
+}
+
 /** Every entry of a view at one size: how many entries, how many at that size, the first one's box. */
 async function sized(page: Page, entry: string, d: string): Promise<{ all: number; at: number; w: number; h: number }> {
   const all = await countOf(page, entry)
@@ -171,6 +216,8 @@ async function launchTwo(log: FixtureLog, userData: string, name: string): Promi
     if (check('the Bosses tab opens again', await openBosses(page))) {
       await settle(() => countOf(page as Page, ROW), (n) => n > 0, { timeoutMs: 30_000 })
       check('…on the List the player chose (remembered)', (await countOf(page, ROW)) > 0)
+      const minis = await settle(() => minisView(page as Page), (v) => v.on === true && v.mini === 1, { timeoutMs: 10_000 })
+      check('…with "Show mini bosses" still on, a mini drawn (remembered)', minis.on === true && minis.mini === 1, JSON.stringify(minis))
       const title = await settle(
         () => page?.getAttribute(`${ROW}[data-boss="${name}"] ${NOTE}`, 'title') ?? Promise.resolve(null),
         (v) => v?.includes(NOTE_LINE) === true,
@@ -202,6 +249,7 @@ async function main(): Promise<void> {
       await page.waitForSelector(NAV_OVERVIEW, { timeout: 60_000 })
       if (!check('the Bosses tab opens', await openBosses(page))) throw new Error('never reached the Bosses tab')
       await stepPanel(page)
+      await stepMinis(page)
       await stepSizes(page)
       noted = await stepNote(page)
       if (failures.length) await dumpArtifacts(page, 'bosses-board-FAIL')

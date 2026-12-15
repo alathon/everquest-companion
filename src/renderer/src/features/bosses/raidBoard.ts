@@ -53,6 +53,38 @@ export function zoneCount(rows: readonly TargetStatus[], lockOf?: (s: TargetStat
 }
 
 /**
+ * MINI BOSSES (owner, 2026-12-15, on the Kunark panel's 28 tiles: "uh, why are we seeing ALL Mini bosses here? should
+ * be a toggle or something"; "mini's should be off and toggle should be "show mini bosses""). A target is a mini when
+ * bosses.json says so (`mini`, set by scrape-bosses.ts from its source); the board leaves minis out of the roster,
+ * its counts and its sections until the switch is on. Never a list of names here.
+ */
+export const SHOW_MINIS_LABEL = 'Show mini bosses'
+
+/** The switch's stored word: `'1'` is on; absent or anything else is the default, off (minis hidden). */
+export const BOSS_MINIS_KEY = 'eq.bosses.minis'
+
+export const parseShowMinis = (v: string | null): boolean => v === '1'
+
+/** A raid mini, by the data's own mark. */
+export const isMini = (t: { mini?: boolean }): boolean => t.mini === true
+
+/** The roster the board counts: every target with the switch on, the raid bosses alone with it off. */
+export function rosterOfMinis<T extends { target: { mini?: boolean } }>(list: T[], showMinis: boolean): T[] {
+  return showMinis ? list : list.filter((s) => !isMini(s.target))
+}
+
+/**
+ * The note beside the switch while a search shows minis it would otherwise hide ("Mini bosses hidden: showing a
+ * match"), or null when there is nothing to say: the switch is on, or no shown entry is a mini.
+ */
+export function minisSearchNote(shown: readonly { target: { mini?: boolean } }[], showMinis: boolean): string | null {
+  if (showMinis) return null
+  const n = shown.filter((s) => isMini(s.target)).length
+  if (n === 0) return null
+  return `Mini bosses hidden: showing ${n === 1 ? 'a match' : `${String(n)} matches`}`
+}
+
+/**
  * How much each boss shows, smallest to biggest, the same four sizes in List and Tile (owner, 2026-12-12:
  * "let's do 4 sizes on each, biggest being LARGE"). One remembered value for both layouts.
  */

@@ -16,7 +16,8 @@
       "match": [
         "King Tranix"
       ],
-      "zone": "Nagafen's Lair"
+      "zone": "Nagafen's Lair",
+      "mini": true
     },
     {
       "name": "Warlord Skarlon",
@@ -24,7 +25,8 @@
       "match": [
         "Warlord Skarlon"
       ],
-      "zone": "Nagafen's Lair"
+      "zone": "Nagafen's Lair",
+      "mini": true
     },
     {
       "name": "Magus Rokyl",
@@ -32,7 +34,8 @@
       "match": [
         "Magus Rokyl"
       ],
-      "zone": "Nagafen's Lair"
+      "zone": "Nagafen's Lair",
+      "mini": true
     },
     {
       "name": "Lady Vox",
@@ -134,7 +137,8 @@
         "Lord of Loathing"
       ],
       "zone": "Plane of Hate",
-      "image": "https://wiki.project1999.com/images/Npc_lord_of_loathing.png"
+      "image": "https://wiki.project1999.com/images/Npc_lord_of_loathing.png",
+      "mini": true
     },
     {
       "name": "Lord of Ire",
@@ -143,7 +147,8 @@
         "Lord of Ire"
       ],
       "zone": "Plane of Hate",
-      "image": "https://wiki.project1999.com/images/Lord_Of_Ire.png"
+      "image": "https://wiki.project1999.com/images/Lord_Of_Ire.png",
+      "mini": true
     },
     {
       "name": "Master of Spite",
@@ -152,7 +157,8 @@
         "Master of Spite"
       ],
       "zone": "Plane of Hate",
-      "image": "https://eqlwiki.com/images/3/3b/Npc_master_of_spite.png"
+      "image": "https://eqlwiki.com/images/3/3b/Npc_master_of_spite.png",
+      "mini": true
     },
     {
       "name": "Mistress of Scorn",
@@ -161,7 +167,8 @@
         "Mistress of Scorn"
       ],
       "zone": "Plane of Hate",
-      "image": "https://wiki.project1999.com/images/Mistress_of_scorn.jpg"
+      "image": "https://wiki.project1999.com/images/Mistress_of_scorn.jpg",
+      "mini": true
     },
     {
       "name": "High Priest M`kari",
@@ -170,7 +177,8 @@
         "High Priest M`kari"
       ],
       "zone": "Plane of Hate",
-      "image": "https://wiki.project1999.com/images/Npc_high_priest_mkari.png"
+      "image": "https://wiki.project1999.com/images/Npc_high_priest_mkari.png",
+      "mini": true
     },
     {
       "name": "Magi P`tasa",
@@ -179,7 +187,8 @@
         "Magi P`tasa"
       ],
       "zone": "Plane of Hate",
-      "image": "https://eqlwiki.com/images/c/c4/Npc_magi_p%60tasa2.png"
+      "image": "https://eqlwiki.com/images/c/c4/Npc_magi_p%60tasa2.png",
+      "mini": true
     },
     {
       "name": "Coercer T`vala",
@@ -188,7 +197,8 @@
         "Coercer T`vala"
       ],
       "zone": "Plane of Hate",
-      "image": "https://wiki.project1999.com/images/Npc_coercer_t%60vala.png"
+      "image": "https://wiki.project1999.com/images/Npc_coercer_t%60vala.png",
+      "mini": true
     },
     {
       "name": "Grandmaster R`Tal",
@@ -197,7 +207,8 @@
         "Grandmaster R`Tal"
       ],
       "zone": "Plane of Hate",
-      "image": "https://wiki.project1999.com/images/Npc_grandmaster_r%60tal.png"
+      "image": "https://wiki.project1999.com/images/Npc_grandmaster_r%60tal.png",
+      "mini": true
     },
     {
       "name": "Ashenbone Broodmaster",
@@ -206,7 +217,8 @@
         "Ashenbone Broodmaster"
       ],
       "zone": "Plane of Hate",
-      "image": "https://wiki.project1999.com/images/Npc_ashenbone_broodmaster.png"
+      "image": "https://wiki.project1999.com/images/Npc_ashenbone_broodmaster.png",
+      "mini": true
     },
     {
       "name": "Avatar of Abhorrence",
@@ -215,7 +227,8 @@
         "Avatar of Abhorrence"
       ],
       "zone": "Plane of Hate",
-      "image": "https://wiki.project1999.com/images/Npc_avatar_of_abhorrence.png"
+      "image": "https://wiki.project1999.com/images/Npc_avatar_of_abhorrence.png",
+      "mini": true
     },
     {
       "name": "Thunder Spirit Princess",
@@ -360,7 +373,8 @@
         "Watch Captain Troveg"
       ],
       "zone": "Karnor's Castle",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Enraged Pawbuster",
@@ -369,7 +383,8 @@
         "Enraged Pawbuster"
       ],
       "zone": "Karnor's Castle",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Plague Caller of Sathir",
@@ -378,7 +393,8 @@
         "Plague Caller of Sathir"
       ],
       "zone": "Karnor's Castle",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Atrox Protector",
@@ -387,7 +403,8 @@
         "Atrox Protector"
       ],
       "zone": "Karnor's Castle",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Praesidium Protector",
@@ -396,7 +413,8 @@
         "Praesidium Protector"
       ],
       "zone": "Karnor's Castle",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Mortiferous Protector",
@@ -405,7 +423,8 @@
         "Mortiferous Protector"
       ],
       "zone": "Karnor's Castle",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Knight of Sathir",
@@ -414,7 +433,8 @@
         "Knight of Sathir"
       ],
       "zone": "Karnor's Castle",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Severilous",
@@ -498,7 +518,8 @@
         "Tolapumj"
       ],
       "zone": "The Ruins of Sebilis",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Sebilite protector",
@@ -507,7 +528,8 @@
         "Sebilite protector"
       ],
       "zone": "The Ruins of Sebilis",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Queen Velazul Di`Zok",
@@ -544,7 +566,8 @@
         "Loremaster Piza`tak"
       ],
       "zone": "Chardok",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Grand Lorekeeper Kino Shai`din",
@@ -553,7 +576,8 @@
         "Grand Lorekeeper Kino Shai`din"
       ],
       "zone": "Chardok",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Grand Advisor Zum`uul",
@@ -562,7 +586,8 @@
         "Grand Advisor Zum`uul"
       ],
       "zone": "Chardok",
-      "era": "kunark"
+      "era": "kunark",
+      "mini": true
     },
     {
       "name": "Commander Grimsnarl",
