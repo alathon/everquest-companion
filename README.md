@@ -303,5 +303,9 @@ credits are in the app under **Preferences**, then **Thanks**, and on the screen
 - [**EQEmu**](https://github.com/EQEmu/Server): the buff stacking check is a port of its stacking rules
   (`CheckStackConflict`), run over your own EverQuest spell file. On screen: the (i) beside the
   stacking line of the suggested buffs.
+- The official [**EverQuest Legends patch notes**](https://www.everquestlegends.com/patch-notes) by
+  **Daybreak**: rules and changes the app applies where the wiki has not caught up, such as AA
+  corrections on the **AAs** tab, the weekly raid lockout reset (Tuesday 8 AM Pacific), the Void
+  Fragment of the Beyond's line on **Void motes**, renamed spells and a removed voidling.
 - The **Maps** tab draws the map files in your own EverQuest folder (such as Brewall's maps) and shows
   the credit each map file carries; no map is shipped with the app.

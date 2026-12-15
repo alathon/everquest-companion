@@ -18,8 +18,8 @@ export interface SourceCredit {
   readonly by: string
   /** what of theirs the app uses */
   readonly what: string
-  /** where the page that uses it credits it */
-  readonly where: string
+  /** where the page that uses it credits it; absent when its facts are spread over several screens with no credit line of their own */
+  readonly where?: string
 }
 
 export const SOURCE_CREDITS: readonly SourceCredit[] = [
@@ -50,6 +50,12 @@ export const SOURCE_CREDITS: readonly SourceCredit[] = [
     by: 'the EQEmu project',
     what: "the buff stacking check is a port of its stacking rules (CheckStackConflict), run over your own EverQuest spell file",
     where: 'Spells, the suggested buffs: the (i) beside the stacking line'
+  },
+  {
+    id: 'patch-notes',
+    name: 'EverQuest Legends patch notes (everquestlegends.com)',
+    by: 'Daybreak',
+    what: "rules and changes the app applies from the official notes where the wiki has not caught up: AA corrections on the AAs tab, the weekly raid lockout reset (Tuesday 8 AM Pacific), the Void Fragment of the Beyond's line on Void motes, renamed spells and a removed voidling"
   },
   {
     id: 'kokoro',
