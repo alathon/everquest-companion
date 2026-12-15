@@ -16,7 +16,8 @@ import { Box, Chip, Link, Stack, Typography } from '@mui/material'
 import type { Landing, ZonePort } from '@shared/zoneTravel'
 import { resolveZone } from '@shared/zoneTravel'
 import { questCountKey } from '@shared/quests/questEvidence'
-import { castTitle, needLabel, rankLandings, routeLine, seamWord, type RankedLanding, type RouteReach } from '@shared/travelRoute'
+import type { ProgressionSnap } from '@shared/types'
+import { blockedWhy, castTitle, needLabel, rankLandings, routeLine, seamWord, type RankedLanding, type RouteReach } from '@shared/travelRoute'
 import { SpellTooltip } from '../../lib/SpellCard'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { CARD_TIP_SX, Tooltip } from '../../lib/Tooltip'
@@ -25,6 +26,9 @@ import { useCurrentClasses } from '../profiles/ClassComboData'
 import { useOwnedProgress } from '../posky/ownedProgress'
 import { useQuestEvidence } from '../quests/useQuestEvidence'
 import { useZoneTravel } from './useZoneTravel'
+import { useModule } from '../../lib/useModule'
+import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
+import { useStatedLevel } from '../leveling/useStatedLevel'
 
 export const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
 
@@ -101,7 +105,11 @@ function ItemName({ name, onOpenItem, plain }: { name: string; onOpenItem?: Open
 /**
  * `[item]` — the clicks that land here, each name a card AND A CLICK THROUGH (owner, 2026-09-12:
  * *"looks like i can't click the items to see more info on this item that allows me to port"*).
- * Held items are marked: the player can take that port alone.
+ * Held items the player can click are marked green: he can take that port alone.
+ *
+ * NO NATIVE `title` ON THE CHIP (owner, 2026-12-14: "Tolan's Darkwood Breastplate (you hold it)" drew as a
+ * browser tooltip on top of the item's own card). Each name is its own visible label under its card, and
+ * whether he can click it is the need chip beside this one.
  */
 function ItemChip({ ports, held, onOpenItem, plain }: { ports: readonly ZonePort[]; held: readonly ZonePort[]; onOpenItem?: OpenItem; plain?: boolean }): JSX.Element | null {
   if (ports.length === 0) return null
@@ -111,7 +119,6 @@ function ItemChip({ ports, held, onOpenItem, plain }: { ports: readonly ZonePort
       variant="outlined"
       color={held.length > 0 ? 'success' : 'default'}
       data-testid="map-travel-items"
-      title={ports.map((p) => `${p.item ?? p.spell}${held.includes(p) ? ' (you hold it)' : ''}`).join(', ')}
       sx={{ ...TINY, flexShrink: 0 }}
       label={
         <>
@@ -132,13 +139,19 @@ const CASTER_COLOR = { Wizard: 'info.light', Druid: 'secondary.light' } as const
 /**
  * "Wizard L19·28·37" as a small pill in the class's colour: the class, then each cast's level (dimmer,
  * tabular), each a hover onto its spell. The pill replaces the old "(Wizard L19/28/37, ...)" parentheses.
+ *
+ * ONE HOVER PER LEVEL: its spell card (coordinator's call, 2026-12-14, after the owner's report of a browser
+ * tooltip over the item card in the same row). Where the levels wear spell cards the pill's `title` is EMPTY,
+ * which also stops the route line's own `title` (the Typography around it) from drawing over a card; the
+ * visible "Wizard L19·28·37" names the pill. Inside a hover card (`plain`) there are no spell cards, and the
+ * spell names stay in the title.
  */
 function Casts({ cls, ports, plain }: { cls: 'Wizard' | 'Druid'; ports: readonly ZonePort[]; plain?: boolean }): JSX.Element {
   return (
     <Box
       component="span"
       data-testid="map-travel-caster"
-      title={ports.map((p) => castTitle(cls, p)).join(', ')}
+      title={plain === true ? ports.map((p) => castTitle(cls, p)).join(', ') : ''}
       sx={{
         display: 'inline-flex',
         alignItems: 'baseline',
@@ -171,12 +184,15 @@ function Casts({ cls, ports, plain }: { cls: 'Wizard' | 'Druid'; ports: readonly
   )
 }
 
-/** The mark a row's need wears: what the player can take alone in green, what needs someone in amber. */
-function NeedChip({ ranked }: { ranked: RankedLanding }): JSX.Element | null {
+/** The mark a row's need wears: what the player can take alone in green, what needs someone in amber. A held
+ *  item he cannot click ("needs a Ranger") says why on hover, outside a hover card (no card in a card). */
+function NeedChip({ ranked, plain }: { ranked: RankedLanding; plain?: boolean }): JSX.Element | null {
   const label = needLabel(ranked)
   if (label === null) return null
   const mine = ranked.need === 'self' || ranked.need === 'held'
-  return <Chip size="small" variant="outlined" color={mine ? 'success' : 'warning'} label={label} data-testid="map-travel-need" sx={{ ...TINY, flexShrink: 0 }} />
+  const chip = <Chip size="small" variant="outlined" color={mine ? 'success' : 'warning'} label={label} data-testid="map-travel-need" sx={{ ...TINY, flexShrink: 0 }} />
+  if (ranked.need !== 'blocked' || plain === true) return chip
+  return <Tooltip title={ranked.blocked.map(blockedWhy).join(' ')}>{chip}</Tooltip>
 }
 
 /**
@@ -224,23 +240,25 @@ export function RouteRow({
           </span>
         ))}
       </Typography>
-      <NeedChip ranked={ranked} />
+      <NeedChip ranked={ranked} plain={plain} />
       <ItemChip ports={landing.items} held={heldItems} onOpenItem={onOpenItem} plain={plain} />
     </Stack>
   )
 }
 
-/** What the app knows of the character: the classes the combo says it runs, and the items it holds. */
+/** What the app knows of the character: the classes the combo says it runs, the items it holds, and the level
+ *  the log last stated (a held clicky needs its class and its Req Level, `shared/travelRoute.itemPortReasons`). */
 export function useRouteReach(): RouteReach {
   const classes = useCurrentClasses()
   const [progress] = useOwnedProgress()
   const inventory = progress?.inventory
   // The World map's own source: the held count (export and loot since, folded onto the counting key), not the raw export rows.
   const { held } = useQuestEvidence()
+  const level = useStatedLevel(useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION).level
   return useMemo(() => {
-    if (inventory === undefined) return { classes }
-    return { classes, owned: (item: string) => (held[questCountKey(item)] ?? 0) > 0 }
-  }, [classes, inventory, held])
+    if (inventory === undefined) return { classes, level }
+    return { classes, level, owned: (item: string) => (held[questCountKey(item)] ?? 0) > 0 }
+  }, [classes, inventory, held, level])
 }
 
 /** The landings ranked for this character (`shared/travelRoute.rankLandings`). */

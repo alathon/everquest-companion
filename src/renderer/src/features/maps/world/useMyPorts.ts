@@ -9,7 +9,7 @@ import type { ZonePort } from '@shared/zoneTravel'
 import type { WorldNet } from '@shared/worldMap/net'
 import { classesPlayed, myPorts, type MyPorts } from '@shared/worldMap/routePorts'
 import { useSpellbookDump } from '../../../lib/useSpellbookDump'
-import { useComboSnap } from '../../profiles/ClassComboData'
+import { useComboSnap, useCurrentClasses } from '../../profiles/ClassComboData'
 import type { WorldBind } from './useWorldData'
 
 /** The character's ports, or undefined while off or until the port table and the book have answered. */
@@ -18,10 +18,12 @@ export function useMyPorts(on: boolean, x: { rows: readonly ZonePort[] | undefin
   const bookNow = useSpellbookDump(on).book
   const intervals = useComboSnap().intervals
   const classes = useMemo(() => classesPlayed(intervals), [intervals])
+  // a held clickable that must be worn needs a class of the loadout on now (routePorts.ts)
+  const wearing = useCurrentClasses()
   const { rows, net, owned, level } = x
   const bindZone = x.bind === null ? undefined : x.bind.zone
   return useMemo(() => {
     if (!on || rows === undefined || bookNow === undefined) return undefined
-    return myPorts(rows, { book: bookNow, classes, level, owned, open: (z) => net.byId.has(z), bind: bindZone === undefined ? null : { zone: bindZone } })
-  }, [on, rows, bookNow, classes, level, owned, net, bindZone])
+    return myPorts(rows, { book: bookNow, classes, level, owned, wearing, open: (z) => net.byId.has(z), bind: bindZone === undefined ? null : { zone: bindZone } })
+  }, [on, rows, bookNow, classes, level, owned, wearing, net, bindZone])
 }

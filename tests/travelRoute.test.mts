@@ -5,7 +5,7 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { casterText, needLabel, rankLandings, routeLine, walkChain } from '../src/shared/travelRoute'
+import { blockedWhy, casterText, classesWanted, itemPortReasons, needLabel, rankLandings, routeLine, walkChain } from '../src/shared/travelRoute'
 import type { Landing, ZonePort } from '../src/shared/zoneTravel'
 
 const port = (where: [string, string], via: ZonePort['via'], spell: string, extra: { level?: number; item?: string } = {}): ZonePort => ({
@@ -93,4 +93,70 @@ test('an item he does not hold goes after the casts; his own class casts first',
     ['tox', 'you cast it'],
     ['butcher', 'you cast it']
   ])
+})
+
+// HOLDING AN ITEM IS NOT USING IT (owner, 2026-12-14, Steamfont's row "you hold it" on Tolan's Darkwood Breastplate
+// for his WAR/MNK/SHM at 55: "so this needs to indicate that you have to be ranger, cant use this chest clicky
+// unless you are a ranger"; the game's window: "Click Effect: Ring of Faydark (Must Equip)", Class: RNG,
+// Required Level: 45). The item's own class list and Req Level, through the app's one usability rule.
+
+const lfay: Landing = {
+  zone: 'lfaydark',
+  zoneName: 'The Lesser Faydark',
+  path: [{ zone: 'steamfont', name: 'Steamfont Mountains', kind: 'walk' }],
+  wizard: [],
+  druid: [],
+  items: [{ ...port(['lfaydark', 'The Lesser Faydark'], 'item', 'Ring of Faydark', { item: "Tolan's Darkwood Breastplate" }), classes: ['RNG'], reqLevel: 45, mustEquip: true }]
+}
+const steamfont: Landing = {
+  zone: 'steamfont',
+  zoneName: 'Steamfont Mountains',
+  path: [],
+  wizard: [],
+  druid: [21, 31, 39].map((l) => port(['steamfont', 'Steamfont Mountains'], 'druid', `Steamfont ${String(l)}`, { level: l })),
+  items: []
+}
+const tolan = (item: string): boolean => item === "Tolan's Darkwood Breastplate"
+
+test('a held RNG-only Must Equip clicky on a WAR/MNK/SHM: "needs a Ranger", ranked with the routes that need a caster', () => {
+  const ranked = rankLandings([lfay, steamfont], { classes: ['WAR', 'MNK', 'SHM'], owned: tolan, level: 55 })
+  assert.deepEqual(ranked.map((r) => [r.landing.zone, r.need, needLabel(r)]), [
+    ['lfaydark', 'blocked', 'needs a Ranger'],
+    ['steamfont', 'caster', 'needs a Druid']
+  ])
+  assert.deepEqual(ranked[0].heldItems, [], 'not marked as held-and-usable: the item chip stays plain')
+  assert.equal(blockedWhy(ranked[0].blocked[0]), "Tolan's Darkwood Breastplate: Only RNG can use it - you are WAR, MNK, SHM.")
+  // a route he can take alone still comes first
+  const own = rankLandings([lfay, fob], { classes: ['WAR', 'MNK', 'SHM'], owned: (i) => tolan(i) || i === '10 Dose Potion of the Bone Field', level: 55 })
+  assert.deepEqual(own.map((r) => r.need), ['held', 'blocked'])
+})
+
+test('with RNG among the classes and the level reached: "you hold it"', () => {
+  const ranked = rankLandings([steamfont, lfay], { classes: ['RNG', 'WAR', 'SHM'], owned: tolan, level: 45 })
+  assert.deepEqual(ranked.map((r) => [r.landing.zone, needLabel(r)]), [
+    ['lfaydark', 'you hold it'],
+    ['steamfont', 'needs a Druid']
+  ])
+  assert.equal(ranked[0].heldItems.length, 1)
+})
+
+test('below the click`s Req Level: "needs level 45"; wrong class and too low: both', () => {
+  assert.equal(needLabel(rankLandings([lfay], { classes: ['RNG'], owned: tolan, level: 44 })[0]), 'needs level 45')
+  assert.equal(needLabel(rankLandings([lfay], { classes: ['WAR'], owned: tolan, level: 30 })[0]), 'needs a Ranger, level 45')
+  // nothing known of the level or the classes checks nothing (unknown is never "can't")
+  assert.equal(needLabel(rankLandings([lfay], { classes: ['RNG'], owned: tolan })[0]), 'you hold it')
+  assert.equal(needLabel(rankLandings([lfay], { classes: [], owned: tolan, level: 55 })[0]), 'you hold it')
+})
+
+test('an Any Slot click works from the bags: its class list is not checked, its Req Level is', () => {
+  const wand: ZonePort = { ...port(['cazicthule', 'Cazic-Thule'], 'item', 'Cazic Portal', { item: 'Thulian Wand' }), classes: ['WIZ'], reqLevel: 45 }
+  assert.deepEqual(itemPortReasons(wand, { classes: ['WAR'], level: 55 }), [])
+  assert.deepEqual(itemPortReasons(wand, { classes: ['WAR'], level: 40 }).map((r) => r.kind), ['level'])
+})
+
+test('the class words: one or two by name, a long list by its codes', () => {
+  assert.equal(classesWanted(['RNG']), 'a Ranger')
+  assert.equal(classesWanted(['ENC']), 'an Enchanter')
+  assert.equal(classesWanted(['WIZ', 'DRU']), 'a Wizard or Druid')
+  assert.equal(classesWanted(['WAR', 'CLR', 'PAL', 'RNG', 'DRU', 'ROG']), 'one of WAR/CLR/PAL +3')
 })

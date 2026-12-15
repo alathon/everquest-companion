@@ -16,11 +16,22 @@
 // the search's own order (nearest first) stands. With nothing known about the character the order is the
 // search's, unchanged.
 //
+// HOLDING AN ITEM IS NOT USING IT (owner, 2026-12-14, Steamfont's row "you hold it" on Tolan's Darkwood
+// Breastplate for his WAR/MNK/SHM: "so this needs to indicate that you have to be ranger, cant use this
+// chest clicky unless you are a ranger"; the game's window: "Click Effect: Ring of Faydark (Must Equip)",
+// Class: RNG, Required Level: 45). A click that needs the item worn needs a class the item allows; every
+// click needs its Req Level. That is the app's one usability rule (`planner/usability.ts unusableReasons`,
+// the Best in slot and Exaltations check) over the port's own class list and level (`main/zonePorts.ts`).
+// A held item that fails it ranks with the routes that need a caster and says what it needs: "needs a
+// Ranger", "needs level 45". An `Any Slot` click is not class-checked: it works from the bags.
+//
 // Pure, shared by the Maps tab's Closest port row and the Quests tab's zone hover card
 // (features/maps/TravelRoutes.tsx): one wording, one ranking.
 
 import type { ClassAbbr } from './classCombo'
 import type { ExitKind, Landing, RouteStep, ZonePort } from './zoneTravel'
+import { unusableReasons, type UnusableReason } from './planner/usability'
+import { classDisplayName } from './spellLevels'
 
 /** What the app knows of the character the route is for. */
 export interface RouteReach {
@@ -28,16 +39,55 @@ export interface RouteReach {
   classes: readonly ClassAbbr[]
   /** does the player hold this item (by its page title); absent when nothing is known */
   owned?: (item: string) => boolean
+  /** the level the log last stated; absent or null when it never has (no level check) */
+  level?: number | null
 }
 
-/** How the player gets onto a landing's port. */
-export type RouteNeed = 'self' | 'held' | 'caster' | 'item' | 'unknown'
+/** How the player gets onto a landing's port. `blocked`: he holds the item but cannot click it. */
+export type RouteNeed = 'self' | 'held' | 'caster' | 'blocked' | 'item' | 'unknown'
+
+/** A held item port the character cannot click, and why (class, level). */
+export interface BlockedItem {
+  port: ZonePort
+  reasons: UnusableReason[]
+}
 
 export interface RankedLanding {
   landing: Landing
   need: RouteNeed
-  /** the item ports the player holds, in table order */
+  /** the item ports the player holds AND can click, in table order */
   heldItems: ZonePort[]
+  /** the item ports the player holds but cannot click (class or level), in table order */
+  blocked: BlockedItem[]
+}
+
+/**
+ * What stops this character clicking this item port; `[]` when nothing does or nothing known says so. The
+ * class half only for a `Must Equip` click (the item must be worn); the level half for every click.
+ */
+export function itemPortReasons(port: ZonePort, who: { classes: readonly ClassAbbr[]; level?: number | null }): UnusableReason[] {
+  const classes = port.mustEquip === true ? (port.classes ?? []) : []
+  return unusableReasons({ classes, ...(port.reqLevel === undefined ? {} : { reqLevel: port.reqLevel }) }, { classes: who.classes, deity: null, level: who.level ?? null })
+}
+
+/** "a Ranger", "a Wizard or Druid", "an Enchanter"; a long list as its codes: "one of WAR/CLR/PAL +3". */
+export function classesWanted(classes: readonly ClassAbbr[]): string {
+  if (classes.length > 2) return `one of ${classes.slice(0, 3).join('/')}${classes.length > 3 ? ` +${String(classes.length - 3)}` : ''}`
+  const names = classes.map(classDisplayName)
+  return `${/^[AEIOU]/.test(names[0] ?? '') ? 'an' : 'a'} ${names.join(' or ')}`
+}
+
+/** "needs a Ranger", "needs level 45", "needs a Ranger, level 45": what a held item port lacks. */
+export function blockedLabel(b: BlockedItem): string {
+  const parts: string[] = []
+  if (b.reasons.some((r) => r.kind === 'class')) parts.push(classesWanted(b.port.classes ?? []))
+  if (b.reasons.some((r) => r.kind === 'level') && b.port.reqLevel !== undefined) parts.push(`level ${String(b.port.reqLevel)}`)
+  return `needs ${parts.join(', ')}`
+}
+
+/** The hover behind it: "Tolan's Darkwood Breastplate: Only RNG can use it - you are WAR, MNK, SHM." */
+export function blockedWhy(b: BlockedItem): string {
+  return `${b.port.item ?? b.port.spell}: ${b.reasons.map((r) => r.why).join(' ')}`
 }
 
 /** "Wizard L19/28/37": one class's casts into a zone, cheapest first; null when it has none. */
@@ -77,19 +127,35 @@ export function routeLine(landing: Landing): string {
   return walk === '' ? head : `${head} → ${walk}`
 }
 
-/** How the player gets onto this landing's port, by what the app knows of him. */
-export function routeNeed(landing: Landing, reach: RouteReach): { need: RouteNeed; heldItems: ZonePort[] } {
-  const heldItems = reach.owned === undefined ? [] : landing.items.filter((p) => reach.owned?.(p.item ?? p.spell) === true)
-  const casts = landing.wizard.length > 0 || landing.druid.length > 0
-  if (reach.classes.length === 0 && reach.owned === undefined) return { need: 'unknown', heldItems }
-  const self = (landing.wizard.length > 0 && reach.classes.includes('WIZ')) || (landing.druid.length > 0 && reach.classes.includes('DRU'))
-  if (self) return { need: 'self', heldItems }
-  if (heldItems.length > 0) return { need: 'held', heldItems }
-  return { need: casts ? 'caster' : 'item', heldItems }
+/** The landing's item ports the player holds, split into those he can click and those he cannot. */
+function heldSplit(landing: Landing, reach: RouteReach): { heldItems: ZonePort[]; blocked: BlockedItem[] } {
+  const heldItems: ZonePort[] = []
+  const blocked: BlockedItem[] = []
+  if (reach.owned === undefined) return { heldItems, blocked }
+  for (const port of landing.items) {
+    if (!reach.owned(port.item ?? port.spell)) continue
+    const reasons = itemPortReasons(port, reach)
+    if (reasons.length === 0) heldItems.push(port)
+    else blocked.push({ port, reasons })
+  }
+  return { heldItems, blocked }
 }
 
-/** The order of the needs: what the player takes alone first. */
-const NEED_RANK: Record<RouteNeed, number> = { self: 0, held: 0, unknown: 1, caster: 1, item: 2 }
+/** How the player gets onto this landing's port, by what the app knows of him. */
+export function routeNeed(landing: Landing, reach: RouteReach): { need: RouteNeed; heldItems: ZonePort[]; blocked: BlockedItem[] } {
+  const out = heldSplit(landing, reach)
+  const { heldItems, blocked } = out
+  const casts = landing.wizard.length > 0 || landing.druid.length > 0
+  if (reach.classes.length === 0 && reach.owned === undefined) return { need: 'unknown', ...out }
+  const self = (landing.wizard.length > 0 && reach.classes.includes('WIZ')) || (landing.druid.length > 0 && reach.classes.includes('DRU'))
+  if (self) return { need: 'self', ...out }
+  if (heldItems.length > 0) return { need: 'held', ...out }
+  if (casts) return { need: 'caster', ...out }
+  return { need: blocked.length > 0 ? 'blocked' : 'item', ...out }
+}
+
+/** The order of the needs: what the player takes alone first; a held item he cannot click ranks as a cast he needs someone for. */
+const NEED_RANK: Record<RouteNeed, number> = { self: 0, held: 0, unknown: 1, caster: 1, blocked: 1, item: 2 }
 
 /** The landings best first for this character; the search's nearest-first order breaks ties (stable sort). */
 export function rankLandings(landings: readonly Landing[], reach: RouteReach): RankedLanding[] {
@@ -106,6 +172,7 @@ export function needLabel(r: RankedLanding): string | null {
     const who = [r.landing.wizard.length > 0 ? 'Wizard' : null, r.landing.druid.length > 0 ? 'Druid' : null].filter((s) => s !== null)
     return `needs a ${who.join(' or ')}`
   }
+  if (r.need === 'blocked') return blockedLabel(r.blocked[0])
   if (r.need === 'item') return 'needs the item'
   return null
 }

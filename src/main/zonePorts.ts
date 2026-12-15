@@ -47,6 +47,8 @@ import type { SpellResistTable } from '../shared/resistTypes'
 import { spellCanonKey } from '../shared/spellKey'
 import type { ZoneShort } from '../shared/maps'
 import { currentEra, eraBadgeOverrides, type Era } from '../shared/planner/era'
+import { normalizeClasses } from '../shared/planner/normalize'
+import { CLASS_ABBRS } from '../shared/classCombo'
 
 /**
  * `Teleport to 478,1427,-48 in commons` and `Teleport to in Cazic Thule` — coords optional — and
@@ -123,13 +125,17 @@ function castablePorts(): Map<string, ZonePort> {
 interface RawItemEffect {
   kind?: string
   name?: string
+  /** the item window's bracket: `Must Equip, Casting Time: 30.0`, `Any Slot, Casting Time: 30.0` */
+  detail?: string
+  /** the click's `at Level 45` */
+  reqLevel?: number
 }
 
 interface RawItem {
   page?: string
   eraTag?: string
   statsBlock?: string
-  stats?: { effects?: RawItemEffect[] }
+  stats?: { effects?: RawItemEffect[]; classes?: string[] }
 }
 
 /**
@@ -147,6 +153,26 @@ export function clickSpellName(name: string): string {
  * is a clickable: the stats block is the item window's own text, so the word is the game's.
  */
 const EXPENDABLE = /\bEXPENDABLE\b/
+
+/**
+ * A click that needs the item WORN: the item window's `Must Equip` (owner, 2026-12-14, Tolan's Darkwood
+ * Breastplate in game: "Click Effect: Ring of Faydark (Must Equip)", Class: RNG, the name in red for his
+ * WAR/MNK/SHM). Only a class the item allows can wear it, so only such a class can click it. `Any Slot`,
+ * `Can Equip` and a consumable's bracket click from the bags. Measured 2026-12-14 over the corpus's 984 item
+ * clicks: 379 say `Must Equip`, 561 `Any Slot`, `Can Equip` or a consumable, and 44 name no slot rule (no bag
+ * rule claimed for those). Every one of the 31 item ports says which.
+ */
+const MUST_EQUIP = /\bmust equip\b/i
+
+/** Who may use the item and its click: the class list only when it narrows (16 classes = anyone), the level, the equip rule. */
+function itemRule(entry: RawItem, effect: RawItemEffect): Pick<ZonePort, 'classes' | 'reqLevel' | 'mustEquip'> {
+  const classes = normalizeClasses(entry.stats?.classes)
+  return {
+    ...(classes.length > 0 && classes.length < CLASS_ABBRS.length ? { classes } : {}),
+    ...(effect.reqLevel === undefined ? {} : { reqLevel: effect.reqLevel }),
+    ...(MUST_EQUIP.test(effect.detail ?? '') ? { mustEquip: true as const } : {})
+  }
+}
 
 /**
  * ITEM PORTS: every item whose CLICK effect is one of the spells above.
@@ -180,7 +206,8 @@ function itemPorts(castable: ReadonlyMap<string, ZonePort>): ZonePort[] {
         item: entry.page ?? key,
         level: undefined,
         ...(EXPENDABLE.test(entry.statsBlock ?? '') ? { consumable: true } : {}),
-        ...(entry.eraTag === undefined ? {} : { eraTag: entry.eraTag })
+        ...(entry.eraTag === undefined ? {} : { eraTag: entry.eraTag }),
+        ...itemRule(entry, effect)
       })
     }
   }

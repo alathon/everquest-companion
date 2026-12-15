@@ -17,6 +17,11 @@ test('the zones players tried, by the names the log prints', () => {
   for (const no of ['The Overthere', 'Timorous Deep', 'Howling Stones', 'The Emerald Jungle', 'The City of Mist', "Karnor's Castle", 'Temple of Droga', 'The Skyfire Mountains', "Trakanon's Teeth"]) assert.equal(at(no), false, no)
 })
 
+test('Steamfont Mountains is a yes on the owner`s word (2026-12-14: "apparently in steamfont you can change loadout")', () => {
+  assert.equal(at('Steamfont Mountains'), true)
+  assert.equal(loadoutSwapAt('steamfont'), true)
+})
+
 test('every city is a yes by the wiki`s rule; a zone nobody tried is silent', () => {
   for (const z of ZONES) if (z.city === true) assert.equal(loadoutSwapAt(z.short), true, z.name)
   for (const unknown of ['Chardok', 'The Dreadlands', 'Befallen']) assert.equal(at(unknown), null, unknown)
