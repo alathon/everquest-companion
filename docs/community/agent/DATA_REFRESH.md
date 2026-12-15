@@ -544,6 +544,9 @@ records in `cache/spells/index.json`; the spell name is the page title, `Healing
 page's copy-pasted `|spellname = Greater Healing`). After a spell re-derive, the name corrections
 in `spellCorrectionsList.ts` and `engine/crates/eqlog/data/spell-overlay.json`
 (`npm run gen:engine-spell-overlay`) follow in the same change.
+A spell re-derive or a delta that moves an AC effect line turns `tests/spellAcUnits.test.mts` red (a stale row);
+re-run `node --import tsx scripts/community/gen-spell-ac-units.mts "<EQ install>/spells_us.txt"` in the same change
+(BRANCH_NOTES "Spell AC lines in the game window's numbers").
 
 `mobs.json` spawn facts (`placeholders`, `respawn`, `despawn`; since 2026-12-08, owner on Brother
 Balatin: "why doesn't our info say there is a Placeholder?"): the delta writes them through
