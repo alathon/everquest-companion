@@ -146,6 +146,10 @@ const TARGETS: Curated[] = [
   { name: 'Atrox Protector', category: "Karnor's Castle", era: 'kunark', match: ['Atrox Protector'], zone: "Karnor's Castle" },
   { name: 'Praesidium Protector', category: "Karnor's Castle", era: 'kunark', match: ['Praesidium Protector'], zone: "Karnor's Castle" },
   { name: 'Mortiferous Protector', category: "Karnor's Castle", era: 'kunark', match: ['Mortiferous Protector'], zone: "Karnor's Castle" },
+  // Not in every tier: two slain in the 2026-12-09 Group 2 (Adaptive) run (20:43:03 and 20:43:19, after Drusella), one
+  // in open-world Karnor's Castle 2026-12-13. A proper name ("You bash Knight of Sathir"), so a named: added on the
+  // owner's rule (coordinator, 2026-12-14). Its open-world kill counts as one (OW), like any target's.
+  { name: 'Knight of Sathir', category: "Karnor's Castle", era: 'kunark', match: ['Knight of Sathir'], zone: "Karnor's Castle" },
   // Task 'Fragment of the Void - Guardians of the Peak - Weekly' 2026-12-09 20:51:55; all three slain in each tier.
   // Kunark portraits (2026-12-11): every Kunark mob page on eqlwiki names an `imagefilename`
   // (scripts/sources/cache/mobs), but only three files exist on eqlwiki (cache/files/files.json):

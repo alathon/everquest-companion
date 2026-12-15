@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-15T04:45:31.193Z",
+  "scrapedAt": "2026-12-15T05:04:11.812Z",
   "targets": [
     {
       "name": "Lord Nagafen",
@@ -403,6 +403,15 @@
       "category": "Karnor's Castle",
       "match": [
         "Mortiferous Protector"
+      ],
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
+      "name": "Knight of Sathir",
+      "category": "Karnor's Castle",
+      "match": [
+        "Knight of Sathir"
       ],
       "zone": "Karnor's Castle",
       "era": "kunark"

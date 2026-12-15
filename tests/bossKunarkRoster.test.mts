@@ -27,7 +27,8 @@ const GAME_LIST = ['Overking Bathezid', 'Queen Velazu Di`Zok', 'Prince Selrach D
 // The raid minis (owner 2026-12-14: "basically any named could be the minis"): the named mobs his log slays inside
 // each raid instance, spelled as the log prints them, after the zone's boss in the order the first run met them.
 const MINIS: Record<string, string[]> = {
-  "Karnor's Castle": ['Watch Captain Troveg', 'Enraged Pawbuster', 'Plague Caller of Sathir', 'Atrox Protector', 'Praesidium Protector', 'Mortiferous Protector'],
+  // Knight of Sathir added after the first eleven (coordinator, 2026-12-14): slain in one Adaptive run, not every tier
+  "Karnor's Castle": ['Watch Captain Troveg', 'Enraged Pawbuster', 'Plague Caller of Sathir', 'Atrox Protector', 'Praesidium Protector', 'Mortiferous Protector', 'Knight of Sathir'],
   Sebilis: ['Tolapumj', 'Sebilite protector'],
   Chardok: ['Loremaster Piza`tak', 'Grand Lorekeeper Kino Shai`din', 'Grand Advisor Zum`uul']
 }
@@ -116,9 +117,9 @@ test('era panels: newest first, named, each with its own fold key, open unless s
   assert.equal(parseEraOpen('0'), false)
 })
 
-test('byEra splits the roster into each panel, keeping roster order; the tally denominators are 27 (16 + 11 minis) and 35', () => {
+test('byEra splits the roster into each panel, keeping roster order; the tally denominators are 28 (16 + 12 minis) and 35', () => {
   const split = byEra(data.targets.map((target) => ({ target })))
-  assert.equal(split.kunark.length, 27)
+  assert.equal(split.kunark.length, 28)
   assert.equal(split.classic.length, 35)
   assert.deepEqual(split.kunark.map((s) => s.target.name), kunark.map((t) => t.name))
   assert.deepEqual(byEra([]), { classic: [], kunark: [] })

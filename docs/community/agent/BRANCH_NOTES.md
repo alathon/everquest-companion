@@ -1078,10 +1078,11 @@ Traps
   or the game's achievements raid lists. On 2026-12-12 none of these named a mini for Karnor's Castle, Sebilis or
   Chardok. KUNARK MINIS (2026-12-14, branch `raid-targets-1215`): the owner's word is their source ("basically any
   named could be the minis"): every named mob his log slays inside the raid instance (`<zone> - Group`, `- Group N
-  (Word)`; not `Chardok 1 (Awakened)` or `The Ruins of Sebilis 4 (Refined)`, which are dungeon instances with no raid
-  boss in them). Named = a proper name (capital mid-sentence: `You have slain Atrox Protector!`) or a rare on its con
+  (Word)`; never `Chardok 1 (Awakened)` or `The Ruins of Sebilis 4 (Refined)`, dungeon instances with no raid boss in
+  them: the board is for raids, coordinator's ruling on the owner's rule, 2026-12-14). Named = a proper name (capital mid-sentence: `You have slain Atrox Protector!`) or a rare on its con
   (`Sebilite protector - a rare creature -`), not a player, a pet (`... pet`, the generated pet names Kaner, Zoneker)
-  or trash met dozens of times (`Di`Zok royal guard`). Eleven (Karnor's 6, Sebilis 2, Chardok 3), after their boss;
+  or trash met dozens of times (`Di`Zok royal guard`); not only one found in every tier (Knight of Sathir: one Adaptive
+  run). Twelve (Karnor's 7, Sebilis 2, Chardok 3), after their boss;
   no `voidling` of their own (they share the boss's through `raidVoidlingFor`), not `onlyInZone`.
 - THE RAID LIST AS A SECOND WITNESS (2026-12-14, owner: "sure, but it won't show what level so maybe not worth it
   without a D? vs D0"). `raidListKills.ts`: the `C` boss lines of every `<Family>: Raids` group in the achievements
