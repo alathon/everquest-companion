@@ -207,6 +207,43 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   - The rest of that delta's review (same branch): `prepare --recheck` read Druid (204472), Rogue (204770) and Summoner Arte (204659), whose AI overrides had moved, the owner override of Sebilis and Veeshan's Peak Key Quest (204787) and the new Berserker Epic Quest (204702). Two Haiku readers (185k, 125k), one Sonnet judge for Druid and Rogue (170k). Sebilis: the AI rewrite lost nothing against `main_community` (`loss`), so under the override policy it replaces the owner override (retirable, listed for the owner). `loss` then named two steps that did not go: Druid's Firefly Globe hand-in now names `Venril Sathir Remains` (the page's spelling, a redirect to `Venril Sathirs remains`), and Rogue's parchment hand-in names `Stanos`, which the new revision links (`[[Stanos]]`, no page in our data; the step keeps its zone-less NPC, a wiki fix: `[[Stanos Herkanor]]`). Druid's checklist now kills Drusella Sathir in the Karnor's Castle raid in place of the triggered Venril Sathir.
 - Third re-read (2026-12-14, the second delta of the day, same branch name): `prepare --recheck` read the 7 moved AI overrides (Magician Spells (Good), Cleric Epic Quest, Crusader's Tests, Spirit Wracked Cord Quest, Di'Zok Signet of Service Quest, Regal Band of Bathezid Quest, Keeper Rott's Pages) and the Magician Epic Quest owner override; one Haiku reader (271k), one Sonnet judge (153k). Trap: the judge, told in its prompt to write empty lists for required fields, wrote `"sayLines": []` in `final` on all three judged pages, which wiped every say line the parser read (`loss`: 59 say facts on Cleric, Crusader's, Regal Band). A judge's prompt must say to leave a field it does not replace out of `final`, never empty. The four pages that lost something were read again (`prepare --audit=0 --pages=`, Haiku 205k, Sonnet 150k, the prompt fixed); Magician Epic's rewrite again dropped the Kihun Solstin hail and say, so its owner override was put back from git and re-stamped (`owner --keep`, 204826). `loss` after: Cleric's `Orb of Triumvirate` give (the page now writes Orb of the Triumvirate; the step names that) and Di'Zok's last hand-in no longer naming the ring item (the page's sentence says "your ring"; Regal Band carries the full hand-in).
 - Checked against the cached pages (2026-12-15, branch `quest-fixes-1215`, no model): two AI overrides were wrong where the page and the wiki's other pages settle it, so each became an owner override (the AI override's fields, one fix; `loss --base=main_community` lost 0). Necromancer Epic Quest (204316): the judge had left the Cloak of Spiroc Feathers turn-in with no NPC or items because the Long Walkthrough names Jzil GSix (Silver Disc, Spiroc Feathers, Black Silk Cape); the Checklist and the Plane of Sky quest page (Drakis Bloodcaster's Necromancer Test of Power: a black silk cape and a wind rune neza) agree on Drakis, so the step gives those two to Drakis Bloodcaster, after the cape and rune steps. Warrior Pike Quests (204347): the 2026-12-13 re-read dropped the Geozite Tool Quest prerequisite the page's Related Quests states ("results in the Geozite Tool, needed for Pike #2 and onwards"); put back beside Iksar Penance (owner: "if we are missing a prereq that's supposed to be there yes fix it"). Bard Epic Quest needed nothing: its owner override went stale when the 2026-12-12 delta made the Alluring Horn chain required, and the 2026-12-13 AI re-read is right at 204247; it stays an override because the Checklist lacks the optional Serra and Belious (50pp letter) lines and says "the ring" and "his head" without naming Proof of Speed or Maligar's Head.
+- ON A SELF-CONTRADICTING PAGE, THE NEWEST EDIT WINS (owner, 2026-12-14, on the Rogue Epic Quest: "well it's more like
+  the newest edit wins.."), whichever section the line sits in. When neither side changed in any revision we hold, the
+  page's Checklist wins. A witness (the owner's log) still beats both. How the judge sees it: `compare` puts `newerLines`
+  in each judge file (`scripts/sources/questPageEdits.ts`: `git blame` of the committed quest cache, the lines changed
+  since our first copy of the page, newest first, each with the day its delta commit was made; zero wiki requests; no
+  field when git cannot say), and JUDGE.md rule 6 applies it. Readers do not get it: an additive reading never reaches a
+  judge, and a reader's contradiction is the judge's to settle. Tested in `tests/questPageEdits.test.mts`.
+- Rogue Epic Quest (2026-12-14, branch `rogue-epic-1215`, no model; owner: "Reexamine the Rogue Epic Quest. The guide
+  in the app is outdated"). The cache held the newest revision (204770, 13 Dec, 44,641 bytes) and the 2026-12-14 delta's
+  review had read it: the pipeline did its part. The AI override still showed what the page's older walkthrough says
+  against its current Checklist: the Vilnius rapier chain as a second source of Stanos' Pouch, "(OPTIONAL) Acquire level
+  50" as a required step, and Eldreth's hand-in as "Needs a faction Indifferent" (the Long Walkthrough says "he took the
+  hand-in just fine at dubious faction"). The owner's game fact, the rapier chain is "not required to spawn Stanos", and
+  "we need to do a patch to fix this until someone fixes the walkthrough", made it an owner override: no rapier chain,
+  level 50 optional, no Eldreth gate (a note), `[[Stanos]]` (the 13 Dec edit's link, no page in our data) as Stanos
+  Herkanor, Cazic Quill "if it drops" from the General as the Checklist says, the auxiliary turn-ins optional, and a
+  `guideCuts` passage (next bullet). `git blame` showed no revision we hold touched either side of the level-50,
+  Eldreth-standing or rapier contradictions (the Checklist fallback); the Dec 10 to 13 edits (Malka Rale 10PM, the
+  Eldreth and Renux faction amounts, the Stanos links) were already followed. `loss --base=main_community`: 10 LOST lines,
+  all the deliberate drops (the five rapier steps, their four hand-ins, the Indifferent standing).
+  - The owner's graph showed the Yendar hand-in feeding the final Ragebringer turn-in ("The Give to Yendar Starpyre spawns
+    a mob Renux Herkanor which you kill, so the link should go to that mob/step"). The reading HAD the kill step
+    (READER.md's spawned-mob rule held); the edge was missing because the page says "to spawn Renux" and the spawn
+    matcher (src/shared/quests/questSpawn.ts) matches a step NPC's whole name, "Renux Herkanor". The override's Yendar step
+    now carries the note "to spawn Renux Herkanor" (page words), so the chain is Yendar hand-in (Tattered Parchment and
+    Book of Souls) -> Kill Renux Herkanor -> Translated Parchment to Stanos, and the final turn-in takes only General's
+    Pouch, the dagger and the quill. The same short-name miss, measured over the pack that day: 11 steps on 7 pages
+    (Cleric, Druid, Shaman and Wizard Epic Quest, Coldain Ring Quests, Princess Lenya (Quest), Stanos' Head, whose
+    "to spawn Renux" is this one), some false (Druid's "Corrupted", Shaman's "Spirit"). A parser rule would take a proper
+    name's first word of 4 letters or more that no other step NPC shares, as questReviewNeeded.ts already does; not built.
+- An owner override's `guideCuts` (2026-12-14, the Rogue Epic patch): whole passages of the page's wikitext, verbatim,
+  that the Quests tab's Wiki guide leaves out, each replaced by one line saying the app left a passage out
+  (`QUEST_GUIDE_CUT_LINE`, src/shared/quests/questGuide.ts). `owner` refuses a cut that is not on the page exactly once;
+  `owner --keep` refuses one the new revision no longer holds (the walkthrough was fixed: rewrite the override). It rides
+  onto `QuestDetail.guideCuts` like any override field, so it applies only at the override's revision and goes stale with
+  it; the guide's build plugin (`scripts/vite/questGuidePlugin.ts`) cuts only where the detail's `reviewRev` is the cached
+  revision. A cut is no reading the rules can catch up with, so an override holding one never retires by itself.
 - No script calls a model. No network, zero wiki requests. The app never calls a model.
 
 ## Before
@@ -310,7 +347,7 @@ data ships and stays hidden by the era rule until Kunark is in (D13).
 ## Owner overrides (D15) and the log witness (D17)
 
 - Write a JSON file: `{ "override": { <fields: steps, handIns, factionGates, prereqQuests,
-  giverLoc, sayLines> }, "reason": "contradiction", "note": "...", "wikiFix": "..." }`, then
+  giverLoc, sayLines, options, guideCuts> }, "reason": "contradiction", "note": "...", "wikiFix": "..." }`, then
   `bash scripts/community/quest-review.sh owner --page="The Fiery Avenger" --file=<path>`.
   Validated like an AI override (names on the page and in our data). It REPLACES the page's AI
   review file: state every field you want overridden.
@@ -532,6 +569,7 @@ overrides are skipped and counted.
 - `scripts/sources/questReviewRun.ts`: `prepare`, `compare`. `questReviewCollect.ts`: `collect`, `status`, `rehash`, `redecide`, `owner`.
 - `scripts/quest-review-loss.mts`, `scripts/sources/questReviewLoss.ts`: `loss`, the pack against a ref's, what a player loses.
 - `scripts/sources/questReviewNeeded.ts`: the steps a page ties a task, a spawn or the only working source to (the bar's SERIOUS, `loss`'s LOST).
+- `scripts/sources/questPageEdits.ts`: a cached page's lines newer than our first copy (`git blame`), the judge file's `newerLines`.
 - `scripts/sources/questReviewWork.ts`: scratch paths, run state, corpus, ledger.
 - `scripts/sources/questReviewStore.ts`: the review files, `applyQuestReviews`.
 - `scripts/sources/questResolve.ts`: a name as the page spells it, found in our data; the spelling step, `spellingClose`, `NameIndex.near`; `scripts/quest-unresolved.mts`: what is left and the likely misspellings.
