@@ -102,7 +102,9 @@ test("KUNARK LIST (the owner's 10:05:24 run, 2026-12-08): every rank the AA wind
     assert.ok(b !== undefined, key)
     return `${String(b.r.rank)}/${String(b.max)}${b.buyable ? ` next ${String(b.cost?.next ?? '?')}` : ''}`
   }
-  // The window's Cur/Max and Cost (General, Archetype, Class tabs; screenshots, owner, 2026-12-08).
+  // The window's Cur/Max and Cost (General, Archetype, Class tabs; screenshots, owner, 2026-12-08). The Unbound rows'
+  // rank 4 is next 0, not the window's 5: the game granted it at the level-55 ding for 0 (the owner's log,
+  // 2026-12-09 00:52:45), as the page states since rev 207093.
   // prettier-ignore
   const window: [string, string][] = [
     ['First Aid', '6/8 next 12'], ['Combat Agility', '3/8 next 8'], ['Combat Stability', '3/8 next 8'], ['Combat Fury', '4/6 next 6'],
@@ -113,8 +115,8 @@ test("KUNARK LIST (the owner's 10:05:24 run, 2026-12-08): every rank the AA wind
     ['Finishing Blow', '3/6 next 8'], ['Healing Adept', '3/6 next 8'], ['Healing Gift', '3/6 next 8'], ['Mastery of the Past', '3/6 next 8'],
     ['Fury of Magic', '4/6 next 6'], ['Mental Clarity', '4/8 next 6'], ['Innate Enlightenment', '0/5 next 5'], ['Rampage', '2/4 next 5'],
     ['Double Riposte', '3/6 next 3'], ['Radiant Cure', '0/3 next 2'], ['Strikethrough', '0/3 next 2'], ['Acrobatics', '3/3'],
-    ['Improved Mend', '3/6 next 9'], ['Rabid Bear', '0/4 next 5'], ['Unbound Cascade', '3/4 next 5'], ['Unbound Wrath', '3/4 next 5'],
-    ['Unbound Alacrity', '3/4 next 5'], ['Virulent Paralysis', '0/3 next 3'], ['Living Shield', '0/2 next 2'], ['Technique of Master Wu', '0/5 next 2']
+    ['Improved Mend', '3/6 next 9'], ['Rabid Bear', '0/4 next 5'], ['Unbound Cascade', '3/4 next 0'], ['Unbound Wrath', '3/4 next 0'],
+    ['Unbound Alacrity', '3/4 next 0'], ['Virulent Paralysis', '0/3 next 3'], ['Living Shield', '0/2 next 2'], ['Technique of Master Wu', '0/5 next 2']
   ]
   for (const [key, shown] of window) assert.equal(at(key), shown, key)
   // A one-block row or a pair of like blocks the list cannot read stays can't-tell, never maxed.
@@ -251,7 +253,7 @@ test('RUNG 4, purchase lines, with no list read at all: today behaviour, nothing
 
 test('the list maps its names onto the rows: apostrophes and race rows', () => {
   const read = aaListRead(OWNER, AA_ROWS, aaKey)
-  // The game writes `Warriors Endurance`, the wiki `Warrior's Endurance`; the race lines `Race Reincarnation: Iksar`.
+  // The game writes `Warriors Endurance` (the wiki too since rev 207093, `Warrior's Endurance` before); the race lines `Race Reincarnation: Iksar`.
   assert.ok(read.printed.has('warriors endurance'))
   assert.ok([...read.printed].some((f) => f.endsWith('reincarnation: iksar')))
   assert.equal(read.ts, T)

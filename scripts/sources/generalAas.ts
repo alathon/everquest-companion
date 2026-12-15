@@ -15,7 +15,7 @@
  * src/shared/tradeskillAa.ts, tested against the committed table. A row that does not have the
  * four cells, or whose rank count is no number, is named in `skipped`, never guessed at.
  */
-import { padRankLists } from '../../src/shared/aaRankLists'
+import { padRankLists, withRankLevel } from '../../src/shared/aaRankLists'
 import { plain, tableRows } from './classWiki'
 
 /** One row of the General AAs table. */
@@ -37,13 +37,17 @@ export interface GeneralAaScan {
 /** An en or em dash (U+2013, U+2014) with the spaces around it. */
 const LONG_DASH = new RegExp(`\\s*[${String.fromCharCode(0x2013, 0x2014)}]\\s*`, 'g')
 
+/** An external link with a label, `[https://... October 22, 2026 patch notes]` (Rampage, rev 207093). */
+const EXTERNAL_LINK = /\[https?:\/\/[^\s\]]+\s+([^\]]+)\]/g
+
 /**
- * A cell as the app may print it: wiki markup stripped to its display text (`plain`), and an em or
- * en dash written as a spaced hyphen. The dash is the app's copy rule, not a reading of the text:
- * tests/copyNoEmDash.test.mts scans every string under src/shared, the generated table included.
+ * A cell as the app may print it: wiki markup stripped to its display text (`plain`, and an external
+ * link's label), and an em or en dash written as a spaced hyphen. The dash is the app's copy rule, not a
+ * reading of the text: tests/copyNoEmDash.test.mts scans every string under src/shared, the generated
+ * table included.
  */
 export function cellText(cell: string): string {
-  return plain(cell).replace(LONG_DASH, ' - ')
+  return plain(cell).replace(EXTERNAL_LINK, '$1').replace(LONG_DASH, ' - ')
 }
 
 /**
@@ -66,10 +70,18 @@ export function aaCells(chunk: string): string[] {
  * 2026-12-14 page (the Kunark ranks) a raised row prices only its first ranks and says which:
  * `2/3/4/5/6<br><small>Ranks 1–5</small>` on an 8-rank row reads `2/3/4/5/6 Ranks 1 - 5` and is
  * `2/3/4/5/6/?/?/?`, the form aaOfficial.ts gives a raised row; one price for the noted ranks is each
- * one's (`0 Ranks 1 - 3` on 4 ranks is `0/0/0/?`). A cell with no note, or a note that does not fit the
- * list or the rank count, is kept as written, never guessed at.
+ * one's (`0 Ranks 1 - 3` on 4 ranks is `0/0/0/?`). Since rev 207093 one price can name the ranks it is
+ * (`5 each<br><small>Ranks 1 and 3</small>`, Rampage): those ranks at that price, the rest `?` (`5/?/5/?`).
+ * A cell with no note, or a note that does not fit the list or the rank count, is kept as written, never
+ * guessed at.
  */
 export function rankCost(cost: string, ranks: number): string {
+  const each = /^(\d+)\s+each\s+Ranks\s+(\d+(?:\s*,\s*\d+)*\s+and\s+\d+)$/i.exec(cost.trim())
+  if (each !== null) {
+    const named = each[2].split(/\s*,\s*|\s+and\s+/).map(Number)
+    if (named.some((r) => r < 1 || r > ranks)) return cost
+    return Array.from({ length: ranks }, (_, i) => (named.includes(i + 1) ? each[1] : '?')).join('/')
+  }
   const m = /^(\d+(?:\/\d+)*)\s+Ranks?\s+1(?:\s+-\s+(\d+))?$/i.exec(cost.trim())
   if (m === null) return cost
   const priced = Number(m[2] ?? '1')
@@ -85,13 +97,25 @@ export function rankCost(cost: string, ranks: number): string {
  * or `''Rank 1''<br>`: the text states those ranks only, so `1/2/3/4 point(s)` on 8 ranks is
  * `1/2/3/4/?/?/?/? point(s)`, the form aaOfficial.ts gives a raised row. A later label (`Rank 7 Requires
  * level 51 ...`) stays, as does `Rank 1:` (Conjurer's Efficiency's own per-rank text). A label past the
- * rank count is kept as written, never guessed at.
+ * rank count is kept as written, never guessed at. Since rev 207093 a later rank's label can grant it
+ * (`''Rank 4''<br>Granted at level 55 for 0 AA points.`, the Unbound rows): the sentence stays and its
+ * level joins the `Requirements: Level` list (`12/30/50/55`), so aaGranted.ts grants that rank.
  */
 export function rankText(text: string, ranks: number): string {
   const m = /^Ranks?\s+1(?:\s+-\s+(\d+))?\s+(?=\S)/.exec(text)
-  if (m === null) return text
-  const stated = Number(m[1] ?? '1')
-  return stated > ranks ? text : padRankLists(text.slice(m[0].length), stated, ranks)
+  const stated = m === null ? 0 : Number(m[1] ?? '1')
+  const body = m === null || stated > ranks ? text : padRankLists(text.slice(m[0].length), stated, ranks)
+  return grantedLevels(body, ranks)
+}
+
+/** A `Rank N Granted at level L` sentence's level set in the text's `Requirements: Level` list. */
+function grantedLevels(text: string, ranks: number): string {
+  let out = text
+  for (const g of text.matchAll(/\bRank\s+(\d+)\s+Granted at level\s+(\d+)\b/gi)) {
+    const rank = Number(g[1])
+    if (rank <= ranks) out = withRankLevel(out, ranks, rank, Number(g[2])) ?? out
+  }
+  return out
 }
 
 /** The text between the `== General AAs ==` heading and the next heading of its level. */

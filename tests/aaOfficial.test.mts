@@ -42,13 +42,17 @@ test('Strike As One: a new Beastlord row, cost 6, in the class table in name ord
   assert.deepEqual(beast.slice(-3), ['Playing Possum', 'Strike As One', 'Unbound Ferocity'])
 })
 
-test('Rampage: 2 ranks (notes), rank 2 costs 4 (the game window), rank 2 at level 40; 4 ranks since Kunark, rank 3 costing 5', () => {
+test('Rampage: 4 ranks, ranks 1 and 3 at 5 and rank 2 at level 40 (the page, rev 207093); rank 2 costs 4 (the game window); the window\'s rank sentences', () => {
   const r = row('Rampage')
+  const page = AA_TABLE.find((x) => x.name === 'Rampage')
+  // The page states the notes' rank 2 and the window's top and rank 3 price: those corrections retired.
+  assert.deepEqual([page?.ranks, page?.cost], [4, '5/?/5/?'], "the page's `5 each`, ranks 1 and 3")
+  assert.match(page?.text ?? '', /Rank 2 Available at level 40 to Warriors and Berserkers\./)
   assert.deepEqual([r.ranks, r.cost], [4, '5/4/5/?'])
-  assert.match(r.text, /Rank 2: Level 40, Warriors and Berserkers\. Rank 2: two primary slot combat rounds, refresh 0:09:00\. Rank 3: Level 50, refresh 0:08:30\. Rank 4: Level 55, refresh 0:08:00\. Requirements: Level 30\.$/)
-  assert.deepEqual(fields(r), ['ranks', 'text', 'cost', 'text', 'ranks'])
+  assert.match(r.text, /Rank 2: two primary slot combat rounds, refresh 0:09:00\. Rank 3: Level 50, refresh 0:08:30\. Rank 4: Level 55, refresh 0:08:00\. Requirements: Level 30\./)
+  assert.deepEqual(fields(r), ['cost', 'text'])
   assert.deepEqual(aaRequirements(r)?.levels, [30], 'the rank sentences are not the Requirements')
-  assert.equal(aaMarks(r, 'ranks')[0].tip, "Daybreak's 2026-10-22 notes: rank 2 at level 40 for Warriors and Berserkers.")
+  assert.equal(aaMarks(r, 'cost')[0].tip, "The game's AA window shows Rampage rank 2 costing 4 points.")
   assert.equal(aaPointsSpent(rankAas([spend('Rampage'), spend('Rampage', 2, 4)], {})).unknown, 0, 'rank 2 is priced')
 })
 
@@ -242,8 +246,7 @@ test("Malkil's Class tab on RNG/WIZ/MAG (2026-12-01): every Cur/Max matches the 
 test("reuse timer groups (2026-12-01): the game's window over the wiki's Ability Timer(s); the refresh stays", () => {
   const fixed: [string, string | undefined, number, number][] = [
     ['Exodus', undefined, 3, 106], ['Mend Companion', undefined, 2, 104],
-    ['Mana Burn', 'Wizard', 7, 115], ['Strong Root', 'Wizard', 2, 105], ['Turn Summoned', 'Magician', 5, 112],
-    ['Cannibalization', 'Shaman', 2, 101], ['Area Taunt', 'Warrior', 2, 100], ['War Cry', 'Warrior', 3, 108]
+    ['Mana Burn', 'Wizard', 7, 115], ['Strong Root', 'Wizard', 2, 105], ['Turn Summoned', 'Magician', 5, 112]
   ]
   for (const [name, cls, wiki, game] of fixed) {
     const page = AA_TABLE.find((r) => r.name === name && (cls === undefined || r.class === cls))
@@ -259,24 +262,33 @@ test("reuse timer groups (2026-12-01): the game's window over the wiki's Ability
   for (const name of ['Gather Party', 'Origin', 'Quick Buff', 'Mass Group Buff', 'Rampage', 'Spell Casting Subtlety', "Companion's Fury", 'Elemental Form', 'Improved Familiar', 'Purify Body', 'Dragon Force', 'Heroic Leap']) {
     assert.equal(aaMarks(row(name), 'timer').length, 0, name)
   }
-  // Innate Camouflage: the page states the window's 103 since rev 205653, so its correction retired.
-  assert.match(row('Innate Camouflage').text, /Ability Timer\(s\): 103\. /)
-  assert.equal(aaMarks(row('Innate Camouflage'), 'timer').length, 0)
   const plain: AaTableRow[] = [{ section: 'general', name: 'Exodus', ranks: 1, cost: '1', text: 'Ability Activation ID: 43 - Refresh Time: 1:12:00 - Ability Timer(s): 106. x' }]
   assert.deepEqual(applyAaCorrections(plain).find((r) => r.name === 'Exodus'), plain[0], 'the wiki caught up: no change')
 })
 
+test("reuse timer groups the page states: the window's number, no mark (the corrections retired)", () => {
+  // Innate Camouflage since rev 205653; Cannibalization, Area Taunt and War Cry since rev 207093.
+  for (const [name, cls, game] of [['Innate Camouflage', undefined, 103], ['Cannibalization', 'Shaman', 101], ['Area Taunt', 'Warrior', 100], ['War Cry', 'Warrior', 108]] as const) {
+    assert.equal(aaActivation(row(name, cls).text)?.timer, game, name)
+    assert.equal(aaMarks(row(name, cls), 'timer').length, 0, name)
+  }
+})
+
 test("KUNARK (2026-12-08): the window's tops and new rows the page lacks, its prices the page leaves out; no value or price guessed", () => {
   // 26 raised tops and 10 new rows on 2026-12-08. The page's rev 205653 states 18 of those tops (11 with
-  // the window's price too, retired) and has Planar Power and Radiant Cure, without their descriptions.
+  // the window's price too, retired) and has Planar Power and Radiant Cure, without their descriptions;
+  // rev 207093 five more (Burst of Power, Rampage, Area Taunt, Unbound Cascade, Unbound Wrath, retired).
+  // Unbound Alacrity's rank 4 is the log's grant at 55 (2026-12-09), not the window's price.
   const raised = AA_ROWS.filter((r) => aaMarks(r, 'ranks').some((m) => m.date === '2026-12-08'))
   const priced = AA_ROWS.filter((r) => aaMarks(r, 'ranks').length === 0 && aaMarks(r, 'cost').some((m) => m.date === '2026-12-08'))
-  assert.equal(raised.length + priced.length, 15)
+  assert.deepEqual(raised.map((r) => r.name).sort(), ['Improved Mend', 'Purify Body'])
+  assert.equal(raised.length + priced.length, 9)
   assert.deepEqual(priced.map((r) => r.name).sort(), ['Ambidexterity', 'Double Riposte', 'First Aid', 'Healing Boon', 'Mastery of the Past', 'Mental Clarity', 'Quick Damage'])
   // The bought rows; the Special tab's Race Completionist (also 2026-12-08) is checked below.
   const added = AA_ROWS.filter((r) => r.section !== 'special' && aaMarks(r, 'row').some((m) => m.date === '2026-12-08'))
   assert.deepEqual(added.map((r) => r.name).sort(), ['Distant Strike', 'Energetic Attunement', 'Innate Enlightenment', 'Living Shield', 'Rabid Bear', 'Strikethrough', 'Technique of Master Wu', 'Virulent Paralysis'])
-  const described = AA_ROWS.filter((r) => r.section !== 'special' && aaMarks(r, 'text').some((m) => m.date === '2026-12-08') && aaMarks(r, 'row').length === 0 && aaMarks(r, 'ranks').length === 0)
+  // A new row's description (not Rampage's rank sentences, the window's too, on the page's own 4 ranks since rev 207093).
+  const described = AA_ROWS.filter((r) => r.section !== 'special' && aaMarks(r, 'text').some((m) => m.date === '2026-12-08' && m.tip.startsWith("In the game's /alt list")) && aaMarks(r, 'row').length === 0 && aaMarks(r, 'ranks').length === 0)
   assert.deepEqual(described.map((r) => r.name).sort(), ['Planar Power', 'Radiant Cure'])
   // A top the page raised: its prices, the window's next price where it has `?`; the effect lists padded with `?`.
   const aid = row('First Aid')
@@ -285,9 +297,18 @@ test("KUNARK (2026-12-08): the window's tops and new rows the page lacks, its pr
   const ie = row('Innate Eminence')
   assert.deepEqual([ie.ranks, ie.cost, ie.marks], [15, `3/3/3/3/3/3/3${'/?'.repeat(8)}`, undefined], 'the page states the window, no mark')
   assert.match(ie.text, /by 2\/4\/6\/8\/10(\/\?){10} points\. Requirements: Level 1\./)
+  // Rank 4 of the Unbound rows: the page's `Rank 4 Granted at level 55 for 0 AA points.` (rev 207093) joins the
+  // level list, and the log's grant at the level-55 ding agrees; the window's Cost 5 was not what it charged.
   const wrath = row('Unbound Wrath', 'Warrior')
-  assert.deepEqual([wrath.ranks, wrath.cost], [4, '0/0/0/5'], "the wiki's 'free at every rank' carried, rank 4 at the window's 5")
-  assert.match(wrath.text, /10\/20\/30\/\?%\. Requirements: Level 12\/30\/50\.$/, 'the level list is left as the wiki states it')
+  assert.deepEqual([wrath.ranks, wrath.cost, aaRankCosts(wrath), wrath.marks], [4, '0', [0, 0, 0, 0], undefined])
+  assert.match(wrath.text, /10\/20\/30\/\?%\. Requirements: Level 12\/30\/50\/55\. Rank 4 Granted at level 55 for 0 AA points\.$/)
+  const alacrity = row('Unbound Alacrity', 'Monk')
+  assert.deepEqual([alacrity.ranks, alacrity.cost, aaMarks(alacrity, 'ranks')[0].date], [4, '0/0/0/0', '2026-12-09'])
+  assert.match(alacrity.text, /3\/6\/10\/\?% .*Requirements: Level 12\/30\/50\/55\.$/)
+  for (const [r, cls] of [[wrath, 'WAR'], [row('Unbound Cascade', 'Shaman'), 'SHM'], [alacrity, 'MNK'], [row('Unbound Versatility', 'Bard'), 'BRD']] as const) {
+    const at = (level: number): number => aaGrantedRank(r, { level, classes: [cls] }, () => 0)
+    assert.deepEqual([at(50), at(54), at(55)], [3, 3, 4], r.name)
+  }
   assert.deepEqual([row('Ambidexterity').cost, row('Purify Body', 'Monk').cost], ['9/12', '9/9/?/?'])
   // A new row: the list's rank-1 text, the window's Max, rank 1's price only, its Timer as the game's number.
   const bear = row('Rabid Bear')
@@ -334,15 +355,16 @@ test('KUNARK: a raise the wiki has caught up with changes nothing; a part-way wi
   }
 })
 
-test("UNBOUND DESTRUCTION (Daybreak's 2026-12-15 notes): rank 4 granted automatically, at no cost, with rank 3", () => {
+test("UNBOUND DESTRUCTION (Daybreak's 2026-12-15 notes): rank 4 granted automatically, at no cost, at level 55", () => {
   const r = row('Unbound Destruction', 'Wizard')
   assert.deepEqual([r.ranks, r.cost, aaRankCosts(r)], [4, '0/0/0/0', [0, 0, 0, 0]])
-  assert.match(r.text, /by 2\/4\/6\/\?%\. Requirements: Level 12\/30\/50\/50\.$/, "rank 4's value unknown, its level rank 3's")
+  // Rank 4's level: 55, as the page (rev 207093) grants the other Unbound rows' rank 4 and the log's grants were.
+  assert.match(r.text, /by 2\/4\/6\/\?%\. Requirements: Level 12\/30\/50\/55\.$/, "rank 4's value unknown, its level the other Unbound rows' 55")
   assert.equal(aaMarks(r, 'ranks')[0].date, '2026-12-15')
   const at = (level: number): number => aaGrantedRank(r, { level, classes: ['WIZ'] }, () => 0)
-  assert.deepEqual([at(11), at(12), at(49), at(50), at(55)], [0, 1, 2, 4, 4])
+  assert.deepEqual([at(11), at(12), at(49), at(50), at(54), at(55)], [0, 1, 2, 3, 3, 4])
   assert.equal(aaGrantedRank(r, { level: 55, classes: ['WAR'] }, () => 0), 0, 'a Wizard row')
   // A page that states rank 4 itself, at no cost and a level: the notes change nothing.
-  const page: AaTableRow[] = [{ section: 'class', class: 'Wizard', name: 'Unbound Destruction', ranks: 4, cost: '0/0/0/0', text: 'by 2/4/6/8%. Requirements: Level 12/30/50/50.' }]
+  const page: AaTableRow[] = [{ section: 'class', class: 'Wizard', name: 'Unbound Destruction', ranks: 4, cost: '0/0/0/0', text: 'by 2/4/6/8%. Requirements: Level 12/30/50/55.' }]
   assert.deepEqual(applyAaCorrections(page).find((x) => x.name === 'Unbound Destruction'), page[0])
 })

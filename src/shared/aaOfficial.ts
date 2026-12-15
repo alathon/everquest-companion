@@ -17,7 +17,7 @@
 
 import { AA_TABLE, type AaTableRow } from './aaTable.generated'
 import { aaFold } from './aaLogMatch'
-import { padRankLists } from './aaRankLists'
+import { padRankLists, withRankLevel } from './aaRankLists'
 import { classAbbrForDisplayName } from './spellLevels'
 import type { ClassAbbr } from './classCombo'
 
@@ -133,7 +133,8 @@ const malkilClassTab = (): AaCorrection[] =>
  * Every other timer either window shows matches the wiki: Gather Party 99, Origin 20, Quick Buff 98,
  * Mass Group Buff 1, Rampage 81, Spell Casting Subtlety 0, Companion's Fury 14, Elemental Form 0,
  * Improved Familiar 8, Purify Body 87, Dragon Force 7, Heroic Leap 9, the reincarnation lines 90.
- * Retired 2026-12-14: Innate Camouflage 103, which the wiki's rev 205653 states.
+ * Retired 2026-12-14: Innate Camouflage 103, which the wiki's rev 205653 states. Retired 2026-12-15:
+ * Cannibalization 101, Area Taunt 100 and War Cry 108, which the wiki's rev 207093 states.
  */
 const WINDOW_TIMERS: readonly (readonly [string, string | undefined, number, AaSource, string])[] = [
   // Malkil's window (plans/2026-11-25-aa-window/malkil-rng-wiz-mag-2026-12-01-{archetype-1,class}.png).
@@ -142,11 +143,7 @@ const WINDOW_TIMERS: readonly (readonly [string, string | undefined, number, AaS
   ['Mana Burn', 'Wizard', 115, MALKIL_RWM_1201, "A Ranger/Wizard/Magician's"],
   ['Strong Root', 'Wizard', 105, MALKIL_RWM_1201, "A Ranger/Wizard/Magician's"],
   // Its Current Rank panel too: "Ability Activation ID: 559 - Refresh Time: 0:05:00 - Ability Timer(s): 112".
-  ['Turn Summoned', 'Magician', 112, MALKIL_RWM_1201, "A Ranger/Wizard/Magician's"],
-  // The owner's window (plans/2026-11-25-aa-window/aa-window-class.png).
-  ['Cannibalization', 'Shaman', 101, GAME, "A Warrior/Monk/Shaman's"],
-  ['Area Taunt', 'Warrior', 100, GAME, "A Warrior/Monk/Shaman's"],
-  ['War Cry', 'Warrior', 108, GAME, "A Warrior/Monk/Shaman's"]
+  ['Turn Summoned', 'Magician', 112, MALKIL_RWM_1201, "A Ranger/Wizard/Magician's"]
 ]
 
 const windowTimers = (): AaCorrection[] =>
@@ -162,6 +159,13 @@ const windowTimers = (): AaCorrection[] =>
  * (4), Innate Eminence 15 (3), Innate Spell Resistance 15 (2), Finishing Blow 6 (8), Healing Adept 6
  * (8), Healing Gift 6 (8), Fury of Magic 6 (6). The page also states the top of the first seven rows
  * here, not the window's price, which `costAt` keeps.
+ *
+ * Retired 2026-12-15, the wiki's rev 207093 stating the same top and price: Burst of Power 12 (rank 4
+ * costs 11), Rampage 4 (rank 3 costs 5), Area Taunt 4 (rank 2 costs 5). Also retired, the price was
+ * wrong: Unbound Cascade and Unbound Wrath 4 (the window's Cost 5); the page grants rank 4 at level 55
+ * for 0, and the owner's log agrees (`You have improved Unbound Wrath 4 at a cost of 0 ability points.`
+ * at the level-55 ding, 2026-12-09 00:52:45). Unbound Alacrity, which the page still gives 3 ranks, is
+ * its own entry below, from the log.
  */
 // prettier-ignore
 const KUNARK_RAISES: readonly (readonly [string, string | undefined, number, number, number])[] = [
@@ -170,11 +174,14 @@ const KUNARK_RAISES: readonly (readonly [string, string | undefined, number, num
   // Archetype tab.
   ['Ambidexterity', undefined, 1, 2, 12], ['Healing Boon', undefined, 3, 6, 12], ['Quick Damage', undefined, 3, 4, 12],
   ['Mastery of the Past', undefined, 3, 6, 8], ['Mental Clarity', undefined, 4, 8, 6], ['Double Riposte', undefined, 3, 6, 3],
-  ['Burst of Power', undefined, 3, 12, 11], ['Rampage', undefined, 2, 4, 5],
   // Class tab.
-  ['Purify Body', 'Monk', 1, 4, 9], ['Improved Mend', 'Monk', 3, 6, 9], ['Area Taunt', 'Warrior', 1, 4, 5],
-  ['Unbound Cascade', 'Shaman', 3, 4, 5], ['Unbound Wrath', 'Warrior', 3, 4, 5], ['Unbound Alacrity', 'Monk', 3, 4, 5]
+  ['Purify Body', 'Monk', 1, 4, 9], ['Improved Mend', 'Monk', 3, 6, 9]
 ]
+
+/** The owner's log at the level-55 ding (2026-12-09 00:52:45): `You have improved Unbound Cascade 4 / Unbound
+ *  Wrath 4 / Unbound Alacrity 4 at a cost of 0 ability points.` The window's and the list's Cost 5 is not
+ *  what the grant charged. */
+const GRANT_55: AaSource = { by: 'game', date: '2026-12-09', where: "the owner's log at the level-55 ding (\"You have improved Unbound Alacrity 4 at a cost of 0 ability points.\")" }
 
 const kunarkRaises = (): AaCorrection[] =>
   KUNARK_RAISES.map(([name, cls, cur, max, cost]) => ({
@@ -332,8 +339,9 @@ const specialRace = (race: string): AaTableRow => ({ section: 'special', name: `
 const ENTRIES: readonly AaCorrection[] = [
   { name: 'Strike As One', class: 'Beastlord', source: GAME, tip: "The game's AA list shows Strike As One at cost 6; the wiki lacks it.", add: { section: 'class', class: 'Beastlord', name: 'Strike As One', ranks: 1, cost: '6', text: STRIKE_AS_ONE } },
   { name: 'Strike As One', class: 'Beastlord', source: notes('2026-08-25', 'eql-update-notes-8-25-2026'), tip: "Daybreak's 2026-08-25 notes added Strike As One at level 35.", confirms: true },
-  { name: 'Rampage', source: notes('2026-10-22', 'eql-update-notes-10-22-2026'), tip: "Daybreak's 2026-10-22 notes: rank 2 at level 40 for Warriors and Berserkers.", ranks: 2, append: 'Rank 2: Level 40, Warriors and Berserkers.', onPage: /rank 2/i },
-  { name: 'Rampage', source: GAME, tip: "The game's AA window shows Rampage rank 2 costing 4 points.", cost: '5/4' },
+  // Retired 2026-12-15: Daybreak's 2026-10-22 notes (rank 2 at level 40 for Warriors and Berserkers), which the
+  // wiki's rev 207093 states with a link to them. Rank 2's price is the window's: the page prices ranks 1 and 3 only.
+  { name: 'Rampage', source: GAME, tip: "The game's AA window shows Rampage rank 2 costing 4 points.", ranks: 2, costAt: { rank: 2, cost: 4 } },
   { name: 'Rampage', source: WINDOW_1208, tip: "The game's AA window: Rampage rank 3 at level 50, rank 4 at 55.", append: RAMPAGE_RANKS, onPage: /rank 3/i },
   { name: 'Valiant Steed', class: 'Paladin', source: notes('2026-09-01', 'eql-update-notes-9-01-2026'), tip: "Daybreak's 2026-09-01 notes removed this AA and refunded its points.", removed: true },
   { name: 'Abyssal Steed', class: 'Shadow Knight', source: notes('2026-09-01', 'eql-update-notes-9-01-2026'), tip: "Daybreak's 2026-09-01 notes removed this AA and refunded its points.", removed: true },
@@ -373,9 +381,12 @@ const ENTRIES: readonly AaCorrection[] = [
   ...windowTimers(),
   ...kunarkRaises(),
   ...KUNARK_ROWS,
-  // "Unbound Destruction Rank 4 is now granted automatically." The wiki's rev 205653 still says 3 ranks;
-  // rank 4's value is unknown. The notes give it no level: it is granted with rank 3, at 50.
-  { name: 'Unbound Destruction', class: 'Wizard', source: notes('2026-12-15', 'eql-update-notes-12-15-2026'), tip: "Daybreak's 2026-12-15 notes: rank 4 is granted automatically, at no cost.", ranks: 4, costAt: { rank: 4, cost: 0 }, levelAt: { rank: 4, level: 50 } },
+  // Unbound Alacrity's rank 4: the page (rev 207093) still says 3 ranks; the game granted rank 4 at the level-55 ding for 0.
+  { name: 'Unbound Alacrity', class: 'Monk', source: GRANT_55, tip: 'The game granted Unbound Alacrity rank 4 at level 55, at no cost.', ranks: 4, costAt: { rank: 4, cost: 0 }, levelAt: { rank: 4, level: 55 } },
+  // "Unbound Destruction Rank 4 is now granted automatically." The wiki's rev 207093 still says 3 ranks;
+  // rank 4's value is unknown. The notes give it no level: 55, as the page grants Unbound Versatility,
+  // Cascade and Wrath rank 4 and the game granted Cascade, Wrath and Alacrity rank 4 (GRANT_55).
+  { name: 'Unbound Destruction', class: 'Wizard', source: notes('2026-12-15', 'eql-update-notes-12-15-2026'), tip: "Daybreak's 2026-12-15 notes: rank 4 is granted automatically, at no cost.", ranks: 4, costAt: { rank: 4, cost: 0 }, levelAt: { rank: 4, level: 55 } },
   // #26203 beside it, from the owner's window (Special tab, 2026-12-08): 0/3, rank 1 +1% max HP, ranks 2 and 3 unknown.
   // Its "Level: 1" is the real requirement: an earned cost-0 AA, unlike the bought Kunark rows' current-rank panel.
   { name: 'Reincarnation: Race Completionist', source: WINDOW_1208, tip: "The owner's AA window shows Reincarnation: Race Completionist at 0/3; the wiki lacks it.", add: { section: 'special', name: 'Reincarnation: Race Completionist', ranks: 3, cost: '', values: ['1', '?', '?'], text: 'This passive ability increases your maximum hitpoints by 1%. You can raise your rank in this ability by completing all Race Reincarnations. Requirements: Level 1.' } },
@@ -411,21 +422,8 @@ function costTo(row: AaRow, ranks: number, at: AaCorrection['costAt']): string {
   return parts.join('/')
 }
 
-/** The Description's `Requirements: Level <list>`: one level for every rank, or one a rank (`12/30/50`, `51/?/?`). */
-const LEVELS = /(Requirements:\s*Level\s+)((?:\d+|\?)(?:\s*\/\s*(?:\d+|\?))*)/i
-
-/** The Description with one rank's level set in its level list, `?` for any rank between; null when it
- *  states that level already or states no level list. */
-function levelWith(text: string, ranks: number, at: NonNullable<AaCorrection['levelAt']>): string | null {
-  const m = LEVELS.exec(text)
-  if (m === null) return null
-  const listed = m[2].split('/').map((v) => v.trim())
-  const levels = listed.length === 1 ? Array.from({ length: ranks }, () => listed[0]) : listed
-  if (levels[at.rank - 1] === String(at.level)) return null
-  while (levels.length < at.rank) levels.push('?')
-  levels[at.rank - 1] = String(at.level)
-  return text.replace(LEVELS, `$1${levels.join('/')}`)
-}
+/** The Description with one rank's level set in its `Requirements: Level` list (shared/aaRankLists.ts). */
+const levelWith = (text: string, ranks: number, at: NonNullable<AaCorrection['levelAt']>): string | null => withRankLevel(text, ranks, at.rank, at.level)
 
 /** A rank count raised or cut: a Special row's rank cells padded with `?` or cut to match; a raised
  *  row's effect lists and Cost cell carried to the new count (`?` where no source states a value). */

@@ -175,7 +175,7 @@ export const AA_EFFECT_DEFS: Readonly<Record<string, AaEffectDef>> = {
   'Innate Fighters Tenacity': ['defense', 'Melee damage taken', '-5', '%'],
   'Unbound Wrath': ['offense', 'Melee crit damage'],
   'War Cry': ['defense', 'Group fear immunity', ON],
-  "Warrior's Endurance": ['health', 'HP regen a tick', '+1', '% of max HP'],
+  'Warriors Endurance': ['health', 'HP regen a tick', '+1', '% of max HP'],
   'Improved Familiar': ['casting', 'Familiar', ON],
   'Mana Burn': ['casting', 'Mana to damage', ON],
   'Strong Root': ['casting', 'Root', ON],

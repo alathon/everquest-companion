@@ -46,17 +46,13 @@ test('all four sections are read, every class table with its class', () => {
   assertCorpusFloor(of('special').length, 34, 'Special AAs')
   assert.equal(new Set(of('class').map((r) => r.class)).size, 16)
   assert.ok(AA_TABLE.every((r) => (r.section === 'class') === (r.class !== undefined)))
+  // A class row keeps its class and one price a rank (Symphonic Aura: 5 ranks until rev 207093, 6 since).
   const bard = AA_TABLE.find((r) => r.name === 'Symphonic Aura')
-  assert.deepEqual(bard && { section: bard.section, class: bard.class, ranks: bard.ranks, cost: bard.cost }, {
-    section: 'class',
-    class: 'Bard',
-    ranks: 5,
-    cost: '0/3/3/3/3'
-  })
+  assert.deepEqual(bard && { section: bard.section, class: bard.class, prices: bard.cost.split('/').length }, { section: 'class', class: 'Bard', prices: bard?.ranks })
   assert.equal(AA_TABLE.find((r) => r.name === 'Acrobatics')?.section, 'archetype')
   for (const row of AA_TABLE) {
     assert.ok(Number.isInteger(row.ranks) && row.ranks >= 1, `${row.name}: ranks`)
-    assert.doesNotMatch(row.text, /\[\[|\]\]|'''|<[^>]+>/, `${row.name}: wiki markup left in the text`)
+    assert.doesNotMatch(row.text, /\[\[|\]\]|\[https?:|'''|<[^>]+>/, `${row.name}: wiki markup left in the text`)
   }
 })
 

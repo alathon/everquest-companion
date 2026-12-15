@@ -33,7 +33,8 @@ test('with no log, each correction the page lacks is a row; one row per AA, name
   assert.ok(NO_LOG.every((r) => r.domain === 'aa' && r.page === AA_PAGE))
   assert.deepEqual(fieldsOf(ROWS.get('Strike As One')), ['row'])
   assert.equal(ROWS.get('Strike As One')?.aaFix?.issues[0].evidence.length, 2, "the game's list, then Daybreak's 08-25 notes")
-  assert.deepEqual(fieldsOf(ROWS.get('Rampage')), ['ranks', 'text', 'cost', 'text'], 'one ranks issue (2, then 4 since Kunark), its cost, and two sets of rank sentences')
+  // The page states Rampage's 4 ranks and the notes' rank 2 at 40 since rev 207093: rank 2's price and the window's rank sentences are left.
+  assert.deepEqual(fieldsOf(ROWS.get('Rampage')), ['cost', 'text'], "rank 2's price and the window's rank sentences")
   assert.equal(ROWS.get('Unbound Strikethrough'), undefined, 'the page names it as the notes do since rev 205653')
   assert.deepEqual(fieldsOf(ROWS.get('Quick Buff')), ['text', 'text', 'text', 'text'])
   assert.equal(ROWS.get('Pottery Mastery'), undefined, 'the game window shows 3/3, as the page says')
@@ -46,7 +47,7 @@ test('with no log, each correction the page lacks is a row; one row per AA, name
   const timer = ROWS.get('Turn Summoned')?.aaFix?.issues.find((i) => i.field === 'timer')
   assert.deepEqual([timer?.says, timer?.should], ['ability timer 5', 'ability timer 112'])
   assert.match(ROWS.get('Turn Summoned')?.aaFix?.wikitext ?? '', /Ability Timer\(s\): 112\. /)
-  assert.deepEqual(fieldsOf(ROWS.get('War Cry')), ['timer'], "the owner's window: 108, the page's 3")
+  assert.equal(ROWS.get('War Cry'), undefined, "the owner's window: 108, as the page says since rev 207093")
   assert.equal(ROWS.get('Gather Party'), undefined, 'timer 99 in both windows, as the page says')
   assert.equal(ROWS.get('Fear Resistance'), undefined, 'the game window shows 4/4, as the page says')
 })
@@ -77,18 +78,21 @@ test('a removal the page already shows is no row; one it does not show is', () =
 })
 
 test('each row says what the page says, what it should say, and the evidence with its URL', () => {
-  const rampage = ROWS.get('Rampage') as GapRow
-  const [ranks, , cost] = rampage.aaFix?.issues ?? []
-  assert.deepEqual([ranks.says, ranks.should], ['1 rank', '4 ranks'], 'what the row says now: 4 since the Kunark patch')
-  assert.deepEqual(ranks.evidence, ["Daybreak's 2026-10-22 notes: https://www.everquestlegends.com/patch-notes/eql-update-notes-10-22-2026", "the owner's AA window (screenshots), 2026-12-08"])
-  assert.deepEqual([cost.says, cost.should], ['cost 5', 'cost 5/4/5/?'])
+  const destruction = ROWS.get('Unbound Destruction') as GapRow
+  const [ranks] = destruction.aaFix?.issues ?? []
+  assert.deepEqual([ranks.field, ranks.says, ranks.should], ['ranks', '3 ranks', '4 ranks'])
+  assert.deepEqual(ranks.evidence, ["Daybreak's 2026-12-15 notes: https://www.everquestlegends.com/patch-notes/eql-update-notes-12-15-2026"])
+  assert.equal(destruction.details.samples[0], "Page: 3 ranks. Should be: 4 ranks. Evidence: Daybreak's 2026-12-15 notes: https://www.everquestlegends.com/patch-notes/eql-update-notes-12-15-2026.")
+  const [cost] = (ROWS.get('Rampage') as GapRow).aaFix?.issues ?? []
+  assert.deepEqual([cost.says, cost.should], ['cost 5/?/5/?', 'cost 5/4/5/?'], "the page's ranks 1 and 3, the window's rank 2")
   assert.ok(cost.evidence.includes("the game's AA window and /alternateadv list, 2026-11-25"))
-  assert.equal(rampage.details.samples[0], "Page: 1 rank. Should be: 4 ranks. Evidence: Daybreak's 2026-10-22 notes: https://www.everquestlegends.com/patch-notes/eql-update-notes-10-22-2026; the owner's AA window (screenshots), 2026-12-08.")
 })
 
 test("a row's dates and kinds are its sources'; a second source joins the same issue", () => {
   const rampage = ROWS.get('Rampage') as GapRow
-  assert.deepEqual([rampage.first, rampage.last, rampage.kinds], ['2026-10-22', '2026-12-08', ['announced', 'listed']])
+  assert.deepEqual([rampage.first, rampage.last, rampage.kinds], ['2026-11-25', '2026-12-08', ['listed']])
+  const strike = ROWS.get('Strike As One') as GapRow
+  assert.deepEqual([strike.first, strike.last, [...strike.kinds].sort()], ['2026-08-25', '2026-11-25', ['announced', 'listed']])
   const pbf = ROWS.get('Point Blank Fire') as GapRow
   assert.equal(pbf.aaFix?.issues[0].evidence.length, 2, "the notes, and the game window's Monk combo")
 })
@@ -99,9 +103,11 @@ test("KUNARK (2026-12-08): each new row and each raised top is a row, with the g
   }
   // On the page since rev 205653 with no description of their own: the game's words are the row.
   for (const name of ['Planar Power', 'Radiant Cure']) assert.deepEqual(fieldsOf(ROWS.get(name)), ['text'], name)
-  const bp = ROWS.get('Burst of Power')?.aaFix?.issues[0]
-  assert.deepEqual([bp?.field, bp?.says, bp?.should], ['ranks', '3 ranks', '12 ranks'])
-  assert.deepEqual(bp?.evidence, ["the owner's AA window (screenshots), 2026-12-08"])
+  const pb = ROWS.get('Purify Body')?.aaFix?.issues[0]
+  assert.deepEqual([pb?.field, pb?.says, pb?.should], ['ranks', '1 rank', '4 ranks'])
+  assert.deepEqual(pb?.evidence, ["the owner's AA window (screenshots), 2026-12-08"])
+  // The page states the window's top and price since rev 207093: no row.
+  for (const name of ['Burst of Power', 'Area Taunt', 'Unbound Cascade', 'Unbound Wrath']) assert.equal(ROWS.get(name), undefined, name)
   const bear = ROWS.get('Rabid Bear') as GapRow
   assert.match(wikiPageText(bear, [], {}), /^\|-\n\| Rabid Bear \|\| 4 \|\| 5\/\?\/\?\/\? \|\| Rabid Bear I, when activated, .* Feral Bite I deals 285 damage\. Ability Timer\(s\): 3\. Requirements: Level 51\/\?\/\?\/\?\.\n$/)
 })
@@ -110,12 +116,12 @@ test("Copy gives the row in the page's own layout; the chip opens the AA page's 
   const strike = ROWS.get('Strike As One') as GapRow
   assert.match(wikiPageText(strike, [], {}), /^\|-\n\| Strike As One \|\| 1 \|\| 6 \|\| This passive ability grants the Beastlord .* Requirements: Level 35\.\n$/)
   const rampage = ROWS.get('Rampage') as GapRow
-  assert.match(wikiPageText(rampage, [], {}), /^\| Rampage \|\| 4 \|\| 5\/4\/5\/\? \|\| Ability Activation ID: 109 .*Rank 2: Level 40, Warriors and Berserkers\. Rank 2: two primary slot combat rounds, refresh 0:09:00\. Rank 3: Level 50, refresh 0:08:30\. Rank 4: Level 55, refresh 0:08:00\. Requirements: Level 30\.\n$/)
+  assert.match(wikiPageText(rampage, [], {}), /^\| Rampage \|\| 4 \|\| 5\/4\/5\/\? \|\| Ability Activation ID: 109 .*Rank 2: two primary slot combat rounds, refresh 0:09:00\. Rank 3: Level 50, refresh 0:08:30\. Rank 4: Level 55, refresh 0:08:00\. Requirements: Level 30\. Rank 2 Available at level 40 to Warriors and Berserkers\. .*\n$/)
   const drakkin = ROWS.get('Race Reincarnation: Drakkin') as GapRow
   assert.equal(wikiPageText(drakkin, [], {}), '|-\n| Race Reincarnation: Drakkin || ? || ? || ? || \n')
   const [chip] = gapActions(rampage, 'unchecked')
   assert.deepEqual([chip.label, chip.href], ['Fix AA page', 'https://eqlwiki.com/index.php?title=Alternate_Advancement&action=edit'])
-  assert.match(chip.why, /^Archetype AAs, row Rampage: 4 ranks \(page: 1 rank\);/)
+  assert.match(chip.why, /^Archetype AAs, row Rampage: cost 5\/4\/5\/\? \(page: cost 5\/\?\/5\/\?\);/)
   assert.equal(gapActions(ROWS.get('Race Reincarnation: Race 18') as GapRow, 'unchecked')[0].label, 'Check AA page')
   assert.equal(gapJob(rampage), 'update')
 })
@@ -145,11 +151,12 @@ test('the log: a name the page spells otherwise (a near match), and a rank above
 })
 
 test('the log joins a correction of the same AA as more evidence, never a second row', () => {
-  const rows = aaGapRows([spend('Rampage'), spend('Rampage', 2, 4), spend('Turn Summoned', undefined, 3), spend('Strike As One', undefined, 6)])
+  // Purify Body: the page's 1 rank, the window's 4 (Rampage was this example until the page stated its 4 ranks, rev 207093).
+  const rows = aaGapRows([spend('Purify Body'), spend('Purify Body', 2, 9), spend('Turn Summoned', undefined, 3), spend('Strike As One', undefined, 6)])
   const by = byName(rows)
   assert.equal(new Set(rows.map((r) => r.name)).size, rows.length)
-  assert.ok(by.get('Rampage')?.aaFix?.issues[0].evidence.some((e) => e.startsWith('Your log: Rampage rank 2')))
-  assert.ok(by.get('Rampage')?.kinds.includes('trained'))
+  assert.ok(by.get('Purify Body')?.aaFix?.issues[0].evidence.some((e) => e.startsWith('Your log: Purify Body rank 2')))
+  assert.ok(by.get('Purify Body')?.kinds.includes('trained'))
   assert.ok(by.get('Turn Summoned')?.aaFix?.issues.some((i) => i.evidence.some((e) => e.startsWith('Your log: Turn Summoned'))))
   assert.ok(by.get('Strike As One')?.aaFix?.issues[0].evidence.some((e) => e.startsWith('Your log: Strike As One rank 1')))
 })
