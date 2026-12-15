@@ -25,7 +25,18 @@ backup root).
 
 The files: `spells_us.txt`, `spells_us_str.txt`, `dbstr_us.txt`, `eqstr_us.txt`, `eqlsstr_us.txt`,
 `Resources/Collection*.txt`, `Resources/ZoneNames.txt`, `Resources/requirements.txt` (a numeric requirement table no reader takes; changed 2026-12-08), `Resources/Faction/*.txt`,
-`Resources/Achievements/*.txt`. About 54 MB raw, a few MB gzipped.
+`Resources/Achievements/*.txt`, and since 2026-12-15 the class tables `Resources/basedata.txt`,
+`Resources/ACMitigation.txt` and `Resources/skillcaps.txt` (below). About 56 MB raw, a few MB gzipped.
+
+The class tables (all three dated 2026-05-11 / 2026-06-19 in the install; columns read from the data and checked in
+MEASURED.md "Class pools and AC soft caps"):
+- `basedata.txt`, no header: `level ^ class ^ HP ^ mana ^ endurance ^ a ^ b ^ HP per STA ^ mana per point ^
+  endurance factor`, 16 classes x levels 1 to 130, the class number in `spells_us.txt`'s class-column order (1 WAR
+  ... 16 BER). READ by the app (`shared/classPools.ts`, `main/ipc/classPools.ts`): Best in slot's HP and Mana a
+  point. `tests/classPools.test.mts` pins its shape against the install's file (it skips without one).
+- `ACMitigation.txt`, header `#CLASS^LVL^AC_CAP^SOFT_CAP_MULTIPLIER^`: the AC soft cap per class and level and the
+  rate past it. Backed up, not read (what AC it caps is not known yet).
+- `skillcaps.txt`, no header: `class ^ skill ^ level ^ cap ^ 0`, 78 skills. Backed up, not read.
 
 `Resources/ZoneNames.txt` rows are `id^name^a^b`. The last two are NOT level ranges (measured 2026-12-08,
 702 rows): `12^60` on 102 zones alike (South Qeynos, Befallen, Veeshan's Peak, every open Kunark zone),
