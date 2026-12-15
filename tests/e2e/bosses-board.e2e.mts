@@ -129,21 +129,23 @@ async function stepPanel(page: Page): Promise<void> {
 }
 
 /** What the minis switch moves, read in one paint: the switch, a mini drawn, the Kunark panel's, Karnor's Castle's and the tally's denominators. */
-function minisView(page: Page): Promise<{ on: boolean | null; mini: number; kunark: number; karnor: number; tally: number }> {
-  return page.evaluate(
-    (sel) => {
-      const total = (text: string | null | undefined, re: RegExp): number => Number(re.exec(text ?? '')?.[1] ?? -1)
-      const section = [...document.querySelectorAll('[data-testid="boss-section"]')].find((n) => n.textContent?.includes("Karnor's Castle ("))
-      return {
-        on: document.querySelector<HTMLInputElement>(`${sel.minis} input`)?.checked ?? null,
-        mini: document.querySelectorAll(sel.mini).length,
-        kunark: total(document.querySelector('[data-testid="boss-era-panel"][data-era="kunark"] [data-testid="boss-era-tally"]')?.textContent, /\/(\d+)\)/),
-        karnor: total(section?.querySelector('[data-testid="boss-zone-count"]')?.textContent, /\/(\d+)\)/),
-        tally: total(document.querySelector('[data-testid="boss-tally"]')?.textContent, /\/ (\d+) defeated/)
-      }
-    },
+async function minisView(page: Page): Promise<{ on: boolean | null; mini: number; kunark: number; karnor: number; tally: number }> {
+  // the texts only: no named function inside the page (the transpiler's `__name` helper does not exist there)
+  const raw = await page.evaluate(
+    (sel) => ({
+      on: document.querySelector<HTMLInputElement>(`${sel.minis} input`)?.checked ?? null,
+      mini: document.querySelectorAll(sel.mini).length,
+      kunark: document.querySelector('[data-testid="boss-era-panel"][data-era="kunark"] [data-testid="boss-era-tally"]')?.textContent ?? '',
+      karnor:
+        [...document.querySelectorAll('[data-testid="boss-section"]')]
+          .find((n) => n.textContent?.includes("Karnor's Castle (") === true)
+          ?.querySelector('[data-testid="boss-zone-count"]')?.textContent ?? '',
+      tally: document.querySelector('[data-testid="boss-tally"]')?.textContent ?? ''
+    }),
     { minis: MINIS, mini: A_MINI }
   )
+  const total = (text: string, re: RegExp): number => Number(re.exec(text)?.[1] ?? -1)
+  return { on: raw.on, mini: raw.mini, kunark: total(raw.kunark, /\/(\d+)\)/), karnor: total(raw.karnor, /\/(\d+)\)/), tally: total(raw.tally, /\/ (\d+) defeated/) }
 }
 
 /** Off on a fresh install, the search exception and its note, then on: every count takes the minis back. Left ON for the restart. */
