@@ -28,6 +28,133 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.76",
+    "date": "2026-12-15",
+    "title": "Best in slot locks, zone page loot and mob cards, mini boss switch, XP Instance filter",
+    "groups": [
+      {
+        "heading": "Best in slot",
+        "items": [
+          {
+            "text": "Lock an item in a slot: the lock icon on a card's pick and on each Next best row keeps it there and fills every other slot around it. \"Lock worn\" keeps what you wear; the Locked (n) chip lists your locks with Unlock and Unlock all."
+          },
+          {
+            "text": "A \"$\" marks items other players can sell you: they drop from mobs and are not No Trade (attunable items count until you equip them)."
+          },
+          {
+            "text": "HP and mana per point of STA, WIS and INT now come from the game's own class tables, so STA is worth about twice what it was for most trios."
+          },
+          {
+            "text": "Spell AC reads as the game window shows it (Guardian IV is 22, not 27)."
+          },
+          {
+            "text": "Upgraded items: penalties on Legends-made items grow with the tier, on original-game items they shrink, as the item windows show; an SV Void line comes only from real stat bonuses; Thurible of Efficacy cannot be upgraded; an item with two focus effects keeps both."
+          },
+          {
+            "text": "A button's hover text is never hidden under the comparison popup."
+          }
+        ]
+      },
+      {
+        "heading": "Maps and travel",
+        "items": [
+          {
+            "text": "Zone page: hover a mob name for its card (level, where, resists, drops marked upgrade, wish list or quest); click to pin it. A new Loot here view ranks the zone's drops for you: upgrades, your lists, notable drops. Mobs that drop an upgrade get a green arrow."
+          },
+          {
+            "text": "A port item you hold but cannot click says \"requires RNG\" (or the level) instead of \"you hold it\". Steamfont Mountains allows a loadout swap."
+          }
+        ]
+      },
+      {
+        "heading": "Raid targets",
+        "items": [
+          {
+            "text": "Kunark mini bosses are on the board, behind a new \"Show mini bosses\" switch (off by default)."
+          },
+          {
+            "text": "Kills your achievements export knows and your log does not count, as D?."
+          },
+          {
+            "text": "The board opens on Tile at Comfortable for new users; the note icon is now a pencil."
+          }
+        ]
+      },
+      {
+        "heading": "Timers and XP",
+        "items": [
+          {
+            "text": "The Timers zone tab and Overview's respawn card show every difficulty of the zone (+0 to +4), each clock with its tier."
+          },
+          {
+            "text": "New XP overlay filter: Instance, from the instance's start to your removal, paused while you are zoned out."
+          }
+        ]
+      },
+      {
+        "heading": "Damage meter",
+        "items": [
+          {
+            "text": "Each player's pets count on that player's line; Split pets puts them back on their own lines."
+          },
+          {
+            "text": "Escape closes the group roster."
+          }
+        ]
+      },
+      {
+        "heading": "Quests",
+        "items": [
+          {
+            "text": "86 step notes and 7 warnings that never showed now do."
+          },
+          {
+            "text": "Rogue Epic: the rapier order is not needed to spawn Stanos, and Yendar's hand-in leads to the Renux kill. Fixes to the Necromancer Epic, Warrior Pike and Shadow Knight Epic guides, and a spawned mob named by its first name now links (Stanos' Head and others)."
+          }
+        ]
+      },
+      {
+        "heading": "Game patch of December 15",
+        "items": [
+          {
+            "text": "Ready for the Spellbook export's new Source column, the renamed Kunark teleports and the Foreign Explorers faction; Nature's Recovery, Tunare's Renewal and Conjure Corpse are no longer offered; the Dungeon Crawl count no longer counts Lhranc and Black Dire; Unbound Destruction rank 4 is granted."
+          }
+        ]
+      },
+      {
+        "heading": "Other",
+        "items": [
+          {
+            "text": "The wiki's Kunark Alternate Advancement page is adopted, keeping the values game windows showed."
+          },
+          {
+            "text": "The Developer's route runs to December 15 and files every stretch as your own log does."
+          },
+          {
+            "text": "Credits for the guides, tools and data the app uses are in Preferences > Thanks."
+          },
+          {
+            "text": "Wiki data refreshed (1,273 pages), with the quest guides re-checked."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "The December 15 patch's client file changes are checked once the patch is installed."
+          },
+          {
+            "text": "Classic raid voidlings have no /loc yet."
+          },
+          {
+            "text": "Worn effects whose spell has no wiki page yet (e.g. Golem Plating) count nothing."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.75",
     "date": "2026-12-14",
     "title": "DPS Fight/Active modes, Best in slot swaps, skill mods and worn effects, era filters",
