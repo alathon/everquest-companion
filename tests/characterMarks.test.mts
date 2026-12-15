@@ -73,3 +73,18 @@ test('no character: empty, read-only, and the hover says what is kept and why it
   assert.match(marksBlockedText('none', 'Excluded items') ?? '', /^No character yet\. Excluded items are kept per character/)
   assert.equal(marksBlockedText('ready', 'Excluded items'), null)
 })
+
+test('an edit changes several marks in one write and one notice, lowercased and each once (the Best in slot locks, 2026-12-14)', async () => {
+  const w = world(PRIM)
+  const store = w.make()
+  let notices = 0
+  store.subscribe(() => notices++)
+  await settled()
+  store.toggle('finger:war ring')
+  const [writes, before] = [w.disk.size, notices]
+  store.edit((keys) => [...keys.filter((k) => !k.startsWith('finger:')), 'FINGER:Oak Ring', 'neck:amulet', 'neck:amulet'])
+  assert.equal(notices, before + 1, 'one notice for the whole change')
+  assert.equal(w.disk.size, writes)
+  assert.deepEqual(JSON.parse(w.disk.get(KEY) ?? ''), { primitive_freeport: ['finger:oak ring', 'neck:amulet'] })
+  assert.deepEqual([...store.snapshot().keys], ['finger:oak ring', 'neck:amulet'])
+})

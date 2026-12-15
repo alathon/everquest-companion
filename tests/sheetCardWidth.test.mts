@@ -27,3 +27,10 @@ test('the worn mark counts with its name; a long name counts only to the cap', (
   const long = sheetCardMin([{ head: ['x'.repeat(200)], rows: [] }], measure)
   assert.equal(long, Math.ceil(22 + 6 + NAME_CAP + 6 + 20 + 6 + 20 + 22))
 })
+
+test('a third button (the Gear sheet\'s lock, 2026-12-14) widens the line by one button and its gap', () => {
+  const name = 'Enchanted Dwarven Plate Helm'
+  const two = sheetCardMin([{ head: [name], rows: [{ name, score: '12.5' }] }], measure)
+  const three = sheetCardMin([{ head: [name], rows: [{ name, score: '12.5' }], buttons: 3 }], measure)
+  assert.equal(three - two, 26)
+})

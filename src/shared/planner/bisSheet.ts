@@ -29,7 +29,9 @@ import { aimReadings, aimTerms, aimsInForce, type AimReading, type AimRest, type
 import { aimLoadout, mostOfEach, type AimAnswer, type AimProblem } from './bisAims'
 import { countedBeside, othersHaste, restOfEach, wornPart, wornRepeatCells, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
 import { chooseLoadout, searchOrder, type Scored } from './bisLoadout'
-import { itemLikeness } from './itemLikeness'
+import type { BisLocks } from './bisLocks'
+import { lockedLists, markLocked, onLists } from './bisLockSearch'
+import { PAIRS } from './bisPairs'
 import type { SkillMod } from './skillMod'
 import { gearHandedness, isPureCaster } from './roleWeights'
 import { roomFor, type AttributeSum } from './statOutside'
@@ -78,6 +80,12 @@ export interface BisOptions {
    * adds towards them. Absent, or no target on a stat the board ranks: best by tier.
    */
   aims?: { targets: AimTargets; beside?: AimTargets }
+  /**
+   * The items the player locked in cells (owner, 2026-12-14: *"i want this item always in this slot"*; `bisLocks.ts`):
+   * each is placed in its cell whatever the gates above say (a lock beats exclude) and every other cell is chosen around
+   * it. Never Ammo. A lock the item cannot meet (no such row, it does not fit the cell) is passed over.
+   */
+  locked?: BisLocks
 }
 
 export interface BisPick {
@@ -115,6 +123,8 @@ export interface BisCell {
   keptForHaste?: number
   /** AMMO holds the best arrow because RANGE holds a bow; runners-up are the next arrows */
   arrowForBow?: true
+  /** the pick is the item the player locked here (`BisOptions.locked`) */
+  locked?: true
 }
 
 export interface BisSheet {
@@ -136,6 +146,9 @@ export interface BisSheet {
 
 /** The items the sheet wears. */
 export const wornBySheet = (sheet: Pick<BisSheet, 'cells'>): GearRow[] => sheet.cells.flatMap((c) => (c.cell === 'AMMO' ? [] : (c.pick?.row ?? [])))
+
+// Where a pair's two picks sit (`bisPairs.ts`), read from here as before.
+export { alignPairsToWorn } from './bisPairs'
 
 const RUNNERS_UP = 5
 const REASONS = 3
@@ -460,44 +473,13 @@ function addTotals(totals: Partial<Record<TierChip, number>>, pick: BisPick, opt
   }
 }
 
-/** The cells that come in twos: the same slot, so either holds the other's pick at the same score. */
-const PAIRS: readonly (readonly [PlanSlotId, PlanSlotId])[] = [['EAR', 'EAR2'], ['WRIST', 'WRIST2'], ['FINGER', 'FINGER2'], ['ANY1', 'ANY2']]
-
-/** The worn item itself outranks any likeness (`itemLikeness` ends at 5). */
-const SAME_ITEM = 100
-
-/**
- * LAY EACH PAIR ON THE SIDE THE PLAYER ALREADY WEARS IT (owner, 2026-11-24: *"i have earring of
- * bashing, just on the other ear....."*, *"if an item is lore i can't equip 2...."*). The search
- * puts a pair's two picks in either order, so an item worn in the second ear could be shown in the
- * first, read as a second copy, with an amber border on both. Swapping the two cells (pick, its
- * other-haste and runners-up together) changes no score and no total: only the side.
- *
- * WITH NEITHER PICK WORN, EACH FACES THE WORN ITEM IT IS MOST LIKE (`itemLikeness`; owner, 2026-12-12:
- * his Jagged Blade was compared with his shield and the sheet's shield with Blood's Unity).
- */
-export function alignPairsToWorn(sheet: BisSheet, wornRow: (cell: PlanSlotId) => GearRow | undefined, model: TierModel): BisSheet {
-  const cells = [...sheet.cells]
-  const hit = (c: BisCell | undefined, side: PlanSlotId): number => {
-    const [pick, worn] = [c?.pick?.row, wornRow(side)]
-    if (pick === undefined || worn === undefined) return 0
-    return pick.key === worn.key ? SAME_ITEM : itemLikeness(pick, worn, model)
-  }
-  for (const [a, b] of PAIRS) {
-    const i = cells.findIndex((c) => c.cell === a)
-    const j = cells.findIndex((c) => c.cell === b)
-    if (i < 0 || j < 0 || hit(cells[j], a) + hit(cells[i], b) <= hit(cells[i], a) + hit(cells[j], b) + 1e-9) continue
-    const first = cells[i]
-    cells[i] = { ...cells[j], cell: a }
-    cells[j] = { ...first, cell: b }
-  }
-  return { ...sheet, cells }
-}
-
 /** The scored lists every choice is made from, the arrows AMMO holds for a bow, and the haste one item must keep. */
 export interface Candidates {
   order: PlanSlotId[]
+  /** each cell's admitted rows best-first, a locked item added where the gates left it out: what the sheet reads back */
   lists: Scored[][]
+  /** what the searches choose from: `lists`, but a locked cell offers only its item, weighted (`bisLockSearch.lockedLists`) */
+  search: Scored[][]
   arrows: Scored[]
   hasteFloor: number
 }
@@ -506,7 +488,9 @@ function candidatesOf(opts: BisOptions): Candidates {
   const rows = admitted(opts)
   const order = searchOrder()
   const lists = order.map((cell) => scoreCell(cell, rows, opts))
-  return { order, lists, arrows: arrowList(lists[order.indexOf('AMMO')]), hasteFloor: hasteFloor(opts, lists) }
+  const floor = hasteFloor(opts, lists)
+  const search = lockedLists(order, lists, opts.locked, { rows: opts.rows, score: (cell, one) => scoreCell(cell, one, opts), prioWeight: DAMAGE_FIRST })
+  return { order, lists, search, arrows: arrowList(lists[order.indexOf('AMMO')]), hasteFloor: floor }
 }
 
 /** How much of the best haste that can count the one kept haste item must give. */
@@ -532,7 +516,7 @@ const withFloor = (rules: CapRules, floor: number): CapRules => (floor > 0 ? { .
 
 /** The targets as a problem for `bisAims.ts`; undefined when the sheet is by tier. */
 function aimProblem(opts: BisOptions, c: Candidates, rules: CapRules | undefined): AimProblem | undefined {
-  const { order, lists, arrows } = c
+  const { order, search: lists, arrows } = c
   const aims = opts.aims === undefined ? [] : aimsInForce(opts.setup, opts.aims.targets, opts.aims.beside)
   return aims.length === 0 ? undefined : { order, lists, arrow: arrows.at(0), aims, model: opts.model, rules: rules ?? withFloor(uncapped(opts), c.hasteFloor) }
 }
@@ -544,7 +528,7 @@ function aimProblem(opts: BisOptions, c: Candidates, rules: CapRules | undefined
 export function mostPossible(opts: BisOptions, stats: readonly AimStat[]): Partial<Record<AimStat, number>> {
   const aims = stats.map((stat) => ({ stat, target: 1, beside: opts.aims?.beside?.[stat] ?? 0, weight: 1 }))
   const c = candidatesOf(opts)
-  const most = mostOfEach({ order: c.order, lists: c.lists, arrow: c.arrows.at(0), aims, model: opts.model, rules: withFloor(capRules(opts) ?? uncapped(opts), c.hasteFloor) })
+  const most = mostOfEach({ order: c.order, lists: c.search, arrow: c.arrows.at(0), aims, model: opts.model, rules: withFloor(capRules(opts) ?? uncapped(opts), c.hasteFloor) })
   return Object.fromEntries(stats.map((s, i) => [s, most[i]]))
 }
 
@@ -567,15 +551,15 @@ function choose(opts: BisOptions, c: Candidates): Chosen {
   const board = capRules(opts)
   const rules = board === undefined ? undefined : withFloor(board, c.hasteFloor)
   // No cap on the board: the pass still runs when two picks give one worn effect (`bisCaps.capsBind`).
-  const tier = chooseLoadout(c.order, c.lists, c.arrows.at(0), { rules: rules ?? withFloor(uncapped(opts), c.hasteFloor), perPercent: hastePerPercent(opts), floor: c.hasteFloor })
+  const tier = chooseLoadout(c.order, c.search, c.arrows.at(0), { rules: rules ?? withFloor(uncapped(opts), c.hasteFloor), perPercent: hastePerPercent(opts), floor: c.hasteFloor })
   const problem = aimProblem(opts, c, rules)
   if (problem !== undefined) {
     const aimed = aimLoadout(problem, tier.choice)
-    return { choice: aimed.choice, worth: aimed.total, surplus: aimed.ranked, aimed: { ...aimed, aims: problem.aims } }
+    return onLists(c.lists, c.search, { choice: aimed.choice, worth: aimed.total, surplus: aimed.ranked, aimed: { ...aimed, aims: problem.aims } })
   }
-  // The damage-first weight ranks; it is no part of what the loadout is worth.
-  const ranked = c.lists.reduce((sum, list, i) => sum + (tier.choice[i] >= 0 ? list[tier.choice[i]].prio : 0), 0)
-  return { choice: tier.choice, worth: tier.total - ranked * DAMAGE_FIRST, surplus: tier.surplus, rules }
+  // The damage-first weight ranks (a lock's weight with it); it is no part of what the loadout is worth.
+  const ranked = c.search.reduce((sum, list, i) => sum + (tier.choice[i] >= 0 ? list[tier.choice[i]].prio : 0), 0)
+  return onLists(c.lists, c.search, { choice: tier.choice, worth: tier.total - ranked * DAMAGE_FIRST, surplus: tier.surplus, rules })
 }
 
 /** The one cell holding the kept haste, when another item there outscores it but for its haste: its card says so. */
@@ -696,6 +680,7 @@ export function readBisSheet(plan: BisPlan, placed?: BisPlacement): BisSheet {
   const { byCell, totals } = readCells(plan, moved)
   if (totals.HASTE !== undefined) totals.HASTE = underCap(totals.HASTE, itemHasteCap(opts))
   markKeptForHaste(byCell, candidates.hasteFloor, opts)
+  markLocked(byCell, opts.locked)
   const secondary = byCell.get('SECONDARY')
   if (secondary !== undefined && gearHandedness(byCell.get('PRIMARY')?.pick?.row.skill) === '2h') secondary.closedByTwoHander = true
   const cellsOut = PLAN_SLOTS.map((cell) => byCell.get(cell) ?? { cell, runnersUp: [], otherHaste: 0 })

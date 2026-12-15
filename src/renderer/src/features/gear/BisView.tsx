@@ -14,6 +14,7 @@ import { ITEM_UPGRADE_BASE, isAmplified, type ItemUpgradeState } from '@shared/i
 import { alignPairsToWorn, bisAdmits, defaultChipCaps, itemHasteCap, planBisSheet, readBisSheet, wornBySheet, type BisOptions, type BisPlan, type BisSheet } from '@shared/planner/bisSheet'
 import { arrangementApplies, placementOf, withSwap, type BisArrangement } from '@shared/planner/bisArrange'
 import type { GearRow } from '@shared/planner/gear'
+import type { BisLocks } from '@shared/planner/bisLocks'
 import type { OutsideStats } from '@shared/planner/statOutside'
 import { skillModWorth } from '@shared/planner/skillModWorth'
 import { attributeCaps, itemHasteRoom, type StatCaps } from '@shared/planner/statCaps'
@@ -27,7 +28,7 @@ import ChipMultiSelect from '../../components/ChipMultiSelect'
 import DraftNumberField from '../../components/DraftNumberField'
 import InfoTip from '../../lib/InfoTip'
 import OutputKindLine from '../../components/OutputKindLine'
-import BisCells, { type WornCell } from './BisCells'
+import BisCells, { type SheetLocks, type WornCell } from './BisCells'
 import { EraFilterChip } from '../../components/EraFilterChip'
 import { useEraView } from '../../lib/useEraFilter'
 import { useBisWishes } from './useBisWishes'
@@ -40,7 +41,8 @@ import { useReincarnationCap } from '../aa/useAaRanks'
 import BisStartFrom from './BisStartFrom'
 import { activeSetup, clampLevel, clampSpellHaste, typedLevel, typedNumber, withCleared, withPasted, withSplit, type BisPrefs } from './bisPrefs'
 import { loadoutTotals, ownedCopies, totalsRows } from './bisText'
-import { useExcludedItems } from './excludedItems'
+import { useExcludedItems, type ExcludedItems } from './excludedItems'
+import { useLockedItems } from './lockedItems'
 import { collectionOnlyKeys } from './gearOwnership'
 import { useEraHidden, useLeftOut, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
 import { wornCell } from './gearCompare'
@@ -266,7 +268,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade, child
  * same state (`scaleAll`, the Gear table's own scaling), so the cards, the hover and the totals compare
  * like with like. The model (units) stays measured at base, so the slider moves scores, not what S means.
  */
-function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps, outside, excluded }: { classes: readonly ClassAbbr[]; deity: string | null; excluded: ReadonlySet<string>; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps; outside: OutsideStats }) {
+function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps, outside, excluded, locked }: { classes: readonly ClassAbbr[]; deity: string | null; excluded: ReadonlySet<string>; locked: BisLocks; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps; outside: OutsideStats }) {
   const { eraUnconfirmed } = useEraHidden()
   // The Era menu's releases bind every row, held, looted and worn too (`BisOptions.listed`; owner, 2026-12-14).
   const leftOut = useLeftOut(useEraView('bis', !prefs.era))
@@ -294,8 +296,8 @@ function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity
   const aiming = aims !== null
   const ranked = useMemo(() => (aiming ? { ...setup, caps: {} } : setup), [aiming, setup])
   const base = useMemo<BisOptions>(
-    () => ({ rows: scaled, setup: ranked, model, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, hasteRoom, statCaps, outside: outside.total }),
-    [scaled, ranked, model, classes, deity, admit, listed, owned, prefs.owned, excluded, hasteRoom, statCaps, outside]
+    () => ({ rows: scaled, setup: ranked, model, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, locked, hasteRoom, statCaps, outside: outside.total }),
+    [scaled, ranked, model, classes, deity, admit, listed, owned, prefs.owned, excluded, locked, hasteRoom, statCaps, outside]
   )
   const plan = useMemo(() => planBisSheet(aims === null ? base : { ...base, aims }), [base, aims])
   const built = useMemo(() => readBisSheet(plan), [plan])
@@ -324,6 +326,38 @@ function useArranged(plan: BisPlan, chosen: BisSheet, arrangement: BisArrangemen
   }, [plan, chosen, arrangement])
 }
 
+/**
+ * THE LOCKS AND THE EXCLUDED ITEMS UNDO EACH OTHER, the newer word winning (owner, 2026-12-14; `planner/bisLocks.ts`):
+ * locking an excluded item puts it back, excluding a locked item unlocks it. `excluded` is the Exclude buttons' door with
+ * that in it; the Excluded chip's Put back needs none (an excluded item is never locked).
+ */
+function useLocks(rows: readonly GearRow[], excluded: ExcludedItems): { locks: SheetLocks; excluded: ExcludedItems } {
+  const locked = useLockedItems()
+  const byKey = useMemo(() => new Map(rows.map((r) => [r.key, r])), [rows])
+  return useMemo(() => {
+    const rowOf = (key: string): GearRow | undefined => byKey.get(key)
+    const locks: SheetLocks = {
+      locks: locked.locks,
+      blocked: locked.blocked,
+      nameOf: (key) => rowOf(key)?.name ?? key,
+      onUnlock: locked.unlock,
+      onToggle: (cell, row) => {
+        if (locked.locks[cell] === row.key) {
+          locked.unlock(cell)
+          return
+        }
+        if (excluded.keys.has(row.key)) excluded.toggle(row.key)
+        locked.lock(cell, row, rowOf)
+      }
+    }
+    const toggle = (key: string): void => {
+      if (!excluded.keys.has(key)) locked.unlockItem(key)
+      excluded.toggle(key)
+    }
+    return { locks, excluded: { ...excluded, toggle } }
+  }, [locked, excluded, byKey])
+}
+
 /** The summary line: slots filled and the total, which says what the player's arrangement changed in it, if anything. */
 function summaryText(sheet: BisSheet, setup: TierSetup): string {
   const delta = sheet.arranged?.delta ?? 0
@@ -344,9 +378,12 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   const skills = useLoggedSkills()
   const model = useTierModel(rows, classes.classes, prefs.level, { ambidexterity: ambi.on, skills })
   const wishes = useBisWishes()
-  const excluded = useExcludedItems()
-  // The sheet follows a click on Exclude (it is searched again whole); the button and the Excluded chip answer at once.
+  const excludedItems = useExcludedItems()
+  // A lock and an exclusion undo each other (`useLocks`): the cards' buttons go through it.
+  const { locks, excluded } = useLocks(rows, excludedItems)
+  // The sheet follows a click on Exclude or a lock (it is searched again whole); the buttons and the Excluded chip answer at once.
   const excludedKeys = useDeferredValue(excluded.keys)
+  const lockedKeys = useDeferredValue(locks.locks)
   // The attribute cap: hard 510, or the soft cap the log's reincarnations and the AA ranks give (owner, 2026-11-25).
   const statCap = useReincarnationCap()
   const statCaps = useMemo(() => attributeCaps(statCap), [statCap])
@@ -354,7 +391,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   const outside = useOutsideStats(classes.classes, prefs.level, prefs.countBuffs)
   // The character's deity gates the rows like the class picks (`bisAdmits`); null until `/outputfile achievements` states it.
   const deity = useDeity()
-  const { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys })
+  const { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys, locked: lockedKeys })
   const stated = useStated(rows, model, classes.classes, { admit, listed, held: owned, deity, excluded: excludedKeys })
   const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
@@ -378,7 +415,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
         ambi={ambi}
         upgrade={<UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" compact note={LIKE_FOR_LIKE} />}
       >
-        <ExcludedChip rows={rows} excluded={excluded} onOpenLoot={onOpenLoot} />
+        <ExcludedChip rows={rows} excluded={excludedItems} onOpenLoot={onOpenLoot} />
       </Controls>
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 440px) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <TierBoard
@@ -415,10 +452,10 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
           </Stack>
           <BisCells
             onSwap={(a, b) => setPrefs({ ...prefs, arrangement: withSwap(applied, chosen, sheet, [a, b]) })}
-            sheet={sheet} worn={worn.cells} model={model} setup={ranked} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} excluded={excluded} plus={plus.full} amplified={isAmplified(plus)} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
+            sheet={sheet} worn={worn.cells} model={model} setup={ranked} classes={classes.classes} owned={owned} collected={collected} wishes={wishes} excluded={excluded} locks={locks} plus={plus.full} amplified={isAmplified(plus)} hasteRoom={hasteRoom} level={prefs.level} obtainNote={obtainNote} onOpenLoot={onOpenLoot} />
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
             {sheet.aim !== undefined && "A card's score is what its item adds towards your targets on top of the other slots: 100 is one stat of your top tier from nothing to its target. "}
-            Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. Drag a card onto another, or use its swap button, to trade the two items between slots both fit (an Any slot takes anything). An amber card means the best item is not what you wear. A stat past your cap counts less, so a card's score is what the item adds to this loadout. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot; Primary and a two-hander add the damage bonus, Secondary counts by your dual wield chance (eqlwiki's Dual Wield model). A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
+            Hover a slot to compare its best item with what you wear and see where it drops; click it for the next five. Drag a card onto another, or use its swap button, to trade the two items between slots both fit (an Any slot takes anything). The lock keeps an item in its slot and the sheet fills the rest around it; a locked card does not swap. An amber card means the best item is not what you wear. A stat past your cap counts less, so a card's score is what the item adds to this loadout. Haste does not stack: a slot is credited only for haste above what your other slots give. Weapon ratios count only in Primary, Secondary and Range, never in an Any slot; Primary and a two-hander add the damage bonus, Secondary counts by your dual wield chance (eqlwiki's Dual Wield model). A Lore item is placed once; any other item may fill both rings, both ears, both wrists.
           </Typography>
         </Stack>
       </Box>
