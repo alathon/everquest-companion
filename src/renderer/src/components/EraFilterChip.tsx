@@ -34,6 +34,11 @@ export interface EraFilterChipProps {
   onLater?: (later: boolean) => void
   /** The switch's shipped value; the chip says so only when the tab lists more than that. */
   laterByDefault?: boolean
+  /**
+   * A second copy of the tab's chip on the same page (the Pet Den's Wish list and Exaltations repeat its Best in
+   * slot chip, owner 2026-12-14): the same choice, its own test ids (`<tab>-<place>-era`).
+   */
+  place?: string
 }
 
 /** "Never want Kunark? Turn it off on every tab in Preferences > Expansions." */
@@ -65,13 +70,13 @@ function PrefsFoot({ choices, testId, onOpen }: { choices: readonly EraChoice[];
   )
 }
 
-export function EraFilterChip({ tab, later, onLater, laterByDefault = false }: EraFilterChipProps): JSX.Element {
+export function EraFilterChip({ tab, later, onLater, laterByDefault = false, place }: EraFilterChipProps): JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const view = useEraView(tab, later)
   const [, setTicked] = useEraOff(tab)
   const choices = eraChoices(view, eraBaseMoves(tab))
   const limits = eraLimits(view)
-  const testId = `${tab}-era`
+  const testId = place === undefined ? `${tab}-era` : `${tab}-${place}-era`
   const close = (): void => setAnchor(null)
   return (
     <>

@@ -40,6 +40,7 @@ import { mainWindow } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 import { expectNoBrokenWords } from './layoutGuards.mjs'
 import { expectAlignedCards, expectNamesOnOneLine, expectNoSidewaysScroll } from './pageGuards.mjs'
+import { eraChip, setEraRow } from './eraFilterSteps.mjs'
 
 const NAV = '[data-testid="nav-pets"]'
 const VIEW = '[data-testid="pets-view"]'
@@ -285,6 +286,30 @@ async function stepExaltations(p: Page): Promise<void> {
   }
 }
 
+/**
+ * ONE ERA CHOICE ON THREE CARDS (owner, 2026-12-14: "sure" to the chip on Wish and Exaltations too): the Pet
+ * wishlist and Proc Exaltations to go get carry the Best in slot chip, and a tick on one is the others' too.
+ */
+async function stepEraChips(p: Page): Promise<void> {
+  const chipText = (place: string, want: (t: string) => boolean): Promise<string> =>
+    settle(() => cellText(p, eraChip(place)).then((t) => t.trim()), want, { timeoutMs: 8_000 })
+  await p.click('[data-testid="pets-section-gear"]')
+  if (!check('the Pet wishlist carries the Era chip', await appears(p, eraChip('pets-wish'), 10_000))) return
+  await setEraRow(p, 'pets-wish', 'kunark', false)
+  const wish = await chipText('pets-wish', (t) => t !== 'Era: all')
+  check('unticking Kunark on it names what is left', wish === 'Era: Classic, Nektropos', wish)
+  await p.click('[data-testid="pets-section-exalt"]')
+  const exalt = await chipText('pets-exalt', (t) => t === wish)
+  check('the Exaltations chip shows the same choice', exalt === wish, exalt)
+  await p.click('[data-testid="pets-section-bis"]')
+  const bis = await chipText('pets', (t) => t === wish)
+  check("and Best in slot's chip", bis === wish, bis)
+  await setEraRow(p, 'pets', 'kunark', true)
+  await p.click('[data-testid="pets-section-gear"]')
+  const back = await chipText('pets-wish', (t) => t === 'Era: all')
+  check("ticking it again on Best in slot reaches the wishlist's chip", back === 'Era: all', back)
+}
+
 const FIXTURE_DUMP = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures', 'Primitive_freeport-Inventory.txt')
 
 /**
@@ -375,6 +400,7 @@ async function main(): Promise<void> {
         await stepWishAndLinks(page)
         await stepBestInSlot(page)
         await stepExaltations(page)
+        await stepEraChips(page)
         await stepPetSockets(page, log)
       }
       check('no renderer console errors', errors.length === 0, errors.slice(0, 3).join(' | '))
