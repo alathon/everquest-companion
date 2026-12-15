@@ -514,6 +514,12 @@ file.
 - On 2026-10-18 the P99 wiki's `action=parse` failed for every boss (about 35 s of retries each)
   while its image files downloaded fine; the scraper then fell back to eqlwiki for all of them.
   Compare a run's `bosses.json` with the committed one before landing it.
+- A refused lookup no longer aborts the run (2026-12-15: P99's 403 on King Tranix's revision check
+  ended the boss step of the delta). The wiki that refuses or fails is named in one `!` line and not
+  asked again that run; its cached renders still serve and a held portrait is kept
+  (`untilRefused`). On eqlwiki the fallback pick skips loot icons, `Map_Icon` (Faydedar's page had
+  only the 12px marker), `WarningIcon` and `.svg`. New portraits must be bundled the same run:
+  `fetch-wiki-images.mts` (the delta's next step), else `tests/bundledImages.test.mts` goes red.
 
 ## Where the caches are (after the 2026-10-18 re-baseline)
 
