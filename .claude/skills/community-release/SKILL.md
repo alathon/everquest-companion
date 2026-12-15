@@ -65,9 +65,17 @@ ids did not"). Never tidy them.
    not retired (a retired one carries `RETIRED.md`; RULES.md rule 9):
    `for b in $(git branch --no-merged main_community --format='%(refname:short)'); do git cat-file -e "$b:RETIRED.md" 2>/dev/null || echo "$b"; done`.
    A finished, gated work branch that is not in yet is merged first, or the owner is told why not.
-3. **Bump and write the notes on a work branch** off `main_community`, in a temporary worktree
+3. **Start the gate now, in the background, before the notes and the bump** (owner, 2026-12-15:
+   "as long as it doesn't miss something"; RULES.md rule 11): once the trunk holds the release's
+   last merge other than the bump (the delta and its quest review, the guides, the developer's
+   route), `bash scripts/community/release-gate.sh` on `main_community` (Node 24 first on PATH, /c/
+   form). It runs typecheck then lint, `known-reds.sh` then `cargo test --workspace` (only when an
+   engine input changed since the previous `community-*` tag), and the whole e2e suite, all at
+   once: about the e2e wall (about 8 minutes warm: 461 s on 2026-12-14), stamped by tree.
+4. **While it runs, bump and write the notes on a work branch** off `main_community`, in a temporary worktree
    (`git worktree add -b release-0.1.N .claude/worktrees/release-0.1.N main_community`):
-   `package.json` version to the next plain `0.1.N` (0.1.55 follows 0.1.0-test.54), and one commit
+   `package.json` version to the next plain `0.1.N` (0.1.55 follows 0.1.0-test.54; `package-lock.json`'s
+   two version lines too, and nothing else in either file), and one commit
    titled with the NEW version, `Community build 0.1.<N>: <one line>` (the script looks for the
    `package.json` version), whose body is the player-facing notes under a `NEW IN 0.1.<N>` label:
    ONLY what changed since the previous version, then the known issues; short. Never repeat the
@@ -79,20 +87,24 @@ ids did not"). Never tidy them.
    `src/shared/communityReleaseNotes.ts` as `What's new: 0.1.<N>` (the in-app list is generated
    from the notes commit; `tests/communityReleaseNotes.test.mts` fails without it). A correction
    to the notes means regenerating again.
-4. **Merge the work branch into `main_community`** from the main tree (`git merge --no-ff --no-edit`),
+5. **Merge the work branch into `main_community`** from the main tree (`git merge --no-ff --no-edit`),
    then remove the worktree and the branch (RULES.md rule 18).
-5. **Gate locally, the full suite, in one command** (RULES.md rule 11; since 2026-12-14):
-   `bash scripts/community/release-gate.sh` on `main_community` (Node 24 first on PATH, /c/ form;
-   run it in the background). It runs typecheck then lint, `known-reds.sh` then `cargo test
-   --workspace` (only when an engine input changed since the previous `community-*` tag), and the
-   whole e2e suite, all at once: about the e2e wall (about 8 minutes warm: 461 s on 2026-12-14). Start it as soon as the
-   trunk holds the release's last merge, the bump and notes included (the unit suite reads the
-   notes). A tree already green is not gated again: `--status` reads the stamp.
+6. **The carry: run `bash scripts/community/release-gate.sh` again**, in the background, as soon as
+   the bump is merged. It waits for step 3's gate if that is still running (and stops, pointing at
+   `--rerun`, if it ends red), then carries its green result to the bumped tree when every change
+   since is the version, the What's new notes or docs (proved from the changed lines by
+   `scripts/community/release-carry.mts`; a version that changes length, 0.1.99 to 0.1.100, does not
+   carry). The carry still runs typecheck, lint, the WHOLE unit suite (it reads the notes) and the
+   e2e specs that show the version or the notes (9 of 110: whats-new, overview, nav-rail,
+   auto-update-switch, text-size and the others the script finds), about 2 minutes; the stamp says
+   `mode=carry`. Anything else changed since the green gate runs the full gate, and the script
+   names the file. `--plan` prints which it will be; `--status` reads the stamp.
    On a red: fix on a work branch, merge, then `--rerun` (typecheck, lint, unit again; cargo only
    if it was red or an engine input changed; e2e only the red specs plus the specs whose e2e files
-   changed when the fix touched only test files, else every spec). Never re-run the whole gate by
-   hand after a test-only fix. The workflow runs typecheck, lint and unit again in CI.
-6. **Push** `main_community` to `origin` (never `upstream`).
+   changed when the fix touched only test files, the bump and the notes counting as docs and adding
+   the version specs, else every spec). Never re-run the whole gate by hand after a test-only fix.
+   The workflow runs typecheck, lint and unit again in CI.
+7. **Push** `main_community` to `origin` (never `upstream`).
 
 ## 2. The tag
 

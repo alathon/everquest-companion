@@ -172,6 +172,12 @@ fail if any Best in slot box can scroll sideways, even without a scrollbar.
     trinket from the Karnor's Castle Chest is not yet named: he recalls one with two exaltation slots and nothing
     else; Curio of Rage does not match that in our data. ANSWERED 2026-12-14: Thurible of Efficacy (his window, no
     tier bar; built on `gear-facts-1215`).
+    The VP wall ANSWERED 2026-12-15 (owner): "VP wall is basically the same spot where that one voidling is on the
+    map". The Skyfire Mountains map has one voidling (the seed: /loc 2732.54, 2873.21, -75.42; its Guardians of the Peak
+    row is the same spot), and the game's own default map already marks the wall, `to_Veeshan's_Peak_(click)` at
+    `P -2976.96, -2729.05, -81.84` (/loc 2729, 2977), 104 map units from it (brewall's `to_Veeshan`s_Peak`: /loc 2801,
+    2986). The zone map draws that label and the travel graph has that seam; the app has no VP wall marker of
+    its own, so nothing was built (branch `gate-asks-1215`). The Chardok royal raid door's /loc is still open.
 
 ## 6. Left for the morning of 2026-12-14
 

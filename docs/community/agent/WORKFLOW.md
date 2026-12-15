@@ -222,7 +222,9 @@ disagree, RULES.md wins; fix this file.
     tree equals the gated tree is not gated again.
   - The FULL suite runs before a release (RELEASING.md; one command since 2026-12-14,
     `bash scripts/community/release-gate.sh`, every lane at once, stamped by tree, `--rerun` after
-    a fix) or on the owner's word:
+    a fix; since 2026-12-15 started BEFORE the bump and carried to the bumped tree when only the
+    version, the What's new notes or docs changed, with unit, typecheck, lint and the version
+    specs run again: `release-carry.mts`, RELEASING.md step 1) or on the owner's word:
     `bash scripts/community/known-reds.sh` (the unit suite, about 1.5 minutes since 2026-12-14,
     79 to 119 s with other runs on the PC), `cargo test --workspace` when an engine input changed
     since the last release (since 2026-12-14 about 50 s warm, 80 s after a data file changed,

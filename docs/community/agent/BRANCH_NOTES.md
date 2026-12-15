@@ -418,7 +418,7 @@ where one exists.
     card's 18 px border and padding, never under 220 px. Measured with `lib/textWidth.ts` in the theme font, MUI's
     letter spacing added (the canvas leaves it out); memoised on the callers' `lines` (`BisCells`: the sheet's cells
     and the worn map; `PetsBis`: the sheet's cards). Guard: `pageGuards.mts` `expectNamesOnOneLine` (bis-sheet opens
-    every card at 1280, 1600 and 2228 px). The narrow-card checks (`repeat(auto-fill, 220px)` forced on `bis-cells`)
+    every card once, at whichever of 1280, 1600 and 2228 px has the narrowest card: 1600 px since 2026-12-15). The narrow-card checks (`repeat(auto-fill, 220px)` forced on `bis-cells`)
     still run: there names may wrap, at spaces only.
   - NO SIDEWAYS SCROLL (owner's wide-window screenshot, 2026-12-12): `bis-view` scrolls both ways, so anything wider
     than it shifts the whole page. The Hit my targets totals table was the one found (below ~1100 px with a set picked);

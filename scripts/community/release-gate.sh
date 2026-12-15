@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# release-gate.sh: the FULL pre-tag gate (RELEASING.md, "Before the tag", step 5), every lane at
-# once, stamped by the tree it ran on.
+# release-gate.sh: the FULL pre-tag gate (RELEASING.md step 1; the release skill, "Before the tag",
+# steps 3 and 6), every lane at once, stamped by the tree it ran on.
 #
 # Why it exists (owner, 2026-12-14: "how come it takes us 2-4 hours to get a release out"): the
 # gate ran its parts one after another (typecheck, lint, unit, cargo, then e2e: 25 minutes on
@@ -35,7 +35,19 @@
 #     (tests/e2e/**, tests/*.test.mts) only the red specs and the specs that import a changed e2e
 #     helper (followed through helper imports) run; any other change (src/, engine/, scripts/,
 #     fixtures, package files) runs every spec again. A test file cannot change what the app does,
-#     so a spec whose own files did not change keeps its result.
+#     so a spec whose own files did not change keeps its result. The version and the notes (the
+#     carry's rule, below) count as docs here, and add the version specs.
+#
+# The carry (owner, 2026-12-15: start the gate before the bump, "as long as it doesn't miss
+# something"): with no green stamp for HEAD's tree, the gate looks for the nearest green stamp on an
+# ancestor commit. If every change since it is the version (package.json / package-lock.json, the
+# "version" lines and nothing else), the What's new notes (src/shared/communityReleaseNotes.ts) or
+# docs (scripts/community/release-carry.mts decides, from the changed lines; releaseCarryLib.mts has
+# the rules, tests/releaseCarry.test.mts pins them), it runs typecheck, lint, the WHOLE unit suite,
+# and only the e2e specs that reach a version or notes surface; cargo and the other specs carry. Any
+# other change runs the full gate as before. A gate still running on such an ancestor is waited for
+# first (or on this same tree), so the run after the bump can be started at once, in the background.
+# EQC_GATE_STAMPS=<dir> keeps the stamps elsewhere (for trying the script on fake stamps).
 set -uo pipefail
 
 mode=full; plan=0
@@ -45,16 +57,18 @@ for a in "$@"; do
     --status) mode=status ;;
     --force) mode=force ;;
     --plan) plan=1 ;;
-    -h|--help) sed -n '2,36p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,50p' "$0"; exit 0 ;;
     *) echo "release-gate: unknown argument $a" >&2; exit 2 ;;
   esac
 done
 
+here=$(cd "$(dirname "$0")" && pwd)
 repo=$(git rev-parse --show-toplevel)
 cd "$repo"
 common=$(cd "$(git rev-parse --git-common-dir)" && pwd)
-stamps="$common/eqc-release-gate"
-mkdir -p "$stamps"
+stamps="${EQC_GATE_STAMPS:-$common/eqc-release-gate}"
+running_dir="$stamps/running"
+mkdir -p "$stamps" "$running_dir"
 tree=$(git rev-parse HEAD^{tree})
 commit=$(git rev-parse HEAD)
 stamp="$stamps/$tree.txt"
@@ -70,9 +84,37 @@ green_stamp() { # every lane green or skipped
   done
 }
 
+carry_cli() { # carry_cli <base commit>: can a green gate on <base> stand for HEAD? exit 0 = yes
+  node --import tsx "$here/release-carry.mts" "$1" --head "$commit"
+}
+alive() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
+
 if [ "$mode" = status ]; then
   if [ -f "$stamp" ]; then cat "$stamp"; else echo "no gate has run on tree $tree (HEAD $commit)"; fi
   green_stamp "$stamp"; exit $?
+fi
+
+# A gate running now on this tree, or on an ancestor whose result would carry to this one (the
+# gate started before the bump): wait for it rather than start a second, full one beside it.
+if [ "$mode" = full ]; then
+  for m in "$running_dir"/*.txt; do
+    [ -f "$m" ] || continue
+    rc=$(get "$m" commit); rp=$(get "$m" pid)
+    alive "$rp" || { rm -f "$m"; continue; }
+    if [ "$rc" = "$commit" ] || { git merge-base --is-ancestor "$rc" HEAD 2>/dev/null && carry_cli "$rc" > /dev/null 2>&1; }; then
+      if [ $plan = 1 ]; then
+        echo "release-gate --plan: a gate is running on $rc (pid $rp); a real run waits for it to finish first."
+      else
+        echo "release-gate: a gate is running on $rc (pid $rp) and its result can stand for this tree; waiting for it."
+        while alive "$rp"; do sleep 15; done
+        if ! green_stamp "$stamps/$(basename "$m" .txt).txt"; then
+          echo "release-gate: that gate ended RED (or left no stamp): fix on a work branch, merge, then run --rerun (it counts the bump and the notes as docs)." >&2
+          exit 1
+        fi
+        echo "release-gate: that gate has finished green."
+      fi
+    fi
+  done
 fi
 
 if [ $plan = 0 ] && [ "$mode" != force ] && green_stamp "$stamp"; then
@@ -91,9 +133,43 @@ if [ $plan = 0 ] && [ "$node_major" != 24 ]; then
   exit 2
 fi
 
+# ---- the carry: the nearest green gate on an ancestor, when only the version, notes or docs moved --
+carried_from=""; carry_out=""
+if [ "$mode" = full ] && ! green_stamp "$stamp"; then
+  best=""; best_n=""
+  for s in "$stamps"/*.txt; do
+    { [ -f "$s" ] && green_stamp "$s"; } || continue
+    c=$(get "$s" commit)
+    { [ -n "$c" ] && [ "$c" != "$commit" ]; } || continue
+    git merge-base --is-ancestor "$c" HEAD 2>/dev/null || continue
+    n=$(git rev-list --count "$c..HEAD")
+    if [ -z "$best_n" ] || [ "$n" -lt "$best_n" ]; then best=$s; best_n=$n; fi
+  done
+  if [ -n "$best" ]; then
+    carry_out=$(carry_cli "$(get "$best" commit)" 2>&1 | tr -d '\r')
+    if grep -q '^carry=yes$' <<< "$carry_out"; then   # printed only when every file carries (exit 0)
+      mode=carry; carried_from=$(basename "$best" .txt)
+    else
+      echo "release-gate: the nearest green gate (commit $(get "$best" commit)) does not carry here; the full gate runs. Not the version, the notes or docs:"
+      sed -n 's/^file=other /  /p' <<< "$carry_out" | head -10
+    fi
+  fi
+fi
+
 # ---- what each lane does this time ----------------------------------------------------------
 run_unit=1; run_checks=1; run_cargo=auto; e2e_specs=all
-carried_from=""
+if [ "$mode" = carry ]; then
+  prev="$stamps/$carried_from.txt"
+  echo "release-gate: carry from the green gate on $(get "$prev" commit) (tree $carried_from); every change since is the version, the notes or docs:"
+  sed -n 's/^file=/  /p' <<< "$carry_out"
+  run_cargo="carry:$(get "$prev" cargo)"
+  if grep -q '^release_changed=yes$' <<< "$carry_out"; then
+    e2e_specs=$(sed -n 's/^specs=//p' <<< "$carry_out")
+    [ -n "$e2e_specs" ] || e2e_specs=all
+  else
+    e2e_specs=carry
+  fi
+fi
 if [ "$mode" = rerun ]; then
   last=$(cat "$stamps/last-red" 2>/dev/null || true)
   prev="$stamps/$last.txt"
@@ -101,8 +177,15 @@ if [ "$mode" = rerun ]; then
   base=$(get "$prev" commit)
   git cat-file -e "$base^{commit}" 2>/dev/null || { echo "release-gate: the red gate's commit $base is gone; run the full gate." >&2; exit 2; }
   carried_from="$last"
-  mapfile -t changed < <(git diff --name-only "$base" HEAD)
+  # --no-renames: a file moved from src/ into docs/ is a change to src/ as well.
+  mapfile -t changed < <(git diff --name-only --no-renames "$base" HEAD)
   echo "release-gate: re-run after the red gate on $base; ${#changed[@]} file(s) changed since."
+  # The version and the notes, proved from their changed lines (release-carry.mts), count as docs
+  # for the e2e carry and add the specs that show them.
+  rerun_carry=$(carry_cli "$base" 2>/dev/null | tr -d '\r')
+  declare -A kind_of=()
+  while IFS= read -r l; do p=${l#* }; kind_of[${p%%: *}]=${l%% *}; done < <(sed -n 's/^file=//p' <<< "$rerun_carry")
+  release_touched=0
 
   # cargo
   prev_cargo=$(get "$prev" cargo)
@@ -113,6 +196,7 @@ if [ "$mode" = rerun ]; then
   # e2e
   only_docs=1; only_tests=1
   for f in "${changed[@]}"; do
+    case "${kind_of[$f]:-}" in version|notes) release_touched=1; continue ;; esac
     case "$f" in
       docs/*|*.md|scripts/community/*) ;;   # release tooling ships in no build
       tests/e2e/run-all.mts|tests/e2e/build.mts|tests/e2e/appWindow.mts) only_docs=0; only_tests=0 ;;
@@ -155,6 +239,12 @@ if [ "$mode" = rerun ]; then
       e2e_specs="${!pick[*]}"
     fi
   fi
+  if [ $release_touched = 1 ] && [ "$e2e_specs" != all ]; then
+    declare -A both=()
+    if [ "$e2e_specs" != carry ]; then for s in $e2e_specs; do both[$s]=1; done; fi
+    for s in $(sed -n 's/^specs=//p' <<< "$rerun_carry"); do both[$s]=1; done
+    if [ ${#both[@]} -eq 0 ]; then e2e_specs=all; else e2e_specs="${!both[*]}"; fi
+  fi
 fi
 
 engine_base=$(git describe --tags --match 'community-*' --abbrev=0 HEAD 2>/dev/null || echo main_community)
@@ -163,7 +253,7 @@ if [ "$run_cargo" = auto ]; then
 fi
 
 if [ $plan = 1 ]; then
-  echo "release-gate --plan: tree $tree, HEAD $commit"
+  echo "release-gate --plan: tree $tree, HEAD $commit, mode $mode${carried_from:+ (from tree $carried_from)}"
   echo "  checks: typecheck + lint"
   echo "  unit:   known-reds.sh; cargo: $run_cargo (engine inputs since $engine_base)"
   echo "  e2e:    $e2e_specs"
@@ -171,6 +261,10 @@ if [ $plan = 1 ]; then
 fi
 
 # ---- run the lanes ----------------------------------------------------------------------------
+# The running mark: a later run on this tree, or on a tree this one's result carries to, waits on it.
+running="$running_dir/$tree.txt"
+printf 'commit=%s\npid=%s\nstarted=%s\n' "$commit" "$$" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$running"
+trap 'rm -f "$running"' EXIT
 logs=$(mktemp -d "${TMPDIR:-/tmp}/release-gate-XXXXXX")
 started=$(date +%s)
 echo "release-gate: tree $tree, HEAD $commit; logs in $logs"
@@ -267,7 +361,8 @@ fi
   echo "when=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   echo "seconds=$(( $(date +%s) - started ))"
   echo "mode=$mode"
-  [ -n "$carried_from" ] && echo "rerun_of=$carried_from"
+  [ "$mode" = rerun ] && echo "rerun_of=$carried_from"
+  [ "$mode" = carry ] && echo "carry_of=$carried_from"
   echo "typecheck=$tc"
   echo "lint=$li"
   echo "unit=$un"
