@@ -27,6 +27,11 @@ export interface TargetStatus {
    * the tier it badges and the timestamp it joins on come from the same kills (shared/kills.ts).
    */
   tiers: Record<number, KillTierRun>
+  /**
+   * Killed by the game's own raid list only (`/outputfile achievements`; raidListKills.ts): the log never saw
+   * the kill, so `tiers` is empty, the chip reads D? and there is no date or count. Overall only.
+   */
+  fromList?: true
 }
 
 /**
@@ -37,7 +42,7 @@ export interface TargetStatus {
  * be article-insensitive or the princess (killed by a charmed pet, hence a
  * slain-by line) reads as undefeated.
  */
-function matchKey(name: string): string {
+export function matchKey(name: string): string {
   return name.toLowerCase().replace(/^(?:an?|the) /, '').trim()
 }
 

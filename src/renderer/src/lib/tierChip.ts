@@ -79,6 +79,15 @@ export const UNKNOWN_TIER_STYLE: TierStyle = {
 }
 
 /**
+ * A kill only the game's own raid list states (the achievements export; features/bosses/raidListKills.ts): the
+ * same D? chip, its long label saying where the kill comes from (owner, 2026-12-14: "a D? vs D0").
+ */
+export const LIST_KILL_STYLE: TierStyle = {
+  ...UNKNOWN_TIER_STYLE,
+  long: 'D? · in your achievements export, difficulty not stated'
+}
+
+/**
  * The style for a tier KEY — one of the five difficulties, or one of the two off-ladder answers.
  * A difficulty above the known five still clamps to D4 (a decoder that learns a sixth adjective
  * would want a colour here before it wants a crash).

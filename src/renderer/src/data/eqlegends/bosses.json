@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-13T07:33:54.967Z",
+  "scrapedAt": "2026-12-15T05:04:11.812Z",
   "targets": [
     {
       "name": "Lord Nagafen",
@@ -354,6 +354,69 @@
       }
     },
     {
+      "name": "Watch Captain Troveg",
+      "category": "Karnor's Castle",
+      "match": [
+        "Watch Captain Troveg"
+      ],
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
+      "name": "Enraged Pawbuster",
+      "category": "Karnor's Castle",
+      "match": [
+        "Enraged Pawbuster"
+      ],
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
+      "name": "Plague Caller of Sathir",
+      "category": "Karnor's Castle",
+      "match": [
+        "Plague Caller of Sathir"
+      ],
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
+      "name": "Atrox Protector",
+      "category": "Karnor's Castle",
+      "match": [
+        "Atrox Protector"
+      ],
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
+      "name": "Praesidium Protector",
+      "category": "Karnor's Castle",
+      "match": [
+        "Praesidium Protector"
+      ],
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
+      "name": "Mortiferous Protector",
+      "category": "Karnor's Castle",
+      "match": [
+        "Mortiferous Protector"
+      ],
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
+      "name": "Knight of Sathir",
+      "category": "Karnor's Castle",
+      "match": [
+        "Knight of Sathir"
+      ],
+      "zone": "Karnor's Castle",
+      "era": "kunark"
+    },
+    {
       "name": "Severilous",
       "category": "Guardians of the Peak",
       "match": [
@@ -429,13 +492,32 @@
       }
     },
     {
+      "name": "Tolapumj",
+      "category": "Sebilis",
+      "match": [
+        "Tolapumj"
+      ],
+      "zone": "The Ruins of Sebilis",
+      "era": "kunark"
+    },
+    {
+      "name": "Sebilite protector",
+      "category": "Sebilis",
+      "match": [
+        "Sebilite protector"
+      ],
+      "zone": "The Ruins of Sebilis",
+      "era": "kunark"
+    },
+    {
       "name": "Queen Velazul Di`Zok",
       "category": "Chardok",
       "match": [
         "Queen Velazul Di`Zok"
       ],
       "zone": "Chardok",
-      "era": "kunark"
+      "era": "kunark",
+      "listName": "Queen Velazu Di`Zok"
     },
     {
       "name": "Overking Bathezid",
@@ -451,6 +533,33 @@
       "category": "Chardok",
       "match": [
         "Prince Selrach Di`Zok"
+      ],
+      "zone": "Chardok",
+      "era": "kunark"
+    },
+    {
+      "name": "Loremaster Piza`tak",
+      "category": "Chardok",
+      "match": [
+        "Loremaster Piza`tak"
+      ],
+      "zone": "Chardok",
+      "era": "kunark"
+    },
+    {
+      "name": "Grand Lorekeeper Kino Shai`din",
+      "category": "Chardok",
+      "match": [
+        "Grand Lorekeeper Kino Shai`din"
+      ],
+      "zone": "Chardok",
+      "era": "kunark"
+    },
+    {
+      "name": "Grand Advisor Zum`uul",
+      "category": "Chardok",
+      "match": [
+        "Grand Advisor Zum`uul"
       ],
       "zone": "Chardok",
       "era": "kunark"

@@ -24,10 +24,38 @@ const kunark = data.targets.filter((t) => targetEra(t) === 'kunark')
 // The game's own list, from the owner's achievements export of 2026-12-12 ("Rulers of Kunark: Raids"), names as it writes them.
 const GAME_LIST = ['Overking Bathezid', 'Queen Velazu Di`Zok', 'Prince Selrach Di`Zok', 'Drusella Sathir', 'Trakanon', 'Gorenaire', 'Severilous', 'Talendor', 'Faydedar', 'Hoshkar', 'Nexona', 'Phara Dar', 'Commander Grimsnarl', "Venril's Left Hand", 'Venril Sathir', 'Drolvarg Looters']
 
-test("the Kunark roster is the game's own raid list, both ways (2026-12-12)", () => {
+// The raid minis (owner 2026-12-14: "basically any named could be the minis"): the named mobs his log slays inside
+// each raid instance, spelled as the log prints them, after the zone's boss in the order the first run met them.
+const MINIS: Record<string, string[]> = {
+  // Knight of Sathir added after the first eleven (coordinator, 2026-12-14): slain in one Adaptive run, not every tier
+  "Karnor's Castle": ['Watch Captain Troveg', 'Enraged Pawbuster', 'Plague Caller of Sathir', 'Atrox Protector', 'Praesidium Protector', 'Mortiferous Protector', 'Knight of Sathir'],
+  Sebilis: ['Tolapumj', 'Sebilite protector'],
+  Chardok: ['Loremaster Piza`tak', 'Grand Lorekeeper Kino Shai`din', 'Grand Advisor Zum`uul']
+}
+const MINI_NAMES = Object.values(MINIS).flat()
+
+test("the Kunark roster is the game's own raid list, both ways (2026-12-12), plus the minis (2026-12-14)", () => {
   // the export drops an l from the queen and writes an apostrophe where the log has a backtick
   const fold = (n: string): string => n.toLowerCase().replaceAll("'", '`').replace('velazu ', 'velazul ')
-  assert.deepEqual(kunark.map((t) => fold(t.name)).sort(), GAME_LIST.map(fold).sort())
+  const bosses = kunark.filter((t) => !MINI_NAMES.includes(t.name))
+  assert.deepEqual(bosses.map((t) => fold(t.name)).sort(), GAME_LIST.map(fold).sort())
+  assert.equal(kunark.length, GAME_LIST.length + MINI_NAMES.length)
+})
+
+test("Kunark raid minis (2026-12-14): Karnor's Castle, Sebilis and Chardok, after their boss, the log's spellings, the boss's voidling", async () => {
+  const { raidVoidlingFor } = await import('../src/renderer/src/features/bosses/raidEras.ts')
+  const { voidlingSpots } = await import('../src/shared/voidlings.ts')
+  const spots = voidlingSpots(null)
+  const boss: Record<string, string> = { "Karnor's Castle": 'Drusella Sathir', Sebilis: 'Trakanon', Chardok: 'Prince Selrach Di`Zok' }
+  for (const [category, names] of Object.entries(MINIS)) {
+    const section = kunark.filter((t) => t.category === category)
+    assert.deepEqual(section.slice(-names.length).map((t) => t.name), names, category)
+    const b = section.find((t) => t.name === boss[category])!
+    for (const t of section.filter((x) => names.includes(x.name))) {
+      assert.deepEqual([t.match, t.zone, t.era, t.voidling, t.onlyInZone], [[t.name], b.zone, 'kunark', undefined, undefined], t.name)
+      assert.deepEqual(raidVoidlingFor(t, spots, data.targets), raidVoidlingFor(b, spots, data.targets), `${t.name} shares ${b.name}'s voidling`)
+    }
+  }
 })
 
 test("Veeshan's Peak: its own section, no voidling, Venril Sathir at the level the log cons him", () => {
@@ -51,10 +79,10 @@ test('Classic keeps its 35 targets (32, plus Nagafen\'s three minis on 2026-12-1
   assert.ok(classic.every((t) => t.era === undefined && t.voidling === undefined))
 })
 
-test("every Kunark target has a section in the era order and a voidling with its log source (Chardok and Veeshan's Peak have none)", () => {
+test("every Kunark target has a section in the era order and a voidling with its log source (Chardok and Veeshan's Peak have none; a mini shares its boss's)", () => {
   for (const t of kunark) {
     assert.ok(CATEGORY_ORDER.kunark.includes(t.category), t.category)
-    if (t.category === 'Chardok' || t.category === "Veeshan's Peak") {
+    if (t.category === 'Chardok' || t.category === "Veeshan's Peak" || MINI_NAMES.includes(t.name)) {
       assert.equal(t.voidling, undefined, t.name)
       continue
     }
@@ -89,9 +117,9 @@ test('era panels: newest first, named, each with its own fold key, open unless s
   assert.equal(parseEraOpen('0'), false)
 })
 
-test('byEra splits the roster into each panel, keeping roster order; the tally denominators are 16 and 35', () => {
+test('byEra splits the roster into each panel, keeping roster order; the tally denominators are 28 (16 + 12 minis) and 35', () => {
   const split = byEra(data.targets.map((target) => ({ target })))
-  assert.equal(split.kunark.length, 16)
+  assert.equal(split.kunark.length, 28)
   assert.equal(split.classic.length, 35)
   assert.deepEqual(split.kunark.map((s) => s.target.name), kunark.map((t) => t.name))
   assert.deepEqual(byEra([]), { classic: [], kunark: [] })

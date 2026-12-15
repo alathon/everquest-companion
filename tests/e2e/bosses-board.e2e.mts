@@ -71,6 +71,8 @@ async function stepPanel(page: Page): Promise<void> {
   const rows = await settle(() => countOf(page, ROW), (n) => n > 2, { timeoutMs: 30_000 })
   if (!check('the List toggle draws rows', rows > 2, `${String(rows)} rows`)) return
   check('…with the detail panel on the right, showing the summary', (await countOf(page, PANEL)) === 1 && (await countOf(page, SUMMARY)) === 1)
+  // Overall (the default): D4 to D0 and a D? row, so the summary adds up to the tally (2026-12-14; the sum is unit-tested)
+  check('…whose Overall rows are D4 to D0 and D?', (await countOf(page, `${SUMMARY} [data-testid^="boss-summary-row-"]`)) === 6 && (await countOf(page, `${SUMMARY} [data-testid="boss-summary-row-D?"]`)) === 1)
   check('…and no circle-i anywhere', (await countOf(page, '[data-testid="boss-info"]')) === 0)
   await expectNoBrokenWords(page, '[data-testid="app-content"]', 'Raid Targets, List view')
   check('…and no native hover title on a row (it popped over the panel)', (await countOf(page, `${ROW}[title]`)) === 0)

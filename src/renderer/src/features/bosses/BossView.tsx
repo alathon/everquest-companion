@@ -20,6 +20,7 @@ import {
 } from '@mui/material'
 import { getBossData } from '../../data'
 import { useBossKills } from './useBossKills'
+import { useRaidListKills } from './useRaidListKills'
 import type { BossKill, TargetStatus } from './bossStatus'
 import { CategorySection, LoadoutSections, type SectionProps } from './BossSections'
 import { listNameFit, listRowFixedPx } from './BossListRow'
@@ -409,7 +410,9 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
     }, 3000)
   }, [])
 
-  const { statuses } = useBossKills(bosses.targets, { onKill })
+  const { statuses: logStatuses } = useBossKills(bosses.targets, { onKill })
+  // The game's own raid list (the achievements export) adds the kills the log never saw, at D?, on Overall only.
+  const statuses = useRaidListKills(logStatuses, mode === 'overall')
   // ERA PANELS (owner, 2026-12-11, replacing the 2026-12-03 era tabs): every era on one page, newest first,
   // each folding on its own header (EraPanel.tsx). Kill detection, the toolbar and its tally read every era.
   const eraOpen = useEraOpen()

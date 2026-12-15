@@ -17,7 +17,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import type { ZoneShort } from '@shared/maps'
 import { useSyncExternalStore } from 'react'
 import type { TargetStatus } from './bossStatus'
-import { chipFacts, killCountText, mobTargetForStatus, tierWord } from './bossCard'
+import { chipFacts, killCountText, LIST_KILL_NOTE, mobTargetForStatus, summaryRows, tierWord } from './bossCard'
 import { BossPortrait } from './BossPortrait'
 import { useDetail } from './BossInfo'
 import { shownBoss } from './detailStore'
@@ -33,7 +33,6 @@ import { readingOf, type BossReading, type BossVoidling } from './bossReadings'
 import { useBoardReadings } from './useBossFacts'
 import { useLockoutWeek } from './useLockoutWeek'
 import { copyText } from '../../lib/clipboard'
-import { TIER_STYLES } from '../../lib/tierChip'
 import { formatDateTime } from '../../lib/formatDate'
 import type { MobTarget } from '../mobs/mobTarget'
 
@@ -129,7 +128,9 @@ function KillFacts({ s, lock }: { s: TargetStatus; lock: TierLock[] | undefined 
       )
     ]
   ]
-  if (s.killed) rows.push(['First kill', formatDateTime(s.firstTs)], ['Last kill', formatDateTime(s.lastTs)], ['Kills', killCountText(s.count)])
+  // A kill only the achievements export states has no dates or count to give: its source instead.
+  if (!lock && s.fromList) rows.push(['Source', LIST_KILL_NOTE])
+  else if (s.killed) rows.push(['First kill', formatDateTime(s.firstTs)], ['Last kill', formatDateTime(s.lastTs)], ['Kills', killCountText(s.count)])
   rows.push(['Loot', resetSentence(week)])
   return (
     <Box data-testid="boss-detail-kills" sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr', columnGap: 1.25, rowGap: 0.4, fontSize: 12 }}>
@@ -328,27 +329,27 @@ function SummaryList({ roster, pick }: { roster: readonly TargetStatus[]; pick: 
 
 /** The panel with no boss shown: targets per difficulty, in the mode's reading. */
 function Summary({ roster, lockOf }: { roster: readonly TargetStatus[]; lockOf?: (s: TargetStatus) => TierLock[] }): JSX.Element {
-  const counts = [4, 3, 2, 1, 0].map((t) => ({
-    t,
-    n: roster.filter((s) => (lockOf ? lockOf(s).some((l) => l.tier === t) : s.killed && s.bestTier === t)).length
-  }))
+  // Overall: each defeated target once, under its card's chip (D? and OW too), so the rows add up to the tally.
+  const counts = summaryRows(roster, lockOf)
   const max = Math.max(1, ...counts.map((c) => c.n))
   return (
     <Box data-testid="boss-detail-summary">
       <Typography sx={{ fontSize: 13, color: 'text.secondary' }}>Hover a boss for everything the app knows about it; its pin keeps it here while you hover others.</Typography>
       <Box sx={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', columnGap: 1, rowGap: 0.6, alignItems: 'center', mt: 1.25, fontSize: 12 }}>
-        {counts.map(({ t, n }) => (
-          <Box key={t} sx={{ display: 'contents' }}>
-            <TierPill chip={{ on: true, label: TIER_STYLES[t].label, style: TIER_STYLES[t] }} />
+        {counts.map(({ style, n }) => (
+          <Box key={style.label} data-testid={`boss-summary-row-${style.label}`} sx={{ display: 'contents' }}>
+            <TierPill chip={{ on: true, label: style.label, style }} />
             <Box sx={{ height: 8, borderRadius: 1, bgcolor: 'action.hover', overflow: 'hidden' }}>
-              <Box sx={{ height: '100%', width: `${String((100 * n) / max)}%`, bgcolor: TIER_STYLES[t].bg }} />
+              <Box sx={{ height: '100%', width: `${String((100 * n) / max)}%`, bgcolor: style.bg }} />
             </Box>
             <Box>{n}</Box>
           </Box>
         ))}
       </Box>
       <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 0.75 }}>
-        {lockOf ? 'Targets with each difficulty cleared this week: run again, they give less loot until the weekly reset.' : 'Targets by highest difficulty ever killed.'}
+        {lockOf
+          ? 'Targets with each difficulty cleared this week: run again, they give less loot until the weekly reset.'
+          : 'Targets by highest difficulty ever killed. D?: the difficulty is not known (no zone line, or only your achievements export says it died).'}
       </Typography>
       <Heading>Bosses your class quests need</Heading>
       <SummaryList roster={roster} pick="class" />
