@@ -14,6 +14,9 @@
 // recommendation (a new board, a new item, a class) falls back to the sheet's own layout and never leaves a stale swap.
 // Swapping back drops the cell; an arrangement with no cell left is none.
 //
+// A LOCKED PICK NEVER MOVES (owner, 2026-12-14: *"i want this item always in this slot"*; `bisLocks.ts`): its card trades
+// with none, and a stored arrangement that would move it waits, as for a changed recommendation.
+//
 // THE TOTAL: an item counts the same in an Any slot as in its own slot, haste once and caps on the whole loadout, so a
 // rearrangement of the same items scores the same. The one exception is a weapon's ratio, which counts in Primary,
 // Secondary and Range and never in an Any slot; `bisSheet.readBisSheet` reads the new total and says by how much.
@@ -36,11 +39,13 @@ type Cells = Pick<BisSheet, 'cells'>
 
 const pickIn = (sheet: Cells, cell: PlanSlotId): GearRow | undefined => sheet.cells.find((c) => c.cell === cell)?.pick?.row
 
+const lockedIn = (sheet: Cells, cell: PlanSlotId): boolean => sheet.cells.find((c) => c.cell === cell)?.locked === true
+
 const twoHanded = (row: GearRow): boolean => gearHandedness(row.skill) === '2h'
 
-/** May the picks in `a` and `b` trade places? Both picked, different items, each fitting the other's cell, never Ammo, Primary keeping its kind. */
+/** May the picks in `a` and `b` trade places? Both picked, neither locked, different items, each fitting the other's cell, never Ammo, Primary keeping its kind. */
 export function canSwap(sheet: Cells, a: PlanSlotId, b: PlanSlotId): boolean {
-  if (a === b || a === 'AMMO' || b === 'AMMO') return false
+  if (a === b || a === 'AMMO' || b === 'AMMO' || lockedIn(sheet, a) || lockedIn(sheet, b)) return false
   const [x, y] = [pickIn(sheet, a), pickIn(sheet, b)]
   if (x === undefined || y === undefined || x.key === y.key) return false
   if (!fitsCell(x, b) || !fitsCell(y, a)) return false
@@ -52,11 +57,11 @@ export function swapTargets(sheet: Cells, cell: PlanSlotId): PlanSlotId[] {
   return sheet.cells.map((c) => c.cell).filter((c) => canSwap(sheet, cell, c))
 }
 
-/** Is the stored arrangement for this sheet: does the sheet still choose every item it moved, in the cell it moved it from? */
+/** Is the stored arrangement for this sheet: does the sheet still choose every item it moved, in the cell it moved it from, and is none of them locked there? */
 export function arrangementApplies(arrangement: BisArrangement | null, chosen: Cells): arrangement is BisArrangement {
   if (arrangement === null) return false
   const cells = Object.keys(arrangement.to) as PlanSlotId[]
-  return cells.length > 0 && cells.every((c) => arrangement.from[c] !== undefined && pickIn(chosen, c)?.key === arrangement.from[c])
+  return cells.length > 0 && cells.every((c) => arrangement.from[c] !== undefined && pickIn(chosen, c)?.key === arrangement.from[c] && !lockedIn(chosen, c))
 }
 
 /** The placement `readBisSheet` reads: every cell but Ammo as the sheet lays it out (pairs on the worn side included), the moved ones as the player put them. */

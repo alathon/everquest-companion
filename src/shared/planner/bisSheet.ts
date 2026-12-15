@@ -30,6 +30,7 @@ import { aimLoadout, mostOfEach, type AimAnswer, type AimProblem } from './bisAi
 import { countedBeside, othersHaste, restOfEach, wornPart, wornRepeatCells, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
 import { chooseLoadout, searchOrder, type Scored } from './bisLoadout'
 import { itemLikeness } from './itemLikeness'
+import type { BisLocks } from './bisLocks'
 import type { SkillMod } from './skillMod'
 import { gearHandedness, isPureCaster } from './roleWeights'
 import { roomFor, type AttributeSum } from './statOutside'
@@ -78,6 +79,12 @@ export interface BisOptions {
    * adds towards them. Absent, or no target on a stat the board ranks: best by tier.
    */
   aims?: { targets: AimTargets; beside?: AimTargets }
+  /**
+   * The items the player locked in cells (owner, 2026-12-14: *"i want this item always in this slot"*; `bisLocks.ts`):
+   * each is placed in its cell whatever the gates above say (a lock beats exclude) and every other cell is chosen around
+   * it. Never Ammo. A lock the item cannot meet (no such row, it does not fit the cell) is passed over.
+   */
+  locked?: BisLocks
 }
 
 export interface BisPick {
@@ -115,6 +122,8 @@ export interface BisCell {
   keptForHaste?: number
   /** AMMO holds the best arrow because RANGE holds a bow; runners-up are the next arrows */
   arrowForBow?: true
+  /** the pick is the item the player locked here (`BisOptions.locked`) */
+  locked?: true
 }
 
 export interface BisSheet {
@@ -486,7 +495,9 @@ export function alignPairsToWorn(sheet: BisSheet, wornRow: (cell: PlanSlotId) =>
   for (const [a, b] of PAIRS) {
     const i = cells.findIndex((c) => c.cell === a)
     const j = cells.findIndex((c) => c.cell === b)
-    if (i < 0 || j < 0 || hit(cells[j], a) + hit(cells[i], b) <= hit(cells[i], a) + hit(cells[j], b) + 1e-9) continue
+    // A locked pick stays in the cell it was locked in.
+    if (i < 0 || j < 0 || cells[i].locked === true || cells[j].locked === true) continue
+    if (hit(cells[j], a) + hit(cells[i], b) <= hit(cells[i], a) + hit(cells[j], b) + 1e-9) continue
     const first = cells[i]
     cells[i] = { ...cells[j], cell: a }
     cells[j] = { ...first, cell: b }
@@ -497,7 +508,10 @@ export function alignPairsToWorn(sheet: BisSheet, wornRow: (cell: PlanSlotId) =>
 /** The scored lists every choice is made from, the arrows AMMO holds for a bow, and the haste one item must keep. */
 export interface Candidates {
   order: PlanSlotId[]
+  /** each cell's admitted rows best-first, a locked item added where the gates left it out: what the sheet reads back */
   lists: Scored[][]
+  /** what the searches choose from: `lists`, but a locked cell offers only its item, weighted (`lockedLists`) */
+  search: Scored[][]
   arrows: Scored[]
   hasteFloor: number
 }
@@ -506,7 +520,58 @@ function candidatesOf(opts: BisOptions): Candidates {
   const rows = admitted(opts)
   const order = searchOrder()
   const lists = order.map((cell) => scoreCell(cell, rows, opts))
-  return { order, lists, arrows: arrowList(lists[order.indexOf('AMMO')]), hasteFloor: hasteFloor(opts, lists) }
+  const floor = hasteFloor(opts, lists)
+  return { order, lists, search: lockedLists(order, lists, opts), arrows: arrowList(lists[order.indexOf('AMMO')]), hasteFloor: floor }
+}
+
+/**
+ * WHAT A LOCK WEIGHS IN EVERY SEARCH, in damage-first ratio points (owner, 2026-12-14: *"i want this item always in this
+ * slot"*): 100 x `DAMAGE_FIRST`, 1e8 points. A whole loadout is worth about 2e7 at most (three ratios of a few points at
+ * `DAMAGE_FIRST`, and 23 cells of stats at "S always wins", 25^3 a unit), so no search ever leaves a locked item out to
+ * gain elsewhere: the exact search (its `base`), the caps pass and the targets' search (their `prio x prioWeight`) all
+ * count it. It rides on `prio` only in `Candidates.search`, so it is taken back out with the damage-first weight
+ * (`choose`) and never shown.
+ */
+const LOCK_PRIO = 100
+
+/**
+ * The lists the searches choose from: a locked cell offers only its item, at `LOCK_PRIO` and at least one copy, so the
+ * cell holds it or nothing, and every search holds it. A locked item the gates left out of its cell's list (excluded,
+ * another release, a class the picks lack, not owned in Owned only) is scored into that list first, so the sheet reads it
+ * back: the lock is the player's own word. `lists` itself when nothing is locked.
+ */
+function lockedLists(order: readonly PlanSlotId[], lists: Scored[][], opts: BisOptions): Scored[][] {
+  const locked = opts.locked
+  if (locked === undefined) return lists
+  let any = false
+  const out = order.map((cell, i) => {
+    const key = locked[cell]
+    if (key === undefined || cell === 'AMMO') return lists[i]
+    const own = lists[i].find((s) => s.key === key) ?? lockedRow(cell, key, opts)
+    if (own === undefined) return lists[i]
+    if (!lists[i].includes(own)) lists[i].push(own)
+    any = true
+    return [{ ...own, prio: own.prio + LOCK_PRIO, base: own.base + LOCK_PRIO * DAMAGE_FIRST, copies: Math.max(1, own.copies) }]
+  })
+  return any ? out : lists
+}
+
+/** A locked row the gates left out, scored in its cell; undefined when no row has the key or it does not fit the cell. */
+function lockedRow(cell: PlanSlotId, key: string, opts: BisOptions): Scored | undefined {
+  const row = opts.rows.find((r) => r.key === key)
+  return row === undefined ? undefined : scoreCell(cell, [row], opts).at(0)
+}
+
+/**
+ * A choice made on `Candidates.search`, read onto `lists`: a locked cell's weighted entry becomes its item's own (so
+ * every reading shows its real `prio`), the other cells' lists being the same arrays.
+ */
+function onLists(c: Candidates, chosen: Chosen): Chosen {
+  if (c.search === c.lists) return chosen
+  const own = (i: number, s: Scored): Scored => (c.search[i] === c.lists[i] ? s : (c.lists[i].find((x) => x.key === s.key) ?? s))
+  const choice = chosen.choice.map((j, i) => (j < 0 || c.search[i] === c.lists[i] ? j : c.lists[i].indexOf(own(i, c.search[i][j]))))
+  const surplus = chosen.surplus?.map((list, i) => (c.search[i] === c.lists[i] ? list : list.map((s) => own(i, s))))
+  return { ...chosen, choice, ...(surplus === undefined ? {} : { surplus }) }
 }
 
 /** How much of the best haste that can count the one kept haste item must give. */
@@ -532,7 +597,7 @@ const withFloor = (rules: CapRules, floor: number): CapRules => (floor > 0 ? { .
 
 /** The targets as a problem for `bisAims.ts`; undefined when the sheet is by tier. */
 function aimProblem(opts: BisOptions, c: Candidates, rules: CapRules | undefined): AimProblem | undefined {
-  const { order, lists, arrows } = c
+  const { order, search: lists, arrows } = c
   const aims = opts.aims === undefined ? [] : aimsInForce(opts.setup, opts.aims.targets, opts.aims.beside)
   return aims.length === 0 ? undefined : { order, lists, arrow: arrows.at(0), aims, model: opts.model, rules: rules ?? withFloor(uncapped(opts), c.hasteFloor) }
 }
@@ -544,7 +609,7 @@ function aimProblem(opts: BisOptions, c: Candidates, rules: CapRules | undefined
 export function mostPossible(opts: BisOptions, stats: readonly AimStat[]): Partial<Record<AimStat, number>> {
   const aims = stats.map((stat) => ({ stat, target: 1, beside: opts.aims?.beside?.[stat] ?? 0, weight: 1 }))
   const c = candidatesOf(opts)
-  const most = mostOfEach({ order: c.order, lists: c.lists, arrow: c.arrows.at(0), aims, model: opts.model, rules: withFloor(capRules(opts) ?? uncapped(opts), c.hasteFloor) })
+  const most = mostOfEach({ order: c.order, lists: c.search, arrow: c.arrows.at(0), aims, model: opts.model, rules: withFloor(capRules(opts) ?? uncapped(opts), c.hasteFloor) })
   return Object.fromEntries(stats.map((s, i) => [s, most[i]]))
 }
 
@@ -567,15 +632,15 @@ function choose(opts: BisOptions, c: Candidates): Chosen {
   const board = capRules(opts)
   const rules = board === undefined ? undefined : withFloor(board, c.hasteFloor)
   // No cap on the board: the pass still runs when two picks give one worn effect (`bisCaps.capsBind`).
-  const tier = chooseLoadout(c.order, c.lists, c.arrows.at(0), { rules: rules ?? withFloor(uncapped(opts), c.hasteFloor), perPercent: hastePerPercent(opts), floor: c.hasteFloor })
+  const tier = chooseLoadout(c.order, c.search, c.arrows.at(0), { rules: rules ?? withFloor(uncapped(opts), c.hasteFloor), perPercent: hastePerPercent(opts), floor: c.hasteFloor })
   const problem = aimProblem(opts, c, rules)
   if (problem !== undefined) {
     const aimed = aimLoadout(problem, tier.choice)
-    return { choice: aimed.choice, worth: aimed.total, surplus: aimed.ranked, aimed: { ...aimed, aims: problem.aims } }
+    return onLists(c, { choice: aimed.choice, worth: aimed.total, surplus: aimed.ranked, aimed: { ...aimed, aims: problem.aims } })
   }
-  // The damage-first weight ranks; it is no part of what the loadout is worth.
-  const ranked = c.lists.reduce((sum, list, i) => sum + (tier.choice[i] >= 0 ? list[tier.choice[i]].prio : 0), 0)
-  return { choice: tier.choice, worth: tier.total - ranked * DAMAGE_FIRST, surplus: tier.surplus, rules }
+  // The damage-first weight ranks (a lock's weight with it); it is no part of what the loadout is worth.
+  const ranked = c.search.reduce((sum, list, i) => sum + (tier.choice[i] >= 0 ? list[tier.choice[i]].prio : 0), 0)
+  return onLists(c, { choice: tier.choice, worth: tier.total - ranked * DAMAGE_FIRST, surplus: tier.surplus, rules })
 }
 
 /** The one cell holding the kept haste, when another item there outscores it but for its haste: its card says so. */
@@ -724,6 +789,7 @@ function readCells({ opts, candidates, chosen }: BisPlan, moved: Rearranged | un
     const aim = aimed?.rests[moved === undefined ? i : moved.from[i]]
     const read = readCell(cell, onArrows ? arrows : lists[i], index, { otherHaste: other[i], opts, ordered: onArrows, taken: taken[i], rest: rests?.[i], aim, surplus: surplus?.[i], wornRepeat: wornRepeatCells(planned).has(i) })
     if (onArrows && read.pick !== undefined) read.arrowForBow = true
+    if (read.pick !== undefined && opts.locked?.[cell] === read.pick.row.key && cell !== 'AMMO') read.locked = true
     if (read.pick !== undefined) addTotals(totals, read.pick, opts, cell)
     byCell.set(cell, read)
   })
