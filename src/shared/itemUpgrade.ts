@@ -491,6 +491,9 @@ export function scaleWeight(base: number, state: ItemUpgradeState): number {
  * and the game shows `SV. Void: 10`; the wiki's slider, rules rev 4, says the same).
  * TWO is the slider's number and no window contradicts it, but none settles it either: every
  * upgraded window read so far states three or more of these, or none (Wu's Fist +10).
+ * ONLY A BONUS COUNTS (2026-12-14): Rod of Annihilation states INT -200, Mana -500 and SV Magic +10, and its +4 and
+ * +10 windows (one screenshot, side by side) show SV Magic 14 and 20 and NO SV Void. Its two penalties had counted as
+ * triggers. A penalty, or a stated 0, does not; AC already counted only when positive.
  */
 const VOID_TRIGGER_KEYS = new Set([
   'AC', 'HP', 'MP', 'END',
@@ -502,7 +505,10 @@ const VOID_TRIGGER_KEYS = new Set([
 /** How many fields an upgraded item needs from `VOID_TRIGGER_KEYS` to gain the synthetic SV VOID. */
 const VOID_TRIGGER_MIN = 2
 
-/** Whether these RAW stat keys (`HP Regen`, `SV MAGIC`, `AC`) earn an upgrade the synthetic SV VOID. */
+/**
+ * Whether these RAW stat keys (`HP Regen`, `SV MAGIC`, `AC`) earn an upgrade the synthetic SV VOID. Pass only the keys
+ * whose value is a bonus (above 0): a penalty is not a trigger (above).
+ */
 export function voidTriggered(keys: Iterable<string>): boolean {
   const seen = new Set<string>()
   for (const key of keys) {
@@ -560,7 +566,8 @@ export function synthesizesVoidSave(block: ItemStatBlock, state: ItemUpgradeStat
   if (normalizeUpgradeState(state).full === 0) return false
   // An item that already states SV VOID keeps its own (scaled) line; we never draw a second.
   if (block.saves.some((s) => normalizeStatKey(s.key) === 'SV_VOID')) return false
-  return voidTriggered([...((block.ac ?? 0) > 0 ? ['AC'] : []), ...[...block.stats, ...block.saves].map((st) => st.key)])
+  const bonuses = [...block.stats, ...block.saves].filter((st) => (statNumber(st.value) ?? 0) > 0)
+  return voidTriggered([...((block.ac ?? 0) > 0 ? ['AC'] : []), ...bonuses.map((st) => st.key)])
 }
 
 // ---- stat-value text ------------------------------------------------------------

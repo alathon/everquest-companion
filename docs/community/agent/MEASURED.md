@@ -237,7 +237,10 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
 - **Primary stats over 10: `floor(base + base * effective / 10)`, no inner rounding** (2026-10-28,
   game windows): Bloodsoaked Gauntlets +1 (0/2) Mana/End 95 -> 104, AC 17 -> 18; Pyrosilk Robe +5
   (0/32) AC/INT 13 -> 19. The old `floor(base + round(...))` cannot give 104 from any base. AC, HP,
-  Mana and End qualify the synthetic SV Void (Bloodsoaked shows Void 1 with only those). A RANGE bow
+  Mana and End qualify the synthetic SV Void (Bloodsoaked shows Void 1 with only those). Only a BONUS qualifies:
+  Rod of Annihilation (INT -200, Mana -500, SV Magic +10) shows no SV Void at +4 or +10 (2026-12-14, one screenshot),
+  so its two penalties are not triggers (`synthesizesVoidSave`, de-level alike; 65 items in items.json lost the line,
+  Stonemelder's Band and Poison Wind Censer among them; a window of either confirms). A RANGE bow
   gains Accuracy (Windstriker +10: +25%, its page states none). Weight at a whole tier is exact
   decimal arithmetic (Windstriker +10 reads 0.4 from 4.0; the double artifact said 0.5).
   **After the Kunark patch (2026-12-08, game windows) still a floor, but between tiers on the merge
@@ -248,7 +251,8 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   DMG 11 -> 17, rounding says 18; arrows +4 at 8/16 11 -> 16, the line says 15). Backstab between tiers
   not measured.
   A stated SV Void is base + tier after the patch (Blood's Unity 30, 35 at +5, 40 at +10; `flat` from
-  launch). The window's Dmg Bon is the item's own number (two 1H weapons read 10 and 13), and its Ratio has
+  launch). The window's Dmg Bon is the wiki's damage-bonus formula at the viewer's level and the item's DMG at its tier
+  (Rod of Annihilation below; two 1H weapons read 10 and 13), and its Ratio has
   up to three decimals (32/28 reads 1.143). +11 (Thornstinger, amplified with itself, 2026-12-08): DMG
   12 -> 27, Backstab 12 -> 20, HP 50 -> 115, STR/AGI/DEX 5 -> 16 (+1 heroic), Void 13, Accuracy 27.5%,
   Weight 2.0 -> 0.1. No one effective level fits HP and Backstab together; not built (patch-check Q3).
@@ -311,9 +315,15 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
     12, SV Void 1 -> 2, Weight 3.1 -> 2.9. Rod of Annihilation (page Mana -500, INT -200, DMG 60, Delay 40, SV
     Magic +10, WT 5.0, NEC WIZ MAG ENC) +4 -> +10 (Augmented) (2026-12-14): Mana -700 -> -1000, INT -280 -> -400,
     Accuracy 10% -> 25%, DMG 84 -> 120, Delay 40, Ratio 2.1 -> 3, SV Magic 14 -> 20, Weight 3.2 -> 0.5, every number
-    on the rules. Not modelled: Dmg Bon 36 -> 52 (the app takes Dmg Bon as the
-    viewer's level bonus, not the item's) and Class NEC WIZ MAG ENC -> MAG on the +10. No SV Void was reported on
-    either Rod window, where the app draws one (its INT and Mana count as triggers though negative): not confirmed.
+    on the rules. The two windows were side by side in one screenshot, so one viewer (the owner's 55). Neither shows
+    an SV Void line (SV Magic 14 and 20 only): a penalty is no Void trigger (the SV Void bullet above; fixed
+    2026-12-14). Dmg Bon 36 -> 52 is the wiki's damage-bonus formula (`meleeModel.wikiDamageBonus`) at the viewer's
+    level with the item's DMG at its tier, floored: 0.8 x max(55, 84) x 40/40 x 55/100 = 36.96 -> 36, 0.8 x
+    max(55, 120) x 0.55 = 52.8 -> 52. So Dmg Bon moves with the tier once the scaled DMG passes the viewer's level,
+    and below that it is the viewer's alone. The scores already take it from the scaled DMG; the item window
+    simulation and the Gear table draw a page's stated Dmg Bon unchanged at every tier (66 pages state one, the
+    Rod's none): modelling it there needs the viewer's level, not built. The Class line reads MAG only on the +10
+    (Augmented) and NEC WIZ MAG ENC on the +4, same viewer: not modelled, cause unknown.
   - WHICH ITEMS GROW, the rule that fits all six windows: the ITEM ID (the owner's `/outputfile inventory`,
     2026-12-13). EQL's own items grow: Bracer of the Witless 181451 (Juggernaut's Trinket 181460 and Thurible of
     Efficacy 181461 sit beside it). Items from the original game's database shrink: Fungus Covered Scale Tunic 2735,
