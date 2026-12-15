@@ -280,23 +280,30 @@ function imgSrcs(html: string): string[] {
   return [...html.matchAll(/<img[^>]+src="([^"]+)"/g)].map((m) => m[1]).filter((s) => s.includes('/images/'))
 }
 
+/** A page's portrait among its images: an `Npc_*` file first, else the first that `icon` does not match. */
+export function portraitOf(srcs: readonly string[], icon: RegExp): string | undefined {
+  return srcs.find((s) => /Npc_/i.test(s)) ?? srcs.find((s) => !icon.test(s))
+}
+
+/** eqlwiki's images that are no portrait: loot icons, the location marker, a warning, vector art. */
+export const EQL_ICON = /Item_\d+|Map_Icon|WarningIcon|\.svg/i
+
 /** Project 1999 wiki: prefer the "Npc_*" portrait convention. */
 async function p99Image(page: string): Promise<string | undefined> {
   const html = await pageHtml(P99, page)
   if (!html) return undefined
-  const srcs = imgSrcs(html)
-  const pick = srcs.find((s) => /Npc_/i.test(s)) ?? srcs.find((s) => !/Item_|WarningIcon|\.svg/i.test(s))
+  const pick = portraitOf(imgSrcs(html), /Item_|WarningIcon|\.svg/i)
   if (!pick) return undefined
   return pick.startsWith('http') ? pick : P99 + pick
 }
 
 /** EQ Legends wiki fallback: the "Npc_*" portrait when the page has one, as on P99 (Phinigel
- *  Autropos's page shows a Kedge Keep map first), else the first non-loot-icon image. */
+ *  Autropos's page shows a Kedge Keep map first), else the first image that is no icon: not loot, not the
+ *  12px location marker (Faydedar's page, 2026-12-15, has `Map_Icon.png` and no portrait), not a warning. */
 async function eqlImage(page: string): Promise<string | undefined> {
   const html = await pageHtml(EQL, page)
   if (!html) return undefined
-  const srcs = imgSrcs(html)
-  const pick = srcs.find((s) => /Npc_/i.test(s)) ?? srcs.find((s) => !/Item_\d+/i.test(s))
+  const pick = portraitOf(imgSrcs(html), EQL_ICON)
   if (!pick) return undefined
   return pick.startsWith('http') ? pick : EQL + pick
 }

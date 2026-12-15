@@ -4,7 +4,7 @@
 // pages still serve, and a page it has none of gives no portrait.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { untilRefused } from '../scripts/scrape-bosses'
+import { EQL_ICON, portraitOf, untilRefused } from '../scripts/scrape-bosses'
 import { WikiError } from '../scripts/sources/wikiApi'
 
 test('a P99 refusal warns once, stops asking, and falls back to the cache for the rest of the run', async () => {
@@ -42,4 +42,11 @@ test('any error (an outage, not only a 403) is a refusal too', async () => {
   assert.equal(await lookup('Faydedar'), '<cached>')
   assert.equal(warnings.length, 1)
   assert.match(warnings[0], /fetch failed/)
+})
+
+test("an eqlwiki page with no portrait gives none, not its 12px location marker (Faydedar's page, 2026-12-15)", () => {
+  const faydedar = ['/images/thumb/2/25/Map_Icon.png/12px-Map_Icon.png', '/images/c/cf/Item_516.png', '/images/2/2d/Item_1152.png']
+  assert.equal(portraitOf(faydedar, EQL_ICON), undefined)
+  assert.equal(portraitOf(['/images/9/94/WarningIcon.png', '/images/b/b7/Sebilite_protector_2.png'], EQL_ICON), '/images/b/b7/Sebilite_protector_2.png', 'a portrait not named Npc_* still counts')
+  assert.equal(portraitOf(['/images/x/Kedge_map.png', '/images/9/93/Npc_knight_of_sathir.png'], EQL_ICON), '/images/9/93/Npc_knight_of_sathir.png', 'an Npc_* file comes first')
 })
