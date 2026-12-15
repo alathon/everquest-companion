@@ -114,9 +114,12 @@ const readsOf = (line: string, penaltiesGrow: boolean): Read[] =>
     return rule === undefined ? [] : [{ key: m[1], num: m[2], pct: m[3], rule, tenths: upgradeStatClass(m[1]) === 'weight' }]
   })
 
-/** Whether the block earns the upgrade's synthetic SV VOID: the forward rule's own test (itemUpgrade.ts `voidTriggered`). */
+/**
+ * Whether the block earns the upgrade's synthetic SV VOID: the forward rule's own test (itemUpgrade.ts `voidTriggered`),
+ * on the bonuses only (a penalty, or one shrunk to 0, is no trigger).
+ */
 function earnsVoid(lines: readonly string[]): boolean {
-  return voidTriggered(lines.flatMap((l) => [...l.matchAll(PAIR)].map((m) => m[1])))
+  return voidTriggered(lines.flatMap((l) => [...l.matchAll(PAIR)].filter((m) => Number(m[2]) > 0).map((m) => m[1])))
 }
 
 const ACCURACY = /(^|\s+)Accuracy: \+?([\d.]+)%/

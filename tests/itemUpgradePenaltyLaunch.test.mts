@@ -7,7 +7,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseStatsBlock, type ItemStatBlock } from '../src/shared/itemStats'
-import { scalePrimary, scaleStatBlock, withPenaltyRule, type ItemUpgradeState } from '../src/shared/itemUpgrade'
+import { scalePrimary, scaleStatBlock, synthesizesVoidSave, withPenaltyRule, type ItemUpgradeState } from '../src/shared/itemUpgrade'
 import { scaleGearRow, scaleGearStats } from '../src/shared/planner/gearScale'
 import { delevel } from '../src/shared/itemDelevel'
 import type { GearRow } from '../src/shared/planner/gear'
@@ -107,7 +107,45 @@ test("ROD OF ANNIHILATION +4 AND +10 (THE OWNER'S WINDOWS, 2026-12-14): A PRE-LA
     assert.deepEqual(['MANA', 'INT', 'SV MAGIC'].map((k) => statOf(s, k)), [mana, int, magic], `+${String(tier)}`)
     assert.equal(s.dmg, dmg)
     assert.equal(s.weight, wt)
+    // Both windows, side by side in one screenshot: SV Magic only, no SV Void. Its INT and Mana are penalties, and a
+    // penalty is no trigger, so SV Magic is its one and the synthetic line needs two.
+    assert.equal(statOf(s, 'SV VOID'), undefined, `+${String(tier)} has no SV Void`)
   }
+  assert.equal(synthesizesVoidSave(rod, at(4)), false)
+})
+
+test('A PENALTY IS NO SV VOID TRIGGER: ONLY BONUSES COUNT TOWARD THE TWO, IN THE WINDOW AND THE GEAR ROW', () => {
+  const page = (body: string): ItemStatBlock => parseStatsBlock(`Slot: EAR\n\n${body}\n\nWT: 0.1 Size: TINY`)
+  // One bonus and two penalties: no line (Stonemelder's Band's AC 18 with DEX/AGI -35 is this shape).
+  assert.equal(synthesizesVoidSave(page('AC: 18\n\nDEX: -35 AGI: -35'), at(6)), false)
+  assert.equal(synthesizesVoidSave(page('STR: +5\n\nSV POISON: -30'), at(3)), false)
+  // Two bonuses beside a penalty: the line comes, at the tier (the Hoop: AC -15 is no trigger, STA and HP are).
+  const hoop = page('AC: -15\n\nSTA: +8 HP: +75\n\nSV MAGIC: +5')
+  assert.equal(synthesizesVoidSave(hoop, at(1)), true)
+  assert.equal(statOf(scaleStatBlock(hoop, at(1)), 'SV VOID'), '+1')
+  // A stated 0 is no bonus either.
+  assert.equal(synthesizesVoidSave(page('STR: +0 DEX: +0\n\nHP: +20'), at(2)), false)
+})
+
+test("THE ROD'S +4 WINDOW, WITH NO SV VOID LINE, DE-LEVELS TO ITS PAGE", () => {
+  const window = 'Slot: PRIMARY<br>\nDMG: 84<br>\nINT: -280 MANA: -700<br>\nSV MAGIC: +14<br>\nWT: 3.2<br>'
+  const back = delevel(window, 4, 0, true)
+  assert.match(back.block ?? '', /INT: -200 MANA: -500<br>/)
+  assert.match(back.block ?? '', /SV MAGIC: \+10<br>/)
+  assert.ok(!back.notes.some((n) => /void/i.test(n)), back.notes.join(' | '))
+})
+
+test("AN AMPLIFIED +11 WINDOW WHOSE ONLY TRIGGERS ARE PENALTIES: THE SV VOID 2 IS THE AMPLIFICATION'S, TAKEN OFF", () => {
+  // Forward: no synthetic line (one bonus, SV Magic), so the amplified +11 shows only the amplification's 2.
+  const page = parseStatsBlock('Slot: PRIMARY\n\nINT: -200 MANA: -500\n\nSV MAGIC: +10\n\nWT: 5.0 Size: MEDIUM')
+  const up = scaleStatBlock(withPenaltyRule(page, true), { full: 11, fraction: 0, amplified: true })
+  assert.equal(statOf(up, 'SV VOID'), '+2')
+  // Back: the de-level reads the 2 as the amplification (it once counted the penalties as triggers and kept the 2
+  // as a stated SV Void of the page).
+  const window = `Slot: PRIMARY<br>\n${up.stats.map((s) => `${s.key}: ${s.value}`).join('  ')}<br>\n${up.saves.map((s) => `${s.key}: ${s.value}`).join('  ')}<br>`
+  const back = delevel(window, 11, undefined, true)
+  assert.ok(!(back.block ?? '').includes('VOID'), back.block)
+  assert.match(back.block ?? '', /INT: -200 {2}MANA: -500<br>/)
 })
 
 test("HAMMERED GOLDEN HOOP +0 -> +1 (THE OWNER'S WINDOW, 2026-12-14): A PENALTY PAST TEN SHRINKS BY THE FLOOR", () => {
