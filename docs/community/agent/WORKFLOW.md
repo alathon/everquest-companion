@@ -26,6 +26,24 @@ disagree, RULES.md wins; fix this file.
   "line-tables-only"`. Panics and backtraces keep file and line; a debugger loses variable views.
   For one run with full info: `CARGO_PROFILE_DEV_DEBUG=true cargo test ...`. The debug builds in
   the main clone are deleted at each release (the community-release skill, "After").
+- **Optimised test builds (since 2026-12-14):** `engine/Cargo.toml` `[profile.test] opt-level = 1`
+  (our crates) and `[profile.test.package."*"] opt-level = 2` (every dependency, proc-macros and
+  build scripts too; sccache keeps them). `debug-assertions` and `overflow-checks` are stated on:
+  the tests rely on them, and `engined/tests/budget.rs` judges its number only when
+  `debug_assertions` is off. Only `cargo test` uses the test profile (CI's included): `cargo build`
+  and `cargo clippy` (dev) and every release build (`npm run dev`'s engine check, `build:engine`,
+  the e2e engine, the installer, CI's budget step) are as before; the release `engined.exe` built
+  with and without the change is the same file (cargo `Fresh`, same sha256). `cargo clean --profile
+  dev` still removes the test builds (one `target/debug`). For one unoptimised run:
+  `CARGO_PROFILE_TEST_OPT_LEVEL=0 cargo test ...` (our crates; dependencies stay at 2). A panic
+  keeps file and line; a backtrace can lose an inlined frame.
+  - Measured 2026-12-14, A/B interleaved on one PC state (16 cores, BelowNormal, mostly idle,
+    `cargo test --workspace --no-fail-fast` as `release-gate.sh` runs it; before -> after):
+    warm 169-180 s -> 49 s; after an mtime touch of `mobs.json` 212-220 s -> 77-79 s (compile 21 ->
+    18-20 s); empty target, warm sccache, 263-265 s -> 211 s (compile 65-72 -> 147 s; the very first
+    build, every dependency an sccache miss, 186 s). Summed test time 163-175 s -> 42-44 s: engined
+    99 -> 29 s, fold 55 -> 13 s; the longest binary is now `perf_snapshot` (11 s of real waits). The
+    same 104 binaries and 1,799 tests (1,784 ok, 15 ignored), by name and outcome, in all 13 runs.
 - **Shared build cache (sccache, since 2026-11-27).** `%USERPROFILE%\.cargo\config.toml` holds
   `[build] rustc-wrapper = "C:/Users/<user>/.cargo/bin/sccache.exe"`, so every cargo run on this
   PC, in the main clone and every worktree, already open shells included, goes through sccache.
@@ -206,7 +224,10 @@ disagree, RULES.md wins; fix this file.
     `bash scripts/community/release-gate.sh`, every lane at once, stamped by tree, `--rerun` after
     a fix) or on the owner's word:
     `bash scripts/community/known-reds.sh` (the unit suite, about 1.5 minutes since 2026-12-14,
-    79 to 119 s with other runs on the PC), `cargo test --workspace` when an engine input changed since the last release, and
+    79 to 119 s with other runs on the PC), `cargo test --workspace` when an engine input changed
+    since the last release (since 2026-12-14 about 50 s warm, 80 s after a data file changed,
+    3.5 minutes from an empty target; it was 3 to 4.5 minutes on an idle PC, 4 to 6 in a gate:
+    Environment, "Optimised test builds"), and
     e2e with the default runner (about 10 minutes since 2026-11-27, "Running e2e" below). One
     exception takes e2e before its merge: a branch that changes the engine connection, main's
     import order or a dialog a spec drives (Bug hunts, last bullet).
@@ -386,7 +407,11 @@ disagree, RULES.md wins; fix this file.
   Never run the full suite while the owner is playing unless they say so.
 - **Known engine flake:** `engined` `tests/combat.rs` live-meter tests (4 of 11) fail when `cargo test`
   runs alongside the unit suite (2026-10-28) and pass alone (`cargo test -p engined --test combat`);
-  run cargo test on its own before treating them as red.
+  run cargo test on its own before treating them as red. With the optimised test profile
+  (2026-12-14) `combat`, `budget`, `perf_snapshot` and `live_surfaces` passed 5 of 5 alone and 3 of 3
+  beside 16 BelowNormal busy loops (the old profile also 3 of 3 there); under that load each ran
+  faster than before (combat 6.6-8.4 -> 2.1-2.3 s, budget 14-15 -> 3.1 s, live_surfaces 6-7.5 ->
+  1.8-2.6 s, perf_snapshot 16 -> 12 s).
 - **What belongs in e2e, and what in a unit test** (owner, 2026-11-27: "we shouldn't be
   regression testing functions that produce values"). An e2e spec proves WIRING: a screen mounts,
   engine or log data reaches it, IPC and preferences round-trip, state survives a remount and a

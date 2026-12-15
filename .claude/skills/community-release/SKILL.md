@@ -156,7 +156,7 @@ you clean up the test data"). Once the release is out, in the main clone:
    2026-11-27). The delta gate's persistent engine target, `.claude/worktrees/.gate-engine-target`,
    gets the same: `CARGO_TARGET_DIR=<that folder> cargo clean --profile dev` (its release build stays,
    so the next delta gate's engine build is incremental). The release `engined.exe` the dev app runs stays; the next `cargo test` rebuilds
-   debug in about a minute from the shared build cache.
+   debug in about 2.5 minutes of compile from the shared build cache (the optimised test profile, 2026-12-14; WORKFLOW.md Environment).
 2. Delete `tests/e2e/artifacts/*` older than the release's own gate run.
 3. List `.claude/worktrees/*` folders that `git worktree list` does not register, and any
    registered worktree whose branch is merged into `main_community`, with their sizes. Delete only
