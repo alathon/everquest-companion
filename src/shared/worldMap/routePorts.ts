@@ -22,6 +22,7 @@
 import type { ZonePort } from '../zoneTravel'
 import type { SpellbookSnapshot } from '../outputs/spellbook'
 import { spellCanonKey } from '../spellKey'
+import { spellNameVariants } from '../spellRenames'
 
 /** What a port leg costs the route, in zone lines: a ritual drains all mana and endurance (players in General,
  *  2026-11-21), so a port is worth a little more than two walks. Two walks or fewer stay walks (the half breaks
@@ -95,7 +96,8 @@ const CLASS_OF: Readonly<Record<'druid' | 'wizard', string>> = { druid: 'DRU', w
 /** Which casts are the character's, and on what grounds. */
 function ritualsOf(casts: readonly ZonePort[], inp: MyPortsInput): { kept: ZonePort[]; source: RitualSource } {
   if (inp.book !== null) {
-    const book = new Set(inp.book.names.map(spellCanonKey))
+    // a renamed port is in the book under either name (spellRenames.ts: Wind of the North / Circle of Skyfire Mountains)
+    const book = new Set(inp.book.names.flatMap((n) => spellNameVariants(n).map(spellCanonKey)))
     return { kept: casts.filter((p) => book.has(spellCanonKey(p.spell))), source: { kind: 'book', at: inp.book.at } }
   }
   const classes: string[] = [...new Set(inp.classes)].filter((c) => c === 'DRU' || c === 'WIZ').sort()

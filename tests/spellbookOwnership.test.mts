@@ -54,3 +54,12 @@ test('it filters before newest-only and composes with the other filters', () => 
   assert.deepEqual(names({ ownership: 'missing', maxLevel: 30 }), [])
   assert.deepEqual(names({ sort: 'level' }), ['Regeneration', 'Chloroplast'])
 })
+
+test('a spell the game renamed (2026-12-15) is owned under either name, both ways', () => {
+  const after = spellbookOwnedKeys({ names: ['Circle of Skyfire Mountains', 'Skyfire Mountains Portal'] })
+  assert.equal(admitsSpellOwnership('Wind of the North', 'owned', after), true, 'the corpus keeps the old name until the wiki moves the page')
+  assert.equal(admitsSpellOwnership("Tishan's Relocation", 'missing', after), false)
+  const before = spellbookOwnedKeys({ names: ['Wind of the North'] })
+  assert.equal(admitsSpellOwnership('Circle of Skyfire Mountains', 'owned', before), true, 'and after the wiki catches up')
+  assert.equal(admitsSpellOwnership('Skyfire Mountains Portal', 'owned', before), false, 'one pair never joins another')
+})

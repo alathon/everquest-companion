@@ -119,3 +119,9 @@ test('Gate (M3): the words of the stop list, the route panel and the side panel'
   assert.equal(bindLine("Dagnor's Cauldron", 'Nov 28'), "Bind: Dagnor's Cauldron, set Nov 28", 'the owner`s wording')
   assert.equal(bindLine(null, 'Dec 4'), 'Bind: zone not in the log, set Dec 4')
 })
+
+test('a port the game renamed (2026-12-15) joins the book under its new name', () => {
+  const table = [cast('skyfire', 'druid', 'Wind of the North', 39), cast('skyfire', 'wizard', "Tishan's Relocation", 36)]
+  const m = myPorts(table, { ...base, book: { names: ['Circle of Skyfire Mountains'], at: 'x' } })
+  assert.deepEqual(m.hops.map((h) => [h.to, h.port.spell]), [['skyfire', 'Wind of the North']])
+})
