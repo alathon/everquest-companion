@@ -66,7 +66,7 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
 
 | Game change | App | Action |
 | --- | --- | --- |
-| Unbound Destruction Rank 4 granted automatically. | AA table. | **BUILT** on `aa-kunark-1215`: 4 ranks, rank 4 cost 0, granted with rank 3 (level 50; the notes give none); its value `?`. The first post-patch `/alt list` on a Wizard combo checks the level and value (BRANCH_NOTES, Alt. Advancement). |
+| Unbound Destruction Rank 4 granted automatically. | AA table. | **BUILT** on `aa-kunark-1215`: 4 ranks, rank 4 cost 0, granted with rank 3 (level 50; the notes give none), at level 55 since `aa-207093-1215` (the page grants the other Unbound rows' rank 4 at 55, as the log did); its value `?`. The first post-patch `/alt list` on a Wizard combo checks the level and value (BRANCH_NOTES, Alt. Advancement). |
 | Class epic turn-ins, Marl / Lhranc (SK epic), Iksar Warrior Mancatcher combines. | Quests tab. | **OTHER BRANCH** `quest-fixes-1215`. |
 | Faydedar counts toward Lake of Ill Omen for Conqueror; West Cabilis Explorer removed. | Achievements, raid targets. | **OTHER BRANCH** `raid-targets-1215`. |
 | Weekly raids offer a task after the same task last week. | Raid board week clears read the log. | **NO APP CHANGE**. |

@@ -39,7 +39,7 @@ export const AA_STAT_DEFS: readonly AaStatDef[] = [
   def('Health and regen', 'Base HP', '%', [['Natural Durability']]),
   def('Health and regen', 'Max HP', '%', [['Reincarnation: Race Completionist']]),
   def('Health and regen', 'HP regen', '', [['Innate Regeneration'], [RACE('Iksar')], [RACE('Troll')], [RACE('Froglok')]]),
-  def('Health and regen', 'HP regen, share of max HP a tick', '%', [["Warrior's Endurance"]]),
+  def('Health and regen', 'HP regen, share of max HP a tick', '%', [['Warriors Endurance']]),
   def('Health and regen', 'Endurance regen', '', [['Circular Breathing'], [RACE('Kerran')]]),
   def('Health and regen', 'Mana regen', '', [['Mental Clarity'], [RACE('Erudite')], ['Unbound Clarity']]),
   def('Defense', 'AC soft cap', '%', [['Combat Stability'], ['Physical Enhancement']]),

@@ -15,7 +15,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { aaCells, cellText, parseGeneralAas, rankCost, renderTradeskillAaTable, tradeskillAaRules } from '../scripts/sources/generalAas'
+import { aaCells, cellText, parseGeneralAas, rankCost, rankText, renderTradeskillAaTable, tradeskillAaRules } from '../scripts/sources/generalAas'
 import { GENERAL_AAS, TRADESKILL_AA_RULES } from '../src/shared/tradeskillAaTable.generated'
 import { assertCorpusFloor } from './corpusFloor.mts'
 
@@ -149,6 +149,18 @@ test("a Cost cell's rank note comes off and the ranks it does not price are `?` 
   assert.equal(rankCost('0 Ranks 1 - 3', 4), '0/0/0/?', 'one price for the noted ranks is each one of them')
   // a note that does not fit the list, the rank count, or start at rank 1: kept as written, never guessed at
   for (const asWritten of ['1 for all ranks', '2/4 Ranks 1 - 3', '2/4/6/8/10 Ranks 1 - 5', '1/2 Ranks 2 - 3']) assert.equal(rankCost(asWritten, 4), asWritten, asWritten)
+})
+
+test('rev 207093 forms: one price naming its ranks, a later rank granted at a level, an external link', () => {
+  // Rampage: `5 each<br><small>Ranks 1 and 3</small>` on 4 ranks.
+  assert.equal(rankCost(cellText('5 each<br><small>Ranks 1 and 3</small>'), 4), '5/?/5/?')
+  assert.equal(rankCost('5 each Ranks 1, 2 and 4', 4), '5/5/?/5')
+  assert.equal(rankCost('5 each Ranks 1 and 5', 4), '5 each Ranks 1 and 5', 'a rank past the count: kept as written')
+  // The Unbound rows: rank 4's label keeps its sentence, and its level joins the Requirements list.
+  const wrath = cellText(`''Ranks 1${String.fromCharCode(0x2013)}3''<br>This passive ability increases your melee critical hit damage by 10/20/30%. Requirements: Level 12/30/50.<br><br>''Rank 4''<br>Granted at level 55 for 0 AA points.`)
+  assert.equal(rankText(wrath, 4), 'This passive ability increases your melee critical hit damage by 10/20/30/?%. Requirements: Level 12/30/50/55. Rank 4 Granted at level 55 for 0 AA points.')
+  assert.equal(rankText('By 1%. Requirements: Level 12. Rank 5 Granted at level 55 for 0 AA points.', 4), 'By 1%. Requirements: Level 12. Rank 5 Granted at level 55 for 0 AA points.', 'a rank past the count: as written')
+  assert.equal(cellText('Rank 2 at 40. [https://www.everquestlegends.com/patch-notes/eql-update-notes-10-22-2026 October 22, 2026 patch notes]'), 'Rank 2 at 40. October 22, 2026 patch notes')
 })
 
 test('a page with no General AAs heading gives no row and says why', () => {
