@@ -91,6 +91,14 @@ export function respawnTieredZones(zones: Iterable<string>): ReadonlySet<string>
   return out
 }
 
+/**
+ * The tiered zones one respawn snapshot shows: where you stand, every clock and every recent kill.
+ * The ONE set the Timers tab and Overview's "Respawns here" both read, so their chips cannot differ.
+ */
+export function respawnSnapTieredZones(snap: Pick<RespawnSnap, 'zone' | 'rows' | 'recent'>): ReadonlySet<string> {
+  return respawnTieredZones([snap.zone, ...snap.rows.map((r) => r.zone), ...snap.recent.map((c) => c.zone)])
+}
+
 /** The difficulty a Timers clock's chip shows (0 … 4): null in a zone with no tiers, so no chip. */
 export function respawnRowTier(zone: string, tiered: ReadonlySet<string>): number | null {
   if (!tiered.has(zoneKey(zone))) return null

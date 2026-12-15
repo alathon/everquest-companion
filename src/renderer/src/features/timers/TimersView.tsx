@@ -115,7 +115,7 @@ import {
 import { respawnClearPlan } from '@shared/respawnWatchList'
 import { defaultRespawnSavedPick, respawnPickFromTab } from '@shared/respawnSavedPick'
 import { PinToOverview } from '../overview/PinToOverview'
-import { respawnInZoneAllTiers, respawnRowTier, respawnTieredZones, respawnZoneHeading } from '@shared/respawnTiers'
+import { respawnInZoneAllTiers, respawnRowTier, respawnSnapTieredZones, respawnZoneHeading } from '@shared/respawnTiers'
 import type { ZoneShort } from '@shared/maps'
 import type { MobTarget } from '../mobs/mobTarget'
 import Tooltip from '../../lib/Tooltip'
@@ -287,7 +287,7 @@ function ClocksPanel({
   /** How many clocks the scope is hiding. Stated, never silently dropped. */
   elsewhere: number
   zoneName: string
-  /** The zones with tiers (`respawnTieredZones`): a clock in one wears its tier chip. */
+  /** The zones with tiers (`respawnSnapTieredZones`): a clock in one wears its tier chip. */
   tiered: ReadonlySet<string>
   onConfirmSighting: (rowId: string) => void
   /** Round 4: the row's own way out, handed down so the clock carries it instead of a list. */
@@ -477,10 +477,7 @@ function useZoneSide(snap: RespawnSnap): {
   hereRows: RespawnRow[]
   hereRecent: RespawnCandidate[]
 } {
-  const tiered = useMemo(
-    () => respawnTieredZones([snap.zone, ...snap.rows.map((r) => r.zone), ...snap.recent.map((c) => c.zone)]),
-    [snap.zone, snap.rows, snap.recent]
-  )
+  const tiered = useMemo(() => respawnSnapTieredZones(snap), [snap])
   const hereRows = useMemo(() => respawnInZoneAllTiers(snap.rows, snap.zone), [snap.rows, snap.zone])
   const hereRecent = useMemo(() => respawnInZoneAllTiers(snap.recent, snap.zone), [snap.recent, snap.zone])
   const heading = respawnZoneHeading(snap.zone, tiered)

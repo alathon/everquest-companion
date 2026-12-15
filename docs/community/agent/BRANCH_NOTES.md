@@ -5971,12 +5971,16 @@ Branch `timers-tiers-1215`. Owner: "don't restrict by difficulty, show all +0 th
   adds ` · all tiers` in a tiered zone. The old ` · inst` title is gone from the tab (the overlay
   keeps `respawnZoneTitle`). Clear all on the zone side clears every tier's clocks (its dialog says
   "in all tiers of <zone>"): a default taken by the coordinator, the owner's to change.
-- Unchanged on purpose: the pre-alert (already every tier through `respawnTierView`), the Maps pins
-  (`respawnPins.ts`, the tier you stand in only, 2026-11-03), and Overview's "Respawns here" card
-  (`overviewCards.ts respawnsHere`, still `respawnInZone`, the exact place). The "N running in other
-  zones" count now counts other zones only, which is what the engine's 60-row cap counts.
+- Law: Overview's "Respawns here" card (and the Stat line's respawn cell, its first row) follows the
+  same rule (requirements/overview.md, 2026-12-14): `overviewCards.ts respawnsHere` reads
+  `respawnInZoneAllTiers`, and its rows carry `tier` from `respawnRowTier` over
+  `respawnSnapTieredZones(snap)`, the ONE tiered set the tab reads too. Never give either surface its
+  own filter or chip rule. `respawnInZone` (the exact place) is now read by no surface.
+- Unchanged on purpose: the pre-alert (already every tier through `respawnTierView`) and the Maps
+  pins (`respawnPins.ts`, the tier you stand in only, 2026-11-03). The "N running in other zones"
+  count now counts other zones only, which is what the engine's 60-row cap counts.
 - Tests: `tests/respawnTabTiers.test.mts` (the key over the real zone-line shapes, the filter, the
-  chip's tier, the heading); e2e `respawnTierSteps.mts stepEveryTierOfTheZone` (a +1 clock shows
+  chip's tier, the heading), `tests/overviewCards.test.mts` (the card's every-tier rows and tiers); e2e `respawnTierSteps.mts stepEveryTierOfTheZone` (a +1 clock shows
   in the +2 with its D1 chip, a +2 kill adds a D2 clock, the switch reads the zone and counts both).
 
 ## Respawn pre-alert (fork #7, requirements/respawn-alert.md)
