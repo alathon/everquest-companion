@@ -520,6 +520,18 @@ where one exists.
     `quests/questItemTags.ts`; `posky/rewardInference.ts`) can fold into `isNoTradeFlag` on a later pass. Tests:
     `itemTrade.test.mts` (named records, a token census of every trade-like flag, a corpus floor),
     `sheetCardWidth.test.mts`; e2e `bisTradeSteps.mts` from bis-sheet.
+  - A BUTTON'S TOOLTIP IS NEVER UNDER THE COMPARE (owner, 2026-12-15, a ring card with the pointer on the lock: "sometimes
+    the hover text appears behind the comparison"; branch `bis-tradeable-1215`). The compare opened 350 ms after the
+    pointer came onto the card, the lock's word tooltip after 100 ms, both MUI Tooltips on layer 1500, so the compare
+    (mounted last) covered it. Two fixes: (1) `lib/quietHover.tsx`: the card (`SheetCard`, through `useCardHover`) and
+    each `NextBestRow` hold their compare in `useQuietHover` and hand `quiet` down through `HoverQuiet`; the item's +,
+    Exclude and lock sit in one `QuietSlot` (`BisParts.ItemButtons`), the swap button in another, and a tag with a
+    title (`CardTags`) or the row's "$" call it too, so while the pointer is on one the compare is shut. The old
+    swap-only flag is this one now. The anchor's own mouse leave clears the flag (a button removed under the pointer
+    never says it was left); the card still closes on the Tooltip's leave delay, so the pointer can reach Details.
+    The Pet Den's sheet gets the same (shared pieces). (2) app-wide, theme.ts `wordTipsOnTop` (below, "Popups stay
+    inside the window"). Tests: `tooltipLayer.test.mts`; e2e `bisTipSteps.mts` from bis-sheet (pick and Next best row:
+    the compare shuts, the lock's tooltip is what `elementFromPoint` hits at its centre, its layer above the compare's).
   - Unobtainable items (owner, 2026-11-25: "we simply need to just ignore items that are impossible
     to get before we even start our calculation"): main `itemsResearch.isUnobtainable` = the page's
     `{{:Does Not Exist}}` banner (`items.json doesNotExist`), `isUnfarmable` (GM event / GM only), or
@@ -4719,6 +4731,13 @@ Applies to every hover card, popup, popover and menu in the main window and the 
   its height at the room below the header.
 - Not covered: width. A card wider than the window keeps its left edge on screen; nothing in the app
   is that wide today.
+- WORD TOOLTIPS ABOVE HOVER CARDS (owner, 2026-12-15: "sometimes the hover text appears behind the comparison", a Best
+  in slot lock's tooltip under the card's compare). Every hover card and every word tooltip is an MUI Tooltip on
+  `zIndex.tooltip` (1500), whether through `lib/Tooltip.tsx` or MUI's own import, so the one mounted last drew on top
+  (a slow card covered a quick word tip). `theme.ts` `wordTipsOnTop`: a Tooltip whose `title` is a string draws its
+  popper at 1501; a JSX title (the item, spell and mob cards, the Gear and Best in slot compares, the Tradeskills
+  material card, the Maps travel card) keeps 1500. A word tooltip that is JSX (a few multi-line ones) is not lifted.
+  Pinned by `tests/tooltipLayer.test.mts`. Best in slot's swap Menu sits at 1501 too (it opens on a click, after).
 - Proven: `tests/popupBounds.test.mts` (the arithmetic, the options, the wiring) and
   `tests/e2e/popup-bounds.e2e.mts` (a Quests row's item card near the window's bottom opens above it,
   at the default window and at 900 x 600, and a mid-window card at 150% text stays inside; red on the

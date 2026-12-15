@@ -8,6 +8,7 @@ import { Chip, Stack } from '@mui/material'
 import { actionSentence, type OwnedNote } from '@shared/owned'
 import { PLAYER_MARKET_MARK, playerMarketTitle, rowPlayerMarket } from '@shared/itemTrade'
 import type { GearRow } from '@shared/planner/gear'
+import { useQuietHandlers } from '../../lib/quietHover'
 
 export interface CardTag {
   label: string
@@ -32,12 +33,14 @@ export function tradeTag(row: Pick<GearRow, 'flags' | 'dropMobs'>): CardTag | nu
   return m === null ? null : { label: PLAYER_MARKET_MARK, color: 'default', title: playerMarketTitle(m), testId: 'bis-tradeable' }
 }
 
+/** The tags in a wrapping row. A tag with a hover of its own keeps the card's compare shut while the pointer is on it (lib/quietHover.tsx). */
 export function CardTags({ tags }: { tags: readonly CardTag[] }): JSX.Element | null {
+  const quiet = useQuietHandlers()
   if (tags.length === 0) return null
   return (
     <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap' }} useFlexGap>
       {tags.map((t) => (
-        <Chip key={t.label} size="small" variant="outlined" color={t.color} label={t.label} title={t.title} data-testid={t.testId} sx={{ height: 18, fontSize: 11 }} />
+        <Chip key={t.label} size="small" variant="outlined" color={t.color} label={t.label} title={t.title} data-testid={t.testId} {...(t.title === undefined ? {} : quiet)} sx={{ height: 18, fontSize: 11 }} />
       ))}
     </Stack>
   )
