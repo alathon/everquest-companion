@@ -355,9 +355,10 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
 - **No tier bar = cannot be upgraded** (owner's windows): Juggernaut's Trinket (2026-12-13) and Thurible of Efficacy
   (2026-12-14), the two Karnor's Castle Chest trinkets (`shared/itemNotUpgradeable.ts`). The Thurible's window: Lore
   Equipped, No Trade; Class CLR DRU SHM NEC WIZ MAG ENC; Race ALL; Range; Size LARGE; WT 0.1; Focus Effect: Improved
-  Damage III; Focus Effect: Mana Preservation III. Its wiki page (items.json, 2026-12-14) lacks both flags and the
-  second focus; the class line, slot, size and weight agree. The fix is the page's statsblock (the parser reads two
-  `Focus Effect:` lines and the flag line); the next delta brings it in.
+  Damage III; Focus Effect: Mana Preservation III. Its wiki page (items.json, 2026-12-14) lacks both flags; the
+  class line, slot, size and weight agree. The fix is the page's statsblock flag line; the next delta brings it in.
+  The second focus is on the page as `|focus_effect` and is read since branch `item-focus-1215` (the parser had kept
+  that field only when the block stated no focus).
 - **Item DB:** `src/main/data/items.json`, ~11.5k items, keys lowercased names. Use it instead of
   wiki fetches.
 - **Race codes the item window prints** (the install's string files, read 2026-11-29; `RACE_CODES`,
