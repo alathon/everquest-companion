@@ -19,11 +19,13 @@
 // HOLDING AN ITEM IS NOT USING IT (owner, 2026-12-14, Steamfont's row "you hold it" on Tolan's Darkwood
 // Breastplate for his WAR/MNK/SHM: "so this needs to indicate that you have to be ranger, cant use this
 // chest clicky unless you are a ranger"; the game's window: "Click Effect: Ring of Faydark (Must Equip)",
-// Class: RNG, Required Level: 45). A click that needs the item worn needs a class the item allows; every
-// click needs its Req Level. That is the app's one usability rule (`planner/usability.ts unusableReasons`,
-// the Best in slot and Exaltations check) over the port's own class list and level (`main/zonePorts.ts`).
-// A held item that fails it ranks with the routes that need a caster and says what it needs: "needs a
-// Ranger", "needs level 45". An `Any Slot` click is not class-checked: it works from the bags.
+// Class: RNG, Required Level: 45). Every item click, worn or from the bags, needs a class of the loadout on
+// now on the item's list (owner, 2026-12-15: "no you have to be that class to use it, they 'could' change
+// loadout and then click it I suppose") and the click's Req Level. That is the app's one usability rule
+// (`planner/usability.ts unusableReasons`, the Best in slot and Exaltations check) over the port's own class
+// list and level (`main/zonePorts.ts`). A held item that fails it ranks with the routes that need a caster
+// and says what it requires, in the item's own codes (owner, 2026-12-15: "just say requires WIZ or requires
+// RNG or something"): "requires RNG", "requires level 45".
 //
 // Pure, shared by the Maps tab's Closest port row and the Quests tab's zone hover card
 // (features/maps/TravelRoutes.tsx): one wording, one ranking.
@@ -31,7 +33,6 @@
 import type { ClassAbbr } from './classCombo'
 import type { ExitKind, Landing, RouteStep, ZonePort } from './zoneTravel'
 import { unusableReasons, type UnusableReason } from './planner/usability'
-import { classDisplayName } from './spellLevels'
 
 /** What the app knows of the character the route is for. */
 export interface RouteReach {
@@ -62,32 +63,31 @@ export interface RankedLanding {
 }
 
 /**
- * What stops this character clicking this item port; `[]` when nothing does or nothing known says so. The
- * class half only for a `Must Equip` click (the item must be worn); the level half for every click.
+ * What stops this character clicking this item port; `[]` when nothing does or nothing known says so: a class
+ * of the loadout on now on the item's list (worn or from the bags), and the click's Req Level.
  */
 export function itemPortReasons(port: ZonePort, who: { classes: readonly ClassAbbr[]; level?: number | null }): UnusableReason[] {
-  const classes = port.mustEquip === true ? (port.classes ?? []) : []
-  return unusableReasons({ classes, ...(port.reqLevel === undefined ? {} : { reqLevel: port.reqLevel }) }, { classes: who.classes, deity: null, level: who.level ?? null })
+  return unusableReasons({ classes: port.classes ?? [], ...(port.reqLevel === undefined ? {} : { reqLevel: port.reqLevel }) }, { classes: who.classes, deity: null, level: who.level ?? null })
 }
 
-/** "a Ranger", "a Wizard or Druid", "an Enchanter"; a long list as its codes: "one of WAR/CLR/PAL +3". */
-export function classesWanted(classes: readonly ClassAbbr[]): string {
-  if (classes.length > 2) return `one of ${classes.slice(0, 3).join('/')}${classes.length > 3 ? ` +${String(classes.length - 3)}` : ''}`
-  const names = classes.map(classDisplayName)
-  return `${/^[AEIOU]/.test(names[0] ?? '') ? 'an' : 'a'} ${names.join(' or ')}`
+/** The classes in the item's own codes: "RNG", "WIZ/DRU", "WAR/CLR/PAL/RNG"; past four, "WAR/CLR/PAL +3". */
+export function classCodes(classes: readonly ClassAbbr[]): string {
+  return classes.length > 4 ? `${classes.slice(0, 3).join('/')} +${String(classes.length - 3)}` : classes.join('/')
 }
 
-/** "needs a Ranger", "needs level 45", "needs a Ranger, level 45": what a held item port lacks. */
+/** "requires RNG", "requires level 45", "requires RNG, level 45": what a held item port lacks. */
 export function blockedLabel(b: BlockedItem): string {
   const parts: string[] = []
-  if (b.reasons.some((r) => r.kind === 'class')) parts.push(classesWanted(b.port.classes ?? []))
+  if (b.reasons.some((r) => r.kind === 'class')) parts.push(classCodes(b.port.classes ?? []))
   if (b.reasons.some((r) => r.kind === 'level') && b.port.reqLevel !== undefined) parts.push(`level ${String(b.port.reqLevel)}`)
-  return `needs ${parts.join(', ')}`
+  return `requires ${parts.join(', ')}`
 }
 
-/** The hover behind it: "Tolan's Darkwood Breastplate: Only RNG can use it - you are WAR, MNK, SHM." */
+/** The hover behind it: "Tolan's Darkwood Breastplate: Only RNG can use it - you are WAR, MNK, SHM. A loadout with
+ *  RNG would let you click it." */
 export function blockedWhy(b: BlockedItem): string {
-  return `${b.port.item ?? b.port.spell}: ${b.reasons.map((r) => r.why).join(' ')}`
+  const why = b.reasons.map((r) => (r.kind === 'class' ? `${r.why} A loadout with ${(b.port.classes ?? []).join(' or ')} would let you click it.` : r.why))
+  return `${b.port.item ?? b.port.spell}: ${why.join(' ')}`
 }
 
 /** "Wizard L19/28/37": one class's casts into a zone, cheapest first; null when it has none. */

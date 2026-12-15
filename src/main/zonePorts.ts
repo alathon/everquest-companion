@@ -125,8 +125,6 @@ function castablePorts(): Map<string, ZonePort> {
 interface RawItemEffect {
   kind?: string
   name?: string
-  /** the item window's bracket: `Must Equip, Casting Time: 30.0`, `Any Slot, Casting Time: 30.0` */
-  detail?: string
   /** the click's `at Level 45` */
   reqLevel?: number
 }
@@ -155,22 +153,17 @@ export function clickSpellName(name: string): string {
 const EXPENDABLE = /\bEXPENDABLE\b/
 
 /**
- * A click that needs the item WORN: the item window's `Must Equip` (owner, 2026-12-14, Tolan's Darkwood
- * Breastplate in game: "Click Effect: Ring of Faydark (Must Equip)", Class: RNG, the name in red for his
- * WAR/MNK/SHM). Only a class the item allows can wear it, so only such a class can click it. `Any Slot`,
- * `Can Equip` and a consumable's bracket click from the bags. Measured 2026-12-14 over the corpus's 984 item
- * clicks: 379 say `Must Equip`, 561 `Any Slot`, `Can Equip` or a consumable, and 44 name no slot rule (no bag
- * rule claimed for those). Every one of the 31 item ports says which.
+ * WHO MAY CLICK THE ITEM: a class on its `Class:` list, worn or from the bags, at the click's Req Level (owner,
+ * 2026-12-14, Tolan's Darkwood Breastplate in game: Class: RNG, Required Level: 45, the name in red for his
+ * WAR/MNK/SHM; 2026-12-15: "no you have to be that class to use it, they 'could' change loadout and then click
+ * it I suppose"). So `Any Slot` and `Can Equip` clicks are class-limited as `Must Equip` ones are, and the
+ * bracket is not read. The class list only when it narrows (16 classes = anyone).
  */
-const MUST_EQUIP = /\bmust equip\b/i
-
-/** Who may use the item and its click: the class list only when it narrows (16 classes = anyone), the level, the equip rule. */
-function itemRule(entry: RawItem, effect: RawItemEffect): Pick<ZonePort, 'classes' | 'reqLevel' | 'mustEquip'> {
+function itemRule(entry: RawItem, effect: RawItemEffect): Pick<ZonePort, 'classes' | 'reqLevel'> {
   const classes = normalizeClasses(entry.stats?.classes)
   return {
     ...(classes.length > 0 && classes.length < CLASS_ABBRS.length ? { classes } : {}),
-    ...(effect.reqLevel === undefined ? {} : { reqLevel: effect.reqLevel }),
-    ...(MUST_EQUIP.test(effect.detail ?? '') ? { mustEquip: true as const } : {})
+    ...(effect.reqLevel === undefined ? {} : { reqLevel: effect.reqLevel })
   }
 }
 
