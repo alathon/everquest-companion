@@ -9408,7 +9408,8 @@ test that failed before the fix.
 - **The developer's route is GENERATED** (2026-11-29, branch `guide-dev-route-v2`):
   `node --max-old-space-size=8192 --import tsx scripts/community/dev-route.mts --parity
   engine/target/release/parity.exe --scratch <empty dir> <archives oldest first> <live log>` (one
-  character, no alts; the `_2` archive is a duplicate, skip it). It streams the logs into pieces of
+  character, no alts; pass the LONGER Aug 12 - Oct 6 `_2` archive, the one the app's sealed segment reads: it
+  holds 18 more minutes than the short copy, which is the one to skip). It streams the logs into pieces of
   6,000 XP lines (15,000 overflowed the 20,000 witness cap in group play; the script warns on any
   drop), prepends each piece's opening zone line, folds each with `parity --snapshots` (needs an
   E1-or-later parity: the main clone's may be older), and runs `guideFromLog` over each piece with
@@ -9417,6 +9418,16 @@ test that failed before the fix.
   span; `devRoute.ts` `DEV_ROUTE_SPAN` shows it in the caption. Never hand-edit rows. Kept loot is
   priced over every piece's coin and loot joined (`keptPrices`, passed as `prices`), so a loot sold in
   a later piece keeps its sale (2026-12-06).
+  **2026-12-15, the pieces are JOINED before they are read** (`scripts/community/devRouteLib.mts`): a
+  piece is cut only after a login and at each file's end, the folded pieces are joined by the app's own
+  archive merge rules, and `guideFromLog` reads the whole once, as My log does. Before, each piece was read
+  alone with `window`, so a silent loadout swap dated by a login in a LATER piece was split too early: the
+  Dec 10 Ruins of Sebilis crawl (0.34 h) filed at 33 instead of 55, and dings across a piece edge went
+  unmeasured (Befallen 3 at 29, Old Paineel 40 and 46). Regenerated: 325 of 325 level rows and 555 of 555
+  gold rows match the merged My log (`tests/devRouteLib.test.mts`). `window` is never a way to read a log
+  in pieces; `prices` is gone (the joined read prices kept loot itself). Owner, 2026-12-15: only a change
+  to the code or data that turns log lines into rows needs a full re-read; an incremental generator
+  (keep each row's totals and a cursor, read only new lines) is the next session's task.
 - The S / G mark is a badge (`MODE_BADGE`), white on dark gold / blue with a dark border: a 10px
   coloured letter on the gold winner fill read as a speck.
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
