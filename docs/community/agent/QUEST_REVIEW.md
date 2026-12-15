@@ -230,13 +230,25 @@ Checklist form: the `quest-review` skill (`.claude/skills/quest-review/SKILL.md`
   - The owner's graph showed the Yendar hand-in feeding the final Ragebringer turn-in ("The Give to Yendar Starpyre spawns
     a mob Renux Herkanor which you kill, so the link should go to that mob/step"). The reading HAD the kill step
     (READER.md's spawned-mob rule held); the edge was missing because the page says "to spawn Renux" and the spawn
-    matcher (src/shared/quests/questSpawn.ts) matches a step NPC's whole name, "Renux Herkanor". The override's Yendar step
-    now carries the note "to spawn Renux Herkanor" (page words), so the chain is Yendar hand-in (Tattered Parchment and
-    Book of Souls) -> Kill Renux Herkanor -> Translated Parchment to Stanos, and the final turn-in takes only General's
-    Pouch, the dagger and the quill. The same short-name miss, measured over the pack that day: 11 steps on 7 pages
-    (Cleric, Druid, Shaman and Wizard Epic Quest, Coldain Ring Quests, Princess Lenya (Quest), Stanos' Head, whose
-    "to spawn Renux" is this one), some false (Druid's "Corrupted", Shaman's "Spirit"). A parser rule would take a proper
-    name's first word of 4 letters or more that no other step NPC shares, as questReviewNeeded.ts already does; not built.
+    matcher (src/shared/quests/questSpawn.ts) matched a step NPC's whole name only, "Renux Herkanor". Built the same day
+    (owner's go): `questNpcShortForms`, a name's SHORT FORM is its first word when the name has two words or more and a
+    capital, the word has 4 letters or more, is no article or title (`QUEST_NPC_TITLES`, the list questReviewNeeded.ts now
+    reads too), and opens no other NPC name of the quest nor is one; the page must write it with a capital. Over the pack
+    the first-word reading had 11 hits on 7 pages; each checked by hand against its page: true and now linked, Rogue Epic
+    and Stanos' Head ("to spawn Renux"), Cleric Epic ("this step spawns Jhassad"), Wizard Epic ("to spawn Arantir"),
+    Coldain Ring Quests ("Doldigun respawns when ... Valorankt Zekkin dies"); false and kept out by the capital and the
+    unique word, Druid Epic's five "spawn the corrupted ..." and the Shaman Epic's "spawn the spirit" (a lesser spirit, not
+    Spirit Sentinel); Princess Lenya's "The princess spawns" is true but a lower-case title, left out. Edges moved only on
+    Stanos' Head (the Yendar hand-in now waits before the Renux kill, off the Guise turn-in), Coldain (the Valorankt kill
+    before both Doldigun steps), and labels on Cleric and Wizard. Rogue Epic's override then took its note-patch back out
+    (the Yendar note is the reading's "to spawn Renux" again); the chain stays Yendar hand-in (Tattered Parchment and Book
+    of Souls) -> Kill Renux Herkanor -> Translated Parchment to Stanos, and the final turn-in takes only General's Pouch,
+    the dagger and the quill. Tested with the real lines in `tests/questsSpawn.test.mts`.
+  - The epic keep list (owner's go): an owner override's `notNeeded` names catalog required items (`QuestEntry.requiredItems`,
+    the page's links, a scraped engine input never hand-edited) the quest does not need; it rides onto
+    `QuestDetail.notNeeded` and `questEpicKeep.ts` leaves them off while the override stands. `owner` refuses an item the
+    catalog does not list, `owner --keep` one it no longer lists. Rogue Epic's: Burning Rapier, Martune Rapier, Eyerazzia
+    (Well-Balanced Rapier is no link, so the catalog never listed it); no epic's keep list holds a rapier now.
 - An owner override's `guideCuts` (2026-12-14, the Rogue Epic patch): whole passages of the page's wikitext, verbatim,
   that the Quests tab's Wiki guide leaves out, each replaced by one line saying the app left a passage out
   (`QUEST_GUIDE_CUT_LINE`, src/shared/quests/questGuide.ts). `owner` refuses a cut that is not on the page exactly once;
@@ -347,7 +359,7 @@ data ships and stays hidden by the era rule until Kunark is in (D13).
 ## Owner overrides (D15) and the log witness (D17)
 
 - Write a JSON file: `{ "override": { <fields: steps, handIns, factionGates, prereqQuests,
-  giverLoc, sayLines, options, guideCuts> }, "reason": "contradiction", "note": "...", "wikiFix": "..." }`, then
+  giverLoc, sayLines, options, guideCuts, notNeeded> }, "reason": "contradiction", "note": "...", "wikiFix": "..." }`, then
   `bash scripts/community/quest-review.sh owner --page="The Fiery Avenger" --file=<path>`.
   Validated like an AI override (names on the page and in our data). It REPLACES the page's AI
   review file: state every field you want overridden.
