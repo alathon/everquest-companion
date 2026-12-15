@@ -3909,7 +3909,6 @@
 "Waz Skull": {"sources":[{"kind":"dropped","from":"An iksar outcast","zone":"East Cabilis","level":"3","outOfEra":true,"eraTag":"Kunark","witness":"both"}],"flags":["Quest Item"]},
 "Wee Harvester": {"sources":[{"kind":"questReward","from":"Shakey's Stuffing"}],"flags":["Lore Item"]},
 "Weeping Wand": {"sources":[{"kind":"questReward","from":"Weeping Wand Quest"}],"flags":["Lore Item","No Drop"]},
-"Well-Balanced Rapier": {"sources":[{"kind":"purchased","from":"A Shady Swashbuckler","zone":"East Commonlands","loc":{"y":-1677,"x":-141}}]},
 "Wenglawks Manly Purse": {"sources":[{"kind":"questReward","from":"Mechanical Net Delivery"}],"flags":["Lore Item","No Drop"]},
 "Werewolf Claws": {"sources":[{"kind":"dropped","from":"A Werewolf","zone":"Western Plains of Karana","level":"22 - 32","witness":"both"}]},
 "Werewolf Pelt": {"sources":[{"kind":"dropped","from":"A Werewolf","zone":"Western Plains of Karana","level":"22 - 32","witness":"both"}]},

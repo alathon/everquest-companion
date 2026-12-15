@@ -8,6 +8,7 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { linkTargets, dedupe } from './questPage'
+import { pageLineEdits } from './questPageEdits'
 import { carriedRuling, decideReading, diffLines } from './questReviewDecide'
 import type { PageContext } from './questReviewDecide'
 import { JUDGE_CAPS, READER_CAPS, auditSize, makeBatches, needRank, planPage, reviewEraOf, seededShuffle, tokensOf } from './questReviewSelect'
@@ -217,6 +218,10 @@ function judgeFile(c: Corpus, ctx: PageContext, p: RunPage, d: Extract<ReturnTyp
     wikitext: trimForReader(ctx.wikitext, true).text
   }
   if (ctx.witness) file.witness = ctx.witness
+  // the lines the wiki changed since our first copy, newest first: on a self-contradicting page the newer edit wins
+  // (owner 2026-12-14; JUDGE.md "Newer lines")
+  const newer = pageLineEdits(c.root, p.pageid)
+  if (newer !== undefined && newer.length > 0) file.newerLines = newer.map((e) => `${e.since} line ${String(e.line)}: ${e.text}`)
   return file
 }
 

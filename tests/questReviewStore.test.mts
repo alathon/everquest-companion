@@ -75,6 +75,14 @@ test('a stale override is skipped and counted', () => {
   assert.deepEqual(applyQuestReviews(DETAILS, [override()], {}).stale, [PAGE])
 })
 
+test('an owner override that only leaves a passage out of the guide never retires: the cut rides onto the detail', () => {
+  const cut = override({ by: 'owner', override: { guideCuts: ["You say, 'Toala sent me'"] } })
+  const res = applyQuestReviews(DETAILS, [cut], REVS)
+  assert.deepEqual([res.applied, res.retired], [[PAGE], []])
+  assert.deepEqual(res.details[PAGE].guideCuts, ["You say, 'Toala sent me'"])
+  assert.equal(res.details[PAGE].stepsFrom, DETAILS[PAGE].stepsFrom, 'no steps stated, the rules keep theirs')
+})
+
 test('log over owner over AI', () => {
   const ai = override()
   const owner = override({ by: 'owner', override: { handIns: [{ item: 'L.S. Pouch' }] } })

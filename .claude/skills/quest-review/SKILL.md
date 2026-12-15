@@ -89,6 +89,9 @@ pages it lists again with the `prepare --pages=...` line it prints. Never to pap
 - Keep or write an override only for a gross (large) difference or a parse failure. Say exactly which in its `note`.
 - A stale owner override: read the page again (`prepare --recheck --pages="<title>"`, reader, `compare`, judge if listed, `finish`; no file to take out). No gross difference and no parse failure: leave it retired. Otherwise the AI override that results replaces it.
 - A minor slip, a spelling or a wording is a wiki fix (`wikiFix`) or a parser rule, never an override.
+- A page that contradicts itself: the newest edit wins (owner 2026-12-14: "well it's more like the newest edit wins..");
+  the judge file's `newerLines` says which lines are newer (JUDGE.md rule 6); neither side newer: the Checklist. A walkthrough
+  passage the owner rules out stays out of the Wiki guide by an owner override's `guideCuts` (QUEST_REVIEW.md).
 - A parse failure the parser could read is reported with the page and its eqlwiki edit link, never covered by a silent override.
 - Owner and log overrides are still never dropped silently: list each with "still needed" or "retirable" for the owner.
 
