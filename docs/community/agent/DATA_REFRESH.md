@@ -464,6 +464,14 @@ New wiki content turns the census tests red. Each failing test names its tokens.
   one it states only in part keeps the rest (BRANCH_NOTES, Alt. Advancement, "THE WIKI CAUGHT UP").
   `AA_SPELL_CAST_TOPS` follows a shared name's rank count, in the app and the engine's
   `combo/evidence.rs` (Divine Aura 4 since this page).
+- Its next revision (rev 207093, 2026-12-15: more Kunark tops, three window timers, a Strikethrough
+  placeholder with a cost and no description, `Warrior's Endurance` -> `Warriors Endurance`) is adopted
+  the same way (branch `aa-207093-1215`; the delta's hold at rev 205653, commit `6fd05c935`, is lifted).
+  What this shape added, all in place: `rankCost` reads one price naming its ranks (`5 each<br><small>Ranks
+  1 and 3</small>` is `5/?/5/?`), `rankText` puts a later label's `Rank 4 Granted at level 55` into the
+  `Requirements: Level` list (`12/30/50/55`, the sentence kept; `withRankLevel` in `aaRankLists.ts`, the
+  same code as a correction's `levelAt`), and `cellText` keeps an external link's label only. A rename
+  moves the keys of `aaEffectTable.ts` and `aaStats.ts`. No AA page hold is in place.
 
 - `itemsResearch.json`'s instrument table is pinned both ways against the corpus: a page that stops
   stating an instrument loses its entry in the data's work branch (2026-10-21: Unfinished Lute

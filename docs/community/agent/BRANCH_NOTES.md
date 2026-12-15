@@ -746,8 +746,8 @@ where one exists.
   `?`: the window's Cost column is the NEXT rank's price, nothing else is stated. `?` keeps a list one
   value a rank: aaEffects shows it, aaList's GROUP matches no block with it, a cost `?` makes "N+ pts".
   `aaGranted` reads a level list shorter than the rank count for its first ranks (Unbound Wrath's
-  `Level 12/30/50` on 4 ranks). A cost correction a longer Cost cell starts with agrees (the wiki caught
-  up). Never a level from a new AA's current-rank panel ("Level: 1", wrong per the owner); only from
+  `Level 12/30/50` on 4 ranks until rev 207093 gave it `12/30/50/55`). A cost correction a longer Cost
+  cell starts with agrees (the wiki caught up). Never a level from a new AA's current-rank panel ("Level: 1", wrong per the owner); only from
   Next Rank: the Kunark rows say `Requirements: Level 51/?/...` (rank 1 at 51, 2026-12-08). A `?` level
   is unknown: `aaGranted` never meets it, `aaStartLevel` never reads it as a number. A Class row
   the runs place only within a combo is unsplit, `class: 'Warrior/Monk/Shaman'` (`aaRowClasses`):
@@ -772,11 +772,31 @@ where one exists.
   list block, and `aaList.ts rankGroups` reads value lists before `Requirements:` only (a level list is
   never in a block). Text lists the page labels `Ranks 1–N` are padded with `?` by the parser
   (`rankText`), as a raise pads them.
+- THE WIKI CAUGHT UP AGAIN (rev 207093, adopted 2026-12-15, branch `aa-207093-1215`). Retired, the page
+  states the same top and price: `KUNARK_RAISES` Burst of Power (12, rank 4 at 11), Rampage (4, rank 3 at
+  5), Area Taunt (4, rank 2 at 5); the window timers Cannibalization 101, Area Taunt 100, War Cry 108;
+  Daybreak's 10-22 Rampage rank 2 at level 40 (the page cites the same notes). Retired, the window's price
+  was wrong: Unbound Cascade and Wrath rank 4 at 5. The page grants rank 4 at level 55 for 0, and the
+  owner's log agrees: `You have improved Unbound Cascade 4 / Unbound Wrath 4 / Unbound Alacrity 4 at a cost
+  of 0 ability points.` in the second of his level-55 ding (2026-12-09 00:52:45), while the window and the
+  `/alt list` print `Cost per Level: 5` for that rank (12-14 list too). So Unbound Alacrity (the page still
+  3 ranks) is now its own correction from the log: 4 ranks, rank 4 cost 0 at level 55, and the board reads
+  the Unbound rows' rank 4 as `next 0`. KEPT, the game beats the page: Rampage rank 2 at 4 (the page prices
+  ranks 1 and 3 only; now `ranks: 2, costAt` so it fills the page's `?`) and the window's rank 2 to 4
+  sentences; the window's price where the page writes `?` (the seven above); Purify Body and Improved Mend
+  (tops the page lacks); five window timers; Strikethrough (the page's row has a cost and no description, so
+  it is skipped and the `KUNARK_ROWS` row stands, same `2/3/?`). Combat Agility's rank 5 and 6 prices
+  (10, 12), Symphonic Aura 6 and Reaching Notes 6 (Bard) and Unbound Versatility rank 4 come from the page
+  with no correction. `Warriors Endurance` is now the page's spelling, the log's too: `aaEffectTable.ts` and
+  `aaStats.ts` key on it.
 - UNBOUND DESTRUCTION RANK 4 (Daybreak's 2026-12-15 notes: "granted automatically"; the page still says 3
-  ranks): `ranks: 4`, `costAt` rank 4 at 0, `levelAt` rank 4 at 50, so `aaGranted` grants it with rank 3.
-  The notes give no level and no value (`2/4/6/?%`); the owner's 12-08 and 12-12 SHD/DRU/WIZ lists print
-  its blocks as 4% then 5%, cost 0, which fits no reading of the page's `2/4/6`. The next `/alt list` on
-  a Wizard combo settles both. `levelAt` sets one rank's level in the `Requirements: Level` list.
+  ranks): `ranks: 4`, `costAt` rank 4 at 0, `levelAt` rank 4 at 55, so `aaGranted` grants it at 55. Level 50
+  (rank 3's) until rev 207093: the page now grants Versatility, Cascade and Wrath rank 4 at 55, and the log
+  granted Cascade, Wrath and Alacrity rank 4 at the 55 ding. The notes give no value (`2/4/6/?%`); the
+  owner's 12-08 and 12-12 SHD/DRU/WIZ lists print its blocks as 4% then 5%, cost 0, which fits no reading
+  of the page's `2/4/6`. The next `/alt list` on a Wizard combo settles the value. `levelAt` sets one rank's
+  level in the `Requirements: Level` list (`withRankLevel`, `aaRankLists.ts`, which the parser's `Rank 4
+  Granted at level 55` uses too).
 - TIMER = A REUSE GROUP ID, NOT A TIME (2026-12-01). The Description's `Ability Timer(s): <n>` is the
   shared cooldown group (AAs with one number share a cooldown); `Refresh Time` is the duration. A
   `timer` entry (`WINDOW_TIMERS`, field `timer`) rewrites the number in `text`, so the row detail's
