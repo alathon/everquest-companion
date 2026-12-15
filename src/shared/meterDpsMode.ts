@@ -108,7 +108,7 @@ export const DPS_MODE_LABEL: Record<DpsMode, string> = { fight: 'Fight', active:
 /** What each mode means, in a sentence: Preferences' caption and the Combat tab switch's hover. */
 export const DPS_MODE_HINT: Record<DpsMode, string> = {
   fight:
-    'Each row’s damage over the whole fight, from anyone’s first attack on the mob to the last. Everyone shares one clock, so rows add up to the fight’s rate, and a pet that died keeps its damage while its DPS falls. This is how most meters count.',
+    'Each row’s damage over the whole fight, from anyone’s first attack on the mob to the last. Everyone shares one clock, so rows add up to the fight’s rate, and a pet that died keeps its damage while its DPS falls. This is how most meters count (EQLogParser’s raid time, by kauffman12).',
   active:
     'Each row’s damage over its own time attacking, from its first to its last action in the fight. Someone who joined late is not held back by the time before they started.',
   both: 'Two figures on every row: the fight DPS first (rows rank on it), then the active DPS over that row’s own time attacking.'

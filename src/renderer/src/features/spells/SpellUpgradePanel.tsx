@@ -182,7 +182,7 @@ export function UpgradeSection({ detail }: { detail: SpellDetail }): JSX.Element
           Upgrades · {UPGRADE_CATEGORY_LABEL[detail.upgradeCategory]}
         </Typography>
         {confidence !== undefined && (
-          <Tooltip title="Measured: from real combat logs. Reported: from community tooltip captures. Inferred: estimated from those.">
+          <Tooltip title="Measured: from real combat logs. Reported: from the tooltip captures of EQL Info, by Amerzel. Inferred: that model's own estimates from them.">
             <Chip
               size="small"
               variant="outlined"

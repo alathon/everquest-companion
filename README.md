@@ -264,9 +264,11 @@ app. The same credit is in the app itself, under **Preferences**, then **Thanks*
 The text of the **EverQuest Legends Wiki** (eqlwiki.com) is licensed
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), as its
 [About page](https://eqlwiki.com/index.php?title=Project:About) states; the item, mob, spell
-and quest data this app builds from it is credited to that wiki. The Quests tab's **Wiki guide** shows
-quest pages' own text under that license, with the page, its revision, its contributors and the
-license named on every page shown.
+and quest data this app builds from it is credited to that wiki. A few item fields the scrape lacks
+are filled from the wiki's own **Eye of Zomm** data pack
+([Maergoth/EQL-EOZ](https://github.com/Maergoth/EQL-EOZ), its `dataset` branch). The Quests tab's
+**Wiki guide** shows quest pages' own text under that license, with the page, its revision, its
+contributors and the license named on every page shown.
 
 The **Tradeskills** section builds on two guides written by players, copied into the app at
 build time and checked again at every release (`scripts/community/guides-pull.mts`):
@@ -281,4 +283,25 @@ The default **Alan Rickman** voice pack, which the app downloads on first launch
 [utensils/openpeon-alan-rickman-soundpack](https://github.com/utensils/openpeon-alan-rickman-soundpack)
 and is licensed CC-BY-4.0. Packs you install from the in-app browser carry their own
 licenses and attribution (see each pack's manifest); none of them are part of this
-repository.
+repository. The **natural voice** for spoken alerts is the **Kokoro-82M** model by hexgrad
+(Apache-2.0), downloaded when you turn it on from this fork's byte-identical mirror of
+[thewh1teagle/kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)'s `model-files-v1.0` (MIT).
+
+Other guides and tools the app learned from (none of them is affiliated with this app; the same
+credits are in the app under **Preferences**, then **Thanks**, and on the screen that uses each):
+
+- [**Almar's Guides**](https://almarsguides.com/) by **Almar**: Best in
+  slot's starting stat tiers for your classes are our reading of his classic class guides (they give
+  advice in prose, not tiers). On screen: the (i) beside **Start from**.
+- [**EQLogParser**](https://github.com/kauffman12/EQLogParser) by **kauffman12**: the damage meter's
+  **Fight** DPS mode times a fight as its raid time does, and our log reader was checked against its
+  rules (ripostes, pets named after their owner, heals, fizzles). On screen: **Preferences**,
+  **Combat**, *How DPS is timed*.
+- [**EQL Info**](https://amerzel.github.io/eql-info/) by **Amerzel**: the spell upgrade rates marked
+  *Reported* come from its tooltip captures, and its port of the stacking check was read beside ours.
+  On screen: a spell's upgrade table.
+- [**EQEmu**](https://github.com/EQEmu/Server): the buff stacking check is a port of its stacking rules
+  (`CheckStackConflict`), run over your own EverQuest spell file. On screen: the (i) beside the
+  stacking line of the suggested buffs.
+- The **Maps** tab draws the map files in your own EverQuest folder (such as Brewall's maps) and shows
+  the credit each map file carries; no map is shipped with the app.
