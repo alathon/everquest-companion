@@ -95,6 +95,30 @@ export const VOIDLING_WIKI_NOTES: readonly VoidlingWikiNote[] = [
   { zone: 'The Feerrott', page: 'Potential of the Void', pageId: 59495, note: 'Start Zone: Feerrott (the voidling gives the quest).' }
 ]
 
+/**
+ * VOIDLINGS THE GAME TOOK AWAY: a zone's voidling seen only before `gone` is not shown, from any source (your
+ * log, the wiki, the seed), so the Maps tab and the World map stop sending players to it. A visit on or after that
+ * day shows again: the voidling came back. Each row on the game's own word.
+ */
+export interface VoidlingRemoved {
+  zone: string
+  /** the patch day: a sighting before it is ended */
+  gone: string
+  source: string
+}
+
+export const VOIDLINGS_REMOVED: readonly VoidlingRemoved[] = [
+  { zone: 'The Field of Bone', gone: '2026-12-15', source: 'official patch notes 2026-12-15: "The voidling in The Field of Bone has been removed. No content was associated with it."' }
+]
+
+const goneDays = (removed: readonly VoidlingRemoved[]): ReadonlyMap<string, string> => new Map(removed.map((r) => [zoneBaseName(r.zone), r.gone]))
+
+/** True when this zone's voidling was removed after the day `day` (`2026-12-08`): a sighting the removal ended. */
+export function voidlingGoneAfter(zone: string, day: string, gone: ReadonlyMap<string, string> = goneDays(VOIDLINGS_REMOVED)): boolean {
+  const at = gone.get(zoneBaseName(zone))
+  return at !== undefined && day < at
+}
+
 /** Everything known about the voidling of one zone. */
 export interface VoidlingSpot {
   /** the zone as the log spells it */
@@ -181,6 +205,14 @@ function addSeedRow(e: VoidlingSeedEntry, spot: (zone: string) => VoidlingSpot):
   if (e.loc !== undefined) addFallbackLoc(s, e.raid, e.loc, 'seed')
 }
 
+/** One wiki note into its zone's spot. */
+function addWikiNote(w: VoidlingWikiNote, spot: (zone: string) => VoidlingSpot): void {
+  const s = spot(w.zone)
+  s.wiki.push(w)
+  addOnce(s.raids, w.raid)
+  if (w.loc !== undefined) addFallbackLoc(s, w.raid, w.loc, 'wiki')
+}
+
 /**
  * One spot per zone (the log's spelling without an instance or tier mark): the log's visits (the inside-the-raid
  * ones left out: that voidling is the way out), the wiki's notes, and the seed. Per `/loc`, the log beats a wiki
@@ -190,8 +222,10 @@ function addSeedRow(e: VoidlingSeedEntry, spot: (zone: string) => VoidlingSpot):
 export function voidlingSpots(
   visits: readonly VoidlingVisit[] | null | undefined,
   wiki: readonly VoidlingWikiNote[] = VOIDLING_WIKI_NOTES,
-  seed: readonly VoidlingSeedEntry[] = VOIDLING_SEED
+  seed: readonly VoidlingSeedEntry[] = VOIDLING_SEED,
+  removed: readonly VoidlingRemoved[] = VOIDLINGS_REMOVED
 ): VoidlingSpot[] {
+  const gone = goneDays(removed)
   const by = new Map<string, VoidlingSpot>()
   const spot = (zone: string): VoidlingSpot => {
     const name = zoneBaseName(zone)
@@ -200,15 +234,10 @@ export function voidlingSpots(
     return s
   }
   const raidLocTs = new Map<string, number>()
-  for (const v of visits ?? []) if (v.inside !== true && v.zone !== '') addVisit(spot(v.zone), v, raidLocTs)
-  for (const w of wiki) {
-    const s = spot(w.zone)
-    s.wiki.push(w)
-    addOnce(s.raids, w.raid)
-    if (w.loc !== undefined) addFallbackLoc(s, w.raid, w.loc, 'wiki')
-  }
+  for (const v of visits ?? []) if (v.inside !== true && v.zone !== '' && !voidlingGoneAfter(v.zone, voidlingDay(v.last), gone)) addVisit(spot(v.zone), v, raidLocTs)
+  for (const w of wiki) if (!gone.has(zoneBaseName(w.zone))) addWikiNote(w, spot)
   // newest seed row first, so the first row with a loc is the one kept
-  for (const e of [...seed].sort((x, y) => y.last.localeCompare(x.last))) addSeedRow(e, spot)
+  for (const e of [...seed].sort((x, y) => y.last.localeCompare(x.last))) if (!voidlingGoneAfter(e.zone, e.last, gone)) addSeedRow(e, spot)
   return [...by.values()].sort((x, y) => (y.lastTs ?? -1) - (x.lastTs ?? -1) || x.zone.localeCompare(y.zone))
 }
 

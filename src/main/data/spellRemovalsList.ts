@@ -332,5 +332,33 @@ export const SPELL_REMOVALS: readonly SpellRemoval[] = [
     supersededBy: 'Invisibility Versus Undead',
     evidence:
       'The install`s own spell table settles which page this client runs: spells_us.txt row `235^Invisibility Versus Undead^…^4000^1500^4000^3^270^0^40` states cast 4000 ms, 270 ticks (27 min) and 40 mana, which is pageid 49735 (mana 40, casting_time 4.00, `27 Min`, `Single Friendly (or Self)`) field for field and is NOT pageid 57190 (mana 30, casting_time 5.00, `27 minutes`, `Single`). Read 2026-08-21. The owner`s log agrees independently: 28 own-cast → `You feel your skin tingle.` pairs, modal gap 4 s, maximum gap 4 s, which a 5.00 s cast cannot produce. Blast radius: spellClassIndex 1413 -> 1412 (the two spellings held two keys for one spell and now hold one); no per-class count moves, because both pages placed the same five classes at the same five levels; the unlock panel draws one card per level instead of two. The nine items whose Effect line names this spell are unaffected (the planner join reads the raw scrape, per this layer`s exemption).'
+  },
+  // --- NOT AVAILABLE TO PLAYERS, ON THE GAME'S OWN WORD (2026-12-15 patch) -------------------------
+  //
+  // The official patch notes of 2026-12-15, Spells: "Nature's Recovery and Tunare's Renewal no longer appear in
+  // the unscribed spell list. These spells are not currently available to players." That is bar rule 1 from the
+  // game itself rather than one person's look, and it is the absence claim exactly: no player can go and learn
+  // either spell. The game still HAS both rows (spells_us.txt), so this withdraws the offer (New at this level,
+  // the Spellbook tab's "I don't have", the alert wizard), never a description. "Currently": a patch that
+  // makes them available again retires these two entries (plans/2026-12-15-patch-check.md).
+  //
+  // WHAT THE REMOVALS DO NOT TAKE WITH THEM (bar rule 4): Nature's Recovery's `You begin to regenerate.` and
+  // `You have stopped regenerating.` are carried verbatim by Chloroplast and the Elixirs of Replenishment, so no
+  // message table loses an owner; its `begins to regenerate.` and both of Tunare's Renewal's messages are their
+  // own, and the owner's whole history (live log, the five archives, the 2026-10-17 .bak, read 2026-12-14) has
+  // 0 lines naming either spell or printing either Tunare's Renewal message.
+  {
+    spell: "Nature's Recovery",
+    verified: '2026-12-15',
+    reason: null,
+    evidence:
+      'Official EverQuest Legends patch notes of 2026-12-15 (everquestlegends.com/patch-notes/eql-update-notes-12-15-2026, read 2026-12-14): "Nature`s Recovery and Tunare`s Renewal no longer appear in the unscribed spell list. These spells are not currently available to players." The client keeps the row; no player can learn it. Owner history: 0 lines naming it.'
+  },
+  {
+    spell: "Tunare's Renewal",
+    verified: '2026-12-15',
+    reason: null,
+    evidence:
+      'Official EverQuest Legends patch notes of 2026-12-15 (everquestlegends.com/patch-notes/eql-update-notes-12-15-2026, read 2026-12-14): "Nature`s Recovery and Tunare`s Renewal no longer appear in the unscribed spell list. These spells are not currently available to players." The client keeps the row; no player can learn it. Owner history: 0 lines naming it or printing its two messages.'
   }
 ]
