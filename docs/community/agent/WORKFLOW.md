@@ -491,8 +491,8 @@ disagree, RULES.md wins; fix this file.
   Gear searches go through the one `typeAndSettle` (gearColumnSteps.mts), which waits for the count to
   move off its old reading. `tsc --noEmit` over `tests/e2e` finds 109 errors (76 possibly-null), so it
   is not wired into any script yet; one real bug was among them (`combatSteps`, options passed as
-  `min`). Product note: Escape does not close the roster popover (the e2e closes it with its own
-  button).
+  `min`). Product note, fixed 2026-12-14: Escape now closes the roster popover, and the e2e closes
+  it that way (BRANCH_NOTES, "Damage meters: whose scope").
 - **Waits that could never succeed, fixed 2026-12-14 (branch `e2e-waits-1214`); the traps behind them:**
   - `window.outerWidth` on Windows counts a frameless window's invisible resize border (8 px left, right,
     bottom): bounds 900 x 600 read 916 x 608 outer. Resize the main window with `resizeMainWindow`

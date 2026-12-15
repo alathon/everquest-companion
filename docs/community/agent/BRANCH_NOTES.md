@@ -5594,6 +5594,11 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   preference. A pick in Preferences removes the tab's key, so Preferences still sets every meter.
   Never make a Combat tab control write the preference: the overlays follow it (owner: a tab pick
   is "only for the combat tab, not the overlay").
+- **The roster popover closes on Escape** (2026-12-14) through a WINDOW keydown listener while it is
+  open, not a handler on its Paper: the click that opens it leaves focus on the trigger, outside the
+  portalled Popper. It marks the key handled (`preventDefault`), and the Combat tab's leave-the-drill
+  Escape (`CombatView.useDashboardDrill`) stands aside for a handled key or an open roster/fight
+  picker, so one press does one thing. e2e: `combatSteps.mts` closes it with Escape and checks.
 - **A row's `dps` is over its own clock** (`OwnClock`, `engine/crates/fold/src/combat/ownclock.rs`):
   first swing to last swing (hits, misses, resists) inside each fight, at least 1 s per fight,
   summed over the fights a segment holds. Every row door stamps it through `Agg::at(ts, fight)`,

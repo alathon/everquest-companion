@@ -34,7 +34,7 @@
 // UI CONVENTION (AGENTS.md): state, never process. No captions about how membership is
 // detected — the provenance word IS the state, and the tooltip carries the rest.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Box,
   Button,
@@ -186,6 +186,22 @@ export function ScopeStatus({
   roster: RosterSnap
 }): React.JSX.Element {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const open = anchor !== null
+  // Escape closes the roster, as it closes the app's other popovers (the fight picker, the side
+  // panels). On the window, not the Paper: the click that opened it leaves focus on the trigger,
+  // outside the portalled popover, so a key handler on the popover itself would never hear it.
+  // The Combat tab's own Escape (leave the drill) stands aside while this is open (CombatView).
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key !== 'Escape') return
+      // Marked as handled, so a window listener that runs after this one leaves it alone.
+      e.preventDefault()
+      setAnchor(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
   const [, setScope] = useCombatTabScope()
   // `chipLabel` is the one place the fallback wording is decided (shared/roster.ts).
   const fallback = chipLabel(scope, roster) !== SCOPE_LABEL[scope]
