@@ -50,21 +50,16 @@ import type { ConCardPayload } from '@shared/conCard'
 import { RESIST_AXIS_WORDS } from '@shared/resistTypes'
 import { CON_COLOR_HEX, CON_COLOR_LABEL } from '@shared/conColor'
 import { CONSIDER_FACTION_COLOR, CONSIDER_FACTION_LABEL, considerDifficultyShort } from '@shared/considerFaction'
-import { provisional } from '@shared/resistModel'
 import { RESIST_AXIS_COLORS } from '../features/resists/resistColors'
 import {
   FROM_RESIST_RATE_NOTE,
-  LEVEL_UNKNOWN_TEXT,
   NPC_ONLY_NOTE,
   benchmarkText,
   countText,
-  estimateText,
-  resistRateText,
-  resistedText,
-  tagText
+  estimateText
 } from '../features/resists/resistRow'
 import { CARD_ENTER_MS, CARD_EXIT_MS } from './cardQueue'
-import { CON_CARD_OPEN_HINT, conCardTotalN, notableChips, type ConCardNotableChip } from './conCardRows'
+import { CON_CARD_OPEN_HINT, chipLabelParts, conCardTotalN, notableChips, type ConCardNotableChip } from './conCardRows'
 
 const MUTED = '#a8b0c6'
 const DIM = '#7c8397'
@@ -311,17 +306,13 @@ function Chip({ chip }: { chip: ConCardNotableChip }): JSX.Element {
  *   levelUnknown   `level unknown · 19 of 19 resisted`
  */
 function ChipLabel({ chip }: { chip: ConCardNotableChip }): JSX.Element {
-  if (chip.from === 'resistRate') return <>{resistRateText(chip.empirical)}</>
-  let word = LEVEL_UNKNOWN_TEXT
-  let count = chip.levelUnknown
-  if (chip.from === 'benchmark' && chip.tag !== null) {
-    word = tagText(chip.tag, provisional(chip.n))
-    count = chip.empirical
-  }
+  // The words are conCardRows' `chipLabelParts`, shared with the Maps tab's mob card.
+  const { word, count } = chipLabelParts(chip)
+  if (count === undefined) return <>{word}</>
   return (
     <>
       <span data-testid={`con-chip-word-${chip.axis}`}>{word}</span>
-      <span data-testid={`con-chip-count-${chip.axis}`} style={{ color: DIM }}>{` · ${resistedText(count)}`}</span>
+      <span data-testid={`con-chip-count-${chip.axis}`} style={{ color: DIM }}>{` · ${count}`}</span>
     </>
   )
 }

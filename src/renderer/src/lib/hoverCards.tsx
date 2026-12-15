@@ -17,7 +17,7 @@
 // not exist shows the con facts and "no wiki page" — never an empty drop table dressed up as
 // "drops nothing".
 
-import { type JSX, useEffect, useState } from 'react'
+import { type JSX, type ReactNode, useEffect, useState } from 'react'
 import type { FeedConsider, MobKnowledge } from '@shared/types'
 import { CONSIDER_FACTION_COLOR, CONSIDER_FACTION_LABEL, considerDifficultyShort } from '@shared/logEvents'
 import { splitMobDrops } from '@shared/mobDrops'
@@ -149,21 +149,32 @@ function PageLevelZone({ data }: { data: MobKnowledge | null }): JSX.Element | n
   )
 }
 
+/**
+ * HOW A DROP'S NAME IS DRAWN, and how many before "+N more". The card's own default is the overlay's: plain green text,
+ * six rows. The Maps tab's mob card (2026-12-14) passes the app's item card anchor and its marks for the character,
+ * and a pinned card lists them all: the MUI half stays on the caller's side of this file (the MUI-free law above).
+ */
+export interface MobCardDrops {
+  render?: (item: string) => ReactNode
+  max?: number
+}
+
 /** THE DROP TABLE (definitive), with your own counts riding on the matching rows. */
-function WikiDrops({ wiki }: { wiki: ReturnType<typeof splitMobDrops>['wiki'] }): JSX.Element | null {
+function WikiDrops({ wiki, drops }: { wiki: ReturnType<typeof splitMobDrops>['wiki']; drops?: MobCardDrops }): JSX.Element | null {
   if (wiki.length === 0) return null
+  const max = drops?.max ?? MAX_DROPS
   return (
     <CardSection label="Drops:">
-      {wiki.slice(0, MAX_DROPS).map((d) => (
-        <div key={d.item} style={TEXT_STYLE}>
-          <span style={{ color: CARD_ITEM }}>{d.item}</span>
+      {wiki.slice(0, max).map((d) => (
+        <div key={d.item} style={TEXT_STYLE} data-testid="mob-card-drop">
+          {drops?.render === undefined ? <span style={{ color: CARD_ITEM }}>{d.item}</span> : drops.render(d.item)}
           {d.rarity !== undefined && <span style={{ color: CARD_LABEL }}> · {d.rarity}</span>}
           {d.seenCount !== undefined && (
             <span style={{ color: CARD_MINE }}> · seen {d.seenCount}×</span>
           )}
         </div>
       ))}
-      <MoreLine total={wiki.length} shown={MAX_DROPS} />
+      <MoreLine total={wiki.length} shown={max} />
     </CardSection>
   )
 }
@@ -296,12 +307,18 @@ export function MobCard({
   mob,
   con,
   note,
+  notes,
+  drops,
   lookup
 }: {
   mob: string
   con?: FeedConsider
   /** A block this surface knows and the page does not — see `MobCardNote`. */
   note?: MobCardNote
+  /** More such blocks, after `note` (the Maps tab's spawn points and resists). */
+  notes?: readonly MobCardNote[]
+  /** How the drop names are drawn and how many (`MobCardDrops`); absent: the overlay's plain six. */
+  drops?: MobCardDrops
   lookup: MobLookup
 }): JSX.Element {
   const { data, loading } = useMobKnowledge(mob, lookup)
@@ -332,21 +349,21 @@ export function MobCard({
 
       {/* The surface's own subject first (a respawn row's clock), then: 1. the definitive drop
           table, 2. evidence the page doesn't carry, 3. quest mentions. */}
-      {note && (
-        <CardSection label={note.label}>
+      {[...(note ? [note] : []), ...(notes ?? [])].map((n) => (
+        <CardSection key={n.label} label={n.label}>
           <div data-testid="mob-card-note" style={TEXT_STYLE}>
-            {note.text}
+            {n.text}
           </div>
           {/* ROUND 9: the lists the sentence above summarises — every gap the fold measured, and
               what the wiki said. Dimmer than the sentence, because they are its working. */}
-          {(note.lines ?? []).map((line) => (
+          {(n.lines ?? []).map((line) => (
             <div key={line} data-testid="mob-card-note-line" style={LABEL_STYLE}>
               {line}
             </div>
           ))}
         </CardSection>
-      )}
-      <WikiDrops wiki={wiki} />
+      ))}
+      <WikiDrops wiki={wiki} drops={drops} />
       <ExtraSeenDrops extraSeen={extraSeen} />
       <MobQuests quests={quests} />
 

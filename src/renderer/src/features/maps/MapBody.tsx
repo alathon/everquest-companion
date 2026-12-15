@@ -21,7 +21,7 @@
 // the whole wiki bestiary (crossZone.ts), so "which zone is Ambassador D`Vinn in?" is answerable
 // from the state where nothing is open — which is exactly the state that question gets asked in.
 
-import { useCallback, useEffect, useMemo, useRef, useState, type JSX, type ReactNode, type RefObject } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type JSX, type ReactNode, type RefObject } from 'react'
 import { Box, IconButton, Stack } from '@mui/material'
 import ViewSidebarIcon from '@mui/icons-material/ViewSidebar'
 import type { MapData, ZoneShort } from '@shared/maps'
@@ -50,6 +50,7 @@ import UnreleasedSlayerMap from '../../unreleasedSlayerMap'
 import MapZoneSize from './MapZoneSize'
 import { MapVoidlingMark } from './MapVoidlingMark'
 import { ZoneMapLegend, useZoneMarks } from './ZoneMapLegend'
+import { EMPTY_ZONE_LOOT_HERE, ZoneLootHereContext, ZoneLootHereSource } from './useZoneLootHere'
 
 /** How long the jump-to marker stays on screen. Long enough to find, short enough to forget. */
 const MARKER_MS = 2600
@@ -278,6 +279,7 @@ function MapSurface({
           tracked={pane.tracked}
           onToggleTrack={pane.toggleTrack}
           crawled={pane.crawled}
+          onCard={pane.openCard}
         />
       )}
       {tracked.length > 0 && <MapTrackedLayer points={tracked} vp={vp} />}
@@ -363,9 +365,15 @@ export default function MapBody(props: MapBodyProps): JSX.Element {
   const closePane = useCallback(() => {
     setOpen(false)
   }, [setOpen])
+  // The zone's loot for this character (useZoneLootHere.ts): worked out a deferred render after the map's first paint,
+  // in a component a pan frame never reaches, and read by the rows, the cards and Loot here through the context.
+  const [loot, setLoot] = useState(EMPTY_ZONE_LOOT_HERE)
+  const lootOn = useDeferredValue(pane.open, false)
   return (
-    // `useFlexGap`: a gap, not sibling margins, so the absolutely placed reopen button and notice
-    // sit exactly where placed. The travel card is a row above this one (MapTravelCard `fixed`).
+    <ZoneLootHereContext.Provider value={loot}>
+      {lootOn && <ZoneLootHereSource zone={zoneName} onState={setLoot} />}
+    {/* `useFlexGap`: a gap, not sibling margins, so the absolutely placed reopen button and notice
+        sit exactly where placed. The travel card is a row above this one (MapTravelCard `fixed`). */}
     <Stack direction="row" spacing={1.5} useFlexGap sx={{ position: 'relative', flexGrow: 1, minHeight: 0 }}>
       {data != null ? (
         <MapSurface
@@ -410,6 +418,12 @@ export default function MapBody(props: MapBodyProps): JSX.Element {
           onCopy={waypoint.copy}
           onCenter={pane.center}
           onClose={closePane}
+          card={pane.card}
+          onCard={pane.openCard}
+          onCloseCard={pane.closeCard}
+          allMobs={pane.allMobs}
+          view={pane.view}
+          onView={pane.setView}
         />
       ) : (
         <PaneReopen
@@ -421,5 +435,6 @@ export default function MapBody(props: MapBodyProps): JSX.Element {
       {data != null && <MapZoneSize bounds={data.bounds} />}
       <WaypointNotice notice={waypoint.notice} onClose={waypoint.dismiss} />
     </Stack>
+    </ZoneLootHereContext.Provider>
   )
 }

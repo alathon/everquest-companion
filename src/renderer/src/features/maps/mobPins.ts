@@ -228,7 +228,7 @@ export function labelRows(points: readonly MapPoint[]): LabelPaneRow[] {
  * what is on screen and keeps its order — the sort is "lowest level first", which is the reason
  * to read the list at all, and a relevance re-rank would destroy it on every keystroke.
  */
-export function filterPaneRows<T extends MapPaneRow>(rows: readonly T[], query: string): T[] {
+export function filterPaneRows<T extends Pick<MapPaneRow, 'searchKey'>>(rows: readonly T[], query: string): T[] {
   const words = query
     .trim()
     .toLowerCase()
