@@ -265,3 +265,28 @@ roster popover; 4 quests carry a step note neither view shows (Odus Pearls, The 
 Escort the Cargo Clockwork, Magic Elixir for the Warriors). Not yet exercised: the CI job split runs
 on the next release tag.
 
+
+## 9. 2026-12-15 night: 0.1.76 released (Latest)
+
+`community-0.1.76` (run 49520345325, gate green on tree e521ad38: 602 s, 0 flaky; the CI job split
+ran for the first time and held). Delta 2026-12-15: 1,273 pages; boss refresh fixed (a refused wiki no
+longer aborts it); AA page rev 207093 adopted; the Developer's route generator joins its pieces (the
+Dec 10 Sebilis crawl files at 55; 325/325 level and 555/555 gold rows match My log).
+
+Open for the next session:
+1. Incremental Developer's route (owner: "the ONLY time we need to recalculate is if we changed a core
+   formula"): keep each row's totals and a cursor, re-read only when the rules' version changes.
+   Then check every other release generator and the dev app's startup for full recomputes.
+2. Quest pipeline bugs found by the delta helper, not fixed (no shipped data wrong; overrides cover
+   them): `questReviewTrim.ts cleanWikitext` deletes `{{:Item}}` transclusions (render as `[[X]]`);
+   `questSpawn.ts` has no negation guard ("not required to spawn Stanos"); `questPack.ts
+   settleOverridden` prereqQuests never follow quest-page redirects.
+3. Owner questions still open: Eldreth at dubious vs indifferent faction; Renux always or sometimes
+   drops the Jagged Diamond Dagger; a caster's AC buff window (÷4 vs ÷3); the Rod of Annihilation's
+   item ID (EQL-made items' penalties grow).
+4. After the December 15 patch reaches the client: patch-check (client files, the remaining Kunark
+   teleport renames, the Spellbook export's Source column).
+5. AA board: the Unbound rows' rank 4 shows "next 0" (the log's 0-point grant at 55) where the window
+   and /alt list print 5. Sebilite protector's eqlwiki portrait is labelled "sebilite guardian".
+6. The AC softcap is documented (ACMitigation.txt) but not applied: needs the owner's stats window
+   with and without one AC-only item.
