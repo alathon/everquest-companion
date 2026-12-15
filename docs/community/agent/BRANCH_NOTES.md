@@ -1094,7 +1094,8 @@ Traps
   date"). A log kill keeps its own fold. This Week, the celebration and the app-wide detector never read the list
   (`useBossKills` is untouched). By name, never by the achievement's zone: the game moves bosses between them (the
   2026-12-14 patch put Faydedar under Lake of Ill Omen). `I` lines are not evidence. On the owner's 2026-12-13
-  export every list kill is already in his log, so he sees no D? today.
+  export every list kill is already in his log, so he sees no D? today. The summary panel (`bossCard.summaryRows`)
+  counts each Overall kill once under its card's chip: D4 to D0, D? always, OW when any, so it adds up to the tally.
 - NOTEPAD. `settingsStore.raidNotes`: one note per boss per install, shared by every character (owner's default),
   keyed by the lowercased boss name through `shared/raidNotes.ts` (`normalizeRaidNotes` / `withRaidNote`; note 4000
   chars, 500 notes, a key past 120 chars is rejected, never cut). IPC `raidNotes:get` / `raidNotes:set`. Renderer

@@ -102,3 +102,28 @@ test('joined by name, not by zone: Faydedar under Lake of Ill Omen (patch of 202
     assert.equal(s.fromList, true, zone)
   }
 })
+
+test('the summary panel (no boss shown): Overall adds up to the tally, with a D? row; This Week keeps its five rungs', async () => {
+  const { summaryRows } = await import('../src/renderer/src/features/bosses/bossCard.ts')
+  const { tierLocks, lockoutWindow } = await import('../src/renderer/src/features/bosses/lockout.ts')
+  const at = Date.UTC(2026, 11, 10, 5, 0, 0)
+  const run = { count: 1, firstTs: at, lastTs: at, credited: 1, lastCreditedTs: at }
+  const rec = (tier: number) => ({ count: 1, bestTier: tier, firstTs: at, lastTs: at, credited: 1, display: 'x', tiers: { [tier]: run } })
+  // D3 in the log, open world only, no zone line, list only, never killed
+  const kills = { trakanon: rec(3), gorenaire: rec(-1), severilous: rec(TIER_UNKNOWN) }
+  const log = allStatuses(['Trakanon', 'Gorenaire', 'Severilous', 'Talendor', 'Faydedar'].map(target), kills)
+  const overall = withListKills(log, raidListKilled(bookOf(KUNARK_LIST)))
+  const rows = summaryRows(overall)
+  const n = (label: string): number | undefined => rows.find((r) => r.style.label === label)?.n
+  assert.deepEqual(rows.map((r) => r.style.label), ['D4', 'D3', 'D2', 'D1', 'D0', 'D?', 'OW'])
+  assert.deepEqual([n('D3'), n('D?'), n('OW')], [1, 2, 1], "D?: Severilous's unknown zone and Talendor from the list")
+  const tally = overall.filter(everDefeated).length
+  assert.equal(rows.reduce((sum, r) => sum + r.n, 0), tally, 'the rows add up to the tally')
+  assert.equal(tally, 4)
+  // no open-world kill: no OW row; the D? row stays
+  assert.deepEqual(summaryRows(allStatuses([target('Trakanon')], kills)).map((r) => r.style.label), ['D4', 'D3', 'D2', 'D1', 'D0', 'D?'])
+  // This Week: the five rungs, the week's locks only
+  const w = lockoutWindow(at + 60_000)
+  const week = summaryRows(log, (s) => tierLocks(s.tiers, w))
+  assert.deepEqual(week.map((r) => [r.style.label, r.n]), [['D4', 0], ['D3', 1], ['D2', 0], ['D1', 0], ['D0', 0]])
+})

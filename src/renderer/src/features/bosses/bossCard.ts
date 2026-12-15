@@ -13,6 +13,7 @@ import type { BossReading } from './bossReadings'
 // does not resolve. tierChip.ts reaches shared/kills.ts the same way.
 import { LIST_KILL_STYLE, tierStyle, type TierStyle } from '../../lib/tierChip'
 import { formatDateTime } from '../../lib/formatDate'
+import { TIER_OPEN_WORLD, TIER_UNKNOWN } from '../../../../shared/kills'
 
 /**
  * One roster entry as a view draws it - a List row or a Tile. `s` is what the entry DRAWS (under the
@@ -65,6 +66,35 @@ export function chipFacts(s: TargetStatus, lock?: TierLock[]): ChipFacts {
   if (!top) return { on: false, label: 'open', style: tier }
   const style = tierStyle(top.tier)
   return { on: true, label: style.label, style }
+}
+
+/** One row of the detail panel's summary (no boss shown): a chip and how many targets it holds. */
+export interface SummaryRow {
+  style: TierStyle
+  n: number
+}
+
+/**
+ * The summary's rows, highest difficulty first, in the mode's reading.
+ *
+ * THIS WEEK: the five rungs, each the targets with that difficulty cleared this week (a target counts on every rung
+ * it cleared, as the ladders show it). OVERALL: each defeated target ONCE, under the chip its card shows, so the rows
+ * add up to the tally (coordinator, 2026-12-14): D4 to D0, then D? (the difficulty is not known: no zone line, or a
+ * kill only the achievements export states), always; then OW (open world only) when any target reads so.
+ */
+export function summaryRows(roster: readonly TargetStatus[], lockOf?: (s: TargetStatus) => TierLock[]): SummaryRow[] {
+  const ladder = [4, 3, 2, 1, 0].map((t) => tierStyle(t))
+  if (lockOf) return ladder.map((style, i) => ({ style, n: roster.filter((s) => lockOf(s).some((l) => l.tier === 4 - i)).length }))
+  const byLabel = new Map<string, number>()
+  for (const s of roster) {
+    if (!s.killed) continue
+    const { label } = chipFacts(s)
+    byLabel.set(label, (byLabel.get(label) ?? 0) + 1)
+  }
+  const of = (style: TierStyle): SummaryRow => ({ style, n: byLabel.get(style.label) ?? 0 })
+  const rows = [...ladder, tierStyle(TIER_UNKNOWN)].map(of)
+  const ow = of(tierStyle(TIER_OPEN_WORLD))
+  return ow.n > 0 ? [...rows, ow] : rows
 }
 
 /** Where a date would be, for a kill only the achievements export states: a narrow cell's word, a wide one's. */
