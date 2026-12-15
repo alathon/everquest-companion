@@ -142,15 +142,15 @@ test('a click cast at a fixed level joins on the spell name: Lizard Blood Potion
   assert.equal(lizard?.consumable, true)
 })
 
-test('an item port carries who may click it: the class list, the Req Level, and whether it must be worn (2026-12-14)', () => {
+test('an item port carries who may click it: the class list and the Req Level (2026-12-14)', () => {
   const items = zonePorts().filter((p) => p.via === 'item')
   const tolan = items.find((p) => p.item === "Tolan's Darkwood Breastplate")
   // the game's window (owner, 2026-12-14): "Click Effect: Ring of Faydark (Must Equip)", Class: RNG, Required Level: 45
-  assert.deepEqual([tolan?.classes, tolan?.reqLevel, tolan?.mustEquip], [['RNG'], 45, true])
+  assert.deepEqual([tolan?.classes, tolan?.reqLevel], [['RNG'], 45])
   const wand = items.find((p) => p.item === 'Thulian Wand')
-  assert.deepEqual([wand?.classes, wand?.reqLevel, wand?.mustEquip], [['WIZ'], 45, undefined], 'Any Slot/Can Equip: clicked from the bags')
+  assert.deepEqual([wand?.classes, wand?.reqLevel], [['WIZ'], 45], 'an Any Slot/Can Equip click is class-limited too (owner 2026-12-15)')
   const potion = items.find((p) => p.item === 'Potion of the Swamp')
-  assert.deepEqual([potion?.classes, potion?.mustEquip], [undefined, undefined], 'Class: ALL states no limit')
+  assert.equal(potion?.classes, undefined, 'Class: ALL states no limit')
   const limited = items.filter((p) => p.classes !== undefined)
   assert.ok(limited.length >= 15 && limited.length < items.length, `class-limited item ports: ${String(limited.length)} of ${String(items.length)}`)
 })

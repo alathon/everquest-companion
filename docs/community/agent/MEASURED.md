@@ -229,6 +229,12 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
 
 ## Items and upgrades
 
+- **An item's click needs a class on its `Class:` list, worn or not** (owner's game fact, 2026-12-15, asked
+  whether an `Any Slot` clicky such as the WIZ-only Thulian Wand works from the bags of another class: "no you
+  have to be that class to use it, they 'could' change loadout and then click it I suppose"). So `Any Slot`,
+  `Can Equip` and `Must Equip` clicks are all class-limited, by the loadout on now; a red item name in the game
+  window means the loadout cannot use it (Tolan's Darkwood Breastplate, Class: RNG, on his WAR/MNK/SHM, 2026-12-14).
+  The click also needs its `Required Level`. The route panel's rule: BRANCH_NOTES.md, Maps.
 - **Elemental damage:** a stats block can carry `DMG: 11 Fire DMG: 3`. The parser names five
   elemental keys; `repairElementalDamage` re-parses stored blocks at load (`itemsDb.ts`), because
   `items.json` is one line with two copies and a data patch would conflict on every rebuild.

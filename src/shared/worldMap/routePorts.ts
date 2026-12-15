@@ -14,9 +14,10 @@
 // Owned CLICKABLES (an item port that is not used up, held by the player) join either way: the item is the
 // proof. Consumables are left out: the route should not spend a potion without being asked. A held clickable
 // the character cannot click is left out too (owner 2026-12-14, Tolan's Darkwood Breastplate on a WAR/MNK/SHM:
-// "cant use this chest clicky unless you are a ranger"): a `Must Equip` click needs a class of the loadout on
-// now in the item's class list, and every click its Req Level (`travelRoute.itemPortReasons`, the app's one
-// usability rule). The loadout on now, not every class played: an item is worn by the classes you are.
+// "cant use this chest clicky unless you are a ranger"): every item click needs a class of the loadout on now
+// in the item's class list, and its Req Level (`travelRoute.itemPortReasons`, the app's one usability rule).
+// The loadout on now, not every class played (owner 2026-12-15: "you have to be that class to use it, they
+// 'could' change loadout and then click it I suppose").
 //
 // GATE (owner 2026-12-04, M3) lands at the bind point, the zone the log stood in at its last `You feel yourself
 // bind to the area.` (engine `character.rs`; a death never moves it). A Gate leg needs both halves: Gate in the
@@ -89,7 +90,7 @@ export interface MyPortsInput {
   classes: readonly string[]
   level: number | null
   owned: (item: string) => boolean
-  /** the classes of the loadout on now (`useCurrentClasses`): who can click a `Must Equip` item; absent or `[]`
+  /** the classes of the loadout on now (`useCurrentClasses`): who can click a class-limited item; absent or `[]`
    *  = unknown, which checks nothing */
   wearing?: readonly ClassAbbr[]
   /** may the route enter this zone */

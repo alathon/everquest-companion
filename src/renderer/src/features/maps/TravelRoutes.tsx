@@ -185,7 +185,7 @@ function Casts({ cls, ports, plain }: { cls: 'Wizard' | 'Druid'; ports: readonly
 }
 
 /** The mark a row's need wears: what the player can take alone in green, what needs someone in amber. A held
- *  item he cannot click ("needs a Ranger") says why on hover, outside a hover card (no card in a card). */
+ *  item he cannot click ("requires RNG") says why on hover, outside a hover card (no card in a card). */
 function NeedChip({ ranked, plain }: { ranked: RankedLanding; plain?: boolean }): JSX.Element | null {
   const label = needLabel(ranked)
   if (label === null) return null
