@@ -205,6 +205,14 @@ function addSeedRow(e: VoidlingSeedEntry, spot: (zone: string) => VoidlingSpot):
   if (e.loc !== undefined) addFallbackLoc(s, e.raid, e.loc, 'seed')
 }
 
+/** One wiki note into its zone's spot. */
+function addWikiNote(w: VoidlingWikiNote, spot: (zone: string) => VoidlingSpot): void {
+  const s = spot(w.zone)
+  s.wiki.push(w)
+  addOnce(s.raids, w.raid)
+  if (w.loc !== undefined) addFallbackLoc(s, w.raid, w.loc, 'wiki')
+}
+
 /**
  * One spot per zone (the log's spelling without an instance or tier mark): the log's visits (the inside-the-raid
  * ones left out: that voidling is the way out), the wiki's notes, and the seed. Per `/loc`, the log beats a wiki
@@ -227,13 +235,7 @@ export function voidlingSpots(
   }
   const raidLocTs = new Map<string, number>()
   for (const v of visits ?? []) if (v.inside !== true && v.zone !== '' && !voidlingGoneAfter(v.zone, voidlingDay(v.last), gone)) addVisit(spot(v.zone), v, raidLocTs)
-  for (const w of wiki) {
-    if (gone.has(zoneBaseName(w.zone))) continue
-    const s = spot(w.zone)
-    s.wiki.push(w)
-    addOnce(s.raids, w.raid)
-    if (w.loc !== undefined) addFallbackLoc(s, w.raid, w.loc, 'wiki')
-  }
+  for (const w of wiki) if (!gone.has(zoneBaseName(w.zone))) addWikiNote(w, spot)
   // newest seed row first, so the first row with a loc is the one kept
   for (const e of [...seed].sort((x, y) => y.last.localeCompare(x.last))) if (!voidlingGoneAfter(e.zone, e.last, gone)) addSeedRow(e, spot)
   return [...by.values()].sort((x, y) => (y.lastTs ?? -1) - (x.lastTs ?? -1) || x.zone.localeCompare(y.zone))
