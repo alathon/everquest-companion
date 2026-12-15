@@ -466,11 +466,23 @@ disagree, RULES.md wins; fix this file.
   Gear searches go through the one `typeAndSettle` (gearColumnSteps.mts), which waits for the count to
   move off its old reading. `tsc --noEmit` over `tests/e2e` finds 109 errors (76 possibly-null), so it
   is not wired into any script yet; one real bug was among them (`combatSteps`, options passed as
-  `min`). Still waited out on every run (found by the new lines, not fixed yet): bis-sheet:139 and :481
-  (30 s each), gearVoidMoteSteps:148 and sky-quests-min-window:86 (10 s each, an outerWidth never
-  reached), questsSteps:116 (3 x 5 s: the first NOTE_QUESTS no longer carry a step note on the wiki),
-  tradeskills:302 and world-map:185 (10 s each). Product note: Escape does not close the roster
-  popover (the e2e closes it with its own button).
+  `min`). Product note: Escape does not close the roster popover (the e2e closes it with its own
+  button).
+- **Waits that could never succeed, fixed 2026-12-14 (branch `e2e-waits-1214`); the traps behind them:**
+  - `window.outerWidth` on Windows counts a frameless window's invisible resize border (8 px left, right,
+    bottom): bounds 900 x 600 read 916 x 608 outer. Resize the main window with `resizeMainWindow`
+    (appWindow.mts): it waits for the page's viewport to equal main's content size.
+  - A check that only runs when the fixture has something (a counted buff, a shown column, a stated
+    level) is staged so it runs, not guarded by a wait: bis-sheet stages a spellbook export with Strength
+    for its buffs step only (removed before the later steps, which judge the no-buff sheet) and stores the
+    BEST column; world-map appends a level line.
+  - A quest picked for a data property is picked from the shipped pack at run time
+    (`questNotePick.mts`: the first listed quest whose graph carries a step note), never pinned by name.
+  - Read a list row before clicking it (a pick can move a virtual table); wait for the panel to name the
+    tab it answered for (`data-tab`) instead of a row that tab cannot draw; after a log switch, wait for
+    `eq.logReadReport()` to read `ok` on the new log before playing a line.
+  - Judge a layout at rest: a MUI button's ripple is wider than the button while it fades (~550 ms), and
+    the forced-scroll guard reads it as sideways scroll (bis-sheet's Hit my targets toggle, 2026-12-14).
 - **Known e2e reds/flakes. Where it stands (2026-11-28, from the two full runs of 2026-11-27):**
   no red: `sky-recent-sort` was a stale spec, fixed 2026-11-28 (MUI 9 draws a `TextField select`'s
   label as a `<div>`, so its `label:text-is("Sort")` selector found nothing; it now uses the

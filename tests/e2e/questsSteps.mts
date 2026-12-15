@@ -103,20 +103,19 @@ export async function stepHideCarries(page: Page): Promise<void> {
   check('…and to the plan page', plan === 'true', String(plan))
 }
 
-const NOTE_QUESTS = ['Odus Pearls', "Rohand's Brandy", "Guard Shilster's Stout", 'Marr Minnows for Palon', 'Corrupt Guards']
 const noteNode = (page: Page): Promise<string | null> =>
   page.evaluate(() => document.querySelector('[data-testid="quest-node-marks"] [data-mark="note"]')?.closest('[data-testid="quest-node"]')?.getAttribute('data-key') ?? null)
 
 /** A step's quiet note (round 3): the small "i" on the node, its words in the node's hover, a "Note"
- *  line in the step's panel, the legend names it. */
+ *  line in the step's panel, the legend names it. The quest is picked from the shipped pack at run time
+ *  (questNotePick.mts); loaded here only, so the many specs that import this file do not read the pack. */
 export async function stepNote(page: Page): Promise<void> {
-  let key: string | null = null
-  for (const q of NOTE_QUESTS) {
-    if (!(await openQuest(page, q))) continue
-    key = await settle(() => noteNode(page), (k) => k !== null, { timeoutMs: 5_000 })
-    if (key !== null) break
-  }
-  if (!check('a quest with a step note draws the small "i" on that node', key !== null)) return
+  const { firstNotedQuest } = await import('./questNotePick.mjs')
+  const quest = firstNotedQuest()
+  if (!check('the shipped quest pack has a listed quest whose graph carries a step note', quest !== null)) return
+  const opened = await openQuest(page, quest ?? '')
+  const key = opened ? await settle(() => noteNode(page), (k) => k !== null, { timeoutMs: 5_000 }) : null
+  if (!check('a quest with a step note draws the small "i" on that node', key !== null, `${String(quest)}${opened ? '' : ' (did not open)'}`)) return
   const title = await page.getAttribute(nodeSel(key ?? ''), 'title')
   check("the note's words are in the node's hover", (title ?? '').includes('Note: '), String(title))
   check('the note mark is in the legend', (await page.$('[data-testid="quest-legend-entry"][data-mark="note"]')) !== null)
