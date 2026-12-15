@@ -43,6 +43,8 @@
  *  15. the lock (owner, 2026-12-14): a Next best row's lock makes it the pick; "Lock worn" only where the worn item is
  *      neither the pick nor a Next best row, and it makes the worn item the pick; both kept after a relaunch, and
  *      unlocking gives the sheet's own picks back (bisLockSteps.mts).
+ *  16. the "$" (owner, 2026-12-14): a pick players can trade that a mob drops carries the "$" chip with its hover
+ *      (bisTradeSteps.mts).
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
  * WAR/MNK/SHM at +11.
@@ -61,6 +63,7 @@ import { AIMS_WIDTHS, cardWidth, namesAtNarrowestCard, resizeContent, stepHitTar
 import { stepSwap, stepSwapKept, type Swapped } from './bisSwapSteps.mjs'
 import { hoverDetails, stepSkillModHover } from './bisHoverSteps.mjs'
 import { stepLock, stepLockKept, type Locked } from './bisLockSteps.mjs'
+import { stepTradeable } from './bisTradeSteps.mjs'
 
 const NAV = '[data-testid="nav-gear"]'
 const TAB = '[data-testid="tab-bis"]'
@@ -508,6 +511,7 @@ async function main(): Promise<void> {
     const first = async (page: Page): Promise<void> => {
       await pinTrio(page)
       await stepFirstRun(page)
+      await stepTradeable(page)
       await stepBuffs(page, () => rmSync(book, { force: true }))
       await stepNextBestWords(page)
       await stepPacked(page)

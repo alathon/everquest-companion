@@ -14,10 +14,11 @@ export const SHEET_CARD_FLOOR = 220
 /** px a name is counted up to; past this it wraps at spaces. */
 export const NAME_CAP = 260
 
-/** What one card draws on a line of its own: its item's name, and its Next best rows (name, the worn mark, score). */
+/** What one card draws on a line of its own: its item's name, and its Next best rows (name, the worn mark, the "$", score). */
 export interface CardLines {
   head: readonly string[]
-  rows: readonly { name: string; mark?: string; score: string }[]
+  /** `badge`: the mark after the worn one, the "$" of an item other players can sell (shared/itemTrade.ts) */
+  rows: readonly { name: string; mark?: string; badge?: string; score: string }[]
   /** the icon buttons beside each name: 2 (wish list, exclude), 3 with the lock (the Gear tab's sheet) */
   buttons?: number
 }
@@ -50,7 +51,8 @@ export function sheetCardMin(cards: readonly CardLines[], measure: Measure): num
     }
     for (const r of c.rows) {
       const mark = r.mark === undefined ? 0 : MARK_GAP + width(measure, r.mark, MARK)
-      const text = Math.min(NAME_CAP, width(measure, r.name, ROW) + mark)
+      const badge = r.badge === undefined ? 0 : MARK_GAP + width(measure, r.badge, MARK)
+      const text = Math.min(NAME_CAP, width(measure, r.name, ROW) + mark + badge)
       need = Math.max(need, ICON + SPACE + text + SPACE + width(measure, r.score, ROW) + buttons)
     }
   }

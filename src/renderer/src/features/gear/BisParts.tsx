@@ -1,18 +1,17 @@
 // gear/BisParts.tsx — THE PIECES OF A BEST IN SLOT SHEET, shared by the Gear tab's (BisCells.tsx,
 // BisCompare.tsx) and the Pet Den's (pets/PetsBis.tsx; Malkil, 2026-12-12: "structured similar to the
 // Gear BiS tab"): the card and its amber border, the item line with its wish list and exclude buttons (and
-// the Gear tab's lock), the tags, the next-best rows, and the hover's lines and compare table. What an item
+// the Gear tab's lock), the tags (BisTags.tsx), the next-best rows, and the hover's lines and compare table. What an item
 // is worth and what the words say is each sheet's own.
 
 import { createContext, useContext, useEffect, useMemo, useState, type DOMAttributes, type DragEvent, type JSX, type MouseEvent, type ReactNode } from 'react'
-import { Box, Chip, IconButton, Link, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material'
+import { Box, IconButton, Link, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
 import LockIcon from '@mui/icons-material/Lock'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import { goodBadTint } from '@shared/goodBad'
-import { actionSentence, type OwnedNote } from '@shared/owned'
 import type { GearRow } from '@shared/planner/gear'
 import { SOURCE_NOT_STATED } from '@shared/planner/sourceText'
 import { ItemIcon } from '../../lib/ItemIcon'
@@ -24,31 +23,13 @@ import { ExcludeButton } from './BisExcluded'
 import type { ExcludedItems } from './excludedItems'
 import type { BisWishes } from './useBisWishes'
 import { SHEET_CARD_FLOOR, sheetCardMin, type CardLines } from './sheetCardWidth'
+import type { CardTag } from './BisTags'
 
 /** The hover's own surface: SOLID, not the theme's paper (the owner's screenshot showed the cards behind bleeding through). */
 const TIP_SLOT = { tooltip: { sx: { ...CARD_TIP_SX, maxWidth: 400 } } }
 
-export interface CardTag {
-  label: string
-  color: 'warning' | 'success' | 'info' | 'error' | 'default'
-  title?: string
-}
-
-/** The owned tag: "owned", or its place's own words ("in collection") with the take-out sentence (shared/owned.ts). */
-export function ownedTag(note: OwnedNote | null, where?: string): CardTag {
-  return note === null ? { label: 'owned', color: 'success', ...(where ? { title: where } : {}) } : { label: note.source.toLowerCase(), color: 'success', title: `${actionSentence(note)}. ${note.why}` }
-}
-
-export function CardTags({ tags }: { tags: readonly CardTag[] }): JSX.Element | null {
-  if (tags.length === 0) return null
-  return (
-    <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap' }} useFlexGap>
-      {tags.map((t) => (
-        <Chip key={t.label} size="small" variant="outlined" color={t.color} label={t.label} title={t.title} sx={{ height: 18, fontSize: 11 }} />
-      ))}
-    </Stack>
-  )
-}
+// The tags (CardTag, ownedTag, CardTags) live in BisTags.tsx; the Pet Den's sheet still reads them from here.
+export { CardTags, ownedTag, type CardTag } from './BisTags'
 
 /** What every item on a sheet can do: open, go on the wish list, be excluded. */
 export interface ItemDoors {
@@ -159,9 +140,10 @@ export function NextBestList({ label = 'Next best', empty, onInner, children }: 
  * One next-best item; the one worn in this cell is highlighted (owner: *"it needs to indicate that row is
  * worn"*). Each row has its own hover comparing IT with what is worn (owner: *"when i hover over a next
  * best, can we compare that hovred next best item to what i'm wearing?"*). `mark` is the word a worn row
- * carries, `notes` the small words on the line under the name ("ratio 1.47", "untrained", "owned").
+ * carries, `notes` the small words on the line under the name ("ratio 1.47", "untrained", "owned"). `badge`: a card
+ * tag said after the name in the mark's place (the "$", `tradeTag`); sheetCardWidth.ts counts it with the name.
  */
-export function NextBestRow({ row, mark, score, compare, notes, doors, lock }: { row: GearRow; mark?: string; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
+export function NextBestRow({ row, mark, badge, score, compare, notes, doors, lock }: { row: GearRow; mark?: string; badge?: CardTag; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
   const on = mark !== undefined
   return (
     <Tooltip placement="right-start" enterDelay={250} enterNextDelay={100} leaveDelay={80} title={compare} slotProps={TIP_SLOT}>
@@ -181,6 +163,7 @@ export function NextBestRow({ row, mark, score, compare, notes, doors, lock }: {
           <Typography variant="caption" component="div">
             {row.name}
             {on && <Box component="span" sx={{ ml: 0.5, color: 'success.main', fontWeight: 700 }}>{mark}</Box>}
+            {badge !== undefined && <Box component="span" title={badge.title} data-testid={badge.testId} sx={{ ml: 0.5, color: 'text.secondary', fontWeight: 700 }}>{badge.label}</Box>}
           </Typography>
           {notes ? <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap', lineHeight: 1.2 }} data-testid="bis-next-notes">{notes}</Stack> : null}
         </Box>

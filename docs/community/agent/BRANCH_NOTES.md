@@ -503,6 +503,23 @@ where one exists.
       piece of the sheet goes in a module of its own (430 after this branch).
     - Tests: `bisLock.test.mts` (lore, two-hander both ways, haste, caps pass, Hit my targets, gates, Any slot, the rules,
       the marks, swaps and pairs); e2e `bisLockSteps.mts` from bis-sheet.
+  - THE "$" (owner, 2026-12-14: "can we add a dollar sign to indicate the item is purchaseable from bazaar or other
+    players and dropable?"; branch `bis-tradeable-1215`). ONE RULE, `shared/itemTrade.ts` `playerMarket(flags, dropCount)`
+    (`rowPlayerMarket(row)` on a gear row): players can trade it AND a mob drops it. TRADE = no flag matches
+    `/no[ -]?(drop|trade)|heirloom/i` ("No Drop", "No Trade", "NODROP", "NODROP NORENT", the "LNo Trade" typo; Heirloom
+    pages all say No Trade too); ATTUNABLE COUNTS as tradeable (it trades until equipped; the hover says so), but No Trade
+    beside it wins. DROP = `GearRow.dropMobs` (page and catalog merged), on an item record `dropsFrom`; a quest reward,
+    recipe or merchant alone is no. The hover text is `playerMarketTitle`, the mark `PLAYER_MARKET_MARK`: a later screen
+    (Gear tab, the zone page's Loot here, the item hover) uses these, never its own copy. Not wired there yet, nor on the
+    Pet Den's sheet. UI: `BisTags.tradeTag` (the tags moved out of BisParts.tsx, at its 440-line ceiling; BisParts re-exports
+    `CardTags`, `ownedTag`, `CardTag` for the Pet Den) -> a chip in the pick's `CardTags` (`bis-tradeable`, native title like the
+    other tags), and `NextBestRow`'s `badge` after the name in the worn mark's place, counted in `sheetCardWidth`
+    (`CardLines.rows[].badge`) so the names-on-one-line guard holds. Measured 2026-12-14: 2,553 of 7,048 gear rows carry
+    it (486 attunable); 3,708 of 12,006 item records by the page's drops alone. The older private no-trade readers
+    (`itemKnowledge.ts` NO_TRADE for the Bazaar's Hide No Drop, which misses "NODROP NORENT" and "LNo Trade";
+    `quests/questItemTags.ts`; `posky/rewardInference.ts`) can fold into `isNoTradeFlag` on a later pass. Tests:
+    `itemTrade.test.mts` (named records, a token census of every trade-like flag, a corpus floor),
+    `sheetCardWidth.test.mts`; e2e `bisTradeSteps.mts` from bis-sheet.
   - Unobtainable items (owner, 2026-11-25: "we simply need to just ignore items that are impossible
     to get before we even start our calculation"): main `itemsResearch.isUnobtainable` = the page's
     `{{:Does Not Exist}}` banner (`items.json doesNotExist`), `isUnfarmable` (GM event / GM only), or

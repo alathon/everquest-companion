@@ -11,6 +11,10 @@
 // want this item always in this slot"* and *"if their item isn't in the top 5 comparison to lock, a "lock worn"
 // button"*): beside "+" and Exclude on the pick and on each Next best row; "Lock worn" under the Next best list when the
 // item worn in the slot is neither the pick nor one of the five. Never on Ammo (its pick follows the bow).
+//
+// THE "$" (owner, 2026-12-14: *"can we add a dollar sign to indicate the item is purchaseable from bazaar or other
+// players and dropable?"*): a chip among the pick's tags and the same mark after a Next best name, for an item players
+// can trade (Attunable counts) that a mob drops (`BisTags.tradeTag`, the rule in shared/itemTrade.ts).
 
 import { useMemo, useState, type JSX, type MouseEvent } from 'react'
 import { Button, Stack, Typography } from '@mui/material'
@@ -26,7 +30,8 @@ import { REVAMP_ERA_TAGS, weaponKindOf, type TierModel } from '@shared/planner/t
 import type { PlanSlotId } from '@shared/planner/types'
 import { ownedNote } from '@shared/owned'
 import BisCompare, { type WornCell } from './BisCompare'
-import { CardTags, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SwapMenu, useSheetCardMin, type CardMove, type CardTag, type ItemDoors, type LockDoor } from './BisParts'
+import { ItemLine, NextBestList, NextBestRow, SheetCard, SheetGrid, SwapMenu, useSheetCardMin, type CardMove, type ItemDoors, type LockDoor } from './BisParts'
+import { CardTags, ownedTag, tradeTag, type CardTag } from './BisTags'
 import { swapTargets } from '@shared/planner/bisArrange'
 import { arrowText, cellLabel, hasteNote, skillModLabel, skillModNote, termText, weaponSkillText } from './bisText'
 import { skillModParts, withoutSkillMods } from '@shared/planner/bisSkillMods'
@@ -140,6 +145,8 @@ function Tags({ cell, owned, collected, worn, obtainNote }: { cell: BisCell; own
   if (isLoreRow(row)) tags.push({ label: 'Lore', color: 'warning' })
   const held = (owned.get(row.key) ?? 0) > 0
   if (!worn && held) tags.push(heldTag(collected, row.key))
+  const trade = tradeTag(row)
+  if (trade !== null) tags.push(trade)
   if (row.eraTag !== undefined && REVAMP_ERA_TAGS.has(row.eraTag)) tags.push({ label: 'Legends revamp', color: 'info' })
   if (row.classes.length === 0) tags.push({ label: 'classes not stated', color: 'warning' })
   if (kind !== null) tags.push({ label: KIND_LABEL[kind], color: 'default' })
@@ -207,6 +214,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
             key={r.row.key}
             row={r.row}
             mark={isWorn(r.row, worn) ? 'worn' : undefined}
+            badge={tradeTag(r.row) ?? undefined}
             score={r.score}
             doors={props}
             lock={lockOf(cell.cell, r.row, props.locks)}
@@ -339,7 +347,7 @@ export default function BisCells(props: BisCellsProps): JSX.Element {
     () =>
       sheet.cells.map((c) => {
         const at = worn.get(c.cell)
-        return { head: c.pick === undefined ? [] : [c.pick.row.name], rows: c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, score: r.score.toFixed(1) })), buttons }
+        return { head: c.pick === undefined ? [] : [c.pick.row.name], rows: c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, badge: tradeTag(r.row)?.label, score: r.score.toFixed(1) })), buttons }
       }),
     [sheet.cells, worn, buttons]
   )
