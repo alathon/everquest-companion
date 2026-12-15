@@ -70,6 +70,12 @@ export interface FitColumn<R> {
   min?: number
   /** never wider than this; the kind's `FIT_MAX_PX` unless said */
   max?: number
+  /**
+   * The share of this column's non-empty cells it fits whole, when not the table's (`FitMetrics.cover`): a side
+   * column sized to its TYPICAL text (Gear's slot, zone and mob at 0.7, owner 2026-12-14) while the numbers keep
+   * the table's.
+   */
+  cover?: number
 }
 
 /** A text's drawn width in px at a size and weight. */
@@ -177,8 +183,9 @@ function cellsOf<R>(cellOf: (row: R) => FitCell, rows: FitRows<R>): FitCell[] {
  */
 export function fitColumnPx<R>(col: FitColumn<R>, rows: FitRows<R>, measure: Measure, m: FitMetrics = MUI_TABLE_METRICS): number {
   let want = 0
+  const cover = col.cover ?? m.cover ?? 1
   if (col.cell === undefined) want = (col.extra ?? 0) + (col.pad ?? m.pad)
-  else if ((m.cover ?? 1) < 1) want = coverPx(col, cellsOf(col.cell, rows), measure, m)
+  else if (cover < 1) want = coverPx(col, cellsOf(col.cell, rows), measure, { ...m, cover })
   else for (const c of longest(cellsOf(col.cell, rows))) want = Math.max(want, cellPx(col, c, measure, m))
   return Math.max(clampColumnPx(col, Math.ceil(want)), Math.ceil(headerFloorPx(col, measure, m)))
 }

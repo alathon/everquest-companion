@@ -98,6 +98,13 @@ const PX = { name: 280, wish: 90, source: 70, slot: 110, classes: 100, zone: 130
 export const NUMERIC_PAD = { px: 1 } as const
 
 /**
+ * The TEXT body cells' padding (Item, Own, Source, Slot, Classes, Zone, Level, Mob): 8px a side like the numbers,
+ * not MUI's 16 (owner, 2026-12-14: at a 1280 px window the stat columns sat behind a sideways scroll; "tighten
+ * the padding"). Six text columns at 32px of air each were ~190px of the table. gearFit.ts measures with the same.
+ */
+export const TEXT_PAD = { px: 1 } as const
+
+/**
  * How many numeric columns' room a column takes in the pixel defaults. The skill mod cell holds words
  * (`Pick Lock +2%`, about 90px with its padding), so it takes two.
  */

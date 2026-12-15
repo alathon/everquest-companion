@@ -109,8 +109,12 @@ export function headerTextPx(label: string): number {
   return em * HEADER_FONT_PX
 }
 
-/** Every header cell's padding, each side, in px — centred text needs no more (GearTableHead states it). */
-export const HEADER_PAD_PX = 6
+/**
+ * Every header cell's padding, each side, in px — centred text needs no more (GearTableHead states it). 4 since
+ * 2026-12-14 (was 6): the numbers and Level are as wide as their headers, and the default set must fit a 1280 px
+ * window (owner: "tighten the padding").
+ */
+export const HEADER_PAD_PX = 4
 /** The sort arrow beside a label: MUI's 18px icon plus a 2px gap. */
 export const SORT_ARROW_PX = 20
 

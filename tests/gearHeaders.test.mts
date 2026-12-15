@@ -89,7 +89,8 @@ test('a header`s minimum width holds its label, the sort arrow and the padding -
   // The arithmetic, on one label: the text estimate plus the arrow plus both paddings, rounded up.
   assert.equal(headerTextPx('AC'), 21)
   assert.equal(headerMinPx('AC'), Math.ceil(21 + SORT_ARROW_PX + 2 * HEADER_PAD_PX))
-  assert.equal(headerMinPx('AC'), 53)
+  // 4 a side since 2026-12-14 (was 6, 53 px): the default Gear set fits a 1280 px window
+  assert.equal(headerMinPx('AC'), 49)
   assert.equal(headerMinPx('SV_FIRE'), headerMinPx('AC'), 'FR is as narrow as AC')
   // Wider words need more: "Classes" is wider than "Slot", "STA" wider than "AC".
   assert.ok(headerMinPx('classes') > headerMinPx('slot'))

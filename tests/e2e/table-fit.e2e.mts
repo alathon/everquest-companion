@@ -73,6 +73,7 @@ async function gear(at: At): Promise<void> {
   await appears(page, id('gear-row'), 30_000)
   check(`[${String(w)} gear] the table is in its fitted layout`, (await page.getAttribute(id('gear-table'), 'data-layout')) === 'fit')
   await expectMeasureAgrees(page, w)
+  await expectGearFits(page, w)
   await judge(at, 'gear', [id('gear-table')])
   await page.click(id('tab-voidMotes'), { timeout: 15_000 })
   await appears(page, id('gear-motes-row'), 20_000)
@@ -110,6 +111,27 @@ async function expectMeasureAgrees(page: Page, w: number): Promise<void> {
   })()`)) as { worst: number; judged: number; short: string[] }
   check(`[${String(w)} gear] the canvas measure agrees with the drawn text within 2 px`, r.judged > 0 && r.worst <= 2, `${String(r.judged)} cells, worst ${String(r.worst)} px`)
   check(`[${String(w)} gear] no drawn cell is wider than its column without a title`, r.short.length === 0, r.short.join(' | '))
+}
+
+/**
+ * THE DEFAULT GEAR SET FITS A 1280 PX WINDOW (owner, 2026-12-14: the stat columns sat behind a sideways scroll;
+ * "size the Gear table's columns to their typical text and tighten the padding", Own and Level kept): no sideways
+ * scroll in the list's box at 1280 and wider, the Item column taking the room left; at 1000 the table may scroll in
+ * its own box (the page never does, `judge`). The detail names every header's drawn width.
+ */
+async function expectGearFits(page: Page, w: number): Promise<void> {
+  const r = (await page.evaluate(`(() => {
+    const list = document.querySelector('[data-testid="gear-list"]')
+    const table = document.querySelector('[data-testid="gear-table"]')
+    const heads = Array.from(document.querySelectorAll('[data-testid="gear-table"] thead th')).map((th) => (th.textContent || '').trim() + ' ' + Math.round(th.getBoundingClientRect().width))
+    return { over: list ? list.scrollWidth - list.clientWidth : -1, pane: list ? list.clientWidth : 0, table: table ? Math.round(table.getBoundingClientRect().width) : 0, heads }
+  })()`)) as { over: number; pane: number; table: number; heads: string[] }
+  const detail = `${String(r.over)}px over a ${String(r.pane)}px pane, table ${String(r.table)}: ${r.heads.join(', ')}`
+  console.log(`  [${String(w)} gear] ${detail}`)
+  if (w < 1280) return
+  check(`[${String(w)} gear] the default set needs no sideways scroll`, r.over <= 1, detail)
+  check(`[${String(w)} gear] Own and Level are drawn`, r.heads.some((h) => h.startsWith('Own')) && r.heads.some((h) => h.startsWith('Level')), detail)
+  check(`[${String(w)} gear] the table fills its pane`, Math.abs(r.table - r.pane) <= 2, detail)
 }
 
 async function loot(at: At): Promise<void> {
@@ -204,6 +226,9 @@ async function main(): Promise<void> {
       await resize(app, page, w)
       await everyScreen({ app, page, w })
     }
+    // Wider than the review's two: the Gear table's Item column takes the room left, nothing else moves.
+    await resize(app, page, 1600)
+    await gear({ app, page, w: 1600 })
     check('no page errors', errors.length === 0, errors.slice(0, 3).join(' | '))
     await dumpArtifacts(page, failures.length ? 'table-fit-FAIL' : 'table-fit-pass')
   } finally {
