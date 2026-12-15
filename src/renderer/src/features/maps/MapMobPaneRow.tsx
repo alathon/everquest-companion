@@ -97,6 +97,20 @@ export function rowCaption(
  */
 export const PANE_ROW_HEIGHT = 48
 
+const CAPTION_SLOT = { variant: 'caption', noWrap: true } as const
+
+/**
+ * The caption line's props. One line in a fixed-height row (`PANE_ROW_HEIGHT`), so a caption wider than the pane's
+ * max width ellipsizes ("position stated, but the page lists 2 zones" does, at any window width). A mob's caption is
+ * then said whole by its card, marked `data-hover-card` as the Gear table's long names are (tests/e2e/clipGuards.mts):
+ * the card's "Where:" line is this `rowNote` and its drops carry the wish-list marks. The card opens on the name
+ * (MapMobCard.tsx `MobRowName`), which takes the pointer even on a disabled row. A label's caption keeps the row's
+ * plain title.
+ */
+export function captionSlot(row: MapPaneRow): typeof CAPTION_SLOT | (typeof CAPTION_SLOT & { 'data-hover-card': 'mob' }) {
+  return row.kind === 'mob' ? { ...CAPTION_SLOT, 'data-hover-card': 'mob' } : CAPTION_SLOT
+}
+
 /** What a row's action buttons act on: copy its /waypoint, put it on the track list. */
 export interface RowActions {
   tracked: boolean
