@@ -33,6 +33,7 @@ import { EraFilterChip } from '../../components/EraFilterChip'
 import { useEraView } from '../../lib/useEraFilter'
 import { useBisWishes } from './useBisWishes'
 import { ExcludedChip } from './BisExcluded'
+import { LockedChip } from './BisLocked'
 import BisTargets from './BisTargets'
 import { AimPresets, AimSummary, ModeToggle } from './BisAims'
 import { aimRows, aimSummary } from './bisAimText'
@@ -42,7 +43,7 @@ import BisStartFrom from './BisStartFrom'
 import { activeSetup, clampLevel, clampSpellHaste, typedLevel, typedNumber, withCleared, withPasted, withSplit, type BisPrefs } from './bisPrefs'
 import { loadoutTotals, ownedCopies, totalsRows } from './bisText'
 import { useExcludedItems, type ExcludedItems } from './excludedItems'
-import { useLockedItems } from './lockedItems'
+import { useLockedItems, type LockedItems } from './lockedItems'
 import { collectionOnlyKeys } from './gearOwnership'
 import { useEraHidden, useLeftOut, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState, type GearClasses, type GearCompareData } from './gearData'
 import { wornCell } from './gearCompare'
@@ -331,7 +332,7 @@ function useArranged(plan: BisPlan, chosen: BisSheet, arrangement: BisArrangemen
  * locking an excluded item puts it back, excluding a locked item unlocks it. `excluded` is the Exclude buttons' door with
  * that in it; the Excluded chip's Put back needs none (an excluded item is never locked).
  */
-function useLocks(rows: readonly GearRow[], excluded: ExcludedItems): { locks: SheetLocks; excluded: ExcludedItems } {
+function useLocks(rows: readonly GearRow[], excluded: ExcludedItems): { locks: SheetLocks; excluded: ExcludedItems; locked: LockedItems } {
   const locked = useLockedItems()
   const byKey = useMemo(() => new Map(rows.map((r) => [r.key, r])), [rows])
   return useMemo(() => {
@@ -354,7 +355,7 @@ function useLocks(rows: readonly GearRow[], excluded: ExcludedItems): { locks: S
       if (!excluded.keys.has(key)) locked.unlockItem(key)
       excluded.toggle(key)
     }
-    return { locks, excluded: { ...excluded, toggle } }
+    return { locks, excluded: { ...excluded, toggle }, locked }
   }, [locked, excluded, byKey])
 }
 
@@ -380,7 +381,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   const wishes = useBisWishes()
   const excludedItems = useExcludedItems()
   // A lock and an exclusion undo each other (`useLocks`): the cards' buttons go through it.
-  const { locks, excluded } = useLocks(rows, excludedItems)
+  const { locks, excluded, locked } = useLocks(rows, excludedItems)
   // The sheet follows a click on Exclude or a lock (it is searched again whole); the buttons and the Excluded chip answer at once.
   const excludedKeys = useDeferredValue(excluded.keys)
   const lockedKeys = useDeferredValue(locks.locks)
@@ -416,6 +417,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
         upgrade={<UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" compact note={LIKE_FOR_LIKE} />}
       >
         <ExcludedChip rows={rows} excluded={excludedItems} onOpenLoot={onOpenLoot} />
+        <LockedChip rows={rows} locked={locked} onOpenLoot={onOpenLoot} />
       </Controls>
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 440px) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <TierBoard
