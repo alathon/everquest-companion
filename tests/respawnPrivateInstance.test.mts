@@ -10,7 +10,9 @@ test('the instance tag is not part of the zone', () => {
   assert.equal(zoneShortName('Lake Nerius 4 (Refined) [instance 17]'), zoneShortName('Lake Nerius 4 (Refined)'))
 })
 
-test('the Timers scope keeps the instance and the open world apart', () => {
+// The Timers tab holds both since 2026-12-14 (respawnTabTiers.test.mts); the exact-place scope is
+// Overview's "Respawns here".
+test('the exact-place scope keeps the instance and the open world apart', () => {
   const rows = [{ zone: 'Lake Nerius 4 (Refined)' }, { zone: 'Lake Nerius 4 (Refined) [instance 17]' }]
   assert.deepEqual(respawnInZone(rows, 'Lake Nerius 4 (Refined) [instance 17]'), [rows[1]])
   assert.deepEqual(respawnInZone(rows, 'Lake Nerius 4 (Refined)'), [rows[0]])

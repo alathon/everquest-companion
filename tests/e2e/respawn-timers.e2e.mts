@@ -100,6 +100,9 @@ import { stepClearAll } from './respawnClearAllSteps.mjs'
 // The pre-alert's "no alert will play" note sits under the box (2026-11-19). It runs after Clear all
 // because it deletes the seeded alert.
 import { stepAlertNoteUnderTheBox } from './respawnAlertNoteSteps.mjs'
+// The zone view holds every tier of the zone (owner, 2026-12-14). It runs last: it walks the
+// character into another zone and leaves a clock watched there.
+import { stepEveryTierOfTheZone } from './respawnTierSteps.mjs'
 
 /** A mob the committed wiki floor states a duration for: `9.5 min` → 570 s. */
 const WIKI_MOB = 'a frenzied ghoul'
@@ -762,6 +765,7 @@ async function main(): Promise<void> {
   }
   await stepClearAll(page)
   await stepAlertNoteUnderTheBox(page, launched.app)
+  await stepEveryTierOfTheZone(page, fixture)
 
   if (failures.length) await dumpArtifacts(page, 'respawn-timers-FAIL')
   await launched.close()
