@@ -332,7 +332,7 @@ export function defaultChipCaps(statCaps: StatCaps = HARD_STAT_CAPS): Partial<Re
 }
 
 /** The attributes that count inside a chip, and the conversion that turns a point into it. */
-const FOLDED: readonly { attr: Attribute; chip: TierChip; per: keyof Conversions }[] = [
+const FOLDED: readonly { attr: Attribute; chip: TierChip; per: Exclude<keyof Conversions, 'hpPools'> }[] = [
   { attr: 'STA', chip: 'HP', per: 'hpPerSta' },
   { attr: 'WIS', chip: 'MANA', per: 'manaPerWis' },
   { attr: 'INT', chip: 'MANA', per: 'manaPerInt' }

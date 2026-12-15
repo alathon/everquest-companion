@@ -10,9 +10,11 @@
 // NOTHING HERE COMES FROM THE OLD BEST FORMULA (owner, 2026-11-24: *"I didn't tell you to assign
 // values to stats baesd on my old formula"*). What the game says instead:
 //   * INT and WIS are MANA and nothing else for damage (owner: they *"Jaut provide mana pool"*): a
-//     point is `0.1875 x level` mana (the stat between 100 and 200), for each picked class that casts
-//     from that stat. A warrior's INT is worth nothing.
-//   * STA is HP: `level x F / 3000` a point, F the best HP factor among the picked classes.
+//     point is the client's mana per point x 2.5 (the stat between 100 and 200), for each picked class
+//     that casts from that stat. A warrior's INT is worth nothing.
+//   * STA is HP: the client's HP per STA of the two largest class pools, added (`classPools.ts`).
+//   Both read the game's own `Resources/basedata.txt` when main found it; without it the classic
+//   formulas stand: `0.1875 x level` mana a point, `level x F / 3000` HP a STA, F the best HP factor.
 //   * The five classic resists count as their AVERAGE, so a five-resist helm is not five stats.
 //     Malkil's first try (a Wizard cap's two resists outvoting a ranger's DEX helm) is why.
 //
@@ -29,6 +31,7 @@
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import type { ClassAbbr } from '../classCombo'
+import { poolPoints, type ClassPoolTable } from '../classPools'
 import type { GearRow, GearStats } from './gear'
 import { gearRatio } from './gearScale'
 import { DUAL_WIELD_CAPS, MELEE_REFERENCE_LEVEL, mainHandRatio, offHandWeight, type LoggedSkills, type OffHand } from './meleeModel'
@@ -73,10 +76,18 @@ export interface Conversions {
   hpPerSta: number
   manaPerWis: number
   manaPerInt: number
+  /** read from the client's basedata.txt: the classes whose HP pools STA counts in, the largest first; absent = the classic formula */
+  hpPools?: readonly ClassAbbr[]
 }
 
-/** No class picked is UNKNOWN (law 1): a middling HP factor and both mana stats. */
-export function conversionsFor(classes: readonly ClassAbbr[], level: number): Conversions {
+/**
+ * No class picked is UNKNOWN (law 1): a middling HP factor and both mana stats. With the client's table
+ * (`pools`, main's read of basedata.txt) its numbers for the classes at the level; the classic formula
+ * where it has no row for one of them, or none was read.
+ */
+export function conversionsFor(classes: readonly ClassAbbr[], level: number, pools?: ClassPoolTable): Conversions {
+  const client = pools === undefined ? undefined : poolPoints(pools, classes, level, (c) => MANA_STAT[c])
+  if (client !== undefined) return client
   const factor = classes.length === 0 ? 200 : Math.max(...classes.map((c) => HP_FACTOR[c]))
   const stats = new Set(classes.length === 0 ? ['INT', 'WIS'] : classes.map((c) => MANA_STAT[c]))
   const perPoint = 0.1875 * level
@@ -266,13 +277,15 @@ function budgetKey(item: TierItem): string | undefined {
  * verdict). Units and budgets depend on the classes because HP and MANA do.
  */
 /** `buildTierModel`'s last argument: the era gate alone (the original shape), or it with Ambidexterity. */
-export type TierModelOptions = ((row: TierItem) => boolean) | { admit?: (row: TierItem) => boolean; ambidexterity?: boolean; skills?: LoggedSkills }
+export type TierModelOptions =
+  | ((row: TierItem) => boolean)
+  | { admit?: (row: TierItem) => boolean; ambidexterity?: boolean; skills?: LoggedSkills; pools?: ClassPoolTable }
 
 export function buildTierModel(all: readonly TierItem[], classes: readonly ClassAbbr[], level: number, options?: TierModelOptions): TierModel {
   const opts = typeof options === 'function' ? { admit: options } : (options ?? {})
   const admit = opts.admit
   const rows = admit === undefined ? all : all.filter(admit)
-  const conv = conversionsFor(classes, level)
+  const conv = conversionsFor(classes, level, opts.pools)
   const melee: MeleeSetup = { level, classes, ambidexterity: opts.ambidexterity === true, ...(opts.skills === undefined ? {} : { skills: opts.skills }) }
   const cache = new WeakMap<TierItem, ChipValues>()
   const valuesOf = (item: TierItem): ChipValues => {

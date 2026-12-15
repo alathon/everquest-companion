@@ -303,6 +303,10 @@ credits are in the app under **Preferences**, then **Thanks**, and on the screen
 - [**EQEmu**](https://github.com/EQEmu/Server): the buff stacking check is a port of its stacking rules
   (`CheckStackConflict`), run over your own EverQuest spell file. On screen: the (i) beside the
   stacking line of the suggested buffs.
+- [**TrioForge**](https://github.com/dumpstering/trioforge) by **dumpstering**: it pointed us to the
+  game's own class tables. Best in slot reads HP and mana a point from your EverQuest's
+  `Resources/basedata.txt` (our own reading of the file and your log; nothing of theirs is copied).
+  On screen: the menus of the **HP** and **Mana** chips on **Best in slot**.
 - The official [**EverQuest Legends patch notes**](https://www.everquestlegends.com/patch-notes) by
   **Daybreak**: rules and changes the app applies where the wiki has not caught up, such as AA
   corrections on the **AAs** tab, the weekly raid lockout reset (Tuesday 8 AM Pacific), the Void

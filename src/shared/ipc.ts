@@ -731,6 +731,11 @@ export const IPC = {
   // from before the 2026-11-30 patch, or no install found). Kept by the files' mtimes.
   collectionsCatalogue: 'collections:catalogue',
 
+  // renderer -> main: A CLASS'S HP AND MANA AT A LEVEL (shared/classPools.ts), the install's
+  // `Resources/basedata.txt` parsed. Returns ClassPoolsPayload; no rows and `file: null` when there
+  // is no file to read (Best in slot keeps the classic formulas). Kept by the file's own stamp.
+  classPools: 'client:classPools',
+
   // ---- gear planner (JOS-286, phase 5) ----
   // The active character's saved GEAR SETS — named virtual loadouts, one item per equipment cell,
   // each assignment carrying its own tracked plus-state (shared/planner/gearSet.ts). Read/write
