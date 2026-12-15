@@ -5,6 +5,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import questDetailsJson from '../src/renderer/src/data/eqlegends/questDetails.json'
 import questItemsJson from '../src/renderer/src/data/eqlegends/questItems.json'
 import questNpcsJson from '../src/renderer/src/data/eqlegends/questNpcs.json'
@@ -20,9 +21,14 @@ const FULL = hydrateQuestPack(REAL)
 const CAT = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
 const PAGE = 'Necromancer Epic Quest'
 
-function graphOf(page: string) {
+// The page's Checklist dropped its OR line on 2026-12-15 (rev 207020, the newest edit), so the case is kept as the
+// pack drew it at rev 204316: the committed record, frozen in tests/fixtures/quests/necromancer-epic-204316.detail.json.
+// The test pins the chaining rule, not the live page.
+const FROZEN = hydrateQuestPack({ ...REAL, details: JSON.parse(readFileSync(new URL('./fixtures/quests/necromancer-epic-204316.detail.json', import.meta.url), 'utf8')) as never })
+
+function graphOf(page: string, pack = FULL) {
   const evidence = buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
-  return buildQuestGraph({ quests: [must(CAT, page)], catalog: (p) => CAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence, options: { countKey: questCountKey } })
+  return buildQuestGraph({ quests: [must(CAT, page)], catalog: (p) => CAT.get(p), details: pack.details, items: pack.items, npcs: pack.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence, options: { countKey: questCountKey } })
 }
 
 test('questWordedOtherWay: "OR ..." and "Alternate ..." lines are other ways, plain and OPTIONAL lines are not', () => {
@@ -32,8 +38,8 @@ test('questWordedOtherWay: "OR ..." and "Alternate ..." lines are other ways, pl
   assert.equal(questWordedOtherWay('Kill a failed apprentice'), false)
 })
 
-test('Necromancer Epic Quest: the Symbol of Testing chain is not hung under "OR Kill Kazen Fecae"', () => {
-  const g = graphOf(PAGE)
+test('Necromancer Epic Quest (rev 204316, frozen): the Symbol of Testing chain is not hung under "OR Kill Kazen Fecae"', () => {
+  const g = graphOf(PAGE, FROZEN)
   const orKill = g.nodes.find((n) => (n.text ?? '').startsWith('OR Kill Kazen Fecae'))
   assert.ok(orKill, 'the OR line is drawn')
   const under = new Set<string>()
