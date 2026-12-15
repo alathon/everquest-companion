@@ -77,6 +77,11 @@
         "item": "Cazic Quill"
       }
     ],
+    "notNeeded": [
+      "Burning Rapier",
+      "Martune Rapier",
+      "Eyerazzia"
+    ],
     "steps": [
       {
         "id": "aad3a512",
@@ -305,7 +310,7 @@
         ],
         "id": "31ef837a",
         "kind": "give",
-        "note": "to spawn Renux Herkanor",
+        "note": "to spawn Renux",
         "npc": "Yendar Starpyre",
         "order": 9,
         "part": "Renux",
