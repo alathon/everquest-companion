@@ -1076,7 +1076,24 @@ Traps
   names it a raid mini: the zone page's "Raid Instance" section (Plane of Hate's "Mini Boss NPCs"; Nagafen's Lair's
   Raid Boss NPCs with "Mini Boss Drops": King Tranix, Warlord Skarlon, Magus Rokyl), the wiki's raid category page,
   or the game's achievements raid lists. On 2026-12-12 none of these named a mini for Karnor's Castle, Sebilis or
-  Chardok; what the owner's log kills inside those raids is listed in `requirements/raid-targets.md` as open.
+  Chardok. KUNARK MINIS (2026-12-14, branch `raid-targets-1215`): the owner's word is their source ("basically any
+  named could be the minis"): every named mob his log slays inside the raid instance (`<zone> - Group`, `- Group N
+  (Word)`; not `Chardok 1 (Awakened)` or `The Ruins of Sebilis 4 (Refined)`, which are dungeon instances with no raid
+  boss in them). Named = a proper name (capital mid-sentence: `You have slain Atrox Protector!`) or a rare on its con
+  (`Sebilite protector - a rare creature -`), not a player, a pet (`... pet`, the generated pet names Kaner, Zoneker)
+  or trash met dozens of times (`Di`Zok royal guard`). Eleven (Karnor's 6, Sebilis 2, Chardok 3), after their boss;
+  no `voidling` of their own (they share the boss's through `raidVoidlingFor`), not `onlyInZone`.
+- THE RAID LIST AS A SECOND WITNESS (2026-12-14, owner: "sure, but it won't show what level so maybe not worth it
+  without a D? vs D0"). `raidListKills.ts`: the `C` boss lines of every `<Family>: Raids` group in the achievements
+  export, folded as `matchKey` plus `'` to a backtick, joined to a target's name, `match` or `listName` (the export's
+  `Queen Velazu Di`Zok`). OVERALL ONLY (`useRaidListKills(statuses, mode === 'overall')` in BossView): a target the
+  log never killed becomes `killed` with `fromList: true` and no tier runs, so `bestTier` is `TIER_UNKNOWN` and the
+  chip `LIST_KILL_STYLE` ("D?"); its date cell says `export` / `achievements export`, the hover and the panel's
+  Source row say what it rests on; no count, no dates; under By class loadout its own trailing section ("Killed, no
+  date"). A log kill keeps its own fold. This Week, the celebration and the app-wide detector never read the list
+  (`useBossKills` is untouched). By name, never by the achievement's zone: the game moves bosses between them (the
+  2026-12-14 patch put Faydedar under Lake of Ill Omen). `I` lines are not evidence. On the owner's 2026-12-13
+  export every list kill is already in his log, so he sees no D? today.
 - NOTEPAD. `settingsStore.raidNotes`: one note per boss per install, shared by every character (owner's default),
   keyed by the lowercased boss name through `shared/raidNotes.ts` (`normalizeRaidNotes` / `withRaidNote`; note 4000
   chars, 500 notes, a key past 120 chars is rejected, never cut). IPC `raidNotes:get` / `raidNotes:set`. Renderer
