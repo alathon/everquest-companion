@@ -33,6 +33,7 @@ import { useAaRanks } from '../aa/useAaRanks'
 import { poskyItemDrops, questSourcesOf, zoneProfiles } from '../plan/planData'
 import { activeSetup, clampLevel, readBisPrefs, writeBisPrefs, type BisPrefs } from './bisPrefs'
 import { useEraHidden } from './gearData'
+import { useClassPools } from './useClassPools'
 
 /** The tab's choices, stored at `eq.gear.tiers` on every change. */
 export function useBisPrefs(): [BisPrefs, (next: BisPrefs) => void] {
@@ -46,15 +47,17 @@ export function useBisPrefs(): [BisPrefs, (next: BisPrefs) => void] {
 
 /**
  * The model for the classes and level: units and budgets measured over the IN-ERA rows whatever the
- * tab's era toggle says, so the meaning of "S" does not move when the player shows old items.
+ * tab's era toggle says, so the meaning of "S" does not move when the player shows old items. HP and
+ * Mana a point read the install's basedata.txt once main has answered (`useClassPools`).
  */
 export function useTierModel(rows: readonly GearRow[], classes: readonly ClassAbbr[], level: number, melee: { ambidexterity?: boolean; skills?: LoggedSkills } = {}): TierModel {
   const { eraHidden } = useEraHidden()
+  const pools = useClassPools()
   const key = classes.join(' ')
   const { ambidexterity = false, skills } = melee
   return useMemo(
-    () => buildTierModel(rows, key === '' ? [] : (key.split(' ') as ClassAbbr[]), level, { admit: (r) => !eraHidden(r as GearRow), ambidexterity, skills }),
-    [rows, eraHidden, key, level, ambidexterity, skills]
+    () => buildTierModel(rows, key === '' ? [] : (key.split(' ') as ClassAbbr[]), level, { admit: (r) => !eraHidden(r as GearRow), ambidexterity, skills, pools }),
+    [rows, eraHidden, key, level, ambidexterity, skills, pools]
   )
 }
 

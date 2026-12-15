@@ -440,7 +440,8 @@ wiki.project1999.com refused the fetch (403).
 - HP = L*F/10 + L*F/10*STA'/300; STA' = 255 + (STA-255)/2 above 255. F at 60: WAR 300 (steps up
   from 220), PAL/SHD 260 (from 210), BER as PAL/SHD (EQEmu), RNG 200, MNK/BRD/ROG/BST 180,
   CLR/DRU/SHM 150, NEC/WIZ/MAG/ENC 120. HP per STA = L*F/3000. The Legends Game_Mechanics page
-  gives the same factors at 50 and 60.
+  gives the same factors at 50 and 60. Best in slot reads the client's own table instead when the install has it
+  (2026-12-15, "Class pools and AC soft caps" below); these stay its fallback.
 - Mana from WIS (CLR DRU SHM PAL RNG BST) or INT (NEC WIZ MAG ENC SHD BRD): S' = S, or 200 +
   (S-200)/2 above 200, plus 1.5*(S'-100) above 100; Mana = S'*15L/200 + 15L. Per point at 60: 4.5
   below 100, 11.25 from 100 to 200 (Legends wiki observed 11.27), 5.6 above 200. Hybrids get none
@@ -488,6 +489,74 @@ wiki.project1999.com refused the fetch (403).
   is worth about 3 mana and 3 to 6 points of one resist; AC follows armour type, not budget.
 - eqlegendstools.com/char-sheet/ is a Legends BiS planner with per-stat weights 0-100; it
   publishes no weights.
+
+### Class pools and AC soft caps: the client's own tables (2026-12-15)
+
+The owner's go-ahead (2026-12-15, on modelling the pools and the AC soft cap from the game's files): "sure if we
+know them". So only what the client's files, the client's own text or the owner's log state is built; the rest is
+listed at the end. TrioForge (github.com/dumpstering/trioforge, MIT code, CC BY-SA data) pointed us at the files;
+nothing of theirs is copied, and their "best 2 of 3" was not taken on their word (it is checked below from the log).
+
+- **`Resources/basedata.txt`** (no header; 2,080 rows, 16 classes x levels 1 to 130):
+  `level ^ class ^ HP ^ mana ^ endurance ^ a ^ b ^ HP per STA ^ mana per point ^ endurance factor`. The class is the
+  client's class number in `spells_us.txt`'s class-column order (1 WAR ... 16 BER, `spellsUsColumns.json`). Read from
+  the data: mana and mana per point are 0 for WAR, MNK, ROG and BER (to 85; past it the monk row states 9 beside 0
+  mana); HP per STA = HP / 300 and mana per point = mana / 200 on every row to level 80 (rounding apart), the shape
+  of the classic formulas above (base x (1 + STA/300), 15L x (1 + S'/200)) with Legends' own numbers, which grow
+  faster past 40 (WAR at 55: 5.833 a STA, where the classic formula with the app's level-60 factor gave 5.5). `a` and
+  `b` are the same for every class at a
+  level (2 and 5 at 1, 7 and 13 at 50, 7 and 15 at 55; maybe HP and endurance regen), not read. Endurance factor:
+  not read (what it multiplies is not stated). At 55: WAR 1750 HP, 5.833 a STA; PAL and SHD 1680, 5.6; RNG 1610,
+  5.367; CLR and BRD 1540, 5.133; MNK, ROG, SHM, BST, BER 1488, 4.958; DRU, NEC, WIZ, MAG, ENC 1400, 4.667; mana 1050
+  and 5.25 a point for every class that has mana.
+- **The owner's log checks it.** Perfect Self "heals you for #2% of your maximum health" (`dbstr_us.txt` 74134 type
+  6; the spell's slot 2 is 147 with base 50), so twice a full heal (the plain number, or the parenthesised one) is
+  his maximum HP. 2026-12-12, WAR/MNK/WIZ while the wizard levelled (WAR and MNK at 55; `[48 WAR/MNK/WIZ]` the next
+  `/who`), each read after its ding: level 35 4,046; 36 4,150; 38 4,360; 40 4,570; 41 4,780; 42 4,990; 44 5,412.
+  The file's level curve fits all seven to 2 HP with one constant (the per-level gain doubles at 40 in the file and
+  in his HP alike: 105 a level below 40, 210 above), so (1) the pools are the file's numbers and (2) EVERY class's
+  pool follows the DISPLAYED (lowest) level: WAR and MNK at 55 grew with the wizard. From level 45 his buffs moved
+  (a Symbol fade is -254 at 19:35:58).
+- **Which pools count: the two largest** (`classPools.HP_POOLS_COUNTED`). Every class's pool is its base x (1 +
+  STA'/300) in the file, so the sweep alone cannot tell the counted classes from STA; his STA can. The sweep needs
+  STA' about 382 if the two largest count (330 with Natural Durability's 15.75%), 176 (152) if all three count, 961
+  (830) if only the largest does. His own STA is 119 (Iksar 70, WAR 15, MNK 5, WIZ 15, Innate Eminence 14) and
+  his 2026-12-14 20:34 `/outputfile inventory` gear adds 202 (HP 307, which matches the sweep's constant, 367 less
+  buffs): 321 before any buff. Only the two largest fits. (The gear is the later dump's; it is the one there is.)
+- **Mana and endurance: not checked.** No log line states maximum mana or endurance.
+- **`Resources/ACMitigation.txt`** (header `#CLASS^LVL^AC_CAP^SOFT_CAP_MULTIPLIER^`; 16 classes x 130 levels): the
+  AC soft cap rises 2 a level (WAR 312 at 1, 410 at 50, 420 at 55); the multiplier is one per class. At 50 / 55,
+  rate past the cap: WAR 410 / 420, 0.35; PAL and SHD 392 / 402, 0.33; RNG 376 / 386, 0.315; CLR, MNK, BRD 360 /
+  368, 0.30; ROG, SHM, BST, BER 348 / 356, 0.28; DRU 336 / 344, 0.265; NEC, WIZ, MAG, ENC 328 / 336, 0.25. The
+  client's own AA text says what they are (the owner's `/alt list`, 2026-12-14 21:08): Combat Stability "increases
+  the armor class soft cap of your class by 10%" (13% the next rank), "The armor class soft cap is the amount of
+  armor class that functions at 100% effectiveness. Armor class gains in excess of this cap are reduced in
+  effectiveness by a percentage based on your class and level."; Physical Enhancement "+2%" to it; Natural
+  Durability "increases your maximum base health (derived from your stamina) by 15.75%".
+- `Resources/skillcaps.txt` (no header; `class ^ skill ^ level ^ cap ^ 0`, 16 classes x 78 skills x 130 levels; WAR
+  Defense, skill 15, 230 at 50 and 250 at 55): backed up, not read.
+
+**Built** (branch `sheet-pools-1215`): Best in slot's HP and Mana chips (and the Gear tab's BEST, same board) read
+the file when main finds it in the install: 1 STA = the two largest class pools' HP per STA, added (WAR/MNK/SHM at
+55: 5.833 + 4.958 = 10.8, was 5.5 by the classic F); 1 WIS or INT = the best class of that stat's mana per point x
+2.5 (the classic band between 100 and 200, which the file does not state; 13.1 at 55, was 10.3). No file: the
+classic formulas, as before. **Client-file formula, not yet checked against a window**: no owner window states HP,
+mana or endurance with known stats (the only stat windows on record read attributes, Attack and Velocity).
+
+**Not built, not known:** how mana pools combine for two casters of one stat (one pool kept, as before); the
+WIS/INT bands (2.5 kept from classic; the file states one factor); endurance's inputs; the constant and the STA
+knee at 255 the emulators use; Natural Durability's percent in the score (known for the owner's rank, not wired);
+whole-character HP, mana and endurance totals (they need all of those, so the Character tab still shows gear only);
+the Gear tab's EFF HP (the original's HP + STA, not a pool formula). AC soft cap: the cap and rate are known, but
+not what AC they are compared with (item AC x 4/3, defense / 3 and AGI / 20 are the emulators' code; spell AC / 4 is
+only how a spell window prints it), nor which class's cap a trio uses ("of your class"), nor the shield; so nothing
+caps AC in any score.
+
+**The one screenshot that checks the rest:** Drywrought at 55 WAR/MNK/SHM, the Inventory window (HP, Mana,
+Endurance, AC, ATK, the seven attributes) with the Buffs window in the same shot, or with no buff on, and an
+`/outputfile inventory` written the same minute. It settles the pools that count, the +5, the STA knee and Natural
+Durability (HP), the WIS band (mana) and the endurance formula; the same window read again after taking off one item
+that has only AC gives the rate past the AC cap and the units the cap is in.
 
 ## Progression and world
 

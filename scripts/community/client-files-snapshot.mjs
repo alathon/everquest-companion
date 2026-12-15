@@ -45,7 +45,8 @@ function clientFiles() {
   const res = join(EQ_DIR, 'Resources')
   if (existsSync(res)) {
     for (const f of readdirSync(res)) {
-      if (/^(Collection\w*|ZoneNames|requirements)\.txt$/.test(f)) out.push(`Resources/${f}`)
+      // basedata (class HP, mana, endurance by level; Best in slot reads it), ACMitigation (AC soft caps), skillcaps
+      if (/^(Collection\w*|ZoneNames|requirements|basedata|ACMitigation|skillcaps)\.txt$/.test(f)) out.push(`Resources/${f}`)
     }
     for (const sub of ['Faction', 'Achievements']) out.push(...textFilesIn(res, sub))
   }

@@ -4,6 +4,7 @@ import { windowsApi } from './windows'
 import { plannerApi } from './planner'
 import { achievementsApi } from './achievements'
 import { spellTableReportApi } from './spellTableReport'
+import { classPoolsApi } from './classPools'
 import { rosterApi } from './roster'
 import { soundsBridge } from './sounds'
 // "What IS this" — the spell/item/mob lookups, split out at the 400-line ceiling (preload/knowledge.ts).
@@ -378,6 +379,8 @@ const api = {
   ...achievementsApi,
   // Where the client's spell table stands, for the Spells tab's notice (preload/spellTableReport.ts).
   ...spellTableReportApi,
+  // A class's HP and mana at a level, from the install's basedata.txt (preload/classPools.ts).
+  ...classPoolsApi,
 
   // ---- character sheet (JOS-45) ----
   /** The armory grid, the gear sum and the carry-all ledger for the active character, from their

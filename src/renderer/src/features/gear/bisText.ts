@@ -148,13 +148,17 @@ export function weaponSkillText(gap: WeaponSkillGap): string {
   return `Your ${gap.skill} is ${String(gap.value)} (your best weapon skill is ${String(gap.best)}): you would miss a lot until you train it. Not counted in the score.`
 }
 
+/** After the HP and Mana hints when main read the game's own class table (`hpPools` set): which HP pools count, and the credit. */
+const poolWords = (conv: Conversions): readonly [pools: string, source: string] =>
+  conv.hpPools === undefined ? ['', ''] : [conv.hpPools.length > 1 ? ` (the two largest HP pools count, ${conv.hpPools.join(' and ')})` : '', " From your EverQuest's own class table (basedata.txt), found through TrioForge."]
+
 /** What a chip's menu explains: how the game turns it into something, for the classes picked. `offHand` words the 1H ratio's off hand. */
 export function chipHint(chip: TierChip, conv: Conversions, level: number, offHand?: OffHand): string | undefined {
-  if (chip === 'HP') return `Includes STA: 1 STA is ${conv.hpPerSta.toFixed(1)} HP for your classes at level ${String(level)}.`
+  if (chip === 'HP') return `Includes STA: 1 STA is ${conv.hpPerSta.toFixed(1)} HP for your classes at level ${String(level)}${poolWords(conv)[0]}.${poolWords(conv)[1]}`
   if (chip === 'MANA') {
     const p = [conv.manaPerWis > 0 ? `WIS ${conv.manaPerWis.toFixed(1)}` : '', conv.manaPerInt > 0 ? `INT ${conv.manaPerInt.toFixed(1)}` : ''].filter((s) => s !== '')
     return p.length > 0
-      ? `Includes ${p.join(' and ')} mana a point (the stat between 100 and 200). INT and WIS do nothing else for damage.`
+      ? `Includes ${p.join(' and ')} mana a point (the stat between 100 and 200). INT and WIS do nothing else for damage.${poolWords(conv)[1]}`
       : 'No picked class gets mana from INT or WIS.'
   }
   if (chip === 'STR') return 'Melee hit and damage. Does nothing for a bow in Legends.'
