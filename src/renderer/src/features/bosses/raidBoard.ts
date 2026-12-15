@@ -17,7 +17,8 @@ export const BOSS_LAYOUT_KEY = 'eq.bossView'
 
 /**
  * The stored layout. Absent or foreign is TILE: the portrait grid is the look the tab had before the
- * redesign, so an existing user opens on what they knew and chooses List themselves.
+ * redesign, so an existing user opens on what they knew and chooses List themselves. The switch reads
+ * TILE | LIST, the default first (owner, 2026-12-15).
  */
 export function parseBossLayout(v: string | null): BossLayout {
   return v === 'list' ? 'list' : 'tile'
@@ -95,11 +96,17 @@ export type BossDensity = (typeof BOSS_DENSITIES)[number]
 export const BOSS_DENSITY_KEY = 'eq.bossDensity'
 
 /**
+ * The size a player with no saved choice gets: Comfortable, beside the Tile default (owner, 2026-12-15: "also flip
+ * the order so tile is before list and default to tile with comfortable"). Compact until then.
+ */
+export const DEFAULT_BOSS_DENSITY: BossDensity = 'comfortable'
+
+/**
  * The stored density. Every word an earlier build wrote keeps its meaning (compact, comfortable, and the Tile's
- * large of 2026-12-12); absent or foreign is Compact, the tab's default.
+ * large of 2026-12-12), so a saved choice stands; absent or foreign is the default.
  */
 export function parseBossDensity(v: string | null): BossDensity {
-  return (BOSS_DENSITIES as readonly (string | null)[]).includes(v) ? (v as BossDensity) : 'compact'
+  return (BOSS_DENSITIES as readonly (string | null)[]).includes(v) ? (v as BossDensity) : DEFAULT_BOSS_DENSITY
 }
 
 /**

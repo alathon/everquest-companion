@@ -178,7 +178,7 @@ function useListWidth(statuses: readonly TargetStatus[], density: BossDensity): 
   return tall ? LIST_COLUMN[density] : Math.max(LIST_COLUMN[density], (fit.widths.name ?? 0) + listRowFixedPx(density))
 }
 
-/** The two remembered drawing choices: LIST | TILE (owner-approved redesign, 2026-12-11), then the density. */
+/** The two remembered drawing choices: TILE | LIST (owner-approved redesign, 2026-12-11; Tile first since 2026-12-15), then the density. */
 interface ViewChoice {
   layout: BossLayout
   onLayoutChange: (l: BossLayout | null) => void
@@ -200,11 +200,12 @@ function ViewToggles({ view }: { view: ViewChoice }): JSX.Element {
         onChange={(_e, v: BossLayout | null) => view.onLayoutChange(v)}
         title="How the roster is drawn (remembered)"
       >
-        <ToggleButton data-testid="boss-layout-list" value="list">
-          List
-        </ToggleButton>
+        {/* Tile first, the default (owner, 2026-12-15: "flip the order so tile is before list") */}
         <ToggleButton data-testid="boss-layout-tile" value="tile">
           Tile
+        </ToggleButton>
+        <ToggleButton data-testid="boss-layout-list" value="list">
+          List
         </ToggleButton>
       </ToggleButtonGroup>
       <ToggleButtonGroup data-testid="boss-density" size="small" exclusive value={view.density} onChange={(_e, v: BossDensity | null) => view.onDensityChange(v)}>
@@ -337,7 +338,7 @@ function BossToolbar({
 /**
  * The two remembered drawing choices, each a localStorage key read once on mount: the layout
  * (`eq.bossView`, default Tile - the look the tab had) and the density (`eq.bossDensity`, default
- * Compact; four sizes, smallest to biggest, the same in both layouts). A null is MUI
+ * Comfortable since 2026-12-15; four sizes, smallest to biggest, the same in both layouts). A null is MUI
  * re-clicking the active button: not a choice, so nothing is written.
  */
 function useBoardView(): ViewChoice {

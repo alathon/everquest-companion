@@ -8,6 +8,7 @@
  *      boss is hovered. Resting the pointer on a row shows THAT boss (no circle-i any more, owner
  *      2026-12-12); the panel's pin keeps it while another row is hovered; the close and Escape go back
  *      to the summary; focusing a row shows it.
+ *   0. A fresh install opens on Tile, Comfortable, and the switch reads TILE | LIST (owner, 2026-12-15).
  *   2. The four sizes (Compact, Medium, Comfortable, Large; owner 2026-12-12) in BOTH views: each draws
  *      every entry at that size, each is bigger than the one before, hovering still fills the panel, and
  *      the choice is one stored word that survives the restart below.
@@ -74,6 +75,14 @@ async function restOn(page: Page, n: number): Promise<string | null> {
 }
 
 const shownName = (page: Page): Promise<string | null> => page.getAttribute(DETAIL, 'data-boss', { timeout: 2_000 }).catch(() => null)
+
+/** A fresh install (owner, 2026-12-15: "flip the order so tile is before list and default to tile with comfortable"). */
+async function stepDefaults(page: Page): Promise<void> {
+  const cards = await settle(() => countOf(page, `${CARD}[data-density="comfortable"]`), (n) => n > 0, { timeoutMs: 30_000 })
+  check('a fresh install opens on Tile, Comfortable', cards > 0 && (await countOf(page, ROW)) === 0 && (await page.textContent(DENSITY_ON))?.trim() === 'Comfortable')
+  const order = await page.$$eval('[data-testid="boss-layout"] button', (bs) => bs.map((b) => b.getAttribute('data-testid')))
+  check('…and the switch reads TILE | LIST', order.join() === 'boss-layout-tile,boss-layout-list', order.join())
+}
 
 async function stepPanel(page: Page): Promise<void> {
   await page.click(LIST, { timeout: 15_000 })
@@ -180,8 +189,8 @@ async function stepSizes(app: ElectronApplication, page: Page): Promise<void> {
       check(`…bigger than the size before it`, bigger, `${String(Math.round(got.w))}x${String(Math.round(got.h))} after ${prev ? `${String(Math.round(prev.w))}x${String(Math.round(prev.h))}` : '-'}`)
       prev = got
       await shootWindow(app, page, `bosses-${layout.toLowerCase()}-${d}`)
-      // a fresh install stores nothing until a size is chosen, and nothing reads as Compact
-      check('…the stored word', ((await page.evaluate(() => localStorage.getItem('eq.bossDensity'))) ?? 'compact') === d)
+      // a fresh install stores nothing until a size is chosen, and nothing reads as Comfortable (the default since 2026-12-15)
+      check('…the stored word', ((await page.evaluate(() => localStorage.getItem('eq.bossDensity'))) ?? 'comfortable') === d)
     }
     const box = await page.locator(entry).first().boundingBox()
     if (box) await page.mouse.move(box.x + 30, box.y + 20)
@@ -251,6 +260,7 @@ async function main(): Promise<void> {
       page = await mainWindow(first.app)
       await page.waitForSelector(NAV_OVERVIEW, { timeout: 60_000 })
       if (!check('the Bosses tab opens', await openBosses(page))) throw new Error('never reached the Bosses tab')
+      await stepDefaults(page)
       await stepPanel(page)
       await stepMinis(page)
       // the note before the sizes, so every size draws both note icons (one boss with a note, the rest without)

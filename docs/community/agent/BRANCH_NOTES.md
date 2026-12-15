@@ -1102,7 +1102,8 @@ Traps
 - SIZES (owner 2026-12-12: "let's do 4 sizes on each, biggest being LARGE"; "the current large isn't big enough").
   `eq.bossDensity` is compact | medium | comfortable | large (`BOSS_DENSITIES`, smallest first), ONE value for both
   layouts. `parseBossDensity`: every word an earlier build wrote keeps its meaning (compact, comfortable, the Tile
-  large of the same morning); absent or unknown = compact. Share bundles carry the raw word (`replace` merge, no
+  large of the same morning); absent or unknown = `DEFAULT_BOSS_DENSITY`, comfortable since 2026-12-15 (owner: "flip
+  the order so tile is before list and default to tile with comfortable"; the switch reads TILE | LIST), compact before. Share bundles carry the raw word (`replace` merge, no
   schema change). TILE (`BossTile.tsx`, `BossCardTile.tsx` `CARD_SIZE`): Compact = the 56px portrait tile; Medium =
   the pre-redesign card at its Compact density (167236dae^ `TargetCard`: 120px, 70px portrait, chip top-right, tick
   top-left, name, date or ladder, eye bottom-right); Comfortable = 164px card, 104px portrait, name, zone, date ·
