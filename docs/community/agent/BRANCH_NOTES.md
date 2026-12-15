@@ -451,6 +451,42 @@ where one exists.
     character + server; gated first in `bisAdmits` (`BisOptions.excluded`), so a held or worn copy does not bring one back.
     The store is the shared `lib/characterMarks.ts` (also the Factions don't-care marks): a new per-character set of
     marks uses it, never a copy.
+  - LOCKED ITEMS (owner, 2026-12-14: "lets add a Lock icon on each suggestion (primary and the 5 next bests) so someone
+    can say no, i want this item always in this slot" and "if their item isn't in the top 5 comparison to lock, a "lock
+    worn" button"; branch `bis-lock-1215`). The card's tick was the wish list's "on your wish list" state (`WishButton`);
+    no pin or keep existed, so the lock is new.
+    - STORE: `gear/lockedItems.ts`, `eq.gear.bisLocked.byCharacter`, per character + server like the excluded items, one
+      `cell:key` mark a lock in the shared `lib/characterMarks.ts` (which gained `edit`: a change of several marks in one
+      write and one notice). Rules in `planner/bisLocks.ts` `withLock`: one lock a cell; a Lore item is locked in one
+      cell (locking it elsewhere moves the lock); a two-hander locked in Primary and a lock in Secondary never stand
+      together (the newer wins); a plain item may be locked twice; never Ammo (its pick follows the bow).
+    - THE SOLVER: `BisOptions.locked`. `bisLockSearch.lockedLists` gives the searches a list per cell where a locked cell
+      holds its item alone, `prio + LOCK_PRIO` (100, so 1e8 points at `DAMAGE_FIRST`; a whole loadout is about 2e7 at
+      most, step 25 included) and at least one copy; `Candidates.lists` stays whole for the reading (the cards, Next best)
+      and `onLists` maps the choice back onto it. Why `prio`: the exact search reads `base`, the caps pass and Hit my
+      targets read `prio x prioWeight`, so all three keep the lock; `choose` takes it out with the damage-first weight.
+      TRAP: narrowing the cell's list alone does not lock. The assignment may leave a cell empty (each cell has a dummy
+      column), so the one-hander variant beat a locked two-hander by leaving Primary empty, and the caps pass may set a
+      cell to -1. Lore once, a locked two-hander closing Secondary and haste once with the locked item in place all come
+      from the search's own rules.
+    - A LOCK BEATS THE GATES IN ITS OWN CELL: a locked row the gates left out (excluded, the Era menu, classes, Owned only)
+      is scored into its cell's list (`LockScoring`); in every other cell the gates hold. A lock that cannot be met (no
+      such row, the item does not fit the cell) is passed over and its card says so with Unlock (`bis-lock-unmet`).
+    - LOCK AND EXCLUDE UNDO EACH OTHER, the newer word wins (`BisView.useLocks`): locking an excluded item puts it back,
+      excluding a locked item unlocks it in every cell.
+    - A LOCKED PICK NEVER MOVES: `BisCell.locked` (`markLocked`); the pair layout skips the pair (`alignPairsToWorn`, moved
+      to `planner/bisPairs.ts` and re-exported by `bisSheet.ts`), `bisArrange.canSwap` refuses the card,
+      `arrangementApplies` lets a stored arrangement that would move it wait.
+    - UI: `BisParts.LockButton` (`bis-lock`, `data-locked`; filled while on, "Locked: always in this slot. Click to
+      unlock") on `ItemLine` (`bis-item-line`) and `NextBestRow`, an optional prop (the Pet Den's sheet has none); a row's
+      lock moves the cell's lock to it, so the Next best list stays and shows what the lock gave up. `BisCells.LockWorn`
+      (`bis-lock-worn`) under the open card's Next best list when the worn item, known to the item data and fitting the
+      cell, is neither the pick nor a row. Cards count a third button in their least width (`CardLines.buttons`).
+    - Reset board leaves the locks, as it leaves the excluded items and the arrangement.
+    - TRAP: `bisSheet.ts` stood at the 440 code-line lint ceiling (`max-lines`, no ratchet entry may be added); a new
+      piece of the sheet goes in a module of its own (430 after this branch).
+    - Tests: `bisLock.test.mts` (lore, two-hander both ways, haste, caps pass, Hit my targets, gates, Any slot, the rules,
+      the marks, swaps and pairs); e2e `bisLockSteps.mts` from bis-sheet.
   - Unobtainable items (owner, 2026-11-25: "we simply need to just ignore items that are impossible
     to get before we even start our calculation"): main `itemsResearch.isUnobtainable` = the page's
     `{{:Does Not Exist}}` banner (`items.json doesNotExist`), `isUnfarmable` (GM event / GM only), or
