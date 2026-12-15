@@ -1,7 +1,8 @@
 // lib/characterMarks.ts — A SET OF MARKED KEYS KEPT PER CHARACTER + SERVER, minus React. One
 // localStorage key holds `{ "<name>_<server>" (lowercased, main's characterId): [key, ...] }`.
 // Readers: the Factions don't-care marks (factions/dontCareStore.ts, where the rules below were set,
-// owner 2026-12-02) and the Best in slot sheet's excluded items (gear/excludedItems.ts).
+// owner 2026-12-02), the Best in slot sheet's excluded items (gear/excludedItems.ts) and its locked items
+// (gear/lockedItems.ts).
 //
 // NO CHARACTER: the set is EMPTY and READ-ONLY; a toggle does nothing and writes nothing, and the
 // screens grey their toggles. There is no shared list to fall back to. An alias's marks are its
@@ -79,6 +80,8 @@ export interface MarksStore {
   snapshot: () => MarksSnapshot
   /** flip one key for the current character; a no-op without one */
   toggle: (key: string) => void
+  /** the current character's keys changed in one write (`change` answers the new list); a no-op without one */
+  edit: (change: (keys: readonly string[]) => readonly string[]) => void
 }
 
 /** Storage that never throws: a blocked read is null, a full or blocked write keeps the marks for this run only. */
@@ -176,6 +179,15 @@ export function createMarksStore({ key: storeKey, storage, bridge, prepare }: Ma
     })
   }
 
+  const edit = (change: (keys: readonly string[]) => readonly string[]): void => {
+    if (current.status !== 'ready' || who === undefined || who === '') return
+    const next = marksOf(change([...current.keys]))
+    // Read fresh, so another character's entry written since is kept.
+    put(storeKey, { ...parseByCharacter(get(storeKey)), [who]: next })
+    current = { keys: setOf(next), status: 'ready' }
+    for (const l of [...listeners]) l()
+  }
+
   return {
     subscribe(listener) {
       watch()
@@ -185,13 +197,7 @@ export function createMarksStore({ key: storeKey, storage, bridge, prepare }: Ma
       }
     },
     snapshot: () => current,
-    toggle(key) {
-      if (current.status !== 'ready' || who === undefined || who === '') return
-      const next = toggledKeys([...current.keys], key)
-      // Read fresh, so another character's entry written since is kept.
-      put(storeKey, { ...parseByCharacter(get(storeKey)), [who]: next })
-      current = { keys: setOf(next), status: 'ready' }
-      for (const l of [...listeners]) l()
-    }
+    toggle: (key) => edit((keys) => toggledKeys(keys, key)),
+    edit
   }
 }

@@ -1,13 +1,15 @@
 // gear/BisParts.tsx — THE PIECES OF A BEST IN SLOT SHEET, shared by the Gear tab's (BisCells.tsx,
 // BisCompare.tsx) and the Pet Den's (pets/PetsBis.tsx; Malkil, 2026-12-12: "structured similar to the
-// Gear BiS tab"): the card and its amber border, the item line with its wish list and exclude buttons,
-// the tags, the next-best rows, and the hover's lines and compare table. What an item is worth and what
-// the words say is each sheet's own.
+// Gear BiS tab"): the card and its amber border, the item line with its wish list and exclude buttons (and
+// the Gear tab's lock), the tags, the next-best rows, and the hover's lines and compare table. What an item
+// is worth and what the words say is each sheet's own.
 
 import { createContext, useContext, useEffect, useMemo, useState, type DOMAttributes, type DragEvent, type JSX, type MouseEvent, type ReactNode } from 'react'
 import { Box, Chip, IconButton, Link, Menu, MenuItem, Stack, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import CheckIcon from '@mui/icons-material/Check'
+import LockIcon from '@mui/icons-material/Lock'
+import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 import SwapHorizIcon from '@mui/icons-material/SwapHoriz'
 import { goodBadTint } from '@shared/goodBad'
 import { actionSentence, type OwnedNote } from '@shared/owned'
@@ -79,8 +81,49 @@ function WishButton({ row, wishes }: { row: GearRow; wishes: BisWishes }): JSX.E
   )
 }
 
-/** A card's item: its icon, its name (the link), its two buttons. */
-export function ItemLine({ row, doors }: { row: GearRow; doors: ItemDoors }): JSX.Element {
+/**
+ * THE LOCK (owner, 2026-12-14: *"a Lock icon on each suggestion (primary and the 5 next bests) so someone can say no, i
+ * want this item always in this slot"*): on a card's item and each Next best row of a sheet that locks (the Gear tab's).
+ * `locked`: this item is the one locked in this card's slot.
+ */
+export interface LockDoor {
+  locked: boolean
+  onToggle: () => void
+  /** why the button is greyed (no character yet); null when it works */
+  blocked: string | null
+}
+
+export const LOCKED_TIP = 'Locked: always in this slot. Click to unlock'
+export const LOCK_TIP = 'Lock: always put this item in this slot'
+
+/** The lock: filled and in the primary colour while on, an outline while off. */
+export function LockButton({ lock }: { lock: LockDoor }): JSX.Element {
+  return (
+    <Tooltip title={lock.blocked ?? (lock.locked ? LOCKED_TIP : LOCK_TIP)}>
+      {/* The span carries the hover while the button is greyed. */}
+      <span>
+        <IconButton
+          size="small"
+          data-testid="bis-lock"
+          data-locked={lock.locked ? 'true' : undefined}
+          aria-label={lock.locked ? 'Unlock' : 'Lock in this slot'}
+          aria-pressed={lock.locked}
+          disabled={lock.blocked !== null}
+          onClick={(e: MouseEvent) => {
+            e.stopPropagation()
+            lock.onToggle()
+          }}
+          sx={{ p: 0.25, color: lock.locked ? 'primary.main' : 'text.secondary' }}
+        >
+          {lock.locked ? <LockIcon sx={{ fontSize: 16 }} /> : <LockOutlinedIcon sx={{ fontSize: 16 }} />}
+        </IconButton>
+      </span>
+    </Tooltip>
+  )
+}
+
+/** A card's item: its icon, its name (the link), its buttons (wish list, exclude, and the lock where the sheet locks). */
+export function ItemLine({ row, doors, lock }: { row: GearRow; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
   return (
     <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }}>
       <ItemIcon name={row.name} />
@@ -94,6 +137,7 @@ export function ItemLine({ row, doors }: { row: GearRow; doors: ItemDoors }): JS
       </Box>
       <WishButton row={row} wishes={doors.wishes} />
       <ExcludeButton row={row} excluded={doors.excluded} />
+      {lock !== undefined && <LockButton lock={lock} />}
     </Stack>
   )
 }
@@ -117,7 +161,7 @@ export function NextBestList({ label = 'Next best', empty, onInner, children }: 
  * best, can we compare that hovred next best item to what i'm wearing?"*). `mark` is the word a worn row
  * carries, `notes` the small words on the line under the name ("ratio 1.47", "untrained", "owned").
  */
-export function NextBestRow({ row, mark, score, compare, notes, doors }: { row: GearRow; mark?: string; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors }): JSX.Element {
+export function NextBestRow({ row, mark, score, compare, notes, doors, lock }: { row: GearRow; mark?: string; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
   const on = mark !== undefined
   return (
     <Tooltip placement="right-start" enterDelay={250} enterNextDelay={100} leaveDelay={80} title={compare} slotProps={TIP_SLOT}>
@@ -143,6 +187,7 @@ export function NextBestRow({ row, mark, score, compare, notes, doors }: { row: 
         <Typography variant="caption" sx={{ color: 'text.secondary', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>{score.toFixed(1)}</Typography>
         <WishButton row={row} wishes={doors.wishes} />
         <ExcludeButton row={row} excluded={doors.excluded} />
+        {lock !== undefined && <LockButton lock={lock} />}
       </Stack>
     </Tooltip>
   )

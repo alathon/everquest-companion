@@ -18,6 +18,8 @@ export const NAME_CAP = 260
 export interface CardLines {
   head: readonly string[]
   rows: readonly { name: string; mark?: string; score: string }[]
+  /** the icon buttons beside each name: 2 (wish list, exclude), 3 with the lock (the Gear tab's sheet) */
+  buttons?: number
 }
 
 /**
@@ -41,14 +43,15 @@ const width = (measure: Measure, text: string, f: { size: number; weight: number
 export function sheetCardMin(cards: readonly CardLines[], measure: Measure): number {
   let need = 0
   for (const c of cards) {
+    const buttons = (c.buttons ?? 2) * (SPACE + BUTTON)
     for (const name of c.head) {
       const text = Math.min(NAME_CAP, width(measure, name, HEAD))
-      need = Math.max(need, ICON + SPACE + text + SPACE + BUTTON + SPACE + BUTTON)
+      need = Math.max(need, ICON + SPACE + text + buttons)
     }
     for (const r of c.rows) {
       const mark = r.mark === undefined ? 0 : MARK_GAP + width(measure, r.mark, MARK)
       const text = Math.min(NAME_CAP, width(measure, r.name, ROW) + mark)
-      need = Math.max(need, ICON + SPACE + text + SPACE + width(measure, r.score, ROW) + SPACE + BUTTON + SPACE + BUTTON)
+      need = Math.max(need, ICON + SPACE + text + SPACE + width(measure, r.score, ROW) + buttons)
     }
   }
   return Math.max(SHEET_CARD_FLOOR, Math.ceil(need + CARD_SIDES + SLACK))

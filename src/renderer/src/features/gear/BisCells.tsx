@@ -6,20 +6,27 @@
 // The owner's R1 pass (2026-11-24): the worn line and the source line left the card (the hover and
 // the item window carry them); the card gained the item icon, a "+" that adds to the wish list, and
 // an amber border when the slot's best is not what is worn; a worn runner-up is highlighted.
+//
+// THE LOCK (owner, 2026-12-14: *"a Lock icon on each suggestion (primary and the 5 next bests) so someone can say no, i
+// want this item always in this slot"* and *"if their item isn't in the top 5 comparison to lock, a "lock worn"
+// button"*): beside "+" and Exclude on the pick and on each Next best row; "Lock worn" under the Next best list when the
+// item worn in the slot is neither the pick nor one of the five. Never on Ammo (its pick follows the bow).
 
-import { useMemo, useState, type JSX } from 'react'
-import { Typography } from '@mui/material'
+import { useMemo, useState, type JSX, type MouseEvent } from 'react'
+import { Button, Stack, Typography } from '@mui/material'
+import LockIcon from '@mui/icons-material/Lock'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { BisCell, BisSheet } from '@shared/planner/bisSheet'
 import type { ObtainNote } from '@shared/planner/bisObtainable'
-import { isLoreRow } from '@shared/planner/bisSheet'
+import { fitsCell, isLoreRow } from '@shared/planner/bisSheet'
+import { lockable, type BisLocks } from '@shared/planner/bisLocks'
 import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
 import { REVAMP_ERA_TAGS, weaponKindOf, type TierModel } from '@shared/planner/tierWeights'
 import type { PlanSlotId } from '@shared/planner/types'
 import { ownedNote } from '@shared/owned'
 import BisCompare, { type WornCell } from './BisCompare'
-import { CardTags, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SwapMenu, useSheetCardMin, type CardMove, type CardTag, type ItemDoors } from './BisParts'
+import { CardTags, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SwapMenu, useSheetCardMin, type CardMove, type CardTag, type ItemDoors, type LockDoor } from './BisParts'
 import { swapTargets } from '@shared/planner/bisArrange'
 import { arrowText, cellLabel, hasteNote, skillModLabel, skillModNote, termText, weaponSkillText } from './bisText'
 import { skillModParts, withoutSkillMods } from '@shared/planner/bisSkillMods'
@@ -51,6 +58,26 @@ export interface BisCellsProps extends ItemDoors {
   obtainNote?: (row: GearRow) => ObtainNote | null
   /** the player swaps the picks in two cells (`planner/bisArrange.ts`); absent, the cards do not move */
   onSwap?: (a: PlanSlotId, b: PlanSlotId) => void
+  /** the locks (`planner/bisLocks.ts`); absent, no card has a lock */
+  locks?: SheetLocks
+}
+
+/** What the cards need to draw and change the locks. */
+export interface SheetLocks {
+  locks: BisLocks
+  /** lock `row` in `cell`, or unlock the cell when `row` is what is locked there */
+  onToggle: (cell: PlanSlotId, row: GearRow) => void
+  onUnlock: (cell: PlanSlotId) => void
+  /** why the locks cannot change now (no character yet); null when they can */
+  blocked: string | null
+  /** a locked key's item name, for a lock the sheet could not keep */
+  nameOf: (key: string) => string
+}
+
+/** The lock button for `row` in `cell`; none on a sheet without locks, or on Ammo. */
+function lockOf(cell: PlanSlotId, row: GearRow, locks: SheetLocks | undefined): LockDoor | undefined {
+  if (locks === undefined || !lockable(cell)) return undefined
+  return { locked: locks.locks[cell] === row.key, onToggle: () => locks.onToggle(cell, row), blocked: locks.blocked }
 }
 
 /** Aiming for targets, the rest of the loadout already reaches them: the item is here by the tier board. */
@@ -120,6 +147,54 @@ function Tags({ cell, owned, collected, worn, obtainNote }: { cell: BisCell; own
   return <CardTags tags={tags} />
 }
 
+/**
+ * "Lock worn" (owner, 2026-12-14: *"if their item isn't in the top 5 comparison to lock, a "lock worn" button"*): the item
+ * worn here, known to the item data, is neither the pick nor one of the next five, so no lock of theirs reaches it.
+ */
+function LockWorn({ cell, worn, locks }: { cell: BisCell; worn: WornCell | undefined; locks: SheetLocks | undefined }): JSX.Element | null {
+  const row = worn?.row
+  if (locks === undefined || row === undefined || !lockable(cell.cell) || !fitsCell(row, cell.cell)) return null
+  if (cell.pick?.row.key === row.key || cell.runnersUp.some((r) => r.row.key === row.key)) return null
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      startIcon={<LockIcon sx={{ fontSize: 16 }} />}
+      disabled={locks.blocked !== null}
+      title={locks.blocked ?? `Lock ${row.name}, the item you wear here: always in this slot`}
+      data-testid="bis-lock-worn"
+      onClick={(e: MouseEvent) => {
+        e.stopPropagation()
+        locks.onToggle(cell.cell, row)
+      }}
+      sx={{ alignSelf: 'flex-start', mt: 0.5 }}
+    >
+      Lock worn
+    </Button>
+  )
+}
+
+/** A lock the sheet could not keep (the item is gone from the data, it no longer fits, or another lock holds its copy): said, with its way out. */
+function UnmetLock({ cell, locks }: { cell: BisCell; locks: SheetLocks | undefined }): JSX.Element | null {
+  const key = locks?.locks[cell.cell]
+  if (locks === undefined || key === undefined || cell.locked === true) return null
+  return (
+    <Stack direction="row" spacing={0.5} sx={{ alignItems: 'center' }} data-testid="bis-lock-unmet">
+      <Typography variant="caption" sx={{ color: 'warning.main' }}>{`Locked ${locks.nameOf(key)} could not be placed here.`}</Typography>
+      <Button
+        size="small"
+        onClick={(e: MouseEvent) => {
+          e.stopPropagation()
+          locks.onUnlock(cell.cell)
+        }}
+        sx={{ minWidth: 0, p: 0, fontSize: 12 }}
+      >
+        Unlock
+      </Button>
+    </Stack>
+  )
+}
+
 /** The next five, the worn one marked, each with its own hover against what is worn. */
 function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCell | undefined; props: BisCellsProps; onInner: (on: boolean) => void }): JSX.Element {
   return (
@@ -134,6 +209,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
             mark={isWorn(r.row, worn) ? 'worn' : undefined}
             score={r.score}
             doors={props}
+            lock={lockOf(cell.cell, r.row, props.locks)}
             compare={<BisCompare cell={{ ...cell, pick: { ...r, reasons: [] } }} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} amplified={props.amplified} hasteRoom={props.hasteRoom} level={props.level} label="Next best:" />}
             notes={
               (warn !== undefined || r.damageFirst !== undefined || estimate !== undefined) && (
@@ -149,6 +225,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
           />
         )
       })}
+      <LockWorn cell={cell} worn={worn} locks={props.locks} />
     </NextBestList>
   )
 }
@@ -158,9 +235,12 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
   const pick = cell.pick
   if (pick === undefined) {
     return (
-      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        {cell.closedByTwoHander === true ? 'Closed: the two-hander in Primary scores more than a one-hander and an offhand.' : 'Nothing you could wear here adds to your board.'}
-      </Typography>
+      <>
+        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+          {cell.closedByTwoHander === true ? 'Closed: the two-hander in Primary scores more than a one-hander and an offhand.' : 'Nothing you could wear here adds to your board.'}
+        </Typography>
+        <UnmetLock cell={cell} locks={props.locks} />
+      </>
     )
   }
   const note = hasteNote(statsWithWorn(pick.row).HASTE, pick.hasteCounted, cell.otherHaste)
@@ -168,7 +248,8 @@ function CardBody({ cell, props, pickWorn }: { cell: BisCell; props: BisCellsPro
   const worn = wornLine(pick.row.worn)
   return (
     <>
-      <ItemLine row={pick.row} doors={props} />
+      <ItemLine row={pick.row} doors={props} lock={lockOf(cell.cell, pick.row, props.locks)} />
+      <UnmetLock cell={cell} locks={props.locks} />
       {untrained !== undefined && (
         <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="bis-skill-warning">
           {untrained}
@@ -252,14 +333,15 @@ function useMoves(sheet: BisSheet, onSwap: BisCellsProps['onSwap']): (cell: BisC
 export default function BisCells(props: BisCellsProps): JSX.Element {
   const { sheet, worn } = props
   const moveOf = useMoves(sheet, props.onSwap)
+  const buttons = props.locks === undefined ? 2 : 3
   // What each card draws on a line of its own, for the cards' least width (BisParts.tsx `useSheetCardMin`).
   const lines = useMemo(
     () =>
       sheet.cells.map((c) => {
         const at = worn.get(c.cell)
-        return { head: c.pick === undefined ? [] : [c.pick.row.name], rows: c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, score: r.score.toFixed(1) })) }
+        return { head: c.pick === undefined ? [] : [c.pick.row.name], rows: c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, score: r.score.toFixed(1) })), buttons }
       }),
-    [sheet.cells, worn]
+    [sheet.cells, worn, buttons]
   )
   const min = useSheetCardMin(lines)
   return <SheetGrid min={min} cards={props.sheet.cells} keyOf={(c) => c.cell} card={(cell, open, onToggle) => <Card key={cell.cell} cell={cell} props={props} open={open} onToggle={onToggle} move={moveOf(cell)} />} />
