@@ -34,6 +34,8 @@
 
 use crate::event::{Event, Kind};
 use crate::jsmap::JsMap;
+use crate::message_overlay::message_text_of;
+use crate::modules::loot_place::PlaceTrack;
 use crate::modules::respawn_learned::{LearnedStore, WikiSays};
 use crate::modules::respawn_seen::seen_names_of;
 use crate::modules::respawn_wiki::wiki;
@@ -323,12 +325,11 @@ pub struct RespawnModule {
     awaiting: std::collections::HashSet<String>,
     /// The learned evidence (`respawn_learned.rs`): every mob's gaps, apart from the history.
     learned: LearnedStore,
-    /// `Player X creating instance <Zone> <Id>.` not yet followed by a zone line: the base zone
-    /// (lowercase) and the id. A private instance's zone line is byte-identical to the open world's
-    /// (`Lake Nerius 4 (Refined)` both ways), so this notice is what keeps their clocks apart
-    /// (owner, 2026-11-03: "i'm in an INSTANCE +4 and the timer is showing the time from the
-    /// previous kill in the +4 OPEN WORLD non instance").
-    pending_instance: Option<(String, i64)>,
+    /// Open world or private instance. An instance's zone line is byte-identical to the open
+    /// world's (`Lake Nerius 4 (Refined)` both ways), so this tracker is what keeps their clocks
+    /// apart (owner, 2026-11-03: "i'm in an INSTANCE +4 and the timer is showing the time from the
+    /// previous kill in the +4 OPEN WORLD non instance"; `entered` in `respawn_places.rs`).
+    place: PlaceTrack,
 }
 
 impl RespawnModule {
@@ -343,11 +344,18 @@ impl RespawnModule {
             now_ms: construction_now_ms,
             watch_index: std::collections::HashMap::new(),
             awaiting: std::collections::HashSet::new(),
-            pending_instance: None,
+            place: PlaceTrack::default(),
             learned: LearnedStore::default(),
         };
         m.reindex_watches();
         m
+    }
+
+    /// `me` is the log's character name: only your own removal from an instance ends it (`loot_place.rs`).
+    #[must_use]
+    pub fn with_me(mut self, me: Option<&str>) -> Self {
+        self.place = PlaceTrack::new(me);
+        self
     }
 
     fn reindex_watches(&mut self) {
@@ -702,7 +710,7 @@ impl EqModule for RespawnModule {
         self.learned.clear();
         self.zone = String::new();
         self.zone_since = 0;
-        self.pending_instance = None;
+        self.place.clear();
         // Re-read the "wall clock", which here is the pinned construction instant — see the
         // header. Over there this line is `Date.now()`.
         self.now_ms = self.construction_now_ms;
@@ -723,6 +731,11 @@ impl EqModule for RespawnModule {
             }
             Kind::InstanceCreate => self.instance_created(ev),
             Kind::Zone => self.entered(ev),
+            Kind::SessionStart => self.place.on_login(),
+            Kind::CrawlDone => self.place.on_done(),
+            Kind::Unknown | Kind::SelfWho => {
+                self.place.on_line(ev.ts(), message_text_of(ev.raw()));
+            }
             Kind::Death if is_counted_kill(ev) => {
                 let name = ev.str("name").unwrap_or_default();
                 self.record_death(&id_key(name), name, ev.ts());

@@ -973,10 +973,9 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::kills::KillsModule::sharing(met.clone())));
     // Beside `kills` because it folds the same death line, and after it, so anything reading both
     // within one delivery sees the kill counted before the clock that kill started.
-    r.register(Box::new(modules::respawn::RespawnModule::new(
-        construction_now_ms,
-        respawn_prefs,
-    )));
+    r.register(Box::new(
+        modules::respawn::RespawnModule::new(construction_now_ms, respawn_prefs).with_me(log_name),
+    ));
     r.register(Box::new(modules::progression::ProgressionModule::new()));
     r.register(Box::new(modules::log_clock::LogClockModule::new()));
     r.register(Box::new(modules::leveling::LevelingModule::new()));
