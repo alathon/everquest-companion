@@ -301,6 +301,15 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   (every window holds the item's own exaltation), floor vs round (no fraction above .4 seen: 2.4, 3.2, 8.4), a
   shrinking penalty, regens, Haste, a stated SV Void. The Rod's window reads Class: MAG (page NEC WIZ MAG ENC):
   filed as an owner observation in `itemsResearch.json` (`classes`).
+  **Ammunition takes only the Void** (2026-12-15, Malkil's windows via the owner): Blessed Champion Arrows +10 Base
+  Dmg 22, Fire Dmg 4, Range 270 (page DMG 11, Fire 4, Range 170); Blessed Guardian Arrows +11 empty Base Dmg 23, Cold
+  Dmg 4, Range 280, and amplified with its own exaltation Base Dmg 23, Cold Dmg 4, Range 280, SV Void 2, nothing else.
+  So an Ammo-only item gets SV Void +2 and no 20% (`itemUpgrade.ts isAmmoOnly`, `amplifiedStatState`; built, branch
+  `amplify-ammo-1215`). Elemental damage never moves (+10 or +11, amplified or not). UNVERIFIED, kept as built: a
+  throwing weapon (RANGE AMMO, a ranged weapon with a delay) and a bow take the 20% on DMG (Windstriker's amplified
+  window is a bow and did, +9 DMG); no amplified window of a throwing weapon yet. Range: the Guardian's page states
+  150, which the +11 rule takes to 260, but the window reads 280 (170 + 110): the page's Range is likely wrong, not
+  the rule (Champion 170 -> 270 at +10, Windstriker 200 -> 310 at +11).
   The dump's index is 11 (2026-12-12, two +11 items: `Primary-Slot11  Wu's Fist of
   Mastery (Exaltation)`, `Fingers-Slot11  Engineer's Ring (Exaltation)`; `inventorySlots.ts AMPLIFICATION_SOCKET_INDEX`).
   **Every un-amplified +11 stat runs at level 11, built 2026-12-12** (owner, on "Some +11 stats shown at +10": "so if

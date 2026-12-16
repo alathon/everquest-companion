@@ -571,7 +571,7 @@ export function nextTierNeedsRaidItem(tier: number, max: number): boolean {
  * (host or donor base, regens, Haste) stays in that file's comments, off the screen (owner, 2026-12-12).
  */
 export const AMPLIFIED_STATS_NOTE =
-  'Amplified: +20% of the +0 DMG, HP, AC, Mana, End, Backstab, attributes (the yellow +N) and resists, and SV Void +2 from its Amplification Exaltation'
+  'Amplified: +20% of the +0 DMG, HP, AC, Mana, End, Backstab, attributes (the yellow +N) and resists, and SV Void +2 from its Amplification Exaltation; ammunition gets SV Void +2 only'
 
 /**
  * The window's HEADLINE LABEL at a tier ("+30% stats"): 10% per tier, and nothing more.

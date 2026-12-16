@@ -71,6 +71,12 @@
 //     138 (+12), Ratio 3.45, INT "-420 -40" (the -40 drawn apart, as an attribute's part), Mana -1150 (-100), SV Magic
 //     23 (+2), SV Void 2. So the five resists take the same 20% (10 -> 2), and a GROWING penalty takes it too, sign
 //     kept (-200 -> -40, -500 -> -100; its size floored, as the grow rule rounds toward zero).
+//   AMMO TAKES ONLY THE VOID (Malkil's Blessed Guardian Arrows, via the owner, 2026-12-15; page DMG 11, Cold DMG 4,
+//     Slot AMMO): +11 empty Base Dmg 23, Cold Dmg 4, Range 280; amplified with its own exaltation Base Dmg 23, Cold
+//     Dmg 4, Range 280, SV Void 2, nothing else. So an item whose only slot is Ammo (`isAmmoOnly`) gets SV Void +2 and
+//     no 20% (`amplifiedStatState`). Not seen yet, so kept as before: a throwing weapon (RANGE AMMO, a ranged weapon
+//     with a delay) and a bow, which take the 20% on DMG like any weapon (Windstriker did). Elemental damage and
+//     Range take nothing on any item (no window shows them move).
 // Readings these refute: "level 13 on each key's rule" (Backstab 19, attributes 18, Accuracy 32.5%, Range 330),
 // "10% of the +11 value" (Void +1, Backstab +1, Mana -105), "the exaltation's own item stats again" (+50 HP).
 // STILL OPEN, kept here and off the screen (owner, 2026-12-12: "stop saying that +10 confusing"): whether the 20% is of the HOST or of the slotted
@@ -565,9 +571,27 @@ const AMPLIFIED_PERCENT = 20
  * (+11 header: not known, or not moved).
  */
 export function amplification(key: string, base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
+  // Elemental damage (`COLD DMG`), Range and Weight are not in the set: no window shows the amplification move them.
   if (base === 0 || !isAmplified(state) || !AMPLIFIED_KEYS.has(normalizeStatKey(key))) return 0
   if (base < 0) return penaltiesGrow ? -Math.floor((-base * AMPLIFIED_PERCENT) / 100) : 0
   return Math.floor((base * AMPLIFIED_PERCENT) / 100)
+}
+
+/**
+ * Is this item AMMUNITION: its only slot is Ammo (`AMMO`, or a slot list of nothing else)? Takes the block's slot
+ * text or a gear row's slot list. A throwing weapon (`RANGE AMMO`) is not: it is a ranged weapon too.
+ */
+export function isAmmoOnly(slot: string | readonly string[] | undefined): boolean {
+  const tokens = (typeof slot === 'string' ? slot.split(/\s+/) : [...(slot ?? [])]).map((t) => t.trim().toUpperCase()).filter((t) => t !== '')
+  return tokens.length > 0 && tokens.every((t) => t === 'AMMO')
+}
+
+/**
+ * The state an item's STATS are read at: an amplified +11 of ammunition takes none of the 20% (+11 header, AMMO TAKES
+ * ONLY THE VOID), so its stats read as the empty slot's; its SV Void still reads the amplified state (`voidSaveAt`).
+ */
+export function amplifiedStatState(state: ItemUpgradeState, ammo: boolean): ItemUpgradeState {
+  return ammo && isAmplified(state) ? withAmplification(state, false) : state
 }
 
 /** Whether the item window draws this key's amplified part apart (the attributes' yellow `+N`). */
@@ -638,9 +662,11 @@ const signed = (n: number): string => (n > 0 ? `+${String(n)}` : String(n))
 export function amplificationText(block: ItemStatBlock, state: ItemUpgradeState): string | undefined {
   if (!isAmplified(state) || block.notUpgradeable === true) return undefined
   const grow = block.penaltiesGrow === true
+  // Ammunition takes only the Void (+11 header): every share below reads 0 at the empty slot's state.
+  const statState = amplifiedStatState(state, isAmmoOnly(block.slot))
   const parts: string[] = []
   const add = (label: string, key: string, base: number | undefined): void => {
-    const amp = amplification(key, base ?? 0, state, grow)
+    const amp = amplification(key, base ?? 0, statState, grow)
     if (amp !== 0) parts.push(`${signed(amp)} ${label}`)
   }
   add('DMG', 'DMG', block.dmg)
@@ -704,16 +730,18 @@ export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): I
   // An item that cannot be leveled up (shared/itemNotUpgradeable.ts) reads its base numbers at any state.
   const s = normalizeUpgradeState(block.notUpgradeable === true ? ITEM_UPGRADE_BASE : state)
   const grow = block.penaltiesGrow === true
-  const saves = block.saves.map((sv) => scaleStat(sv, s, grow))
+  // Ammunition's stats read the empty slot's state; only its Void reads the amplified one (+11 header, AMMO).
+  const st = amplifiedStatState(s, isAmmoOnly(block.slot))
+  const saves = block.saves.map((sv) => scaleStat(sv, st, grow))
   const statesVoid = block.saves.some((sv) => normalizeStatKey(sv.key) === 'SV_VOID')
   const voidSave = statesVoid ? undefined : voidSaveAt(synthesizesVoidSave(block, s), s)
   if (voidSave !== undefined) saves.push({ key: 'SV VOID', value: `+${String(voidSave)}` })
   // An amplified +11 adds its share on top of each rule (`amplification`, +11 header); 0 everywhere else.
-  const amp = (key: string, base: number): number => amplification(key, base, s, grow)
+  const amp = (key: string, base: number): number => amplification(key, base, st, grow)
 
   return {
     ...block,
-    stats: withWeaponAccuracy(block, block.stats.map((st) => scaleStat(st, s, grow)), s),
+    stats: withWeaponAccuracy(block, block.stats.map((x) => scaleStat(x, st, grow)), s),
     saves,
     ...(block.ac === undefined ? {} : { ac: scalePrimary(block.ac, s, grow) + amp('AC', block.ac) }),
     ...(block.dmg === undefined ? {} : { dmg: scaleDamage(block.dmg, s) + amp('DMG', block.dmg) }),

@@ -182,6 +182,12 @@ where one exists.
   `amplificationText` reads the block's own `penaltiesGrow` (ItemWindow hands it the ruled block). An attribute's
   negative part draws apart (`amplifiedParts`: INT "-420 -40"); the window reader's `APART` takes either sign.
   Pinned: `tests/itemUpgradeAmplified.test.mts` (Rod of Annihilation), `tests/itemDelevel.test.mts`.
+- **Amplified ammunition: SV Void +2 only** (Malkil's arrows via the owner, 2026-12-15; branch `amplify-ammo-1215`).
+  `isAmmoOnly(slot)` (a slot of nothing but AMMO; RANGE AMMO throwing weapons are not) and `amplifiedStatState(state,
+  ammo)` read an ammo item's stats at the empty slot's state and its Void at the amplified one: `scaleStatBlock`,
+  `amplificationText` ("Amplified: +2 SV Void"), `gearScale.scaleGearVector` (`scaleGearRow` passes
+  `ammo: isAmmoOnly(row.slots)`; `scaleGearStats` is it without ammo), and the window reader (`itemDelevel` reads a `Slot: AMMO` line). TRAP fixed with it: the
+  window reader's `PAIR` read `Cold DMG: 4` as the weapon's `DMG: 4`; the five elemental words are now key prefixes.
 - **Owner-observed class lines** (`itemsResearch.json` `classes`, 2026-12-15). Replaces the page's class list, like
   `slots`; `withResearchedClasses` lays it in `knowledgeWithResearch` (gear and donor indexes), `itemLookup.dbKnowledge`
   (item window) and `zoneLootPack` (Maps loot). First entry: Rod of Annihilation, MAG (page NEC WIZ MAG ENC). Pinned:

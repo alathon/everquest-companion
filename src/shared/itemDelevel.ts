@@ -17,7 +17,7 @@
 //   THE PROOF. The +0 block is scaled forward again (`scaleStatBlock`) at the state found and must give
 //   the window's numbers back; a number that does not is left to the player too.
 
-import { AMPLIFIED_VOID_SAVE, amplification, isPlus11, otherReading, scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, syntheticVoidSave, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
+import { AMPLIFIED_VOID_SAVE, amplification, amplifiedStatState, isAmmoOnly, isPlus11, otherReading, scaleBackstab, scaleDamage, scaleFlat, scalePrimary, scaleRange, scaleWeight, syntheticVoidSave, upgradeStatClass, voidTriggered, weaponAccuracy, type ItemUpgradeState } from './itemUpgrade'
 import { ITEM_MERGE_MAX_TIER } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 import { roundTripMisses } from './itemDelevelCheck'
@@ -67,11 +67,16 @@ const GROWING_PRIMARY: Rule = (base, s) => scalePrimary(base, s, true)
  * amplified +11 adds its share of the +0 value on top (itemUpgrade.ts `amplification`, nothing at any other state),
  * so a base is the one whose rule plus its amplification gives the number read.
  */
-function ruleFor(key: string, penaltiesGrow: boolean): Rule | undefined {
+function ruleFor(key: string, penaltiesGrow: boolean, ammo = false): Rule | undefined {
   const cls = upgradeStatClass(key)
   const rule = cls === 'primary' && penaltiesGrow ? GROWING_PRIMARY : RULES[cls]
-  return rule === undefined ? undefined : (b, s) => rule(b, s) + amplification(key, b, s, penaltiesGrow)
+  // Ammunition's amplification is its Void alone (itemUpgrade.ts "AMMO"): its numbers take no share.
+  return rule === undefined ? undefined : (b, s) => rule(b, s) + amplification(key, b, amplifiedStatState(s, ammo), penaltiesGrow)
 }
+
+/** A window whose `Slot:` line names only Ammo (itemUpgrade.ts `isAmmoOnly`). */
+const SLOT_LINE = /(?:^|\s)Slot:\s*([A-Za-z][A-Za-z ]*?)\s*$/i
+const ammoWindow = (lines: readonly string[]): boolean => lines.some((l) => isAmmoOnly(SLOT_LINE.exec(l)?.[1]))
 
 /** The states the window can be in: the read fraction, else every one the tier allows (none from +10, the merge cap). */
 export function statesAt(tier: number, fraction?: number): ItemUpgradeState[] {
@@ -95,9 +100,12 @@ function basesAt(rule: Rule, read: number, s: ItemUpgradeState, tenths: boolean)
   return out
 }
 
-/** `KEY: number` as the statsblock writes it; a two-word key only with its known first word (`SV MAGIC`, `HP Regen`). */
+/**
+ * `KEY: number` as the statsblock writes it; a two-word key only with its known first word (`SV MAGIC`, `HP Regen`,
+ * `Cold DMG`: an elemental damage line is its own key, never read as the weapon's DMG; no rule moves it).
+ */
 // A number that opens a list (`Range: 5 / 25 / 50`) is not one value: the rules leave such a line as it is.
-const PAIR = /(?<![A-Za-z])((?:(?:SV|HP|Mana|End|Atk|Dmg|Bane|Heal|Spell|Damage|Combat|Stun|DoT) )?[A-Za-z]+):\s*([+-]?\d+(?:\.\d+)?)(%?)(?!\s*\/|[\d.])/g
+const PAIR = /(?<![A-Za-z])((?:(?:SV|HP|Mana|End|Atk|Dmg|Bane|Fire|Cold|Poison|Magic|Disease|Heal|Spell|Damage|Combat|Stun|DoT) )?[A-Za-z]+):\s*([+-]?\d+(?:\.\d+)?)(%?)(?!\s*\/|[\d.])/g
 
 /** One number of the window that a rule scales. */
 interface Read {
@@ -108,9 +116,9 @@ interface Read {
   tenths: boolean
 }
 
-const readsOf = (line: string, penaltiesGrow: boolean): Read[] =>
+const readsOf = (line: string, penaltiesGrow: boolean, ammo = false): Read[] =>
   [...line.matchAll(PAIR)].flatMap((m) => {
-    const rule = ruleFor(m[1], penaltiesGrow)
+    const rule = ruleFor(m[1], penaltiesGrow, ammo)
     return rule === undefined ? [] : [{ key: m[1], num: m[2], pct: m[3], rule, tenths: upgradeStatClass(m[1]) === 'weight' }]
   })
 
@@ -200,9 +208,9 @@ function leftNote(r: Read, bases: readonly number[], tier: number): string {
 }
 
 /** One line back to +0: each number its one base, else `?` and a note (`out`, which also says the item's penalty rule). */
-function lineBack(line: string, states: readonly ItemUpgradeState[], tier: number, out: { inexact: string[]; notes: string[]; penaltiesGrow: boolean }): string {
+function lineBack(line: string, states: readonly ItemUpgradeState[], tier: number, out: { inexact: string[]; notes: string[]; penaltiesGrow: boolean; ammo: boolean }): string {
   return line.replace(PAIR, (whole, key: string, num: string, pct: string) => {
-    const r = readsOf(whole, out.penaltiesGrow)[0]
+    const r = readsOf(whole, out.penaltiesGrow, out.ammo)[0]
     if (r === undefined) return whole
     const bases = basesOver(r, states)
     if (bases.length === 1) return `${key}: ${shown(bases[0], r)}${pct}`
@@ -224,7 +232,7 @@ function stateNote(states: readonly ItemUpgradeState[], tier: number, fraction: 
 }
 
 /** What a window's numbers are taken back from: its lines, the numbers with a rule, and the states it can be in. */
-function prepare(statsblock: string, tier: number, fraction: number | undefined, penaltiesGrow: boolean): { raw: string[]; lines: string[]; full: number; kept: string[]; reads: Read[]; states: readonly ItemUpgradeState[]; amp: ReturnType<typeof amplifiedWindow>; acc: ReturnType<typeof byAccuracy> } {
+function prepare(statsblock: string, tier: number, fraction: number | undefined, penaltiesGrow: boolean): { raw: string[]; lines: string[]; full: number; kept: string[]; reads: Read[]; states: readonly ItemUpgradeState[]; amp: ReturnType<typeof amplifiedWindow>; acc: ReturnType<typeof byAccuracy>; ammo: boolean } {
   const raw = statsblock.split('\n').map((l) => l.replace(/<br>$/, ''))
   // An attribute's amplified part drawn apart is part of its number: `STR: +16 +1` is 17.
   const lines = raw.map(joinedApart)
@@ -240,11 +248,12 @@ function prepare(statsblock: string, tier: number, fraction: number | undefined,
   const synthetic = full > 0 && (amp.voidRead !== undefined || earnsVoid(lines) || lines.some((l) => voidLine.test(l)))
   const acc = byAccuracy(lines, statesAt(tier, fraction))
   const kept = lines.map((l) => (acc.own ? l.replace(ACCURACY, '') : l)).map((l) => (synthetic ? l.replace(voidLine, '') : l).trim())
-  const reads = kept.flatMap((l) => readsOf(l, penaltiesGrow))
+  const ammo = ammoWindow(lines)
+  const reads = kept.flatMap((l) => readsOf(l, penaltiesGrow, ammo))
   const amplified = (s: ItemUpgradeState): ItemUpgradeState => ({ ...s, amplified: true })
   const read = amp.amplified === true ? acc.states.map(amplified) : amp.amplified === false ? acc.states : [...acc.states, ...acc.states.map(amplified)]
   const states = jointStates(reads, read)
-  return { raw, lines, full, kept, reads, states, amp, acc }
+  return { raw, lines, full, kept, reads, states, amp, acc, ammo }
 }
 
 /**
@@ -254,8 +263,8 @@ function prepare(statsblock: string, tier: number, fraction: number | undefined,
  * rule; the caller knows the item, this file does not.
  */
 export function delevel(statsblock: string, tier: number, fraction?: number, penaltiesGrow = false): Delevel {
-  const { lines, full, kept, reads, states, amp, acc } = prepare(statsblock, tier, fraction, penaltiesGrow)
-  const out = { inexact: [] as string[], notes: [] as string[], penaltiesGrow }
+  const { lines, full, kept, reads, states, amp, acc, ammo } = prepare(statsblock, tier, fraction, penaltiesGrow)
+  const out = { inexact: [] as string[], notes: [] as string[], penaltiesGrow, ammo }
   const back = kept.map((l) => lineBack(l, states, full, out))
   const block = back
     .map((l, i) => (lines[i] === '' ? '' : l === '' ? null : `${l}<br>`))
