@@ -13,6 +13,7 @@
 
 import { ipcRenderer } from 'electron'
 import { IPC } from '../shared/ipc'
+import type { SpellCopytextFilters, SpellCopytextResult } from '../shared/spellCopytext'
 import type { ItemKnowledge, MobKnowledge, SpellCatalog } from '../shared/types'
 import type { ItemMarks } from '../shared/itemKnowledge'
 import type { ItemSpan } from '../shared/itemTextMatch'
@@ -29,6 +30,8 @@ import type { StackSource } from '../shared/spellStack'
 import type { GapVerdicts } from '../shared/gaps'
 
 export const knowledgeBridge = {
+  spellCopytext: (filters: SpellCopytextFilters): Promise<SpellCopytextResult> =>
+    ipcRenderer.invoke(IPC.spellCopytext, filters),
   /** Suggested-alerts wizard (Task #38): the searchable spell catalog + live usage. */
   getSpellCatalog: (): Promise<SpellCatalog> => ipcRenderer.invoke(IPC.spellsCatalog),
   /**

@@ -23,6 +23,8 @@
 // rewrites mid-session on purpose, and a cache would hand the renderer the answer from before
 // they typed the command. No dump ⇒ `null`, which is the instructions card, never an error.
 
+import { isSpellCopytextFilters, spellCopytextResult, spellCopytextRows, type SpellCopytextResult } from '../../shared/spellCopytext'
+import { appSpellDb } from '../appSpellDb'
 import { ipcMain } from 'electron'
 import { IPC } from '../../shared/ipc'
 import { carryAll } from '../../shared/carryAll'
@@ -89,7 +91,24 @@ function wornOf(cell: SheetCellView): WornItemBlock {
 }
 
 
+/** Read only the active character's latest /outputfile inventory snapshot. */
+function currentSpellCopytext(filters: unknown): SpellCopytextResult {
+  const empty = { rows: [], copyText: '', loadedAt: null }
+  if (!isSpellCopytextFilters(filters)) return { ...empty, status: 'error', message: 'Choose valid class and level filters.' }
+  try {
+    const character = getActiveCharacter()
+    if (!character) return { ...empty, status: 'missing' }
+    const loaded = loadInventoryDump(character.name, character.server)
+    if (!loaded) return { ...empty, status: 'missing' }
+    const rows = spellCopytextRows(carryAll(loaded.dump).rows, appSpellDb().spells, filters)
+    return spellCopytextResult(rows, Date.parse(loaded.loadedAt))
+  } catch {
+    return { ...empty, status: 'error', message: 'Could not read the inventory snapshot. Refresh to try again.' }
+  }
+}
+
 export function registerCharacterSheetIpc(): void {
+  ipcMain.handle(IPC.spellCopytext, (_e, filters: unknown) => currentSpellCopytext(filters))
   ipcMain.handle(IPC.characterSheet, (): CharacterSheet | null => {
     const character = getActiveCharacter()
     const loaded = loadInventoryDump(character?.name, character?.server)
