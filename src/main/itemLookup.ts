@@ -45,6 +45,7 @@ import { createKnowledgeCache } from './knowledgeCache'
 import { normalizeItemName, parseItemWikitext } from './itemLookupParse'
 import { buildQuestItemIndex } from './questItemIndex'
 import { buildItemDbIndex, itemKey, knowledgeFromDb, type ItemDbEntry, type ItemDbFile } from './itemsDb'
+import { replacedByIndex, replacedByOf, type ReplacedByIndex } from './itemReplaced'
 import { buildItemTextIndex, findItemSpans, type ItemSpan, type ItemTextIndex } from '../shared/itemTextMatch'
 import { heldClickySpells as clickySpells, heldProcSpells as procSpells } from './itemClickies'
 import type { HeldCounts, ItemKnowledge, ItemQuestUse, PoskyData, QuestData } from '../shared/types'
@@ -213,7 +214,18 @@ function holdsNothing(counts: HeldCounts): boolean {
  */
 function dbKnowledge(key: string, display: string): Omit<ItemKnowledge, 'cached'> | null {
   const entry = itemDb().get(key)
-  return entry ? { ...knowledgeFromDb(entry), name: display } : null
+  if (!entry) return null
+  // What replaced it, from either page's words (itemReplaced.ts): the hover and Details say "Replaced by X".
+  const replacedBy = replacedByOf(replacedIndex(), entry)
+  return { ...knowledgeFromDb(entry), name: display, ...(replacedBy.length === 0 ? {} : { replacedBy: [...replacedBy] }) }
+}
+
+let replacedIdx: ReplacedByIndex | null = null
+
+/** Both ends of every stated replacement, built once over the committed records. */
+function replacedIndex(): ReplacedByIndex {
+  replacedIdx ??= replacedByIndex(itemDbRecords())
+  return replacedIdx
 }
 
 /** The list-row marks for many names in one call: the committed DB plus the local quest sources,

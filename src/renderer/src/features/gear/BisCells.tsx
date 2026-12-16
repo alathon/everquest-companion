@@ -15,6 +15,10 @@
 // THE "$" (owner, 2026-12-14: *"can we add a dollar sign to indicate the item is purchaseable from bazaar or other
 // players and dropable?"*): a chip among the pick's tags and the same mark after a Next best name, for an item players
 // can trade (Attunable counts) that a mob drops (`BisTags.tradeTag`, the rule in shared/itemTrade.ts).
+//
+// THE "?" (owner, 2026-12-15: *"if we do not know where to get an item, put a ? ..."*): its own tag beside the "$" when
+// nothing the data knows gives the item (`BisTags.unknownSourceTag`). A held item a newer one replaced (the sheet leaves
+// an unheld one out) is tagged "replaced by X" (`BisTags.replacedTag`).
 
 import { useMemo, useState, type JSX, type MouseEvent } from 'react'
 import { Button, Stack, Typography } from '@mui/material'
@@ -31,7 +35,7 @@ import type { PlanSlotId } from '@shared/planner/types'
 import { ownedNote } from '@shared/owned'
 import BisCompare, { type WornCell } from './BisCompare'
 import { ItemLine, NextBestList, NextBestRow, SheetCard, SheetGrid, SwapMenu, useSheetCardMin, type CardMove, type ItemDoors, type LockDoor } from './BisParts'
-import { CardTags, ownedTag, tradeTag, type CardTag } from './BisTags'
+import { CardTags, marksOf, nameBadges, ownedTag, replacedTag, type CardTag } from './BisTags'
 import { placeLabel, useItemPlaceOf } from '../../lib/mobPlaces'
 import { swapTargets } from '@shared/planner/bisArrange'
 import { arrowText, cellLabel, hasteNote, skillModLabel, skillModNote, termText, weaponSkillText } from './bisText'
@@ -146,9 +150,8 @@ function Tags({ cell, owned, collected, worn, obtainNote }: { cell: BisCell; own
   if (isLoreRow(row)) tags.push({ label: 'Lore', color: 'warning' })
   const held = (owned.get(row.key) ?? 0) > 0
   if (!worn && held) tags.push(heldTag(collected, row.key))
-  const trade = tradeTag(row)
-  if (trade !== null) tags.push(trade)
-  // the place chip (Raid / Dungeon Crawl loot) next to owned, Lore and "$" (owner, 2026-12-15)
+  tags.push(...marksOf(row))
+  // the place chip (Raid / Dungeon Crawl loot) next to owned, Lore, "$" and "?" (owner, 2026-12-15)
   const placeAt = tags.length
   if (row.eraTag !== undefined && REVAMP_ERA_TAGS.has(row.eraTag)) tags.push({ label: 'Legends revamp', color: 'info' })
   if (row.classes.length === 0) tags.push({ label: 'classes not stated', color: 'warning' })
@@ -212,19 +215,23 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
       {cell.runnersUp.map((r) => {
         const warn = skillWarning(r.row, cell.cell, props.model)
         const estimate = modLabel(r.skillMods, props)
+        const replaced = replacedTag(r.row)
         return (
           <NextBestRow
             key={r.row.key}
             row={r.row}
             mark={isWorn(r.row, worn) ? 'worn' : undefined}
-            badge={tradeTag(r.row) ?? undefined}
+            badges={nameBadges(r.row)}
             score={r.score}
             doors={props}
             lock={lockOf(cell.cell, r.row, props.locks)}
             compare={<BisCompare cell={{ ...cell, pick: { ...r, reasons: [] } }} worn={worn} model={props.model} setup={props.setup} classes={props.classes} plus={props.plus} amplified={props.amplified} hasteRoom={props.hasteRoom} level={props.level} label="Next best:" />}
             notes={
-              (warn !== undefined || r.damageFirst !== undefined || estimate !== undefined) && (
+              (warn !== undefined || r.damageFirst !== undefined || estimate !== undefined || replaced !== null) && (
               <>
+                {replaced !== null && (
+                  <Typography variant="caption" title={replaced.title} sx={{ color: 'warning.main' }} data-testid={replaced.testId}>{replaced.label}</Typography>
+                )}
                 {warn !== undefined && (
                   <Typography variant="caption" title={warn} sx={{ color: 'warning.main' }} data-testid="bis-skill-warning">untrained</Typography>
                 )}
@@ -341,6 +348,12 @@ function useMoves(sheet: BisSheet, onSwap: BisCellsProps['onSwap']): (cell: BisC
   }
 }
 
+/** The Next best marks as the width measure reads them ("$ ?"); undefined when there are none. */
+function badgeText(row: GearRow): string | undefined {
+  const text = nameBadges(row).map((t) => t.label).join(' ')
+  return text === '' ? undefined : text
+}
+
 export default function BisCells(props: BisCellsProps): JSX.Element {
   const { sheet, worn } = props
   const moveOf = useMoves(sheet, props.onSwap)
@@ -351,7 +364,7 @@ export default function BisCells(props: BisCellsProps): JSX.Element {
     () =>
       sheet.cells.map((c) => {
         const at = worn.get(c.cell)
-        const rows = c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, badge: tradeTag(r.row)?.label, place: placeLabel(placeOf(r.row.dropMobs)), score: r.score.toFixed(1) }))
+        const rows = c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, badge: badgeText(r.row), place: placeLabel(placeOf(r.row.dropMobs)), score: r.score.toFixed(1) }))
         return { head: c.pick === undefined ? [] : [c.pick.row.name], rows, buttons }
       }),
     [sheet.cells, worn, buttons, placeOf]

@@ -32,6 +32,7 @@
 import { deitiesOf, isDeity } from '../../shared/planner/deity'
 import { itemKey, type ItemDbEntry, type ItemDbFile } from '../itemsDb'
 import { renamedItems } from '../../shared/itemRenames'
+import { replacedByIndex, replacedByOf, type ReplacedByIndex } from '../itemReplaced'
 import {
   ITEMS_RESEARCH,
   isUnobtainable,
@@ -242,14 +243,17 @@ interface Acc {
   unreadable: Map<string, number>
   /** LAYER 3, built once for the whole file before the walk (`eraDerive.ts`) — itemKey → the edge */
   derived: ReadonlyMap<string, EraDerivation>
+  /** what replaced each item, both pages' words joined (`itemReplaced.ts`), built once for the whole file */
+  replaced: ReplacedByIndex
   stats: Omit<
     GearBuildStats,
     'unindexedStatKeys' | 'unreadableStatKeys' | 'unknownSlotTokens' | 'unknownDeityTokens'
   >
 }
 
-function newAcc(derived: ReadonlyMap<string, EraDerivation>): Acc {
+function newAcc(derived: ReadonlyMap<string, EraDerivation>, replaced: ReplacedByIndex): Acc {
   return {
+    replaced,
     seenPages: new Set(),
     rows: new Map(),
     fromCanonical: new Set(),
@@ -425,6 +429,19 @@ interface BuildDeps {
   spellLines: SpellLinesOf
 }
 
+/**
+ * A newer item replaced it (owner, 2026-12-15): the sheets leave it out unless held (`GearRow.replacedBy`). And the
+ * roads no mob or quest states, a merchant and foraging, for "where to get it is not known" (`sourceText.sourceUnknown`).
+ */
+function replacedAndRoads(k: ResearchedKnowledge, by: readonly string[]): Pick<GearRow, 'replacedBy' | 'sold' | 'foraged'> {
+  const foraged = (k.foraged?.length ?? 0) > 0 || k.foragedNote !== undefined || k.foragedCategory === true
+  return {
+    ...(by.length === 0 ? {} : { replacedBy: [...by] }),
+    ...((k.soldBy?.length ?? 0) > 0 ? { sold: true as const } : {}),
+    ...(foraged ? { foraged: true as const } : {})
+  }
+}
+
 /** One page → its row, or null when the corpus places the item in no slot at all. */
 function pageRow(entry: ItemDbEntry, deps: BuildDeps, acc: Acc): GearRow | null {
   const { research, spells } = deps
@@ -461,6 +478,7 @@ function pageRow(entry: ItemDbEntry, deps: BuildDeps, acc: Acc): GearRow | null 
     ...(skillMods.length === 0 ? {} : { skillMods }),
     // Listed all the same; the recommenders leave it out (`GearRow.unobtainable`).
     ...(isUnobtainable(k) ? { unobtainable: true as const } : {}),
+    ...replacedAndRoads(k, replacedByOf(acc.replaced, entry)),
     ...(statesNoClass(block.classes) ? { noClass: true as const } : {}),
     quest: k.quest,
     playerCrafted: k.playerCrafted === true,
@@ -558,7 +576,7 @@ function* gearRowSteps(
   derivations: ReadonlyMap<string, EraDerivation>,
   deps: BuildDeps
 ): Steps<GearIndexPayload> {
-  const acc = newAcc(derivations)
+  const acc = newAcc(derivations, replacedByIndex(file.items ?? {}))
   // Through the rename overlay (JOS-415) — same reasoning as `buildPlannerIndex`: a gear row is a
   // DISPLAYED name, and `addPage`'s page dedupe already absorbs the alias key.
   let walked = 0

@@ -15,6 +15,7 @@ import {
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { itemBaseName } from '@shared/itemStats'
+import { itemFlavor } from '@shared/itemFlavor'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { hasWish } from '@shared/planner/wishlist'
 import type { ItemKnowledge, LootEvent } from '@shared/types'
@@ -219,7 +220,7 @@ function ItemWindowColumn({
         name={item}
         stats={block}
         iconId={knowledge.data?.iconId}
-        flavor={knowledge.data?.summary}
+        flavor={itemFlavor(knowledge.data)}
         upgrade={drawn.upgrade}
         simulated={drawn.simulated}
         penaltiesGrow={knowledge.data?.penaltiesGrow === true}
