@@ -22,7 +22,8 @@ import { healHeadline, healPanel } from './healRows'
 import { DrillCrumb, MeterRows, crumbOf } from './MeterRows'
 import { SegmentHeader } from './SegmentHeader'
 import { groupedPanel, meterPanel, panelRate, panelTotals, type MeterPanel } from './petRows'
-import { scopeHealing, scopeModeRate, scopeSources, scopeTotals } from './meterScope'
+import { scopeHealing, scopeModeRate, scopeSources, scopeTotals, scopedOutCount } from './meterScope'
+import { ScopeHiddenNote } from './ScopeStatus'
 import { useDpsMode, usePetLayout, usePetPack } from './useCombatPrefs'
 import { useModule } from '../../lib/useModule'
 import { selfMeterLabel, withSelfLabel } from './selfMeterLabel'
@@ -266,14 +267,16 @@ interface Dimension {
   activeDps: number
   /** the Healing dimension's SCOPED model (`meterScope.scopeHealing`); absent in the damage two. */
   healing?: HealingView
+  /** rows the scope kept off this dimension's list (`meterScope.scopedOutCount`); 0 where it scopes nothing. */
+  scopedOut: number
 }
 
 function dimension(seg: SegmentView, mode: MeterMode): Dimension {
   if (mode === 'heal') {
-    return { rows: [], total: seg.healing.total, dps: seg.healing.hps, activeDps: seg.healing.hps }
+    return { rows: [], total: seg.healing.total, dps: seg.healing.hps, activeDps: seg.healing.hps, scopedOut: 0 }
   }
-  if (mode === 'in') return { rows: seg.incoming, total: seg.inTotal, dps: seg.inDps, activeDps: seg.inDps }
-  return { rows: seg.entities, total: seg.outTotal, dps: seg.outDps, activeDps: seg.activeDps }
+  if (mode === 'in') return { rows: seg.incoming, total: seg.inTotal, dps: seg.inDps, activeDps: seg.inDps, scopedOut: 0 }
+  return { rows: seg.entities, total: seg.outTotal, dps: seg.outDps, activeDps: seg.activeDps, scopedOut: 0 }
 }
 
 /**
@@ -292,12 +295,16 @@ function dimension(seg: SegmentView, mode: MeterMode): Dimension {
 function scopedDimension(seg: SegmentView, mode: MeterMode, view: { scope: MeterScope; roster: RosterSnap; dpsMode: DpsMode }): Dimension {
   const { scope, roster } = view
   const base = dimension(seg, mode)
-  if (mode === 'heal') return { ...base, healing: scopeHealing(seg.healing, scope, roster) }
+  if (mode === 'heal') {
+    const healing = scopeHealing(seg.healing, scope, roster)
+    return { ...base, healing, scopedOut: scopedOutCount(seg.healing.healers, healing?.healers ?? []) }
+  }
   if (mode !== 'out') return base
   const rows = scopeSources(base.rows, scope, roster)
   const share = scopeTotals(base.rows, rows, base.total, base.dps)
   return {
     rows,
+    scopedOut: scopedOutCount(base.rows, rows),
     total: share.total,
     // Under You the rate is over your own clock in Active, as your row's is (meterScope.scopeRate).
     dps: scopeModeRate(view.dpsMode, seg, view, share),
@@ -472,6 +479,8 @@ export function SegmentBody({
       {/* The card's own tabs, at the top of its CONTENT and outside the scroll box below — a tab
           strip that scrolls away with the rows it switches is not a tab strip. */}
       {tabbed && <MeterTabs tab={shownTab} setTab={setTab} died={died} />}
+      {/* What the You / Group scope keeps off the list at its top level, with Show = Everyone. */}
+      <ScopeHiddenNote count={dim.scopedOut} top={drill === null} scope={scope} roster={roster} />
       <SegmentContent
         seg={seg}
         mode={mode}

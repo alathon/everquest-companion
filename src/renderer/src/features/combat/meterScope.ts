@@ -163,3 +163,16 @@ export function scopeHealing<T extends { healers: HealSourceView[] }>(
   const healers = scopeHealers(healing.healers, scope, roster)
   return healers === healing.healers ? healing : { ...healing, healers }
 }
+
+/**
+ * WHAT THE SCOPE KEEPS OFF A METER, SAID ON IT (owner, 2026-12-15: nothing is hidden without a way back). The rows
+ * `scopeSources` / `scopeHealers` left out of `before`, counted; 0 under Everyone, and 0 when nothing was left out.
+ */
+export function scopedOutCount(before: readonly unknown[], after: readonly unknown[]): number {
+  return Math.max(0, before.length - after.length)
+}
+
+/** The reason the meter's "N hidden: <reason> · Show" line names: whose rows the scope in force left out. */
+export function scopeHiddenReason(scope: MeterScope, roster: RosterSnap): string {
+  return effectiveScope(scope, roster) === 'you' ? 'not you or your pets' : 'outside your group'
+}
