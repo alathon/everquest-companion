@@ -134,6 +134,28 @@ export interface GapsList {
   sorted: GapRow[]
 }
 
+/**
+ * The list's rules after the domain, search and zone (Show, I have it, Hide uncertain, Done) as one function over rows
+ * (shared/gapPlayersHidden.ts `gapLaterRules`), from the same switches the list reads: what a hidden count applies so
+ * it holds only rows its Show brings back.
+ */
+function useLaterRules(r: { job: GapShowState; readiness: GapReadiness; mine: HeldOnly; holding: HeldIndex; sure: HideUncertain; showDone: boolean; done: ReadonlySet<string> }): GapsList['later'] {
+  const { job, readiness, mine, holding, sure, showDone, done } = r
+  const heldOn = mine.active ? mine.pick : 'off'
+  return useCallback(
+    (rows: readonly GapRow[]) =>
+      gapLaterRules(rows, {
+        show: job.show,
+        ctx: JOB_CONTEXT,
+        ready: readiness.isReady,
+        held: heldOn === 'off' ? null : { index: holding, where: heldOn },
+        hideUncertain: sure.hide,
+        done: showDone ? null : done
+      }),
+    [job.show, readiness.isReady, heldOn, holding, sure.hide, showDone, done]
+  )
+}
+
 /** With the tab closed, the overlay's copy takes the game's new data at most this often. */
 const BACKGROUND_HOLD_MS = 15_000
 
@@ -209,19 +231,7 @@ export function useGapsList(opts: { background?: boolean } = {}): GapsList {
   const sure = useHideUncertain(mine.rows)
   const visible = useMemo(() => (showDone ? [...sure.rows] : withoutDone(sure.rows, marks.done)), [sure.rows, showDone, marks.done])
   // The same rules as one function, for the hidden counts beside the Shown line (review 2026-12-16).
-  const heldOn = mine.active ? mine.pick : 'off'
-  const later = useCallback(
-    (r: readonly GapRow[]) =>
-      gapLaterRules(r, {
-        show: job.show,
-        ctx: JOB_CONTEXT,
-        ready: readiness.isReady,
-        held: heldOn === 'off' ? null : { index: holding, where: heldOn },
-        hideUncertain: sure.hide,
-        done: showDone ? null : marks.done
-      }),
-    [job.show, readiness.isReady, heldOn, holding, sure.hide, showDone, marks.done]
-  )
+  const later = useLaterRules({ job, readiness, mine, holding, sure, showDone, done: marks.done })
   // What the caches already say about the rows on screen: `unchecked` until the answer lands.
   const verdicts = useGapVerdicts(domain, visible)
   const [sort, onSort] = useGapSort()

@@ -109,7 +109,7 @@ test('every rule off counts nothing', () => {
 test('the notes draw one "N hidden: <reason> · Show" line per rule, and nothing at all at zero', (t) => {
   withReactGlobal(t)
   const sw: [boolean, (v: boolean) => void] = [true, () => undefined]
-  const props = { era: sw, nonEquip: sw, usable: sw, onShowClasses: () => undefined, onShowReleases: () => undefined, focused: false }
+  const props = { era: sw, nonEquip: sw, usable: sw, onShowClasses: () => undefined, focused: false }
   const html = renderToStaticMarkup(createElement(DonorHiddenNotes, { ...props, hidden: { ...NOTHING_HIDDEN_BY_RULE, notOut: 3, releases: 2, unusable: 1 } }))
   assert.match(html, /3 hidden: not out yet/)
   assert.match(html, /data-testid="planner-era-not-out-hidden-show"/)

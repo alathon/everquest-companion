@@ -11,6 +11,7 @@ import type { JSX } from 'react'
 import { Box } from '@mui/material'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { useResettable } from '../../lib/useViewHistory'
+import { useEraShowAll } from '../../lib/useEraFilter'
 import type { DonorHidden } from './donorHidden'
 
 type Switch = [boolean, (v: boolean) => void]
@@ -25,14 +26,13 @@ export interface DonorHiddenNotesProps {
   usable: Switch
   /** switches Helps these classes off */
   onShowClasses: () => void
-  /** ticks every release on the Era chip (useEraShowAll('planner')) */
-  onShowReleases: () => void
   /** an item narrows the list: the class rule is then about the socketed item */
   focused: boolean
 }
 
-export function DonorHiddenNotes({ hidden, era, nonEquip, usable, onShowClasses, onShowReleases, focused }: DonorHiddenNotesProps): JSX.Element | null {
+export function DonorHiddenNotes({ hidden, era, nonEquip, usable, onShowClasses, focused }: DonorHiddenNotesProps): JSX.Element | null {
   usePlannerViewResets(era, nonEquip, usable)
+  const onShowReleases = useEraShowAll('planner')
   if (Object.values(hidden).every((n) => n === 0)) return null
   return (
     <Box data-testid="planner-hidden-notes" sx={{ display: 'flex', flexWrap: 'wrap', columnGap: 1.5, px: 1, pb: 0.5 }}>
