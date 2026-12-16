@@ -230,3 +230,21 @@ test('"Hide replaced items": the count beside the switch, and switched off the r
   assert.equal(showing.hiddenReplaced, 0)
   assert.ok(names(showing).includes('Old Sword'))
 })
+
+test('the era rules: Current era and the Era menu each count what they alone keep off, and switched off it is offered', () => {
+  const rows = [sword('Old Sword', 10), sword('Future Sword', 30), sword('Kunark Sword', 25), sword('Both Sword', 40)]
+  const notOut = new Set(['Future Sword', 'Both Sword'])
+  const unticked = new Set(['Kunark Sword', 'Both Sword'])
+  const admit = (r: GearRow): boolean => !notOut.has(r.name)
+  const listed = (r: GearRow): boolean => !unticked.has(r.name)
+  const hiding = petSheet(input(rows, { admit, listed }))
+  // Both Sword is refused by both rules: neither switch alone brings it back, so neither counts it.
+  assert.deepEqual([hiding.hiddenEra, hiding.hiddenReleases], [1, 1])
+  assert.deepEqual(names(hiding), ['Old Sword', 'Old Sword'])
+  const eraOff = petSheet(input(rows, { listed }))
+  assert.deepEqual([eraOff.hiddenEra, eraOff.hiddenReleases], [0, 2], 'Current era off: the menu alone now hides Both Sword too')
+  assert.ok(names(eraOff).includes('Future Sword'), 'Current era off: what is not out yet is offered')
+  const menuOff = petSheet(input(rows, { admit }))
+  assert.deepEqual([menuOff.hiddenEra, menuOff.hiddenReleases], [2, 0])
+  assert.ok(names(menuOff).includes('Kunark Sword'), 'every box ticked: the Kunark item is offered')
+})
