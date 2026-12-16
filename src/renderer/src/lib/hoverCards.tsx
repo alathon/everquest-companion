@@ -18,9 +18,9 @@
 // "drops nothing".
 
 import { type JSX, type ReactNode, useEffect, useState } from 'react'
-import type { FeedConsider, MobKnowledge } from '@shared/types'
+import type { FeedConsider, MobKnowledge, MobSeenDrop } from '@shared/types'
 import { CONSIDER_FACTION_COLOR, CONSIDER_FACTION_LABEL, considerDifficultyShort } from '@shared/logEvents'
-import { splitMobDrops } from '@shared/mobDrops'
+import { hideMobDrops, splitMobDrops, tiersText, type MobSeenTierDrop } from '@shared/mobDrops'
 import { questWikiUrl } from '@shared/wiki'
 
 /** Card palette — the same semantics as EQ_ITEM_COLORS, respelled here so importing it
@@ -157,6 +157,12 @@ function PageLevelZone({ data }: { data: MobKnowledge | null }): JSX.Element | n
 export interface MobCardDrops {
   render?: (item: string) => ReactNode
   max?: number
+  /** Your loot of this mob as the surface counts it, in place of the lookup's (the Maps tab's Raid / Normal view counts
+   *  only the copies looted in that place, 2026-12-15). Absent: the lookup's, every place. */
+  seen?: readonly MobSeenDrop[]
+  /** Drops the surface leaves off both lists (the Maps tab's "Hide junk"), counted on a line of their own: `word` names
+   *  them ("junk"), `title` says the rule. */
+  hide?: { test: (item: string) => boolean; word: string; title: string }
 }
 
 /** THE DROP TABLE (definitive), with your own counts riding on the matching rows. */
@@ -172,6 +178,8 @@ function WikiDrops({ wiki, drops }: { wiki: ReturnType<typeof splitMobDrops>['wi
           {d.seenCount !== undefined && (
             <span style={{ color: CARD_MINE }}> · seen {d.seenCount}×</span>
           )}
+          {/* The tiers you looted count in "seen" above (shared/mobDrops.ts); which ones, after it. */}
+          {d.tiers !== undefined && <span data-testid="mob-card-drop-tiers" style={{ color: CARD_LABEL }}> · {tiersText(d.tiers)}</span>}
         </div>
       ))}
       <MoreLine total={wiki.length} shown={max} />
@@ -179,8 +187,24 @@ function WikiDrops({ wiki, drops }: { wiki: ReturnType<typeof splitMobDrops>['wi
   )
 }
 
+/** The card's two lists: the lookup's (or the surface's own `seen`), less what the surface hides. */
+function cardDrops(data: MobKnowledge | null, drops: MobCardDrops | undefined): ReturnType<typeof hideMobDrops> {
+  const split = splitMobDrops(drops?.seen === undefined ? data : { dropsWiki: data?.dropsWiki ?? [], dropsSeen: [...drops.seen] })
+  return hideMobDrops(split, drops?.hide?.test)
+}
+
+/** "+2 junk hidden" under the lists, its hover the rule; nothing when the surface hid nothing. */
+function HiddenDrops({ hidden, hide }: { hidden: number; hide: MobCardDrops['hide'] }): JSX.Element | null {
+  if (hidden === 0 || hide === undefined) return null
+  return (
+    <div data-testid="mob-card-hidden" title={hide.title} style={{ ...LABEL_STYLE, marginTop: 4 }}>
+      {`+${String(hidden)} ${hide.word} hidden`}
+    </div>
+  )
+}
+
 /** Evidence the page doesn't carry — secondary by construction. */
-function ExtraSeenDrops({ extraSeen }: { extraSeen: { item: string; count: number }[] }): JSX.Element | null {
+function ExtraSeenDrops({ extraSeen }: { extraSeen: readonly MobSeenTierDrop[] }): JSX.Element | null {
   if (extraSeen.length === 0) return null
   return (
     <CardSection label="Also looted by you:">
@@ -188,6 +212,7 @@ function ExtraSeenDrops({ extraSeen }: { extraSeen: { item: string; count: numbe
         <div key={d.item} style={TEXT_STYLE}>
           <span style={{ color: CARD_ITEM }}>{d.item}</span>
           <span style={{ color: CARD_LABEL }}> ×{d.count}</span>
+          {d.tiers !== undefined && <span style={{ color: CARD_LABEL }}> · {tiersText(d.tiers)}</span>}
         </div>
       ))}
       <MoreLine total={extraSeen.length} shown={MAX_DROPS} />
@@ -322,7 +347,7 @@ export function MobCard({
   lookup: MobLookup
 }): JSX.Element {
   const { data, loading } = useMobKnowledge(mob, lookup)
-  const { wiki, extraSeen } = splitMobDrops(data)
+  const { wiki, extraSeen, hidden } = cardDrops(data, drops)
   const quests = data?.quests ?? []
   const factionColor = con ? CONSIDER_FACTION_COLOR[con.faction] : CARD_TEXT
 
@@ -365,6 +390,7 @@ export function MobCard({
       ))}
       <WikiDrops wiki={wiki} drops={drops} />
       <ExtraSeenDrops extraSeen={extraSeen} />
+      <HiddenDrops hidden={hidden} hide={drops?.hide} />
       <MobQuests quests={quests} />
 
       <MobCardFooter data={data} loading={loading} wikiCount={wiki.length} />

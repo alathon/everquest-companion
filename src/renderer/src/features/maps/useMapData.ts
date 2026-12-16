@@ -67,15 +67,17 @@ export function savePaneOpen(open: boolean): void {
 }
 
 /**
- * Which view the sidebar shows: the mob list (the default) or "Loot here" (2026-12-14, MapLootHere.tsx). A view, not a
- * search, so it is remembered across restarts like the open state; only "Loot here" is stored.
+ * Which view the sidebar shows: the mob list (the default), "Loot here" (2026-12-14, MapLootHere.tsx) or "Drops by mob"
+ * (2026-12-15, MapZoneDrops.tsx). A view, not a search, so it is remembered across restarts like the open state; only
+ * the two loot views are stored.
  */
 export const PANE_VIEW_KEY = 'eq.maps.paneView'
-export type PaneView = 'mobs' | 'loot'
+export type PaneView = 'mobs' | 'loot' | 'drops'
 
 export function loadPaneView(): PaneView {
   try {
-    return localStorage.getItem(PANE_VIEW_KEY) === 'loot' ? 'loot' : 'mobs'
+    const v = localStorage.getItem(PANE_VIEW_KEY)
+    return v === 'loot' || v === 'drops' ? v : 'mobs'
   } catch {
     return 'mobs'
   }
@@ -83,7 +85,7 @@ export function loadPaneView(): PaneView {
 
 export function savePaneView(view: PaneView): void {
   try {
-    if (view === 'loot') localStorage.setItem(PANE_VIEW_KEY, 'loot')
+    if (view !== 'mobs') localStorage.setItem(PANE_VIEW_KEY, view)
     else localStorage.removeItem(PANE_VIEW_KEY)
   } catch {
     // A refused write keeps this session's choice; the next launch opens on the mob list.

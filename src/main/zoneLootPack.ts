@@ -26,7 +26,7 @@ function itemFacts(name: string): ZoneLootItemFacts | null {
   const entry = itemDb().get(itemKey(name))
   if (!entry) return null
   const k = knowledgeFromDb(entry)
-  return { stats: k.stats, recipes: (k.recipes?.length ?? 0) > 0, quest: k.quest || k.questUses.length > 0 }
+  return { stats: k.stats, recipes: (k.recipes?.length ?? 0) > 0, quest: k.quest || k.questUses.length > 0, lore: k.lore }
 }
 
 function sources(): ZoneLootSources {

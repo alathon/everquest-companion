@@ -114,10 +114,12 @@ function listRank(m: LootMarks): number {
 const highest = (r: LootHereRow): number => r.mobs.reduce((n, m) => Math.max(n, m.hi ?? -1), -1)
 
 /** Every in-era drop once, with its droppers; and how many drops only hidden mobs carry. */
-function gather(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootMob) => boolean): { drops: Map<string, { drop: ZoneLootDrop; mobs: LootHereMob[] }>; hidden: number } {
+function gather(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootMob) => boolean, inView: (m: ZoneLootMob) => boolean): { drops: Map<string, { drop: ZoneLootDrop; mobs: LootHereMob[] }>; hidden: number } {
   const drops = new Map<string, { drop: ZoneLootDrop; mobs: LootHereMob[] }>()
   const hiddenKeys = new Set<string>()
   for (const m of mobs) {
+    // A mob the Raid / Normal choice leaves out (shared/zonePlace.ts) is skipped, never counted as hidden by the Era chip.
+    if (!inView(m)) continue
     const on = shown(m)
     const mob: LootHereMob = { key: m.key, name: m.name, level: m.level, hi: m.hi, section: m.section }
     for (const d of m.drops) {
@@ -149,9 +151,9 @@ function bestPerMob(upgrades: readonly LootHereRow[]): Map<string, { item: strin
   return out
 }
 
-/** The zone's loot, ranked (file header). `shown` is the Era chip's verdict on a mob. */
-export function buildLootHere(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootMob) => boolean, look: LootHereLookups): LootHere {
-  const { drops, hidden } = gather(mobs, shown)
+/** The zone's loot, ranked (file header). `shown` is the Era chip's verdict on a mob, `inView` the Raid / Normal choice's. */
+export function buildLootHere(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootMob) => boolean, look: LootHereLookups, inView: (m: ZoneLootMob) => boolean = () => true): LootHere {
+  const { drops, hidden } = gather(mobs, shown, inView)
   const upgrades: LootHereRow[] = []
   const lists: LootHereRow[] = []
   const notable: LootHereRow[] = []

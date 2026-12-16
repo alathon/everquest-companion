@@ -19,6 +19,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import { conCardChips } from '@shared/conCard'
 import { goodBadVar } from '@shared/goodBad'
+import { JUNK_TITLE } from '@shared/junkItem'
 import { upgradeText, upgradeTitle, type LootMarks } from '@shared/lootHere'
 import { RESIST_AXIS_WORDS } from '@shared/resistTypes'
 import { CARD_LABEL, MOB_CARD_SLOT_PROPS, MobCard, type MobCardDrops, type MobCardNote } from '../../lib/hoverCards'
@@ -32,6 +33,8 @@ import { rowNote } from './MapMobPaneRow'
 import type { MapPaneRow, MobPaneRow } from './mobPins'
 import { useZoneLoot } from './useZoneLootHere'
 import { coordText } from './waypoint'
+import { useHideJunk, useModeSeen, usePlaceMode } from './zonePlace'
+import { LIGHTBOX_ATTR, MobPortraitLarge, lightboxOpen } from './MobPortrait'
 
 /** The quick card lists this many drops; a pinned card lists every one the page states (up to this). */
 const QUICK_DROPS = 8
@@ -130,13 +133,22 @@ function DropName({ item, live, onOpenLoot }: { item: string; live: boolean; onO
   )
 }
 
+/** The card's "View:" line under Normal or Raid: whose loot its "seen" counts. */
+const MODE_NOTE = { normal: 'Normal: your loot counted from the open world, Dungeon Crawls and private instances', raid: 'Raid: your loot counted from raid instances only' } as const
+
 /** THE card for one mob row (file header). */
 export function ZoneMobCard({ row, pinned, onOpenLoot }: { row: MobPaneRow; pinned: boolean; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element {
-  const { markOf } = useZoneLoot()
+  const { markOf, junkOf } = useZoneLoot()
   const resists = useResistNote(row.name)
-  const notes = useMemo(() => [whereNote(row), ...(resists === null ? [] : [resists])], [row, resists])
+  // The Raid / Normal choice counts only the copies looted in that place; Hide junk drops plain merchant gear (zonePlace.tsx).
+  const mode = usePlaceMode()
+  const seen = useModeSeen(row.name)
+  const hideJunk = useHideJunk()
+  const notes = useMemo(() => [whereNote(row), ...(resists === null ? [] : [resists]), ...(mode === 'all' ? [] : [{ label: 'View:', text: MODE_NOTE[mode] }])], [row, resists, mode])
   const drops = useMemo<MobCardDrops>(
     () => ({
+      ...(seen === undefined ? {} : { seen }),
+      ...(hideJunk ? { hide: { test: junkOf, word: 'junk', title: JUNK_TITLE } } : {}),
       max: pinned ? PINNED_DROPS : QUICK_DROPS,
       render: (item) => (
         <>
@@ -145,7 +157,7 @@ export function ZoneMobCard({ row, pinned, onOpenLoot }: { row: MobPaneRow; pinn
         </>
       )
     }),
-    [pinned, onOpenLoot, markOf]
+    [pinned, onOpenLoot, markOf, seen, hideJunk, junkOf]
   )
   return <MobCard mob={row.name} notes={notes} drops={drops} lookup={mainMobLookup} />
 }
@@ -176,7 +188,8 @@ export function PinnedMobCard({ card, onClose, onOpenLoot }: { card: PinnedCard;
   const anchor = useMemo(() => ({ getBoundingClientRect: () => DOMRect.fromRect({ x: rect.left, y: rect.top, width: rect.width, height: rect.height }) }), [rect])
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose()
+      // An open portrait lightbox takes Escape first; the card stays.
+      if (e.key === 'Escape' && !lightboxOpen()) onClose()
     }
     document.addEventListener('keydown', onKey)
     return () => {
@@ -187,12 +200,18 @@ export function PinnedMobCard({ card, onClose, onOpenLoot }: { card: PinnedCard;
     <Popper open anchorEl={anchor} placement={card.placement} sx={{ zIndex: (t) => t.zIndex.modal }}>
       {/* The item cards a pinned card opens are portals: a click on one is not a click outside. Nor is a click on another
           card's door (a mob row, a pin, a loot row's mob), which pins that card in this one's place. */}
-      <ClickAwayListener onClickAway={(e) => { if (!(e.target instanceof Element && e.target.closest(`[data-hover-card], .MuiPopper-root, [${CARD_DOOR}]`) !== null)) onClose() }}>
+      <ClickAwayListener onClickAway={(e) => { if (!(e.target instanceof Element && e.target.closest(`[data-hover-card], .MuiPopper-root, [${CARD_DOOR}], [${LIGHTBOX_ATTR}], .MuiDialog-root`) !== null)) onClose() }}>
         <Box data-testid="maps-mob-card-pinned" sx={{ position: 'relative', mx: 1, maxHeight: '80vh', overflow: 'auto' }}>
           <IconButton size="small" aria-label="Close the card" data-testid="maps-mob-card-close" onClick={onClose} sx={{ position: 'absolute', top: 2, right: 2, color: CARD_LABEL, p: 0.25 }}>
             <CloseIcon sx={{ fontSize: 14 }} />
           </IconButton>
+          {/* The picture, large; a click shows it whole (MobPortrait.tsx). */}
+          <MobPortraitLarge name={card.row.name} />
           <ZoneMobCard row={card.row} pinned onOpenLoot={onOpenLoot} />
+          {/* The pin's help, here and not as the pin's browser tooltip, which drew over this card's head (owner, 2026-12-15). */}
+          <Box data-testid="maps-mob-card-help" sx={{ color: CARD_LABEL, fontSize: 10, px: 0.5, pt: 0.25 }}>
+            On the map: double-click a pin to copy its /waypoint, right-click to track it.
+          </Box>
         </Box>
       </ClickAwayListener>
     </Popper>

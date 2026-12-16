@@ -73,6 +73,7 @@ import type { EqLoc, LayerMask } from './mapGeometry'
 import ZoneSelect from './MapZoneSelect'
 import MapLocField from './MapLocField'
 import type { ZoneMode } from './zoneFollow'
+import { PlaceModeToggle } from './zonePlace'
 
 /** The three optional layers, in file order. Layer 0 (the zone's geometry) is always drawn. */
 const TOGGLEABLE: { layer: MapLayer; label: string }[] = [
@@ -374,6 +375,9 @@ function DrawnControls(props: MapToolbarProps): JSX.Element {
           </ToggleButton>
         ))}
       </ToggleButtonGroup>
+
+      {/* Raid / Normal / All (owner, 2026-12-15): narrows the mob list, its pins and the loot lists (zonePlace.tsx). */}
+      <PlaceModeToggle />
 
       <FloorStepper bands={bands} floor={floor} onFloor={onFloor} />
 

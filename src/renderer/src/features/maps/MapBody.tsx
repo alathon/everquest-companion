@@ -51,6 +51,7 @@ import MapZoneSize from './MapZoneSize'
 import { MapVoidlingMark } from './MapVoidlingMark'
 import { ZoneMapLegend, useZoneMarks } from './ZoneMapLegend'
 import { EMPTY_ZONE_LOOT_HERE, ZoneLootHereContext, ZoneLootHereSource } from './useZoneLootHere'
+import { ZonePlaceContext } from './zonePlace'
 
 /** How long the jump-to marker stays on screen. Long enough to find, short enough to forget. */
 const MARKER_MS = 2600
@@ -280,6 +281,7 @@ function MapSurface({
           onToggleTrack={pane.toggleTrack}
           crawled={pane.crawled}
           onCard={pane.openCard}
+          cardOpen={pane.cardOpen}
         />
       )}
       {tracked.length > 0 && <MapTrackedLayer points={tracked} vp={vp} />}
@@ -371,6 +373,7 @@ export default function MapBody(props: MapBodyProps): JSX.Element {
   const lootOn = useDeferredValue(pane.open, false)
   return (
     <ZoneLootHereContext.Provider value={loot}>
+    <ZonePlaceContext.Provider value={pane.place}>
       {lootOn && <ZoneLootHereSource zone={zoneName} onState={setLoot} />}
     {/* `useFlexGap`: a gap, not sibling margins, so the absolutely placed reopen button and notice
         sit exactly where placed. The travel card is a row above this one (MapTravelCard `fixed`). */}
@@ -435,6 +438,7 @@ export default function MapBody(props: MapBodyProps): JSX.Element {
       {data != null && <MapZoneSize bounds={data.bounds} />}
       <WaypointNotice notice={waypoint.notice} onClose={waypoint.dismiss} />
     </Stack>
+    </ZonePlaceContext.Provider>
     </ZoneLootHereContext.Provider>
   )
 }
