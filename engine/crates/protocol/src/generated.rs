@@ -8,7 +8,7 @@
 //! and a schema edit that lands without regenerating turns the protocol-codegen staleness
 //! test red on this side and tests/protocolSchema.test.mts red on the other.
 //!
-//! schema-digest: sha256:ed644f4802d6bd42a65700ba96f1135d258b8577a359284292ca80696e9cb33a
+//! schema-digest: sha256:623996178e02257729e772f983340726abf4e85bfd0074211d1535b81373e800
 #![allow(missing_docs, clippy::all, clippy::pedantic)]
 
 ///One alert, EXACTLY AS THE STORE HOLDS IT — `src/shared/alertTypes.ts AlertDef`. The protocol states nothing about its shape, and that is the `ModuleState`/`Cells` argument at full strength rather than a shortcut. Two reasons, and the second is the load-bearing one. (1) The field set is the STORE's contract: a def carries an id, a name, an enabled flag, a trigger grammar and a sound reference that the engine's evaluator reads, plus volume, audio channel, speech phrase, banner colour, notes and the early-warning offset that belong entirely to the app — and an alert growing a field must not be a protocol change or turn a whole push into `badParams`. (2) A DEFINITION ROUND-TRIPS: the fold republishes the pushed list as the `alerts` module's own `defs`, which is what the app's alert list is drawn from, so a typed protocol shape that quietly dropped an unlisted field would REWRITE THE USER'S ALERTS as they passed through the engine. Typed-where-cheap is not cheap here. The engine reads what it needs with its own reader (`fold::modules::alerts_rules::Rule::compile`), exactly as the fold reads an event.
@@ -3126,6 +3126,36 @@ pub struct PerfBudgetsResult {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 #[serde(deny_unknown_fields)]
 pub struct PerfIngest {
+    ///How long the landing's checkpoint took to serialize on the ingest thread, before the world went live. Absent when none was written.
+    #[serde(
+        rename = "checkpointMs",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub checkpoint_ms: ::std::option::Option<i64>,
+    ///Why the read was whole when a checkpoint was looked for and not used (none yet, the engine was updated, a setting changed, the log is not the one it was written for, ...). Absent when the read resumed or no checkpoint applies (no state folder).
+    #[serde(
+        rename = "fullRead",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub full_read: ::std::option::Option<::std::string::String>,
+    ///How long restoring the fold checkpoint took. Absent when the read did not resume.
+    #[serde(
+        rename = "restoreMs",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub restore_ms: ::std::option::Option<i64>,
+    ///Dev builds only: the background full read's verdict on a resumed read (equal, or the first difference). Absent until it has one, and always in an installed build.
+    #[serde(
+        rename = "resumeCheck",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub resume_check: ::std::option::Option<::std::string::String>,
+    ///THE FOLD CHECKPOINT (plan 2026-12-05 P2): the byte of the log the read resumed from, the end of what the restored checkpoint covered. Absent for a read from byte 0. `scanMs` then includes the restore, and `scanBytes` counts from byte 0.
+    #[serde(
+        rename = "resumedAt",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
+    pub resumed_at: ::std::option::Option<i64>,
     ///Bytes read by the scan, up to the mark it landed on. Absent while the scan is still running.
     #[serde(
         rename = "scanBytes",

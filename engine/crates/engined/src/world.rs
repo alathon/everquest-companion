@@ -28,14 +28,14 @@ use protocol::generated::{
     EpochMessageKind, EpochReason, FireCaptures, FireMessage, FireMessageKind, FoldProgress,
     HealthResult, HealthResultStatus, KnowledgeMissMessage, KnowledgeMissMessageKind,
     KnowledgePushDomain, LogMark, ModuleChangedMessage, ModuleChangedMessageKind,
-    PerfBudgetsResult, PerfIngest, PerfSnapshotResult, PerfSnapshotResultClockSource,
-    PerfTimelineResult, RequestId, ResetMessage, ResetMessageKind, Row,
+    PerfBudgetsResult, PerfSnapshotResult, PerfSnapshotResultClockSource, PerfTimelineResult,
+    RequestId, ResetMessage, ResetMessageKind, Row,
 };
 
 use crate::budgets;
 use crate::clock::clock_source;
 use crate::ingest::{self, Starter};
-use crate::translate::{clamp_i64, moment_row, perf_status, perf_turns, serve_rows};
+use crate::translate::{moment_row, perf_ingest, perf_status, perf_turns, serve_rows};
 use crate::views::{self, FrameKind, Meter, Prepared, SourceDef};
 use crate::wire::Outbound;
 
@@ -698,11 +698,7 @@ impl World {
             clock_source: fold.clock_source,
             clock_skew_ms: fold.clock_skew_ms,
             mark,
-            ingest: PerfIngest {
-                spell_db_ms: measured.ingest.spell_db_ms.map(clamp_i64),
-                scan_ms: measured.ingest.scan_ms.map(clamp_i64),
-                scan_bytes: measured.ingest.scan_bytes.map(clamp_i64),
-            },
+            ingest: perf_ingest(&measured),
             serve: serve_rows(&measured.serve, &watched),
             turns: measured.turns.map(perf_turns),
         }))

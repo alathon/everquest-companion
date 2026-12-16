@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:ed644f4802d6bd42a65700ba96f1135d258b8577a359284292ca80696e9cb33a
+// schema-digest: sha256:623996178e02257729e772f983340726abf4e85bfd0074211d1535b81373e800
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -908,6 +908,26 @@ export interface PerfIngest {
    * Bytes read by the scan, up to the mark it landed on. Absent while the scan is still running.
    */
   scanBytes?: number
+  /**
+   * THE FOLD CHECKPOINT (plan 2026-12-05 P2): the byte of the log the read resumed from, the end of what the restored checkpoint covered. Absent for a read from byte 0. `scanMs` then includes the restore, and `scanBytes` counts from byte 0.
+   */
+  resumedAt?: number
+  /**
+   * How long restoring the fold checkpoint took. Absent when the read did not resume.
+   */
+  restoreMs?: number
+  /**
+   * Why the read was whole when a checkpoint was looked for and not used (none yet, the engine was updated, a setting changed, the log is not the one it was written for, ...). Absent when the read resumed or no checkpoint applies (no state folder).
+   */
+  fullRead?: string
+  /**
+   * How long the landing's checkpoint took to serialize on the ingest thread, before the world went live. Absent when none was written.
+   */
+  checkpointMs?: number
+  /**
+   * Dev builds only: the background full read's verdict on a resumed read (equal, or the first difference). Absent until it has one, and always in an installed build.
+   */
+  resumeCheck?: string
 }
 /**
  * ONE SOURCE'S SERVE PATH, cumulative for this generation — the counters `views::meter` keeps, exactly as ruling 19 names them. QUEUE TIME IS NEVER COUNTED AS COMPUTE: `foldToFrameUs*` is measured from the instant the fold produced what the frame reports to the instant the frame reached the connection's outbox, and a frame with no fold behind it (the fresh reset a just-opened subscription is owed) is COUNTED but not TIMED — which is why the two latency fields are optional and their absence means `no frame here had a fold behind it`, never `zero microseconds`.

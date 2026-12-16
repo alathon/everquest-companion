@@ -334,7 +334,10 @@ export function spawnEngineProcess(binPath: string): ChildProcess {
   return spawn(binPath, [], {
     stdio: ['pipe', 'pipe', 'pipe'],
     windowsHide: true,
-    cwd: dirOf(binPath)
+    cwd: dirOf(binPath),
+    // A dev app verifies every read the engine resumes from its fold checkpoint with a background
+    // full read (plan 2026-12-05, A8: dev only); an installed build does not.
+    ...(app.isPackaged ? {} : { env: { ...process.env, EQC_VERIFY_RESUME: '1' } })
   })
 }
 
