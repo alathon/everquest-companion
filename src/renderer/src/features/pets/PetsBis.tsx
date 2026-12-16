@@ -23,7 +23,7 @@ import { CellLink } from '../../lib/CellLink'
 import { placeLabel, useItemPlaceOf } from '../../lib/mobPlaces'
 import { CardTags, CompareLine, CompareTable, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SourceLine, useSheetCardMin, type CardTag, type ItemDoors } from '../gear/BisParts'
 import { ExcludedChip } from '../gear/BisExcluded'
-import { replacedTag, unknownSourceTag, type LootedItem } from '../gear/BisTags'
+import { replacedTag, tradeTag, unknownSourceTag, type LootedItem } from '../gear/BisTags'
 import { useLootedItem } from '../../lib/lootedByYou'
 import { hasteNote, plusHead } from '../gear/bisText'
 import { usePetExcludedItems } from '../gear/excludedItems'
@@ -59,16 +59,17 @@ function hasteWords(item: PetSheetItem, mode: PetMode): string | undefined {
 }
 
 /**
- * On your pet, owned (with its place in the hover), Lore, and the pets' own notes: your class, deity, you wear it.
- * `placeAt`: the item's place chip (Raid / Dungeon Crawl loot) stands after Lore, before the notes.
+ * On your pet, Lore, owned (with its place in the hover), and the pets' own notes: your class, deity, you wear it. The
+ * Gear sheet's order (2026-12-16 review), and as there one worn by you says "you wear it" alone, never "owned" as well.
+ * `placeAt`: the item's place chip (Raid / Dungeon Crawl loot) stands after the "$", "?" and "replaced by", before the notes.
  */
 function tagsOf({ cand, owned }: PetSheetItem, { d, looted }: Pick<CardContext, 'd' | 'looted'>): { tags: CardTag[]; placeAt: number } {
   const tags: CardTag[] = []
   if (cand.onPet) tags.push({ label: 'on pet', color: 'success' })
-  if (owned) tags.push(ownedTag(cand.note ?? null, cand.where))
   if (isLoreRow(cand.row)) tags.push({ label: 'Lore', color: 'warning' })
-  // the Gear sheet's "?" (nothing says where to get it) and "replaced by X" (held, a newer item replaced it)
-  for (const t of [unknownSourceTag(cand.row, looted), replacedTag(cand.row)]) if (t !== null) tags.push(t)
+  if (owned && !cand.worn) tags.push(ownedTag(cand.note ?? null, cand.where))
+  // the Gear sheet's "$" (tradeable, a mob drops it), "?" (nothing says where to get it) and "replaced by X" (held, a newer item replaced it)
+  for (const t of [tradeTag(cand.row), unknownSourceTag(cand.row, looted), replacedTag(cand.row)]) if (t !== null) tags.push(t)
   const placeAt = tags.length
   for (const n of petNotes(cand, petUse(cand.row, d.setup.rule))) tags.push({ label: n.text, color: NOTE_COLOR[n.kind], title: n.tip })
   return { tags, placeAt }
@@ -134,9 +135,9 @@ function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot:
 const TWIN: CardTag = { label: '×2', color: 'default', title: 'Two of it, one in each hand, in the two-hander’s place', testId: 'pets-bis-twin' }
 
 /** The words under a next best's name: owned, and for a pair its off hand and what leaves the set for it. */
-/** After a Next best name: "×2" for a twin pair, and the Gear sheet's "?" when nothing says where to get it. */
+/** After a Next best name: "×2" for a twin pair, then the Gear sheet's "$" (tradeable) and "?" (nothing says where to get it). */
 function badgesOf(n: PetSheetItem, looted: LootedItem): CardTag[] {
-  return [n.pair?.twin === true ? TWIN : null, unknownSourceTag(n.cand.row, looted)].filter((t): t is CardTag => t !== null)
+  return [n.pair?.twin === true ? TWIN : null, tradeTag(n.cand.row), unknownSourceTag(n.cand.row, looted)].filter((t): t is CardTag => t !== null)
 }
 
 function nextNotes(n: PetSheetItem): JSX.Element | null {
