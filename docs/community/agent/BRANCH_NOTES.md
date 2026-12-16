@@ -1354,7 +1354,12 @@ Traps
   it"; branch voidling-seed-1211). `src/shared/voidlingSeed.json`: zone, raid, instance, inside, loc, first/last
   date, visit count; no names, chat or lines. Rebuild with `scripts/community/voidling-seed.mts` (folds every
   history file of one character, `--char`, through `parity.exe --snapshots`; exits when parity is older than the
-  engine sources: `cargo build --release -p parity`). Precedence per zone and per raid: your own log > a wiki
+  engine sources: `cargo build --release -p parity`). Incremental since 2026-12-15: each file's visits are kept
+  outside the repo (`%LOCALAPPDATA%/everquest-companion-voidling-seed/<Name>_<server>`, `--cache`) keyed by its
+  sha256 and the formula (the parser, the fold's own files, `voidlings.rs`, `gaps_locs.rs`, parity, the message table,
+  the toolchain, the script, the time zone; `scripts/community/voidlingSeedLib.mts`), so a run folds the live log and
+  any new archive, plus the smallest kept file again as the probe (a different fold: full run); `--full` drops the
+  cache. Precedence per zone and per raid: your own log > a wiki
   coordinate (`VoidlingWikiNote.loc`) > the seed. Inside (way-out) rows never make a spot. Seed spots read "the
   app's maintainer" and draw a dashed hollow V; the raid board falls back to a zone-only line ("(no /loc yet)").
   Seed rows also appear in every player's "for the wiki" export as "Seen in a player's log" (intended). Retire a
