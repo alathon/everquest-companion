@@ -351,3 +351,32 @@ coordinator while the owner slept. Each is shipped as it stands; answer only if 
    - Shadow Knight Epic Quest: three faction hits (DarkBargainers, DreadguardOuter, DreadguardInner)
      and a "kills you" danger mark.
      https://eqlwiki.com/index.php?title=Shadow_Knight_Epic_Quest&action=edit
+
+## 12. 2026-12-16 night: 0.1.77 released (Latest), and what waits on the owner
+
+`community-0.1.77` (run 49781962282, verify job green, caches hit; release-prep branch gated once,
+537 s, then a 121 s carry). Tonight's review round (3 reviewers, then fixers, e2e on every touched
+screen) fixed about 30 findings before the tag. Left as known: a worn amplified item can score above
+its own Best in slot pick (the 12-13 worn-amplification rule).
+
+Owner questions still open (section 11 has the delta's: Deadeye Shortbow slot, the Necromancer Epic
+override, three quest overrides that drop page lines):
+1. Loot place chips: show "Open world" for the ~5,700 wiki mobs with no raid mark (inference), or
+   nothing until a loot is seen? Keep the "Instance" chip for an unfinished private instance?
+2. Ship a seed of the owner's raid / crawl / open-world sightings to every player (like voidlings)?
+3. Mob pictures: bundle ~8,200 wiki images, or keep the 29 raid-boss portraits?
+4. Hide junk hides items with the bare "Quest" tag (Fine Steel, Rusty): OK? Named only: stricter, to
+   also drop "Ancient Guardian" style names?
+5. Unbound rank 4 (40% / 40% / 12% from /alt list): fill the AA table's "?"; price "free" or 5?
+6. Old Classic "replaced" notes (Dragoon Dirk / Ornate Dagger): hide those too, or only Legends-era?
+7. Resists on S on the owner's Best in slot board: keep, or one grade down?
+8. Wiki upload: 228 unsent Kunark raid reports in the installed build until it updates to 0.1.77;
+   1,388 already sent as `normal` (Dec 10-15) need the wiki side to fix. Same-name items
+   (Illegible Scroll): skip them, or send without a page title?
+9. Auction House tab to replace the Bazaar (log has sales with price/commission, purchases with
+   price/seller, parcels; listings have no item name): build it, mockup first?
+10. Gear tab: Zone / Level / Mob in the Columns picker as well as the Drop columns chip?
+11. Leftover folders under .claude/worktrees from Dec 10-14 (empty shells) and ui-review-1211:
+    remove now?
+12. Necromancer Sacrifice line ("You now have N unspent ability points"): read it once a log shows it?
+13. Item window: show the computed Dmg Bon line when the wiki page states none?
