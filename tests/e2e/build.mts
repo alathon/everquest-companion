@@ -23,12 +23,7 @@ import { ENGINE_BIN_NAME } from '../../src/main/dataServer/engineProtocol'
 // so much as a machine where one of the two finds a toolchain and the other does not. The
 // dependency points this way on purpose: the harness leans on the build script, never the reverse.
 import { atBelowNormalPriority, cargoBinary } from '../../scripts/build-engine.mts'
-import {
-  donorRoot,
-  engineIsFresh,
-  reuseDonorEngine,
-  writeEngineStamp
-} from '../../scripts/engineStamp.mts'
+import { engineIsFresh, reuseFromDonors, writeEngineStamp } from '../../scripts/engineStamp.mts'
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -152,14 +147,18 @@ export const ENGINE_BIN = join(ROOT, 'engine', 'target', 'release', ENGINE_BIN_N
 // their bytes, and the binary's own sha256. Relative keys are what make a stamp portable: a worktree
 // whose engine inputs are byte-identical to the main clone's COPIES the main clone's binary and its
 // stamp instead of compiling (most branches change only TypeScript; a cold engine build costs
-// minutes on every core and ~8 GB of target). Anything short of proof (no stamp, an old-format stamp,
+// minutes on every core and ~8 GB of target). The delta gate's persistent target
+// (`.claude/worktrees/.gate-engine-target`, scripts/community/delta-gate.sh) is the next donor
+// (2026-12-15): after a delta merges, the trunk's inputs are the ones that gate just built and
+// stamped, so the trunk gate copies that binary instead of compiling it again. Anything short of
+// proof (no stamp, an old-format stamp,
 // a binary that does not hash to its stamp, one differing input) builds as before. A wrong binary
 // would make every spec prove things about code this checkout does not contain.
 
 /**
  * Make `engine/target/release/engined.exe` the binary this checkout's engine inputs produce: keep
- * it when its stamp proves that, else copy the main clone's when ITS stamp proves the same inputs,
- * else run cargo and stamp the result.
+ * it when its stamp proves that, else copy the main clone's or the delta gate's when ITS stamp
+ * proves the same inputs, else run cargo and stamp the result.
  *
  * INCREMENTALITY IS STILL CARGO'S STORY, NOT OURS. When the gate says stale, cargo decides what to
  * recompile from its own fingerprints.
@@ -174,14 +173,11 @@ export function buildEngineIfStale(): string {
     console.log(`build: ${ENGINE_BIN} is fresh — reusing it`)
     return ENGINE_BIN
   }
-  const donor = donorRoot(ROOT)
-  if (donor !== null) {
-    const verdict = reuseDonorEngine(ROOT, donor, ENGINE_BIN_NAME)
-    if (verdict.reuse) {
-      console.log(`build: copied ${donor}'s engined (same engine inputs, stamp checked) — no cargo run`)
-      return ENGINE_BIN
-    }
-    console.log(`build: not reusing ${donor}'s engined: ${verdict.why}`)
+  const donors = reuseFromDonors(ROOT, ENGINE_BIN_NAME)
+  for (const r of donors.refused) console.log(`build: not reusing ${r.dir}'s engined: ${r.why}`)
+  if (donors.from !== null) {
+    console.log(`build: copied ${donors.from}'s engined (same engine inputs, stamp checked) — no cargo run`)
+    return ENGINE_BIN
   }
   console.log('build: cargo build --release -p engined (the engine binary is stale)…')
   const startedMs = Date.now()
