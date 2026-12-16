@@ -165,9 +165,20 @@ step 4.
    version's notes commit, and that the tag has no release yet, then creates the release, **not
    marked Latest**, with the installer, `test.yml`, the blockmap, the previous release's blockmap
    (under the `-ce-` name the updater asks for, copied once from the `-test-` one for the first CE
-   release) and `SHA256SUMS.txt`.
-6. **Try it before anyone gets it.** The feed still serves the previous release:
-   `gh release view --repo kaltinril/everquest-companion` with no tag must print the previous tag.
+   release) and `SHA256SUMS.txt`. Its last job runs `scripts/community/verify-release.sh --tag
+   community-<version>` (also runnable by hand on a staged release): it downloads the release as
+   GitHub serves it and stops unless it carries exactly those five assets, `SHA256SUMS.txt` matches
+   the installer, `test.yml`'s version, sha512 and size match the installer, and the release marked
+   Latest is still the previous one.
+   The npm and cargo caches it restores are saved on `main_community` by
+   `.github/workflows/community-cache-seed.yml` (twice a week and by hand): a tag run cannot read a
+   cache another tag saved. After a change to `package-lock.json`, `engine/Cargo.lock` or
+   `engine/rust-toolchain.toml`, run it once before the release
+   (`gh workflow run community-cache-seed.yml --repo kaltinril/everquest-companion --ref main_community`),
+   or that release's `npm ci` starts cold.
+6. **Try it before anyone gets it.** The feed still serves the previous release (the workflow's
+   verify job checks it; `gh release view --repo kaltinril/everquest-companion` with no tag prints the
+   previous tag).
    On a test install (never the owner's own), point `resources\app-update.yml`'s `url` at
    `https://github.com/kaltinril/everquest-companion/releases/download/community-<version>/` and
    let the real updater take it.
