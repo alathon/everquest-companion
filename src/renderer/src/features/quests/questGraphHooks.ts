@@ -2,7 +2,7 @@
 // built once in QuestsView so the page and the node panel read the same nodes; and the width watcher
 // the section lays the graph out to.
 
-import { type RefObject, useLayoutEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { QuestEntry } from '@shared/types'
 import { buildQuestGraph } from '@shared/quests/questGraph'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
@@ -157,26 +157,4 @@ export function useRouteGraph(
   const [own] = useState<GraphSlot>(() => ({ last: null }))
   const slot = isPlan && rawOpen === undefined ? PLAN_GRAPH : own
   return useMemo(() => routeGraphIn(slot, { isPlan, page, data, progress, evidence, rawOpen, combine }), [slot, isPlan, page, data, progress, evidence, rawOpen, combine])
-}
-
-/** An element's inner width, kept current as the window or the drawer changes it (0 until measured). */
-export function useElementWidth(ref: RefObject<HTMLElement | null>): number {
-  const [width, setWidth] = useState(0)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (el === null) return
-    setWidth(el.clientWidth)
-    if (typeof ResizeObserver === 'undefined') return
-    let frame = 0
-    const ro = new ResizeObserver(() => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => setWidth(el.clientWidth))
-    })
-    ro.observe(el)
-    return () => {
-      ro.disconnect()
-      cancelAnimationFrame(frame)
-    }
-  }, [ref])
-  return width
 }

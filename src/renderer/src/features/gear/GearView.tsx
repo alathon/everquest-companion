@@ -131,6 +131,7 @@ import OutputKindLine from '../../components/OutputKindLine'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { type Kept, kept } from '../../lib/kept'
 import { useWindowedRows } from '../../lib/useWindowedRows'
+import { useElementWidth } from '../../lib/useElementWidth'
 import { useHistoryScroll } from '../../lib/useViewHistory'
 import GearFilterBar from './GearFilterBar'
 import { ShapePickers } from './GearPickers'
@@ -419,49 +420,56 @@ function CountLine({
     // WRAPS (owner UI review, 2026-12-11): at 900px the line overlapped the Columns chip and broke
     // one word per line. Each piece is its own unbreakable `nowrap` item, so a narrow pane moves a
     // whole piece to the next line instead of splitting it.
+    // TWO GROUPS (review 2026-12-16: at 1280 px "Fit columns" dropped alone to a second line): the facts wrap inside
+    // their own box (basis 0, never under their widest piece), and the shape chips stay together on the right, so a
+    // narrow pane moves the chips as one group and a middling one wraps the facts beside them.
     <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'baseline', flexWrap: 'wrap', rowGap: 0.5, mb: 0.5, flexShrink: 0 }}>
-      <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }} data-testid="gear-count">
-        {counts.shown.toLocaleString()} of {counts.total.toLocaleString()} items
-      </Typography>
-      <HiddenByFiltersNote
-        count={counts.yoursHidden}
-        one="of your items"
-        many="of your items"
-        title="Items you own or looted that the Era chip above leaves out. Tick their expansion there to list them."
-        testId="gear-yours-hidden"
-        dot
-      />
-      {deityNote !== null && (
+      <Stack direction="row" spacing={0.75} useFlexGap sx={{ alignItems: 'baseline', flexWrap: 'wrap', rowGap: 0.5, flex: '1 1 0' }} data-testid="gear-count-facts">
+        <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }} data-testid="gear-count">
+          {counts.shown.toLocaleString()} of {counts.total.toLocaleString()} items
+        </Typography>
         <HiddenByFiltersNote
-          count={deityNote.count}
-          reason={`not for your deity (${deityLabel(deityNote.deity)})`}
-          onShow={deityNote.show}
-          title="Items whose page names other deities. The Deity chip above turns this off."
-          testId="gear-deity-hidden"
+          count={counts.yoursHidden}
+          one="of your items"
+          many="of your items"
+          title="Items you own or looted that the Era chip above leaves out. Tick their expansion there to list them."
+          testId="gear-yours-hidden"
           dot
         />
-      )}
-      {searchedInstead !== null && (
-        <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="gear-searched-instead">
-          · No match for "{searchedInstead.typed}"; showing results for "{searchedInstead.text}" instead
-        </Typography>
-      )}
-      {/* WHEN the data is from, never when the index was built — the corpus's own `scrapedAt`. */}
-      {scrapedAt !== null && (
-        <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
-          · wiki data from {unbrokenDays(localDayOfIso(scrapedAt))}
-        </Typography>
-      )}
-      {/* THE DUMP'S AGE, SAID ONCE, BY THE THING THAT OWNS IT (JOS-253/268). The Owned column rests
-          on a file the player rewrites, and "when did they write it" / "when did we read it" is
-          exactly what this line answers — so nothing in this feature restates an age, and the
-          looted-not-in-dump wording points here instead of guessing. `loadedAt` is THIS window's
-          own read instant, which is the fact the prop is documented to want. */}
-      <Box sx={{ whiteSpace: 'nowrap', flexShrink: 0, '& *': { whiteSpace: 'nowrap' } }}>
-        <OutputKindLine kind="inventory" quiet loadedAt={ownership.readAt} testId="gear-dump-line" />
-      </Box>
+        {deityNote !== null && (
+          <HiddenByFiltersNote
+            count={deityNote.count}
+            reason={`not for your deity (${deityLabel(deityNote.deity)})`}
+            onShow={deityNote.show}
+            title="Items whose page names other deities. The Deity chip above turns this off."
+            testId="gear-deity-hidden"
+            dot
+          />
+        )}
+        {searchedInstead !== null && (
+          <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="gear-searched-instead">
+            · No match for "{searchedInstead.typed}"; showing results for "{searchedInstead.text}" instead
+          </Typography>
+        )}
+        {/* WHEN the data is from, never when the index was built — the corpus's own `scrapedAt`. */}
+        {scrapedAt !== null && (
+          <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
+            · wiki data from {unbrokenDays(localDayOfIso(scrapedAt))}
+          </Typography>
+        )}
+        {/* THE DUMP'S AGE, SAID ONCE, BY THE THING THAT OWNS IT (JOS-253/268). The Owned column rests
+            on a file the player rewrites, and "when did they write it" / "when did we read it" is
+            exactly what this line answers — so nothing in this feature restates an age, and the
+            looted-not-in-dump wording points here instead of guessing. `loadedAt` is THIS window's
+            own read instant, which is the fact the prop is documented to want. */}
+        <Box sx={{ whiteSpace: 'nowrap', flexShrink: 0, '& *': { whiteSpace: 'nowrap' } }}>
+          <OutputKindLine kind="inventory" quiet loadedAt={ownership.readAt} testId="gear-dump-line" />
+        </Box>
+      </Stack>
 
-      <ShapePickers prefs={prefs} columns={columns} scrollRef={scrollRef} />
+      <Stack direction="row" spacing={0.75} useFlexGap sx={{ alignItems: 'baseline', flexShrink: 0 }} data-testid="gear-shape-chips">
+        <ShapePickers prefs={prefs} columns={columns} scrollRef={scrollRef} />
+      </Stack>
     </Stack>
   )
 }
@@ -681,6 +689,7 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   const shape = { chosen: prefs.columns, showDrops: prefs.dropCols, hidden: prefs.hiddenSet }
   const table = useTableRows(rows, state, filters, { sort, deps, ...shape, marks })
   const win = useWindowedRows({ count: table.rows.length, rowHeight: ROW_HEIGHT, scrollRef })
+  const paneWidth = useElementWidth(scrollRef)
   // The form is remembered for the session (useAreaMemory); where the table stood rides the history
   // entry a link leaves (lib/viewHistory.ts), so Back from an item's Loot page finds the same row.
   useHistoryScroll('gear', 'scroll', scrollRef, table.settled)
@@ -766,6 +775,7 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
           derived={derivedOpts(filters, deps.ownedHaste, deps.tier)}
           showDrops={prefs.dropCols}
           hidden={prefs.hiddenSet}
+          paneWidth={paneWidth}
           // JOS-338 — hovering a row opens the comparison card. Passed always: the card is useful
           // with no dump at all (the item half plus the command that fills the other half), and
           // `GearCompareData.ready` is what keeps it from claiming anything before the first read.
