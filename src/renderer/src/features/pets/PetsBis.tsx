@@ -13,7 +13,7 @@ import { Box, CircularProgress, Paper, Stack, Typography } from '@mui/material'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { petSlotCount } from '@shared/pets/petFacts'
 import { petNotes, petUse } from '@shared/pets/petPlan'
-import type { ItemUpgradeState } from '@shared/itemUpgrade'
+import { isAmplified, type ItemUpgradeState } from '@shared/itemUpgrade'
 import type { PetSheet, PetSheetCard, PetSheetItem, PetSheetWorn } from '@shared/pets/petSheet'
 import type { PetMode } from '@shared/pets/petScore'
 import { isLoreRow } from '@shared/planner/bisSheet'
@@ -21,12 +21,11 @@ import { sourceMob, sourceText } from '@shared/planner/sourceText'
 import type { EquipSlot } from '@shared/planner/types'
 import { CellLink } from '../../lib/CellLink'
 import { placeLabel, useItemPlaceOf } from '../../lib/mobPlaces'
-import { useBoolPref } from '../combat/useCombatPrefs'
 import { CardTags, CompareLine, CompareTable, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SourceLine, useSheetCardMin, type CardTag, type ItemDoors } from '../gear/BisParts'
 import { ExcludedChip } from '../gear/BisExcluded'
 import { replacedTag, unknownSourceTag, type LootedItem } from '../gear/BisTags'
 import { useLootedItem } from '../../lib/lootedByYou'
-import { hasteNote } from '../gear/bisText'
+import { hasteNote, plusHead } from '../gear/bisText'
 import { usePetExcludedItems } from '../gear/excludedItems'
 import { useGearIndex, useUpgradeState } from '../gear/gearData'
 import { EraFilterChip } from '../../components/EraFilterChip'
@@ -36,8 +35,10 @@ import { petStatPairs, petStats, petStatText } from './petBisText'
 import { NOTE_COLOR, PetCheck, PetModeToggle, PetsNavContext, SCORE_TIP } from './petsBits'
 import { useWhileShown } from './useWhileShown'
 import { usePetSheet } from './usePetSheet'
-import { PET_ERA_KEY } from './usePetEra'
+import { usePetEraSwitch } from './usePetEra'
 import type { PetsData } from './usePets'
+
+const PETS_LIKE_FOR_LIKE = "Every item, your pet's too, is scored at this tier."
 
 /** What a card reads beside its own item. */
 interface CardContext {
@@ -45,6 +46,8 @@ interface CardContext {
   doors: ItemDoors
   /** the tier both sides are scored at */
   plus: number
+  /** the slider's Amplified box is on (+11 only) */
+  amplified: boolean
   /** has this character looted the item (the "?" stays off then) */
   looted: LootedItem
 }
@@ -122,7 +125,7 @@ function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot:
       {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{haste}</Typography>}
       {item.owned && <Typography variant="caption" sx={{ color: 'success.main' }}>{`You have one: ${item.cand.where}`}</Typography>}
       <SourceLine text={sourceText(item.cand.row)} item={item.cand.row.name} mob={sourceMob(item.cand.row)} />
-      <Typography variant="caption" sx={{ color: 'text.disabled' }}>{`Scored at +${String(at.plus)} (the slider).`}</Typography>
+      <Typography variant="caption" sx={{ color: 'text.disabled' }}>{`${plusHead(at.plus, at.amplified)}.`}</Typography>
     </Stack>
   )
 }
@@ -248,7 +251,7 @@ const Sheet = memo(function Sheet({ d, tier, era, show, excluded, wishes, onOpen
   const keys = useDeferredValue(excluded.keys)
   const sheet = usePetSheet(d, rows, { state, eraOnly, excluded: keys })
   const looted = useLootedItem()
-  const at: CardContext = { d, plus: state.full, doors: { wishes, excluded, onOpenLoot }, looted }
+  const at: CardContext = { d, plus: state.full, amplified: isAmplified(state), doors: { wishes, excluded, onOpenLoot }, looted }
   const word = d.mode === 'tank' ? 'Tank' : 'Damage'
   const placeOf = useItemPlaceOf()
   // What each card draws on a line of its own, for the cards' least width (BisParts.tsx `useSheetCardMin`).
@@ -293,7 +296,7 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
   const later = useDeferredValue<PetsData | null>(d, null)
   const index = useGearIndex()
   const upgrade = useUpgradeState()
-  const [eraOnly, setEraOnly] = useBoolPref(PET_ERA_KEY, true)
+  const [eraOnly, setEraOnly] = usePetEraSwitch()
   const show = useMemo<SheetShows>(() => ({ era: () => setEraOnly(false) }), [setEraOnly])
   const wishes = useBisWishes()
   const excluded = usePetExcludedItems()
@@ -308,8 +311,9 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
         <PetModeToggle mode={d.mode} onMode={d.setMode} testId="pets-bis-mode" />
         <EraFilterChip tab="pets" later={!eraOnly} onLater={(later) => setEraOnly(!later)} />
         <ExcludedChip rows={index.rows} excluded={excluded} onOpenLoot={onOpenLoot} />
-        <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="pets-bis" />
-        <Typography variant="caption" color="text.secondary">Every item, your pet&apos;s too, is scored at this tier.</Typography>
+        {/* The Gear sheet's compact slider (owner's review, 2026-12-16: the +11 route wrapped to two lines at 1280 px): the
+            route and the note behind its info icon, so the row stays one line. */}
+        <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="pets-bis" compact note={PETS_LIKE_FOR_LIKE} />
       </Stack>
       {d.gear === null && (
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }} data-testid="pets-bis-no-check">
