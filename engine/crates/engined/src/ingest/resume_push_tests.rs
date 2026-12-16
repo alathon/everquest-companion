@@ -19,6 +19,9 @@ use crate::ingest::{
 };
 use crate::world::{PerfAnswer, SnapshotAnswer, World};
 
+/// Define families and their payloads, as the app pushes them.
+type Sets = Vec<(&'static str, Value)>;
+
 /// The two ends of the gate a launch's first sink holds.
 type Hold = Option<(Sender<()>, Receiver<()>)>;
 
@@ -58,7 +61,7 @@ impl EventSink for Gate {
 }
 
 /// The app's sets before the spell table (no formulas) and after it.
-fn before() -> Vec<(&'static str, Value)> {
+fn before() -> Sets {
     vec![
         ("alerts", json!([])),
         (
@@ -71,7 +74,7 @@ fn before() -> Vec<(&'static str, Value)> {
     ]
 }
 
-fn late() -> Vec<(&'static str, Value)> {
+fn late() -> Sets {
     vec![
         (
             "buffTrust",
@@ -96,7 +99,7 @@ fn launch(log: &Path, profile: &Path) -> World {
 fn launch_with(
     log: &Path,
     profile: &Path,
-    (first, then): (Vec<(&'static str, Value)>, Vec<(&'static str, Value)>),
+    (first, then): (Sets, Sets),
     hint: eqlog::ZoneHint,
 ) -> World {
     let hold: Arc<Mutex<Hold>> = Arc::new(Mutex::new(None));
