@@ -73,13 +73,17 @@ async function hoverModRow(page: Page, cell: string, index: number, shoot: (page
   const row = page.locator(`${card(cell)} [data-testid="bis-next-row"]`).nth(index)
   const line = ((await row.locator('[data-testid="bis-skill-mod-estimate"]').textContent()) ?? '').trim()
   check('…in its stand-in\'s points, marked an estimate (no bare "skill mods est.")', amountOf(line) !== '' && line.endsWith('(est.)'), line)
-  await row.hover()
-  const diff = await settle(
-    () => page.evaluate((q) => document.querySelector(q)?.textContent ?? '', `${COMPARE} tr[data-estimate="true"] [data-testid="bis-diff"]`),
-    (t) => t !== '',
+  // On the name, as a player points at an item; a row is one line since 2026-12-16, and its centre can fall on a mark
+  // whose own hover keeps the compare shut. The card's own compare (its pick's mods) can still be on screen while the
+  // row's opens, so the step waits for the row's: every open compare's estimate Diffs are read.
+  await row.locator('[data-testid="bis-next-name-text"]').hover()
+  const fits = (d: string): boolean => amountOf(d) === amountOf(line) || d === '='
+  const diffs = await settle(
+    () => page.evaluate((q) => Array.from(document.querySelectorAll(q)).map((el) => el.textContent ?? ''), `${COMPARE} tr[data-estimate="true"] [data-testid="bis-diff"]`),
+    (all) => all.some(fits),
     { timeoutMs: 10_000 }
   )
-  check(`its hover has the mod as a row whose Diff is the line's amount (${cell})`, amountOf(diff) === amountOf(line) || diff === '=', `${line} / ${diff}`)
+  check(`its hover has the mod as a row whose Diff is the line's amount (${cell})`, diffs.some(fits), `${line} / ${diffs.join(' | ')}`)
   const said = await page.evaluate((q) => [...document.querySelectorAll(q)].map((el) => el.textContent ?? '').join(' | '), COMPARE)
   check('the slider line and Includes STA wait behind Details', !said.includes('(the slider)') && !said.includes('Includes STA') && said.endsWith('Details'), said.slice(-160))
   await shoot(page, '5b-skill-mod-hover')

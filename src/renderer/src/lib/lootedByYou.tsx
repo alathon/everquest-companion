@@ -22,6 +22,7 @@ import { formatDate } from './formatDate'
 import { CARD_LABEL, CARD_TEXT } from './hoverCards'
 import { itemCountKey } from './itemName'
 import { PlaceChips } from './PlaceChips'
+import { kept, type Kept } from './kept'
 import { useModule } from './useModule'
 
 const NONE: readonly LootEvent[] = []
@@ -65,8 +66,12 @@ export function useLootedWhere(item: string): string | undefined {
 /** The starts of the completed Dungeon Crawls, for a loot row's `stay` (shared/lootPlace.ts). */
 export function useCrawlStays(): ReadonlySet<number> {
   const raw = useModule<unknown>(CRAWL_KILLS_MODULE)
-  return useMemo(() => crawlStays(asCrawlKillsSnap(raw)), [raw])
+  // One set per snapshot, kept across mounts: the place lookups fold the loot history per set (mobPlaces.tsx `seenFor`),
+  // so a fresh set per mount re-folded it on every Best in slot card mount (about 20 ms a visit, 2026-12-16).
+  return kept(CRAWL_STAYS, [raw], () => crawlStays(asCrawlKillsSnap(raw)))
 }
+
+const CRAWL_STAYS: Kept<ReadonlySet<number>> = { last: null }
 
 /** One "You looted it" line: its words and, when the rows said, where it dropped. */
 export interface LootedLine {

@@ -45,3 +45,24 @@ test('the tier model\'s kept key names everything buildTierModel is called with'
   const skip = new Set(['key.split', 'ClassAbbr', 'admit', 'r', 'GearRow', 'as'])
   for (const ident of readsOf(call)) if (!skip.has(ident)) assert.ok(key.includes(ident.split('.')[0]), `buildTierModel reads ${ident}, which the key does not name`)
 })
+
+// THE SHEET IS WARMED AT IDLE (owner, 2026-12-15; audits/2026-12-15-bis-speed.md): a hidden copy of the tab's hooks fills
+// the kept slots, so the tab's first open reads them. It must ask exactly what the tab asks, or it warms a sheet nobody
+// opens: the same stored prefs, the same inputs hook, the same excluded and locked items, the same options.
+test('the idle warm-up asks the sheet what the tab asks, and never runs beside the tab', () => {
+  const warm = read('features/gear/BisWarmSheet.tsx')
+  const view = read('features/gear/BisView.tsx')
+  assert.match(warm, /const \[prefs\] = useBisPrefs\(\)/)
+  assert.match(warm, /useBisInputs\(prefs\)/)
+  assert.match(view, /useBisInputs\(prefs\)/)
+  const opts = (src: string): string[] => {
+    const m = /useBisSheet\(rows|useBisSheet\(inputs\.rows/.exec(src)
+    assert.ok(m !== null)
+    const call = src.slice(m.index, src.indexOf('})', m.index))
+    return [...call.matchAll(/(classes|deity|model|state|statCaps|outside|excluded|locked)\b/g)].map((x) => x[1]).filter((v, i, a) => a.indexOf(v) === i).sort()
+  }
+  assert.deepEqual(opts(warm), opts(view), 'the same option names')
+  const gate = read('features/gear/bisWarm.tsx')
+  assert.match(gate, /if \(!on \|\| view === 'bis'\) return null/)
+  assert.match(read('App.tsx'), /<BisWarm view=\{view\} \/>/)
+})

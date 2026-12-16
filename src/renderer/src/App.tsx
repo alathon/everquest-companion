@@ -31,6 +31,7 @@ import { useBackFallback, useForwardFallback } from './appBack'
 // Suspense boundary for all of them, around the content column (see App). The self-gating tabs go
 // through `lazyTab`, which keeps their view check ahead of the fetch.
 import { lazyTab, lazyView, preloadLazyViewsOnceEngineUp } from './lazyTab'
+import { BisWarm } from './features/gear/bisWarm'
 import { loadMobCatalog } from './features/mobs/mobCatalog'
 // The Sky tab names each item's droppers from the mob catalog, which is off the boot path
 // (features/mobs/mobCatalog.ts): the tab opens once both are in, so it never draws without them.
@@ -195,6 +196,7 @@ function PlainView({
       {/* VOID MOTES (owner, 2026-11-19): a gear-area tab. Keyed like the rest: what is worn is one character's. */}
       {view === 'voidMotes' && <VoidMoteView key={viewKey} onOpenLoot={routing.openLoot} />}
       <BisTab view={view} viewKey={viewKey} onOpenLoot={routing.openLoot} />
+      <BisWarm view={view} />
 
       {view === 'buffs' && <BuffsView key={viewKey} onGo={routing.selectView} />}
       {/* SKILLS (fork #6). Its view check lives in its own file for the SpellDrill's reason. */}

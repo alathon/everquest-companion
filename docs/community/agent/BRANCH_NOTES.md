@@ -269,6 +269,9 @@ where one exists.
     when the window holds it stable, by value when a mount rebuilds it); `tests/bisSheetKept.test.mts` fails otherwise.
     TRAP: a hook that starts empty on every mount and answers later (the spellbook, the stacking rows) reruns the whole
     search on every visit; seed it from its last answer.
+    WARMED AT IDLE (2026-12-16): `gear/bisWarm.tsx` mounts `BisWarmSheet` (the tab's hooks, nothing drawn) 5 s after the
+    engine is up and every 3 min while the tab is closed, 10 s at a time. LAW: it asks what the tab asks (same prefs, inputs,
+    excluded and locked items); a new input to the tab's `useBisSheet` call goes into BisWarmSheet too (bisSheetKept test).
   - HASTE PER CARD (R1): the search counts the loadout's best haste once; every card, runner-up and the
     hover's worn score is `bisSheet.cellScore`: haste only above `BisCell.otherHaste` (the best haste
     of the picks in the other cells). The budget ranks nothing; it is shown only in the hover.
