@@ -146,10 +146,10 @@ The outline, each step pointing at the skill:
    Latest is still the previous one. Watching it: skill section 3.
    The npm and cargo caches it restores are saved on `main_community` by
    `.github/workflows/community-cache-seed.yml` (twice a week and by hand): a tag run cannot read a
-   cache another tag saved. After a change to `package-lock.json`, `engine/Cargo.lock` or
-   `engine/rust-toolchain.toml`, run it once before the release
-   (`gh workflow run community-cache-seed.yml --repo kaltinril/everquest-companion --ref main_community`),
-   or that release's `npm ci` starts cold (skill step 1.7).
+   cache another tag saved. Both restore by prefix (`npm-release-<os>-`, `cargo-release-<os>-`), so a
+   release bump's lockfile change still finds the newest seeded cache; npm ci and cargo fetch only
+   what changed. Run it by hand (`gh workflow run community-cache-seed.yml --repo
+   kaltinril/everquest-companion --ref main_community`) only after a big dependency or toolchain change.
 6. **Try it before anyone gets it** on a test install, never the owner's own: skill section 4. The
    feed still serves the previous release until step 7.
 7. **Promote, on the owner's word:** skill section 4. This is the step that reaches players, within
