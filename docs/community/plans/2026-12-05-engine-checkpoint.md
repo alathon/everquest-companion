@@ -6,7 +6,7 @@ and the owner's 99 MB log; not wired into the app) built on branch `engine-check
 Measured on a copy of the owner's live log (deleted after). Rules first: `docs/community/RULES.md`, then `agent/INDEX.md`. Related:
 [2026-11-19-reading-log-robustness.md](2026-11-19-reading-log-robustness.md) ("Deferred": the read
 checkpoint), [../audits/2026-12-03-efficiency-review.md](../audits/2026-12-03-efficiency-review.md)
-(engine: "Full re-fold at every launch"), BRANCH_NOTES "Log archive", `AGENTS.md` "The fold
+(engine: "Full re-fold at every launch"), BRANCH_NOTES "Log archive", `docs/agents-archive.md` "The fold
 checkpoint, and why there isn't one".
 
 ## The ask

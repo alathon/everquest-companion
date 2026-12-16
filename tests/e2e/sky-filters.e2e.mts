@@ -175,7 +175,7 @@ function expandedNames(page: Page): Promise<string[]> {
 
 /**
  * THE PRECONDITION EVERY EXPANDED-ROW ASSERTION IN THIS FILE RESTS ON, and which for six ledgered
- * runs was left to luck (AGENTS.md's flake ledger; fixed in JOS-279).
+ * runs was left to luck (the original's flake ledger, docs/agents-archive.md; fixed in JOS-279).
  *
  * This spec launches against the machine's OWN growing log rather than a staged fixture, so the
  * `viewKey` rebuilds `App` pushes as the historical fold lands arrive while the spec is already
@@ -630,7 +630,7 @@ async function main(): Promise<void> {
       // used to be the whole of this step's defence against the historical fold still remounting
       // the tab underneath — which it can be in the first seconds of a launch against a real log,
       // and which would close a row this step had just opened. Order alone was a bet, and it lost
-      // six times (AGENTS.md's ledger): both expanded-row steps now hold the precondition
+      // six times (the flake ledger, docs/agents-archive.md): both expanded-row steps now hold the precondition
       // themselves, through `withStableMount`, and the order is kept only for what it was always
       // also worth — starting from a paged list of closed rows.
       await stepCollapsedRowsDrawNoPanel(page)
