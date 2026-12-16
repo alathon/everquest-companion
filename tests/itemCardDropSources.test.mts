@@ -22,6 +22,12 @@ test('the droppers both pages name come first, and the one only a mob page names
   assert.deepEqual(drops.lines.map((l) => l.mob), ['a test rhino', 'a test calf', 'a test succulent'])
 })
 
+test('a dropper not in the game yet comes after those that are, with its expansion', () => {
+  const kael: ItemSource = { ...source('a test protector', ['Kael Drakkel']), outOfEra: true, eraTag: 'Velious' }
+  const drops = cardDrops([kael, source('a test rat', ['The Plane of Hate'])], [{ mob: 'a test protector' }], 4)
+  assert.deepEqual(drops.lines.map((l) => l.text), ['The Plane of Hate · a test rat', 'Kael Drakkel · a test protector (Velious)'])
+})
+
 test('the list is cut at the cap and counts the rest; a mob of many zones names three', () => {
   const many = Array.from({ length: 7 }, (_, i) => source(`test dropper ${String(i)}`))
   assert.equal(cardDrops(many, undefined, 4).lines.length, 4)

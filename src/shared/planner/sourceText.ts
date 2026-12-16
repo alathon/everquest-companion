@@ -4,10 +4,11 @@
 // runs per row: both are called by an open hover.
 
 import type { ItemMarks } from '../itemKnowledge'
-import { witnessedItemSources, type DropWitness, type ItemSource } from '../itemSources'
+import { itemSourceOutOfEra, witnessedItemSources, type DropWitness, type ItemSource } from '../itemSources'
 import type { ItemDropSource } from '../types'
 import { ITEM_SOURCE_TITLE } from '../quests/questItemTags'
 import type { QuestItemSourceKind } from '../quests/types'
+import { ERA_LABEL, eraVerdict, zoneEra } from './era'
 import type { GearRow } from './gear'
 
 /** One dropper: `Lower Guk · the froglok king (lvl 47)`, the parts nobody stated left out. */
@@ -79,19 +80,28 @@ export interface CardDrops {
 /** Zones a card names for one dropper: a black wolf has eight. */
 const CARD_ZONES = 3
 
+/** The expansion a dropper waits for (`Velious`), undefined for one in the game today (the app's own era verdicts). */
+function laterEra(s: ItemSource): string | undefined {
+  if (!itemSourceOutOfEra(s) && eraVerdict(s.zones) !== 'out-of-era') return undefined
+  const era = s.zones.map(zoneEra).find((e) => e !== null)
+  return era ? ERA_LABEL[era] : 'a later expansion'
+}
+
 /**
  * The droppers an item card has room for, the surest first: both the item's page and the mob's name it, then the item's
  * page alone, then a mob page the item's page does not back (`DropWitness`; owner, 2026-12-08: "WHY DOES IT SAY A RHINO
- * HOOF DROPS FROM A SUCCULENT?"). Same order within each.
+ * HOOF DROPS FROM A SUCCULENT?"). Same order within each. A dropper not in the game yet comes after every one that is and
+ * names its expansion: a Jacinth's list opened with Kael Drakkel.
  */
 export function cardDrops(catalog: readonly ItemSource[], wiki: readonly ItemDropSource[] | undefined, max: number): CardDrops {
   const rank: Record<DropWitness, number> = { both: 0, itemPage: 1, mobPage: 2 }
   const sources = witnessedItemSources(catalog, wiki)
-  const sorted = [...sources].sort((a, b) => rank[a.witness ?? 'both'] - rank[b.witness ?? 'both'])
+  const ranked = sources.map((s) => ({ s, later: laterEra(s) }))
+  ranked.sort((a, b) => Number(a.later !== undefined) - Number(b.later !== undefined) || rank[a.s.witness ?? 'both'] - rank[b.s.witness ?? 'both'])
   const zonesText = (zones: readonly string[]): string =>
     zones.length > CARD_ZONES ? `${zones.slice(0, CARD_ZONES).join(', ')} +${String(zones.length - CARD_ZONES)}` : zones.join(', ')
   // Two pages of one mob read the same: one line.
-  const lines = new Map(sorted.map((s) => [dropText(zonesText(s.zones), s.mob, s.levelText), s.mob]))
+  const lines = new Map(ranked.map(({ s, later }) => [`${dropText(zonesText(s.zones), s.mob, s.levelText)}${later === undefined ? '' : ` (${later})`}`, s.mob]))
   return { lines: [...lines].slice(0, max).map(([text, mob]) => ({ text, mob })), total: lines.size }
 }
 
