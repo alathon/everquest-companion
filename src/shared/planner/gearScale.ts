@@ -21,6 +21,8 @@
 
 import {
   amplification,
+  amplifiedStatState,
+  isAmmoOnly,
   scaleBackstab,
   scaleDamage,
   scaleFlat,
@@ -84,23 +86,36 @@ function scaleByRule(key: GearStatKey, base: number, state: ItemUpgradeState, pe
  *
  * `voidSynth` is the row's cached answer to "does an upgrade grant this item the synthetic
  * SV VOID line" (see `GearRow.voidSynth`). At tier 0 nothing is synthesized, matching phase 0.
- * `penaltiesGrow` is the row's `GearRow.penaltiesGrow`, the same kind of cached answer.
+ * `penaltiesGrow` is the row's `GearRow.penaltiesGrow`, the same kind of cached answer. A row that is
+ * ammunition goes through `scaleGearVector` (`scaleGearRow` does).
  */
-export function scaleGearStats(
-  stats: GearStats,
-  state: ItemUpgradeState,
-  voidSynth = false,
-  penaltiesGrow = false
-): GearStats {
+export function scaleGearStats(stats: GearStats, state: ItemUpgradeState, voidSynth = false, penaltiesGrow = false): GearStats {
+  return scaleGearVector(stats, { state, voidSynth, penaltiesGrow })
+}
+
+/** What a row's vector is scaled with: the state and the row's cached answers. */
+export interface GearScaleFacts {
+  state: ItemUpgradeState
+  voidSynth?: boolean
+  penaltiesGrow?: boolean
+  /** the row is ammunition (`isAmmoOnly(row.slots)`): its amplified +11 takes only the Void (itemUpgrade.ts "AMMO") */
+  ammo?: boolean
+}
+
+/** `scaleGearStats` with every fact of the row, ammunition included. */
+export function scaleGearVector(stats: GearStats, facts: GearScaleFacts): GearStats {
   // A +11 runs every rule at level 11 (itemUpgrade.ts "ALL OF +11").
-  const s = normalizeUpgradeState(state)
+  const s = normalizeUpgradeState(facts.state)
+  const voidSynth = facts.voidSynth === true
+  // Ammunition's stats read the empty slot's state; its Void the amplified one (itemUpgrade.ts "AMMO").
+  const st = amplifiedStatState(s, facts.ammo === true)
   const out: GearStats = {}
   // Iterated over the CLOSED key list rather than the object's own keys, so a scaled vector always
   // draws its columns in table order regardless of what order the corpus stated them in.
   for (const key of GEAR_STAT_KEYS) {
     const base = stats[key]
     if (base === undefined) continue
-    out[key] = scaleGearStat(key, base, s, penaltiesGrow)
+    out[key] = scaleGearStat(key, base, st, facts.penaltiesGrow === true)
   }
   // The synthetic line (and an amplified +11's +2, with or without one); a stated SV Void keeps its own rule.
   const voidSave = voidSaveAt(voidSynth, s)
@@ -112,7 +127,8 @@ export function scaleGearStats(
 export function scaleGearRow(row: GearRow, state: ItemUpgradeState): GearRow {
   // An item that cannot be leveled up reads its base vector at any state (shared/itemNotUpgradeable.ts).
   if (row.notUpgradeable === true) return { ...row, stats: { ...row.stats } }
-  return { ...row, stats: scaleGearStats(row.stats, state, row.voidSynth === true, row.penaltiesGrow === true) }
+  const facts = { state, voidSynth: row.voidSynth === true, penaltiesGrow: row.penaltiesGrow === true, ammo: isAmmoOnly(row.slots) }
+  return { ...row, stats: scaleGearVector(row.stats, facts) }
 }
 
 /**

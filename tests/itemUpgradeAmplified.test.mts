@@ -13,6 +13,7 @@ import assert from 'node:assert/strict'
 import { damageRatio, parseStatsBlock, wikiDefaultBackstab, type ItemStatBlock } from '../src/shared/itemStats'
 import {
   amplification,
+  isAmmoOnly,
   withPenaltyRule,
   amplificationText,
   amplifiedParts,
@@ -23,7 +24,7 @@ import {
   voidSaveAt,
   type ItemUpgradeState
 } from '../src/shared/itemUpgrade'
-import { scaleGearStats } from '../src/shared/planner/gearScale'
+import { scaleGearStats, scaleGearVector } from '../src/shared/planner/gearScale'
 
 const EMPTY: ItemUpgradeState = { full: 11, fraction: 0 }
 const AMPLIFIED: ItemUpgradeState = { full: 11, fraction: 0, amplified: true }
@@ -50,6 +51,9 @@ const ROD_OF_ANNIHILATION = withPenaltyRule(
   ),
   true
 )
+// Malkil's arrows (via the owner, 2026-12-15): the committed pages' statsBlock, verbatim.
+const GUARDIAN_ARROWS = parseStatsBlock('MAGIC ITEM\n\nSlot: AMMO\n\nDMG: 11\n\nCold DMG: 4\n\nDeity: Karana\n\nWT: 0.1 Range: 150 Size: SMALL\n\nClass: WAR PAL RNG ROG\n\nRace: ALL')
+const CHAMPION_ARROWS = parseStatsBlock('Slot: AMMO\n\nSkill: Archery Atk Delay: 0\n\nDMG: 11 Fire DMG: 4\n\nWT: 0.1 Range: 170 Size: SMALL\n\nClass: WAR PAL RNG\n\nRace: ALL\n\nTunare')
 const BO_STAFF = parseStatsBlock('MAGIC ITEM LORE ITEM NO DROP\n\nSlot: PRIMARY\n\nSkill: 2H Blunt Atk Delay: 35\n\nDMG: 42 \n\nSTR: +10 STA: +10\n\nWT: 5.0 Size: MEDIUM\n\nClass: MNK\n\nRace: ALL')
 
 test("ENGINEER'S RING +11, AMPLIFICATION EMPTY (THE OWNER'S, 2026-12-12): AC 42, HP 16, MANA/END 42, EACH ATTRIBUTE 16, VOID 11", () => {
@@ -132,6 +136,28 @@ test('ROD OF ANNIHILATION +11 AMPLIFIED (THE OWNER\'S, 2026-12-15): DMG 138, RAT
   assert.deepEqual(scaleGearStats({ DMG: 60, DELAY: 40, INT: -200, MP: -500, SV_MAGIC: 10, WEIGHT: 5 }, EMPTY, false, true), {
     DMG: 126, DELAY: 40, INT: -420, MP: -1050, SV_MAGIC: 21, WEIGHT: 0.1
   })
+})
+
+test("AMMO TAKES ONLY THE VOID (MALKIL'S ARROWS, 2026-12-15): BLESSED GUARDIAN ARROWS +11 BASE DMG 23, COLD DMG 4, EMPTY OR AMPLIFIED; AMPLIFIED ADDS SV VOID 2", () => {
+  // Blessed Champion Arrows +10: Base Dmg 22, Fire Dmg 4, Range 270 (page 170); the elemental damage never moves.
+  const champ = scaleStatBlock(CHAMPION_ARROWS, { full: 10, fraction: 0 })
+  assert.deepEqual([champ.dmg, valueOf(champ, 'FIRE DMG'), champ.range, valueOf(champ, 'ACCURACY'), valueOf(champ, 'SV VOID')], [22, '4', '270', undefined, undefined])
+  const read = (state: ItemUpgradeState): unknown[] => {
+    const s = scaleStatBlock(GUARDIAN_ARROWS, state)
+    return [s.dmg, valueOf(s, 'COLD DMG'), valueOf(s, 'SV VOID'), valueOf(s, 'ACCURACY')]
+  }
+  assert.deepEqual(read(EMPTY), [23, '4', undefined, undefined])
+  // Amplified: nothing but SV Void 2 (the app said +2 DMG before: 25).
+  assert.deepEqual(read(AMPLIFIED), [23, '4', '+2', undefined])
+  assert.equal(scaleStatBlock(GUARDIAN_ARROWS, AMPLIFIED).range, scaleStatBlock(GUARDIAN_ARROWS, EMPTY).range, 'Range unchanged')
+  assert.equal(amplificationText(GUARDIAN_ARROWS, AMPLIFIED), 'Amplified: +2 SV Void')
+  // The Gear tab, Best in slot and the Pet Den: the row's vector, ammo by its slot list.
+  const arrows = { DMG: 11, RANGE: 150, WEIGHT: 0.1 }
+  assert.deepEqual(scaleGearVector(arrows, { state: AMPLIFIED, ammo: true }), { ...scaleGearVector(arrows, { state: EMPTY, ammo: true }), SV_VOID: 2 })
+  assert.equal(scaleGearVector(arrows, { state: AMPLIFIED, ammo: true }).DMG, 23)
+  // Only an Ammo-only slot is ammunition; a throwing weapon (RANGE AMMO) and a bow keep the 20% until a window says.
+  assert.deepEqual([isAmmoOnly('AMMO'), isAmmoOnly('Ammo'), isAmmoOnly(['AMMO']), isAmmoOnly('RANGE AMMO'), isAmmoOnly('RANGE'), isAmmoOnly(undefined)], [true, true, true, false, false, false])
+  assert.equal(scaleGearStats(arrows, AMPLIFIED).DMG, 25, 'not ammo: the 20% of DMG 11 (2)')
 })
 
 test('THE GEAR TABLE AND BEST IN SLOT READ THE SAME AMPLIFIED NUMBERS (scaleGearStats over the same rule)', () => {

@@ -100,6 +100,10 @@ test('an amplified +11 window is taken back through the amplification, its Void 
   // SV Magic 23 (a resist takes the 20% too), SV Void 2 the slot's alone.
   const rod = delevel('Skill: 1H Blunt Atk Delay: 40<br>\nDMG: 138<br>\nINT: -420 -40  MANA: -1150<br>\nSV MAGIC: +23<br>\nSV VOID: +2<br>\nAccuracy: +27.5%', 11, 0, true)
   assert.deepEqual([rod.block, rod.exact], ['Skill: 1H Blunt Atk Delay: 40<br>\nDMG: 60<br>\nINT: -200  MANA: -500<br>\nSV MAGIC: +10<br>', true])
+  // Malkil's Blessed Guardian Arrows +11 amplified (2026-12-15): ammunition's amplification is the Void alone, so DMG 23
+  // is 11 at +0 (the 20% would have said 10).
+  const arrows = delevel('Slot: AMMO<br>\nDMG: 23<br>\nCold DMG: 4<br>\nSV VOID: +2<br>', 11, 0)
+  assert.deepEqual([arrows.block, arrows.exact], ['Slot: AMMO<br>\nDMG: 11<br>\nCold DMG: 4<br>', true])
   // A stated SV VOID says neither: the stats the amplification moves are left for the player where the two readings part.
   const open = delevel('\nAC: 46  HP: +17<br>\nSV VOID: +20<br>', 11, 0)
   assert.equal(open.exact, false)
