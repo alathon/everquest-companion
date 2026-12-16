@@ -126,8 +126,8 @@ export interface DaysHiddenProps {
  * back). Show sets Days back just far enough to bring the counted rows back.
  */
 export function DaysHiddenNote({ older, players, view, days, onDays }: DaysHiddenProps): JSX.Element | null {
-  const { domain, query, zone } = view
-  const rows = useMemo(() => daysHiddenRows(older, players, { domain, query, zone }), [older, players, domain, query, zone])
+  const { domain, query, zone, later } = view
+  const rows = useMemo(() => daysHiddenRows(older, players, { domain, query, zone, later }), [older, players, domain, query, zone, later])
   return (
     <HiddenByFiltersNote
       count={rows.length}

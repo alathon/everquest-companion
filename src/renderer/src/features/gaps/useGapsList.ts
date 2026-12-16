@@ -30,6 +30,7 @@ import type { HeldIndex } from '@shared/gapHeld'
 import { withExtraItemRows } from '@shared/gapExtraItems'
 import { withQuestGifts } from '@shared/gapQuestGifts'
 import { withGapEdits } from '@shared/gapEdits'
+import { gapLaterRules } from '@shared/gapPlayersHidden'
 import { useRecipeRows } from './useRecipeRows'
 import { useExtraItemRows } from './useExtraItemRows'
 import { useQuestGifts } from './useQuestGifts'
@@ -119,6 +120,11 @@ export interface GapsList {
   /** "I have it" (owner, 2026-10-21): the Items list narrowed to what is held, and where */
   mine: HeldOnly
   sure: HideUncertain
+  /**
+   * The rules after the domain, search and zone (Show, I have it, Hide uncertain, Done), as one function over rows,
+   * so a "N hidden: ... · Show" count holds only rows its Show would bring back (shared/gapPlayersHidden.ts).
+   */
+  later: (rows: readonly GapRow[]) => readonly GapRow[]
   /** the rows on the tab, before the sort */
   visible: GapRow[]
   verdicts: GapVerdicts
@@ -202,11 +208,25 @@ export function useGapsList(opts: { background?: boolean } = {}): GapsList {
   // "Hide uncertain" (owner, 2026-10-19): rows the tab is not sure are gaps, hidden on request.
   const sure = useHideUncertain(mine.rows)
   const visible = useMemo(() => (showDone ? [...sure.rows] : withoutDone(sure.rows, marks.done)), [sure.rows, showDone, marks.done])
+  // The same rules as one function, for the hidden counts beside the Shown line (review 2026-12-16).
+  const heldOn = mine.active ? mine.pick : 'off'
+  const later = useCallback(
+    (r: readonly GapRow[]) =>
+      gapLaterRules(r, {
+        show: job.show,
+        ctx: JOB_CONTEXT,
+        ready: readiness.isReady,
+        held: heldOn === 'off' ? null : { index: holding, where: heldOn },
+        hideUncertain: sure.hide,
+        done: showDone ? null : marks.done
+      }),
+    [job.show, readiness.isReady, heldOn, holding, sure.hide, showDone, marks.done]
+  )
   // What the caches already say about the rows on screen: `unchecked` until the answer lands.
   const verdicts = useGapVerdicts(domain, visible)
   const [sort, onSort] = useGapSort()
   // The table and Copy list read the same order, so a copied list matches what is on screen.
   const sorted = useMemo(() => sortGaps(visible, sort, verdicts, marks.done), [visible, sort, verdicts, marks.done])
   // prettier-ignore
-  return { me, allChars, data, domain, setDomain, query: shownQuery, setQuery, hereOnly, setHereOnly, current, zone, playerList, rows, marks, showDone, setShowDone, holding, job, readiness, mine, sure, visible, verdicts, sort, onSort, sorted }
+  return { me, allChars, data, domain, setDomain, query: shownQuery, setQuery, hereOnly, setHereOnly, current, zone, playerList, rows, marks, showDone, setShowDone, holding, job, readiness, mine, sure, later, visible, verdicts, sort, onSort, sorted }
 }
