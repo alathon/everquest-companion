@@ -58,6 +58,21 @@ export interface PetSheetItem {
   score: number
   /** the highest worn haste among the set's other items: this one's counts only above it */
   otherHaste: number
+  /**
+   * A one-hander offered in place of a two-hander comes with its best off hand (`score` is the pair's): another copy
+   * of itself (`twin`) or another item, and, when the set has no pet slot free for the second hand, the set's item
+   * that gives way (`displaces`). Absent on every other row.
+   */
+  pair?: PetSheetPair
+}
+
+/** The off hand that goes with a one-hand next best on a two-hander's card, and what makes room for it. */
+export interface PetSheetPair {
+  off: { cand: PetCandidate; owned: boolean }
+  /** the off hand is a second copy of the main hand's item */
+  twin: boolean
+  /** the set's item left out to free a pet slot for the second hand; absent when a slot was free */
+  displaces?: PetCandidate
 }
 
 /** What the pet wears in a card's wear slot now. */
@@ -164,20 +179,72 @@ function sheetPool(input: PetSheetInput, worn: readonly PetWornRow[]): Pool {
 
 const hasteOf = (picks: readonly PetPick[]): number => picks.reduce((h, p) => Math.max(h, p.cand.row.stats.HASTE ?? 0), 0)
 
-/** The five best other items for a pick's wear slot, the rest of the set kept. */
-function nextBest(pick: PetPick, rest: readonly PetPick[], ranked: readonly Ranked[], { input, owned }: { input: PetSheetInput; owned: ReadonlySet<string> }): PetSheetItem[] {
+interface NextAsk {
+  input: PetSheetInput
+  owned: ReadonlySet<string>
+  /** the off hand's ranked items, for a two-hander's card */
+  offHands: readonly Ranked[]
+}
+
+/**
+ * A one-hander in a two-hander's place with its best off hand (owner, 2026-12-15: Wu's Fist of Mastery scored ~50 alone
+ * on the Bo Staff's card where a pair of them scores ~95, read as "never considered for Secondary"). THE SCORE IS THE
+ * SET'S, like every other on the card: what the set scores with the pair in the two-hander's place, less what it scores
+ * without the two-hander (`base`), so the pick's score less the pair's is what the whole set loses by taking the pair.
+ * The pair holds two pet slots where the two-hander held one: when the set has no slot free, the set's item whose
+ * leaving costs least gives way (each is tried, with this pair) and is named. Nothing else is moved, so the pair's
+ * score is never above what the best re-built set around it would give, and never above the pick's.
+ */
+function bestPair(main: PetCandidate, rest: readonly PetPick[], base: number, { input, owned, offHands }: NextAsk): { score: number; pair: PetSheetPair; otherHaste: number } | null {
+  const { mode, ctx, slots } = input
+  // A free pet slot keeps the whole rest; otherwise one item of it leaves (none would mean no room at all).
+  const rests: { kept: readonly PetPick[]; out?: PetCandidate }[] = rest.length + 2 <= slots ? [{ kept: rest }] : rest.map((p) => ({ kept: rest.filter((q) => q !== p), out: p.cand }))
+  let best: { score: number; pair: PetSheetPair; otherHaste: number } | null = null
+  for (const { kept, out } of rests) {
+    const withMain = [...kept, { cand: main, slot: 'PRIMARY' as const }]
+    const used = new Set(withMain.map((p) => p.cand.id))
+    for (const { cand: off } of offHands) {
+      // The pool holds a second copy only where one may be worn (`canDouble`); `canPlace` refuses a Lore Equipped twin.
+      if (used.has(off.id) || !canPlace(withMain, off, 'SECONDARY')) continue
+      const score = planValue([...withMain, { cand: off, slot: 'SECONDARY' }], mode, ctx) - base
+      if (best !== null && score <= best.score + EPS) continue
+      const pair: PetSheetPair = { off: { cand: off, owned: owned.has(off.id) }, twin: off.row.key === main.row.key, ...(out === undefined ? {} : { displaces: out }) }
+      best = { score, pair, otherHaste: hasteOf([...kept, { cand: off, slot: 'SECONDARY' }]) }
+    }
+  }
+  return best
+}
+
+/** The five best other items for a pick's wear slot, the rest of the set kept; on a two-hander's card a one-hander may bring its off hand (`bestPair`). */
+function nextBest(pick: PetPick, rest: readonly PetPick[], ranked: readonly Ranked[], ask: NextAsk): PetSheetItem[] {
+  const { input, owned } = ask
   const base = planValue(rest, input.mode, input.ctx)
   const used = new Set(rest.map((p) => p.cand.id))
   const otherHaste = hasteOf(rest)
+  const twoHanded = pick.slot === 'PRIMARY' && isTwoHand(pick.cand.row)
   const seen = new Set([pick.cand.row.key])
   const out: PetSheetItem[] = []
   for (const { cand } of ranked) {
     if (seen.has(cand.row.key) || used.has(cand.id) || !canPlace(rest, cand, pick.slot)) continue
     seen.add(cand.row.key)
     const score = planValue([...rest, { cand, slot: pick.slot }], input.mode, input.ctx) - base
-    if (score > EPS) out.push({ cand, owned: owned.has(cand.id), score, otherHaste })
+    const paired = twoHanded && !isTwoHand(cand.row) ? bestPair(cand, rest, base, ask) : null
+    if (paired !== null && paired.score > Math.max(score, 0) + EPS) out.push({ cand, owned: owned.has(cand.id), score: paired.score, otherHaste: paired.otherHaste, pair: paired.pair })
+    else if (score > EPS) out.push({ cand, owned: owned.has(cand.id), score, otherHaste })
   }
-  return out.sort((a, b) => b.score - a.score).slice(0, RUNNERS_UP)
+  // The same two items with the hands swapped are one choice: the better way round is listed.
+  const pairs = new Set<string>()
+  const once = (n: PetSheetItem): boolean => {
+    if (n.pair === undefined) return true
+    const both = [n.cand.row.key, n.pair.off.cand.row.key].sort().join('\n')
+    if (pairs.has(both)) return false
+    pairs.add(both)
+    return true
+  }
+  return out
+    .sort((a, b) => b.score - a.score)
+    .filter(once)
+    .slice(0, RUNNERS_UP)
 }
 
 /** What the pet wears where this item goes: the item itself, the one it replaces, or one that gives nothing (unknown, or unused). */
@@ -207,7 +274,7 @@ export function petSheet(input: PetSheetInput): PetSheet {
       slot: pick.slot,
       pick: { cand: pick.cand, owned: owned.has(pick.cand.id), score, otherHaste: hasteOf(rest) },
       ...(now === undefined ? {} : { worn: now }),
-      next: nextBest(pick, rest, ranked.get(pick.slot) ?? [], { input, owned })
+      next: nextBest(pick, rest, ranked.get(pick.slot) ?? [], { input, owned, offHands: ranked.get('SECONDARY') ?? [] })
     }
   })
   for (let order = cards.length + 1; order <= slots; order++) cards.push({ order, next: [] })

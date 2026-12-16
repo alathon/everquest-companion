@@ -71,6 +71,28 @@ function WornLines({ worn, same, known }: { worn: PetSheetWorn | undefined; same
   )
 }
 
+/** A next best's name on the hover: the item, or the pair it brings in a two-hander's place. */
+function pairName({ cand, pair }: PetSheetItem): string {
+  if (pair === undefined) return cand.row.name
+  return pair.twin ? `${cand.row.name} ×2` : `${cand.row.name} + ${pair.off.cand.row.name}`
+}
+
+/** A pair in the hover: its off hand, what gave way for it, and what its score means. */
+function PairLines({ item, at }: { item: PetSheetItem; at: CardContext }): JSX.Element | null {
+  const { pair } = item
+  if (pair === undefined) return null
+  const { mode, setup } = at.d
+  const offStats = petStats(pair.off.cand.row, 'SECONDARY', mode, setup.ctx).map((s) => `${s.label} ${petStatText(s)}`).join('  ·  ')
+  const room = pair.displaces === undefined ? 'a free pet slot holds the second hand' : `${pair.displaces.row.name} leaves the set to free a pet slot for it`
+  return (
+    <>
+      <Typography variant="caption" data-testid="pets-bis-pair">{`Secondary: ${pair.twin ? 'a second one' : pair.off.cand.row.name}${offStats === '' ? '' : ` (${offStats})`}.`}</Typography>
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>{`Scored as a pair in the two-hander's place, ${room}; the rest of the set is kept.`}</Typography>
+      {pair.off.owned && <Typography variant="caption" sx={{ color: 'success.main' }}>{`You have the off hand: ${pair.off.cand.where}`}</Typography>}
+    </>
+  )
+}
+
 /** The hover: an item against what the pet wears there, both at the slider's tier, and where it drops. */
 function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot: EquipSlot; worn: PetSheetWorn | undefined; label: string; at: CardContext }): JSX.Element {
   const { mode, setup, gear } = at.d
@@ -81,8 +103,9 @@ function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot:
   return (
     <Stack spacing={0.5} sx={{ p: 0.5, minWidth: 260, maxWidth: 380 }} data-testid="bis-compare">
       <WornLines worn={worn} same={same} known={gear !== null} />
-      <CompareLine label={`${label}:`} name={item.cand.row.name} score={item.score} />
-      {!same && pairs.length > 0 && <CompareTable rows={pairs} head={label} against="On pet" />}
+      <CompareLine label={`${label}:`} name={pairName(item)} score={item.score} />
+      <PairLines item={item} at={at} />
+      {!same && pairs.length > 0 && <CompareTable rows={pairs} head={item.pair === undefined ? label : 'Primary'} against="On pet" />}
       {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{haste}</Typography>}
       {item.owned && <Typography variant="caption" sx={{ color: 'success.main' }}>{`You have one: ${item.cand.where}`}</Typography>}
       <SourceLine text={sourceText(item.cand.row)} item={item.cand.row.name} />
@@ -91,7 +114,30 @@ function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot:
   )
 }
 
-/** The next five for the same wear slot; the one the pet wears is marked. */
+/** A twin pair's mark after the name: two of the item, one in each hand. */
+const TWIN: CardTag = { label: '×2', color: 'default', title: 'Two of it, one in each hand, in the two-hander’s place', testId: 'pets-bis-twin' }
+
+/** The words under a next best's name: owned, and for a pair its off hand and what leaves the set for it. */
+function nextNotes(n: PetSheetItem): JSX.Element | null {
+  const { pair } = n
+  const words = [
+    ...(pair !== undefined && !pair.twin ? [{ text: `+ ${pair.off.cand.row.name}`, color: 'text.secondary' }] : []),
+    ...(pair?.displaces === undefined ? [] : [{ text: `for ${pair.displaces.row.name}`, color: 'text.secondary' }]),
+    ...(n.owned ? [{ text: pair?.twin === true && !pair.off.owned ? '1 owned' : 'owned', color: 'success.main' }] : [])
+  ]
+  if (words.length === 0) return null
+  return (
+    <>
+      {words.map((w) => (
+        <Typography key={w.text} variant="caption" sx={{ color: w.color }}>
+          {w.text}
+        </Typography>
+      ))}
+    </>
+  )
+}
+
+/** The next five for the same wear slot; the one the pet wears is marked. On a two-hander's card a one-hander comes with its off hand. */
 function PetNextBest({ card, slot, at, onInner }: { card: PetSheetCard; slot: EquipSlot; at: CardContext; onInner: (on: boolean) => void }): JSX.Element {
   const wornKey = card.worn?.item?.cand.row.key
   return (
@@ -101,10 +147,11 @@ function PetNextBest({ card, slot, at, onInner }: { card: PetSheetCard; slot: Eq
           key={n.cand.id}
           row={n.cand.row}
           mark={n.cand.row.key === wornKey ? 'on pet' : undefined}
+          badge={n.pair?.twin === true ? TWIN : undefined}
           score={n.score}
           doors={at.doors}
           compare={<PetCompare item={n} slot={slot} worn={card.worn} label="Next best" at={at} />}
-          notes={n.owned && <Typography variant="caption" sx={{ color: 'success.main' }}>owned</Typography>}
+          notes={nextNotes(n)}
         />
       ))}
     </NextBestList>
@@ -168,7 +215,7 @@ const Sheet = memo(function Sheet({ d, tier, era, excluded, wishes, onOpenLoot }
     () =>
       sheet.cards.map((c) => {
         const wornKey = c.worn?.item?.cand.row.key
-        return { head: c.pick === undefined ? [] : [c.pick.cand.row.name], rows: c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, score: n.score.toFixed(1) })) }
+        return { head: c.pick === undefined ? [] : [c.pick.cand.row.name], rows: c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, badge: n.pair?.twin === true ? TWIN.label : undefined, score: n.score.toFixed(1) })) }
       }),
     [sheet.cards]
   )
@@ -233,7 +280,7 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
         <CircularProgress size={18} data-testid="pets-bis-loading" />
       )}
       <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 1.5 }}>
-        Hover a card to compare it with what your pet wears and see where it drops. Click it for the next best for that slot. Amber: your pet does not wear it. Haste does not stack.
+        Hover a card to compare it with what your pet wears and see where it drops. Click it for the next best for that slot; beside a two-hander, a one-hander is scored with its best off hand. Amber: your pet does not wear it. Haste does not stack.
       </Typography>
     </Paper>
   )

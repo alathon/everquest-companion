@@ -101,7 +101,11 @@ while the notes are written; the bump then changes only the version, the notes a
 `release-carry.mts` proves from the changed lines, so the gate's green result carries to the bumped
 tree and only typecheck, lint, the unit suite and the version specs run again (about 2 minutes).
 Anything merged after the bump is code the carry cannot vouch for, so the full gate runs again
-(0.1.76: 602 s): the bump waits for the final trunk (skill step 1.4).
+(0.1.76: 602 s): the bump waits for the final trunk (skill step 1.4). Since 2026-12-15 the delta,
+its quest review, the guides and the developer's route can ride one branch gated once on its tip
+(`delta-gate.sh --final`): merged `--no-ff` into a trunk that has not moved, the merge has the
+tip's tree and the trunk's gate is that green stamp (agent/DATA_REFRESH.md, "One release-prep
+branch"; skill step 0.2).
 
 Since 2026-10-08 a release is built and published by GitHub Actions
 (`.github/workflows/community-release.yml`) when a `community-<version>` tag is pushed, as the

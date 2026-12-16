@@ -53,6 +53,12 @@ them; the by-hand commands stay here as the fallback.
    guides. The owner's 2026-11-29 "we don't need to scrape the wiki and all that twice in one day"
    is about not scraping twice within a short span; it is never a reason to ship hours-stale wiki
    data. A release ships the wiki as it stands today, owner's and testers' edits included.
+   **One release-prep branch** (since 2026-12-15; DATA_REFRESH.md, "One release-prep branch"): the
+   delta with `wiki-delta.sh --no-merge --no-dry-run`, then on `delta-<date>` the quest review,
+   the guides (step 0.3) and the developer's route (step 0.4), one commit each, gated ONCE on the
+   tip with `delta-gate.sh --final delta-<date>` (`--rerun` after a fix); a `--no-ff` merge into
+   a trunk that has not moved since the branch was made has the tip's tree, so its green stamp is
+   the trunk's and step 1.3's gate runs nothing. If the trunk moved, merge and gate as step 1.3 says.
    Then the quest review of the delta's new and changed quest pages (the `quest-review` skill, a
    work branch, merged before the tag; owner, 2026-12-05: it runs after every delta). The review of
    the delta that stands counts. Only if it cannot run does the release ship without it: a changed
@@ -81,12 +87,15 @@ them; the by-hand commands stay here as the fallback.
    not retired (a retired one carries `RETIRED.md`; RULES.md rule 9):
    `for b in $(git branch --no-merged main_community --format='%(refname:short)'); do git cat-file -e "$b:RETIRED.md" 2>/dev/null || echo "$b"; done`.
    A finished, gated work branch that is not in yet is merged first, or the owner is told why not.
-   (`release-bump.sh` and `release-tag.sh` print the same list.)
+   (`release-bump.sh` and `release-tag.sh` print the same list.) In `git worktree list`,
+   `.claude/worktrees/delta-gate` (detached) is the delta gate's own permanent worktree, reused by
+   every `delta-gate.sh` run, not leftover work (DATA_REFRESH.md, "The delta gate's worktree").
 3. **Start the gate now, in the background, before the notes and the bump** (owner, 2026-12-15:
    "as long as it doesn't miss something"; RULES.md rule 11): once the trunk holds the release's
    last merge other than the bump (the delta and its quest review, the guides, the developer's
    route), `bash scripts/community/release-gate.sh` on `main_community` (Node 24 first on PATH, /c/
-   form). It runs typecheck then lint, `known-reds.sh` then `cargo test --workspace` (only when an
+   form). After a release-prep branch gated with `delta-gate.sh --final` and merged into an unmoved
+   trunk (step 0.2), it finds that tree green and returns at once. It runs typecheck then lint, `known-reds.sh` then `cargo test --workspace` (only when an
    engine input changed since the previous `community-*` tag), and the whole e2e suite, all at
    once: about the e2e wall, 8 to 10 minutes (461 s warm on 2026-12-14; 602 s for 0.1.76, where the
    delta had made the engine stale so `cargo test` and the e2e engine build both ran, the usual case

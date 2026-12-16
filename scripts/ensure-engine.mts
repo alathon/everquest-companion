@@ -14,8 +14,8 @@
  * `engine/target/release/.engine-check-cache`; while that key is unchanged nothing is hashed. Any
  * move of any of those files falls back to the hashes.
  *
- * NOT FRESH: in a worktree, copy the main clone's binary when its stamp proves the same inputs
- * (the e2e reuse rule); else, with cargo, run the same build `npm run build:engine` runs (below
+ * NOT FRESH: copy the main clone's binary (in a worktree) or the delta gate's (its persistent
+ * target) when that stamp proves the same inputs (the e2e reuse rule); else, with cargo, run the same build `npm run build:engine` runs (below
  * normal priority, stamp written after); without cargo, say how to get it and exit 1, so the app
  * never starts against a stale engine.
  *
@@ -29,10 +29,9 @@ import { ENGINE_BIN_NAME } from '../src/main/dataServer/engineProtocol'
 import { buildEngineRelease, cargoBinary, ROOT } from './build-engine.mjs'
 import {
   decide,
-  donorRoot,
   inputDigest,
   parseStamp,
-  reuseDonorEngine,
+  reuseFromDonors,
   sha256File,
   STAMP_NAME,
   type Decision,
@@ -149,9 +148,10 @@ function main(): number {
   })
   if (action.act === 'skip' || action.act === 'fresh') return 0
 
-  // A worktree: the main clone's binary, when its stamp proves the same inputs, is a copy away.
-  const donor = donorRoot(ROOT)
-  if (donor !== null && reuseDonorEngine(ROOT, donor, ENGINE_BIN_NAME).reuse) {
+  // The main clone's binary (in a worktree) or the delta gate's, when its stamp proves the same
+  // inputs, is a copy away.
+  const donor = reuseFromDonors(ROOT, ENGINE_BIN_NAME).from
+  if (donor !== null) {
     console.log(`ensure-engine: engine copied from ${donor} (same engine sources)`)
     return 0
   }

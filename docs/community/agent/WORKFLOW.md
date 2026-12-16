@@ -305,8 +305,12 @@ disagree, RULES.md wins; fix this file.
   `include_str!` names a file the list misses. Do not guess from the file names: run the script.
 - **Engine binary reuse** (2026-11-27, `scripts/engineStamp.mts`): `tests/e2e/build.mts`
   `buildEngineIfStale` keeps this tree's release `engined.exe` when its stamp proves it fresh, else
-  COPIES the main clone's (found with `git rev-parse --git-common-dir`; `EQ_ENGINE_DONOR=<checkout>`
-  names another) when that one's stamp proves the same inputs, else runs cargo. The proof:
+  COPIES a donor's when that one's stamp proves the same inputs, else runs cargo. Donors, in order:
+  the main clone's `engine/target/release` (found with `git rev-parse --git-common-dir`;
+  `EQ_ENGINE_DONOR=<checkout>` names another), then since 2026-12-15 the delta gate's persistent
+  `.claude/worktrees/.gate-engine-target/release` under the main clone (after a delta merge the
+  trunk gate had compiled the engine the delta gate had just built from the same inputs;
+  `donorReleaseDirs`). Each is only a candidate: nothing is copied that its stamp does not prove. The proof:
   `engine/target/release/.e2e-engine-stamp` (JSON) lists every input of the build as a
   checkout-relative path (cargo's dep-info `engined.d`: the sources of engined and its path crates
   and every `include_str!`'d data file; plus the workspace and crate `Cargo.toml`s, `Cargo.lock`,

@@ -160,8 +160,15 @@ from the main clone (the `wiki-delta` skill is its checklist): compare, dry run,
 caches junctioned in, the pack import, the delta with `--titles-from-compare`, the pack import
 again, data-diff and validate-data, the data
 commit with the counts, `--release` compare, `known-reds.sh` on the branch, merge from the main
-tree, clean-up (`--dry-run`, `--no-merge`, `--push`, `--all-pages`, `--extra=`). The steps stay
-here for when it stops (new reds, a stale file) and for what each one is for.
+tree, clean-up (`--dry-run`, `--no-dry-run`, `--no-merge`, `--push`, `--all-pages`, `--extra=`). The
+steps stay here for when it stops (new reds, a stale file) and for what each one is for.
+When it stops before the merge with a data commit (moved quest overrides, or `--no-merge`), it starts
+the data's full gate itself since 2026-12-15 (`delta-gate.sh <data commit>`, in the background from
+the main clone; its log is named next to the run's, `wiki-delta-<date>-<pid>-gate-<commit>.log`, and
+ends `delta-gate: release-gate exit <N>`), and when overrides moved it runs the quest review's first
+stage on the branch (`quest-review.sh prepare --recheck`, offline), so the review starts at its
+readers. `--no-dry-run` skips step 1 for an unattended run (a release): the real delta reads the same
+change feed and prints the same page count, so the preview only read the feed twice.
 
 The script is `scripts/scrape-delta.mts`. It reads MediaWiki
 `list=recentchanges` (articles, then File:) once from the oldest stamp and fetches only changed
@@ -242,6 +249,68 @@ full scrapers). A 3-week window was ~1,200 pages in ~25 batched requests.
   Done again 2026-12-07 for an ingredient's source after a parenthetical (`[[Platemail Helm]] (Med) -
   Bought`, itemCraftParse.ts): 19,369 cached page copies re-parsed, 7 differ, all in `craftedBy`; all 7
   records reproduced by the old parse, each gains one ingredient's `sources` and nothing else.
+
+## One release-prep branch (since 2026-12-15)
+
+Before a release the delta, its quest review, the guides pull and the developer's route each took
+their own branch, merge and (for the delta) gate, and then the trunk was gated in full again. They
+can all ride the delta's branch and be gated ONCE, on its tip, so the merge itself carries the gate:
+
+1. `bash scripts/community/wiki-delta.sh --no-merge --no-dry-run` from the main clone. The data
+   commit lands on `delta-<date>`; the data's full gate starts in the background; with moved
+   overrides the review's batches are prepared.
+2. On that branch, in its worktree: the quest review (quest-review skill), the data's reds the
+   background gate found (its log; "Expect new reds"), the guides pull ("The two tradeskill
+   guides"; `npx tsx scripts/community/guides-pull.mts` writes only committed files) and the
+   developer's route (release skill; `scripts/community/dev-route.mts` with the same `--parity`
+   path as in any work tree: this tree has no `engine/target` of its own). One commit each.
+3. Check the trunk has not moved since the branch was made:
+   `[ "$(git rev-parse main_community)" = "$(git merge-base main_community delta-<date>)" ]`.
+4. From the main clone, in the background: `bash scripts/community/delta-gate.sh --final delta-<date>`
+   (it waits for the data gate if that is still running). It is `release-gate.sh` on the tip, every
+   lane, in the gate's worktree, stamped by the tip's tree. Red: fix on the branch, then
+   `delta-gate.sh --rerun delta-<date>` (a --final red is recorded as the last red gate, so `--rerun`
+   re-runs only what the fix can have changed).
+5. Green, and the trunk still where the branch left it: `git merge --no-ff delta-<date>` from the
+   main clone. A `--no-ff` merge of a branch whose base is the trunk's tip has exactly the tip's
+   tree, and `release-gate.sh` keys its stamp by tree (`<git common dir>/eqc-release-gate/<tree>.txt`;
+   a tree already green exits 0 with "already green; nothing to run"), so the trunk's gate is that
+   stamp: `bash scripts/community/release-gate.sh --status` prints it. Measured 2026-12-15 in a
+   scratch repo: merge tree = tip tree; `release-gate.sh` on the merge commit, nothing run. The
+   bump and the notes then carry from it as before (release-gate.sh, "The carry").
+6. The trunk moved meanwhile: today's way. Merge (a conflict is resolved on the branch first,
+   WORKFLOW.md "Branch work"), then the trunk's `release-gate.sh` as the release skill has it. It
+   finds the tip's green stamp on an ancestor: when every change since is docs, the version or the
+   notes, the carry runs typecheck, lint, the unit suite and the version specs; anything else runs
+   the full gate. Nothing is skipped that the tip's gate did not run on the same inputs.
+
+No check is dropped: the tip's gate is the same full gate on the same tree the trunk would hold.
+`known-reds.sh` before the merge (the scoped gate) is part of it.
+
+## The delta gate's worktree (since 2026-12-15)
+
+`delta-gate.sh` gates in ONE worktree, `.claude/worktrees/delta-gate` (detached), moved to the commit
+under test on every run (`checkout --detach --force`, then `git clean -fdx`, so it holds exactly a
+fresh checkout of that commit). It made a new `gate-<sha>` worktree per run before, and eslint names
+its cache file by the hash of the working directory (`node_modules/.cache/eslint/.cache_<hash>`,
+checked by mtime): every run linted the whole tree cold, 10.4 minutes (12-15) and 5.1 (12-14)
+against about 1 on the trunk, and that load doubled the e2e wall and brought flakes. In the fixed
+path the cache file is the same each run and a checkout rewrites only the files that differ, so
+only they are linted again: the cache works as it does for every trunk lint. The first run in the
+new path is still cold.
+
+- Between runs it holds no junction: `node_modules`, the four wiki caches and `engine/target` (to
+  `.claude/worktrees/.gate-engine-target`) are made at the start and unlinked by handle at the end,
+  and nothing in it is cleaned or removed while any junction path still exists. It stays (like the
+  engine target): it is the gate's, not a work tree, and shows in `git worktree list` as detached.
+  `delta-gate.sh --remove` takes it down (the engine target stays).
+- One run at a time: `.claude/worktrees/.delta-gate.lock` holds the running pid; a second run waits,
+  a dead holder's lock is taken over.
+- The last run's e2e artifacts stay in it until the next run.
+- The engine binary its e2e lane builds stays, stamped, in `.gate-engine-target/release`, and is a
+  donor for every other tree (`scripts/engineStamp.mts` `donorReleaseDirs`, after the main clone's):
+  after the merge the trunk gate's e2e and the dev app's `ensure-engine` copy it when its stamp
+  proves the same inputs, instead of compiling the engine again (WORKFLOW.md, "Engine binary reuse").
 
 ## The quest pack (since 2026-12-02)
 
@@ -447,10 +516,11 @@ New wiki content turns the census tests red. Each failing test names its tokens.
   fix and a test. An ambiguous one stays exact and goes to the owner.
 - **Moved quest overrides go first.** When the delta moves a page that holds a quest override,
   `wiki-delta.sh` stops before its gate (since 2026-12-14): the quest review runs on the delta
-  branch, then `known-reds.sh` once. Meanwhile `scripts/community/delta-gate.sh <data commit>` runs
-  every lane (unit, cargo, e2e) on the data commit in a detached worktree, so the data's other reds
-  are cleared alongside the review instead of after it. Gating first only rediscovers the override's quest tests as
-  reds (2026-12-14, 40 of 47).
+  branch, then `known-reds.sh` once. Meanwhile `scripts/community/delta-gate.sh <data commit>`
+  (started by the script since 2026-12-15) runs every lane (unit, cargo, e2e) on the data commit in
+  the gate's own worktree ("The delta gate's worktree", below), so the data's other reds are cleared
+  alongside the review instead of after it. Gating first only rediscovers the override's quest tests
+  as reds (2026-12-14, 40 of 47).
 - The Alternate Advancement page's Kunark rewrite (rev 205653, 2026-12-14: raised tops, cost cells with a
   `<small>Ranks 1–5</small>` note, `''Ranks 1–4''` labels, placeholder rows with no cost, Unbounded ->
   Unbound Strikethrough, Planar Power and Radiant Cure added) is adopted (branch `aa-kunark-1215`; the

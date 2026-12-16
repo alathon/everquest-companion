@@ -129,6 +129,43 @@ test('the next five for a wear slot, best first, each counted inside the set (ha
   assert.deepEqual(waist?.next.map((n) => n.cand.row.name), ['Belt 50', 'Belt 40', 'Belt 30', 'Belt 20', 'Belt 15'], "the belt's 20% adds nothing beside the gloves' 41%")
 })
 
+test("a two-hander's card counts a one-hander with its off hand: a pair of fists, a Lore one with another, and what gives way for it", () => {
+  const staff = row('Great Staff', ['PRIMARY'], { DMG: 40, DELAY: 40 }, { skill: '2H Blunt' })
+  const fist = row('Fist', ['PRIMARY', 'SECONDARY'], { DMG: 10, DELAY: 20 }, { skill: 'Hand to Hand' })
+  const value = (...picks: [GearRow, string][]): number => planValue(picks.map(([r, slot], i) => ({ cand: { id: `${r.key}#${String(i)}`, label: r.name, row: r, where: '', onPet: false, worn: false, proc: null }, slot: slot as never })), 'damage', ctx)
+  const pairOfFists = value([fist, 'PRIMARY'], [fist, 'SECONDARY'])
+  assert.ok(value([staff, 'PRIMARY']) > pairOfFists && pairOfFists > value([fist, 'PRIMARY']), 'the staff beats the pair, the pair beats one fist')
+
+  // A free pet slot: no Secondary card, and the fist's entry is the pair (the off hand once scored empty).
+  const free = petSheet(input([staff, fist]))
+  assert.deepEqual(names(free), ['Great Staff'])
+  assert.ok(!free.cards.some((c) => c.slot === 'SECONDARY'), 'no Secondary card beside a two-hander')
+  const [fistNext] = free.cards[0].next
+  assert.deepEqual([fistNext.cand.row.name, fistNext.pair?.twin, fistNext.pair?.off.cand.row.name, fistNext.pair?.displaces], ['Fist', true, 'Fist', undefined])
+  assert.notEqual(fistNext.pair?.off.cand.id, fistNext.cand.id, 'two copies, one in each hand')
+  assert.ok(Math.abs(fistNext.score - pairOfFists) < 1e-9, `the pair's ${String(pairOfFists)}, not one fist's`)
+  assert.ok(fistNext.score < free.cards[0].pick!.score)
+
+  // No slot free: the set's item whose leaving costs least gives way, and the score is the set's without it.
+  const belt = row('Belt', ['WAIST'], { STR: 10 })
+  const full = petSheet(input([staff, fist, belt], { slots: 2 }))
+  assert.deepEqual(names(full), ['Great Staff', 'Belt'])
+  const swap = full.cards.find((c) => c.slot === 'PRIMARY')!.next[0]
+  assert.deepEqual([swap.pair?.twin, swap.pair?.displaces?.row.name], [true, 'Belt'])
+  assert.ok(Math.abs(swap.score - (pairOfFists - value([belt, 'WAIST']))) < 1e-9, 'the pair in the staff and belt places, against the set without the staff')
+
+  // A Lore fist has one copy: it pairs with the best other off hand, never with itself.
+  const loreFist = row('Fist', ['PRIMARY', 'SECONDARY'], { DMG: 10, DELAY: 20 }, { skill: 'Hand to Hand', flags: ['Lore Item'] })
+  const lore = petSheet(input([staff, loreFist, sword('Dagger', 6)]))
+  const loreNext = lore.cards[0].next.find((n) => n.cand.row.name === 'Fist')
+  assert.deepEqual([loreNext?.pair?.twin, loreNext?.pair?.off.cand.row.name], [false, 'Dagger'])
+  assert.equal(lore.cards[0].next.filter((n) => n.pair !== undefined && [n.cand.row.name, n.pair.off.cand.row.name].sort().join() === 'Dagger,Fist').length, 1, 'the same two items with the hands swapped are listed once')
+
+  // Without a free slot or anything to give way (one pet slot), a one-hander stands alone.
+  const one = petSheet(input([staff, fist], { slots: 1 }))
+  assert.equal(one.cards[0].next[0].pair, undefined)
+})
+
 test('the card words: the numbers the score reads, and the table pairs them', () => {
   const axe = row('Axe', ['PRIMARY'], { DMG: 40, DELAY: 40, STR: 10, AC: 5 }, { skill: '2H Slashing' })
   const blade = sword('Blade', 10, {}, { HASTE: 20 })
