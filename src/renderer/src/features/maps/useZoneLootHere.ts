@@ -21,7 +21,10 @@ import { metVersion } from '@shared/metInLog'
 import { mobKey as supplyMobKey } from '@shared/planner/itemSupply'
 import { questCountKey } from '@shared/quests/questEvidence'
 import { questPlanItemNeeds } from '@shared/quests/questLootWarn'
-import type { ZoneLootPack } from '@shared/zoneLoot'
+import type { ZoneLootMob, ZoneLootPack } from '@shared/zoneLoot'
+import { junkKeys, mobModeVerdict } from '@shared/zonePlace'
+import { tierFoldKey } from '@shared/mobDrops'
+import { useMobPlaces } from '../../lib/mobPlaces'
 import { mobCountsInEra } from '@shared/zoneLevels'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { useWornUpgrades } from '../gear/useWornUpgrades'
@@ -33,6 +36,7 @@ import type { QuestRoute } from '../quests/questHistory'
 import { useQuestTabProgress } from '../quests/questProgressSeam'
 import { useWishlist } from '../wishlist/useWishlist'
 import { useMapsEra } from './useMapData'
+import { usePlaceMode } from './zonePlace'
 
 export interface ZoneLootHereState {
   /** the zone's drops, ranked (shared/lootHere.ts) */
@@ -45,6 +49,11 @@ export interface ZoneLootHereState {
   hasDump: boolean
   /** the zone's pack and the item data have both arrived */
   ready: boolean
+  /** the pack's mobs (every one, the Era chip's hidden ones too) and the keys of those the Era chip lists */
+  mobs: readonly ZoneLootMob[]
+  shown: ReadonlySet<string>
+  /** an item the Hide junk switch may hide (shared/junkItem.ts) and nothing marks for you, by name (any tier) */
+  junkOf: (item: string) => boolean
 }
 
 export const EMPTY_ZONE_LOOT_HERE: ZoneLootHereState = {
@@ -52,7 +61,10 @@ export const EMPTY_ZONE_LOOT_HERE: ZoneLootHereState = {
   markOf: () => undefined,
   mobUpgradeOf: () => undefined,
   hasDump: false,
-  ready: false
+  ready: false,
+  mobs: [],
+  shown: new Set(),
+  junkOf: () => false
 }
 
 export const ZoneLootHereContext = createContext<ZoneLootHereState>(EMPTY_ZONE_LOOT_HERE)
@@ -131,7 +143,14 @@ export function useZoneLootHere(zone: string | null): ZoneLootHereState {
   const upgrades = useWornUpgrades()
   const quest = useQuestNeeds()
   const look = useMemo<LootHereLookups>(() => ({ upgrade: (key) => upgrades.of(key), wished, quest }), [upgrades, wished, quest])
-  const loot = useMemo(() => (pack === null ? EMPTY_LOOT_HERE : buildLootHere(pack.mobs, (m) => shown.has(m.key), look)), [pack, shown, look])
+  // The Raid / Normal choice (zonePlace.tsx): a mob the view leaves out drops nothing on Loot here.
+  const mode = usePlaceMode()
+  const placesOf = useMobPlaces()
+  const loot = useMemo(
+    () => (pack === null ? EMPTY_LOOT_HERE : buildLootHere(pack.mobs, (m) => shown.has(m.key), look, (m) => mobModeVerdict(placesOf(m.name.split(' / ')[0]).places, mode) !== 'hidden')),
+    [pack, shown, look, mode, placesOf]
+  )
+  const junk = useMemo(() => junkKeys(pack?.mobs ?? []), [pack])
   return useMemo(() => {
     const markOf = (item: string): LootMarks | undefined => {
       const m = marksOf(sourceItemKey(item), item, look)
@@ -142,9 +161,12 @@ export function useZoneLootHere(zone: string | null): ZoneLootHereState {
       markOf,
       mobUpgradeOf: (mob) => loot.mobUpgrade.get(packMobKey(mob)),
       hasDump: upgrades.hasDump,
-      ready: pack !== null && upgrades.ready
+      ready: pack !== null && upgrades.ready,
+      mobs: pack?.mobs ?? [],
+      shown,
+      junkOf: (item) => junk.has(tierFoldKey(item)) && markOf(item) === undefined
     }
-  }, [loot, look, upgrades.hasDump, upgrades.ready, pack])
+  }, [loot, look, upgrades.hasDump, upgrades.ready, pack, shown, junk])
 }
 
 /**

@@ -13,6 +13,7 @@ import type { ItemStatBlock } from './itemStats'
 import type { MobEntry, MobLoc } from './types'
 import { isNamed, mobKey } from './planner/itemSupply'
 import { mobSpawnNote, mobSpawnNoteText } from './mobSpawnNote'
+import { isJunkItem } from './junkItem'
 import { zoneKey, zoneSpellingsFor } from './zones'
 import type { ZoneLootDrop, ZoneLootMob, ZoneLootPack, ZoneLootSection, ZoneLootStat } from './zoneLoot'
 
@@ -23,6 +24,8 @@ export interface ZoneLootItemFacts {
   recipes?: boolean
   /** A quest asks for it. */
   quest?: boolean
+  /** Lore on its record. */
+  lore?: boolean
 }
 
 export interface ZoneLootSources {
@@ -114,6 +117,7 @@ function dropOf(name: string, src: ZoneLootSources, wikiGroup: string | undefine
   const drop: ZoneLootDrop = { name, key: sourceItemKey(name), stats: statsOf(stats), magic: isMagicItem(stats) }
   if (stats?.slot) drop.slot = stats.slot
   if (facts === null) drop.missing = true
+  if (isJunkItem(name, facts)) drop.junk = true
   const guess = wikiGroup === undefined ? guessGroupOf(name, facts) : undefined
   if (wikiGroup !== undefined) drop.group = wikiGroup
   else if (guess !== undefined) {

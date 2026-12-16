@@ -79,6 +79,8 @@ import { useWindowedRows } from '../../lib/useWindowedRows'
 // The Zone page's mob card and Loot here (owner, 2026-12-14; requirements/map-improvements.md).
 import { CARD_DOOR, MobRowName, PinnedMobCard, UpgradeMark, cardAt, type PinnedCard } from './MapMobCard'
 import { MapLootHere, PaneViewToggle } from './MapLootHere'
+import { MapZoneDrops } from './MapZoneDrops'
+import { HideJunkChip, PlaceModeNote, PlaceUnknownMark } from './zonePlace'
 import type { PaneView } from './useMapData'
 
 /** The pane's narrowest width. `flexShrink:0` so the map, not the list, absorbs a window resize. */
@@ -210,7 +212,12 @@ const Row = memo(function Row(p: RowProps): JSX.Element {
         sx={{ my: 0 }}
         slotProps={{ primary: { variant: 'body2', noWrap: true }, secondary: captionSlot(row) }}
       />
-      {row.kind === 'mob' && <UpgradeMark mob={row.name} />}
+      {row.kind === 'mob' && (
+        <>
+          <UpgradeMark mob={row.name} />
+          <PlaceUnknownMark id={row.id} />
+        </>
+      )}
       {level !== undefined && level !== '' && (
         <Typography variant="caption" sx={{ color: 'text.disabled', flexShrink: 0 }}>
           {level}
@@ -344,6 +351,7 @@ function MobLists({ props, scrollRef }: { props: MapMobPaneProps; scrollRef: Ref
   return (
     <>
         <MapTrackedSection track={props.track} onCopy={props.onCopy} onCenter={props.onCenter} />
+        <PlaceModeNote />
         <Section
           title="Named mobs"
           note="wiki"
@@ -416,7 +424,7 @@ export default memo(function MapMobPane(props: MapMobPaneProps): JSX.Element {
           <TextField
             size="small"
             fullWidth
-            placeholder={props.view === 'loot' ? 'Find an item or mob…' : 'Find a mob or label…'}
+            placeholder={props.view === 'mobs' ? 'Find a mob or label…' : 'Find an item or mob…'}
             value={query}
             onChange={(e) => {
               onQuery(e.target.value)
@@ -443,6 +451,7 @@ export default memo(function MapMobPane(props: MapMobPaneProps): JSX.Element {
           <Chip size="small" variant="outlined" label={`${String(counts.labels)} labels`} />
           <CrawlChip crawl={props.crawl} />
           <PaneViewToggle view={props.view} onView={props.onView} />
+          <HideJunkChip />
           {pinsCapped && (
             <Tooltip title="Narrow the search to see the rest">
               <Chip
@@ -460,6 +469,8 @@ export default memo(function MapMobPane(props: MapMobPaneProps): JSX.Element {
       <Box ref={scrollRef} sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto' }} data-testid="maps-pane-scroll">
         {props.view === 'loot' ? (
           <MapLootHere query={query} mobs={props.allMobs} onMob={(row, el) => { onSelect(row); const c = cardAt(row, el); if (c !== null) props.onCard(c) }} onOpenLoot={onOpenLoot} />
+        ) : props.view === 'drops' ? (
+          <MapZoneDrops query={query} mobs={props.allMobs} onMob={(row, el) => { onSelect(row); const c = cardAt(row, el); if (c !== null) props.onCard(c) }} onOpenLoot={onOpenLoot} />
         ) : (
           <MobLists props={props} scrollRef={scrollRef} />
         )}

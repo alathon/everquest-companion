@@ -27,6 +27,9 @@ import { loadPaneOpen, loadPaneView, savePaneOpen, savePaneView, useMapsEra, typ
 import type { MapViewport } from './useMapViewport'
 import { useZoneTrack, type ZoneTrack } from './useZoneTrack'
 import { useCrawlMode, type CrawlMode } from './useCrawlMode'
+import { placeMobRows } from '@shared/zonePlace'
+import { useMobPlaces } from '../../lib/mobPlaces'
+import { usePlaceMode, type ZonePlace } from './zonePlace'
 import type { PinnedCard } from './MapMobCard'
 import {
   filterPaneRows,
@@ -55,7 +58,7 @@ export interface MapPaneArgs {
   mapId: string
   /** Centre the viewport on a map coordinate — `vp.centerOn`, curried by the caller. */
   onCenter: (x: number, y: number) => void
-  /** The sidebar's view: on "Loot here" the box searches the loot, so the mobs (and their pins) are not filtered. */
+  /** The sidebar's view: on "Loot here" or "Drops by mob" the box searches the loot, so the mobs (and their pins) are not filtered. */
   view?: PaneView
 }
 
@@ -66,6 +69,8 @@ export interface MapPaneState {
   mobs: MobPaneRow[]
   /** Every mob row of the zone, unfiltered (Loot here names its mobs from these). */
   allMobs: MobPaneRow[]
+  /** The Raid / Normal choice's verdicts for the rows (zonePlace.tsx), read by the rows through `ZonePlaceContext`. */
+  place: ZonePlace
   labels: LabelPaneRow[]
   counts: PaneCounts
   /** The pins the surface draws — computed HERE so the list and the map share one walk. */
@@ -118,7 +123,12 @@ export function useMapPane({ zoneName, points, catalog, mapId, onCenter, view = 
     return m
   }, [allMobs, wishedKeys])
   const allLabels = useMemo<LabelPaneRow[]>(() => labelRows(points), [points])
-  const mobs = useMemo(() => (view === 'loot' ? allMobs : filterPaneRows(allMobs, q)), [allMobs, q, view])
+  // The Raid / Normal choice (shared/zonePlace.ts): the list and its pins show the view's mobs only.
+  const mode = usePlaceMode()
+  const placesOf = useMobPlaces()
+  const placed = useMemo(() => placeMobRows(allMobs, mode, (name) => placesOf(name).places), [allMobs, mode, placesOf])
+  const place = useMemo<ZonePlace>(() => ({ mode, unplaced: placed.unplaced, raidData: placed.raidData, hidden: placed.hidden }), [mode, placed])
+  const mobs = useMemo(() => (view !== 'mobs' ? placed.rows : filterPaneRows(placed.rows, q)), [placed, q, view])
   const labels = useMemo(() => filterPaneRows(allLabels, q), [allLabels, q])
   const counts = useMemo(() => paneCounts(allMobs, allLabels), [allMobs, allLabels])
   const drawn = useMemo(() => pinsForRows(mobs), [mobs])
@@ -136,6 +146,7 @@ export function useMapPane({ zoneName, points, catalog, mapId, onCenter, view = 
     setQuery,
     mobs,
     allMobs,
+    place,
     labels,
     counts,
     pins: drawn.pins,
@@ -340,7 +351,7 @@ export function useZonePane(args: {
   // The box echoes every keystroke; only what reaches the IPC and the catalog scan waits for the
   // paint to settle.
   // On Loot here the box searches the loot, not every map: no cross-zone search runs.
-  const query = useDeferredValue(paneView === 'loot' ? '' : pane.query).trim()
+  const query = useDeferredValue(paneView !== 'mobs' ? '' : pane.query).trim()
   const hits = useCrossZoneRows({
     query,
     hits: useCorpusHits({ query, prefs }),

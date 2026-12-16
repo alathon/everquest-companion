@@ -50,6 +50,8 @@ export interface ZoneLootDrop {
   guess?: boolean
   /** The item has no record in the committed data. */
   missing?: boolean
+  /** Plain merchant-quality gear (shared/junkItem.ts): the Maps mob card and zone lists hide it under "Hide junk". */
+  junk?: true
 }
 
 export interface ZoneLootMob {

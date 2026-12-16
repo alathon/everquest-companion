@@ -19,6 +19,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import TrendingUpIcon from '@mui/icons-material/TrendingUp'
 import { conCardChips } from '@shared/conCard'
 import { goodBadVar } from '@shared/goodBad'
+import { JUNK_TITLE } from '@shared/junkItem'
 import { upgradeText, upgradeTitle, type LootMarks } from '@shared/lootHere'
 import { RESIST_AXIS_WORDS } from '@shared/resistTypes'
 import { CARD_LABEL, MOB_CARD_SLOT_PROPS, MobCard, type MobCardDrops, type MobCardNote } from '../../lib/hoverCards'
@@ -32,6 +33,7 @@ import { rowNote } from './MapMobPaneRow'
 import type { MapPaneRow, MobPaneRow } from './mobPins'
 import { useZoneLoot } from './useZoneLootHere'
 import { coordText } from './waypoint'
+import { useHideJunk, useModeSeen, usePlaceMode } from './zonePlace'
 
 /** The quick card lists this many drops; a pinned card lists every one the page states (up to this). */
 const QUICK_DROPS = 8
@@ -130,13 +132,22 @@ function DropName({ item, live, onOpenLoot }: { item: string; live: boolean; onO
   )
 }
 
+/** The card's "View:" line under Normal or Raid: whose loot its "seen" counts. */
+const MODE_NOTE = { normal: 'Normal: your loot counted from the open world, Dungeon Crawls and private instances', raid: 'Raid: your loot counted from raid instances only' } as const
+
 /** THE card for one mob row (file header). */
 export function ZoneMobCard({ row, pinned, onOpenLoot }: { row: MobPaneRow; pinned: boolean; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element {
-  const { markOf } = useZoneLoot()
+  const { markOf, junkOf } = useZoneLoot()
   const resists = useResistNote(row.name)
-  const notes = useMemo(() => [whereNote(row), ...(resists === null ? [] : [resists])], [row, resists])
+  // The Raid / Normal choice counts only the copies looted in that place; Hide junk drops plain merchant gear (zonePlace.tsx).
+  const mode = usePlaceMode()
+  const seen = useModeSeen(row.name)
+  const hideJunk = useHideJunk()
+  const notes = useMemo(() => [whereNote(row), ...(resists === null ? [] : [resists]), ...(mode === 'all' ? [] : [{ label: 'View:', text: MODE_NOTE[mode] }])], [row, resists, mode])
   const drops = useMemo<MobCardDrops>(
     () => ({
+      ...(seen === undefined ? {} : { seen }),
+      ...(hideJunk ? { hide: { test: junkOf, word: 'junk', title: JUNK_TITLE } } : {}),
       max: pinned ? PINNED_DROPS : QUICK_DROPS,
       render: (item) => (
         <>
@@ -145,7 +156,7 @@ export function ZoneMobCard({ row, pinned, onOpenLoot }: { row: MobPaneRow; pinn
         </>
       )
     }),
-    [pinned, onOpenLoot, markOf]
+    [pinned, onOpenLoot, markOf, seen, hideJunk, junkOf]
   )
   return <MobCard mob={row.name} notes={notes} drops={drops} lookup={mainMobLookup} />
 }

@@ -1126,6 +1126,19 @@ where one exists.
   Ill Omen 53. Not yet sent then: 228 more (Veeshan's Peak 190, Skyfire 38); they go as `raid` only if a build with
   the fix sends them. The wiki maintainer can find them by zone, `normal`, those dates, server `oggok`.
 
+- MAPS RAID / NORMAL VIEW, DROPS BY MOB, HIDE JUNK, TIER FOLD (owner, 2026-12-15, branch `maps-place-1215`; requirements
+  loot-place.md, map-improvements.md) — built, not seen on screen. `shared/zonePlace.ts`: All (default) | Normal | Raid on
+  the toolbar (`maps/zonePlace.tsx PlaceModeToggle`, `eq.maps.placeMode`, a module store like the travel Era switch). A
+  mob's verdict is `mobModeVerdict(mobPlaces(...).places)`: Normal keeps a mob nothing places (`place?` mark); a mob placed
+  open AND raid is in both. A looted copy counts by its own row place (`lootPlaceInMode`; no place = Normal). The pane's
+  verdicts reach the memoized rows through `ZonePlaceContext` (provided by MapBody from `pane.place`). Loot here takes it
+  as `buildLootHere`'s `inView` (a view-hidden mob is never counted in the Era chip's hidden). The card's `MobCardDrops.seen`
+  replaces the lookup's counts with the view's (`useModeSeen`, the loot history by corpse). The sidebar's third view
+  `drops` ("Drops by mob", MapZoneDrops.tsx) reads the pack's mobs and Era set from `useZoneLoot` (`mobs`, `shown`).
+  Hide junk: `shared/junkItem.ts` (rule in its header), stamped `junk` on pack drops by main; `useZoneLoot().junkOf`
+  excludes marked items; `MobCardDrops.hide` + `hideMobDrops`. Tiers: `shared/mobDrops.ts foldSeenTiers` over
+  `shared/itemTierName.ts` (moved from dropObs/events.ts, which re-exports it). Tests: zonePlace, mobDrops.
+
 ## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
 
 Zone graph corrections (2026-12-08)

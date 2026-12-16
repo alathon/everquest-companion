@@ -165,7 +165,8 @@ export function MapLootHere({ query, mobs, onMob, onOpenLoot }: {
   )
 }
 
-/** The sidebar's two views (2026-12-14): the zone's mobs, or its loot ranked for you (MapLootHere.tsx). */
+/** The sidebar's views: the zone's mobs, its loot ranked for you (MapLootHere.tsx, 2026-12-14), or every drop by mob
+ *  (MapZoneDrops.tsx, 2026-12-15). */
 export function PaneViewToggle({ view, onView }: { view: PaneView; onView: (view: PaneView) => void }): JSX.Element {
   return (
     <ToggleButtonGroup
@@ -179,6 +180,7 @@ export function PaneViewToggle({ view, onView }: { view: PaneView; onView: (view
     >
       <ToggleButton value="mobs" data-testid="maps-pane-view-mobs">Mobs</ToggleButton>
       <ToggleButton value="loot" data-testid="maps-pane-view-loot">Loot here</ToggleButton>
+      <ToggleButton value="drops" data-testid="maps-pane-view-drops" title="Every drop of the zone for the toolbar's All / Normal / Raid choice, by mob">Drops by mob</ToggleButton>
     </ToggleButtonGroup>
   )
 }
