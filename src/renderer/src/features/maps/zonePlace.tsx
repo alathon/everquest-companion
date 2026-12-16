@@ -8,7 +8,7 @@
 // memoized rows redraw only when the view's answer moves.
 
 import { createContext, useContext, useMemo, useSyncExternalStore, type JSX } from 'react'
-import { Box, Chip, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Chip, Link, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { JUNK_TITLE } from '@shared/junkItem'
 import { perObject } from '@shared/gapMemo'
 import { mobKey } from '@shared/planner/itemSupply'
@@ -54,7 +54,7 @@ function subscribe(listener: () => void): () => void {
 
 // ---- Hide junk (owner, 2026-12-15: "we also need a filter for junk like fine steel"; shared/junkItem.ts) ------------
 // ON by default, remembered in `eq.maps.hideJunk` (only the off state stored). It hides junk from the mob card's lists
-// and the Drops by mob list, each saying "+N junk hidden".
+// and the Drops by mob list, each saying how many it hid, with a Show that turns it off.
 
 export const HIDE_JUNK_KEY = 'eq.maps.hideJunk'
 let junkChosen: boolean | null = null
@@ -99,11 +99,6 @@ export function HideJunkChip(): JSX.Element {
       }}
     />
   )
-}
-
-/** "+3 junk hidden": the line under a list the switch narrowed; nothing when none was. */
-export function junkHiddenText(n: number): string | null {
-  return n === 0 ? null : `+${String(n)} junk hidden`
 }
 
 // ---- Named only (owner, 2026-12-15: "I have no 'named mob' filter"; shared/zonePlace.ts namedOnlyRows) -------------
@@ -227,11 +222,21 @@ export function placeNoteText(place: ZonePlace): string | null {
 }
 
 export function PlaceModeNote(): JSX.Element | null {
-  const text = placeNoteText(useContext(ZonePlaceContext))
+  const place = useContext(ZonePlaceContext)
+  const text = placeNoteText(place)
   if (text === null) return null
   return (
     <Box data-testid="maps-place-note" sx={{ px: 1, py: 0.5, color: 'text.secondary', typography: 'caption' }}>
       {text}
+      {/* The way back on the line that counts them (nothing is hidden without a way back). */}
+      {place.hidden > 0 && (
+        <>
+          {' · '}
+          <Link component="button" variant="caption" data-testid="maps-place-note-show" onClick={() => { savePlaceMode('all') }} sx={{ verticalAlign: 'baseline' }}>
+            Show
+          </Link>
+        </>
+      )}
     </Box>
   )
 }

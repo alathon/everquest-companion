@@ -6,13 +6,18 @@
 // and "yours" for loot the wiki does not list. The mob's place chips sit on its heading. Hide junk applies. The page's
 // common loot (a shared table, often ultra rare) is a short list of its own under each mob, its rarity on each line,
 // "+N common loot" opening the rest (owner, 2026-12-15: the upgrade marker counted it, the lists did not show it).
+// It follows the Mobs view's own filters too (Era chip, Hide unnamed, Named only), and every rule that leaves a mob or
+// an item off says so above the list, "N hidden: <reason> · Show" (review 2026-12-16; AGENTS.md "nothing is hidden
+// without a way back").
 
 import { useMemo, useState, type JSX } from 'react'
-import { Box, Button, Typography } from '@mui/material'
+import { Box, Button, Stack, Typography } from '@mui/material'
 import { JUNK_TITLE } from '@shared/junkItem'
 import { mobKey } from '@shared/planner/itemSupply'
 import { tiersText } from '@shared/mobDrops'
-import { commonSplit, filterDropGroups, zoneDropsByMob, type ZoneDropGroup, type ZoneDropLine } from '@shared/zonePlace'
+import { PLACE_MODE_LABEL, commonSplit, filterDropGroups, namedOnlyRows, zoneDropsByMob, type DropsFilter, type PlaceMode, type ZoneDropGroup, type ZoneDropLine, type ZoneDrops } from '@shared/zonePlace'
+import type { ZoneLootMob } from '@shared/zoneLoot'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { CellLink } from '../../lib/CellLink'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
@@ -23,7 +28,9 @@ import { DonorName } from '../planner/PlannerChips'
 import { CARD_DOOR, DropMarks } from './MapMobCard'
 import type { MobPaneRow } from './mobPins'
 import { packMobKey, useZoneLoot } from './useZoneLootHere'
-import { junkHiddenText, placeNoteText, useCorpseLoot, useHideJunk, usePlaceMode } from './zonePlace'
+import { useMapsEraShowAll } from './MapPaneHidden'
+import { saveHideUnnamed } from './paneHidden'
+import { placeNoteText, saveHideJunk, saveNamedOnly, savePlaceMode, useCorpseLoot, useHideJunk, useNamedOnly, usePlaceMode } from './zonePlace'
 
 /** Mobs shown before "Show all". */
 const FIRST_MOBS = 30
@@ -89,24 +96,42 @@ function CommonLines({ lines, where, onOpenLoot }: { lines: readonly ZoneDropLin
   )
 }
 
-/** Under the list: "+N junk hidden" (its hover says the rule) and the mobs this view leaves out. */
-function DropsFooter({ junk, hidden }: { junk: number; hidden: number }): JSX.Element | null {
-  const text = junkHiddenText(junk)
-  if (text === null && hidden === 0) return null
+/** Above the list: what each of its rules keeps off, "N hidden: <reason> · Show" (nothing hidden without a way back). */
+function DropsHidden({ drops, mode }: { drops: ZoneDrops; mode: PlaceMode }): JSX.Element | null {
+  const showEras = useMapsEraShowAll()
+  const { junk, hidden, filtered } = drops
+  if (junk + hidden + filtered.era + filtered.unnamed + filtered.named === 0) return null
   return (
-    <Box sx={{ px: 1, pb: 1, color: 'text.disabled', typography: 'caption' }}>
-      {text !== null && <span title={JUNK_TITLE} data-testid="maps-drops-junk">{text}</span>}
-      {text !== null && hidden > 0 && ' · '}
-      {hidden > 0 && `${String(hidden)} ${hidden === 1 ? 'mob' : 'mobs'} with drops not in this view`}
-    </Box>
+    <Stack direction="row" spacing={1} useFlexGap sx={{ px: 1, pb: 0.5, flexWrap: 'wrap' }} data-testid="maps-drops-hidden">
+      <HiddenByFiltersNote count={hidden} reason={`not in this view (${PLACE_MODE_LABEL[mode]})`} onShow={() => { savePlaceMode('all') }} testId="maps-drops-view-hidden" title="Mobs with drops the toolbar's Raid / Normal choice leaves out; Show picks All" />
+      <HiddenByFiltersNote count={filtered.unnamed} reason="unnamed" onShow={() => { saveHideUnnamed(false) }} testId="maps-drops-unnamed-hidden" title="Show turns off Hide unnamed" />
+      <HiddenByFiltersNote count={filtered.named} reason="not named" onShow={() => { saveNamedOnly(false) }} testId="maps-drops-named-hidden" title="Show turns off Named only" />
+      <HiddenByFiltersNote count={filtered.era} reason="Era chip" onShow={showEras} testId="maps-drops-era-hidden" title="Mobs with drops the Era chip leaves out; Show lists every release and what is not out yet" />
+      <HiddenByFiltersNote count={junk} reason="junk" onShow={() => { saveHideJunk(false) }} testId="maps-drops-junk" title={JUNK_TITLE} />
+    </Stack>
   )
 }
 
-export function MapZoneDrops({ query, mobs, onMob, onOpenLoot }: {
+/** Which of the mob list's own filters leaves a pack mob out (Hide unnamed, Named only), from the list's rows. */
+function useDropsFilter(mobs: readonly MobPaneRow[], wishes: ReadonlyMap<string, readonly string[]>): (m: ZoneLootMob) => DropsFilter | undefined {
+  const namedOnly = useNamedOnly()
+  const placesOf = useMobPlaces()
+  return useMemo(() => {
+    // `mobs` is the list before the view and the search: the Era chip's and Hide unnamed's rows (useMapPane.ts).
+    const listed = new Set(mobs.map((m) => packMobKey(m.name)))
+    const named = namedOnly ? new Set(namedOnlyRows(mobs, (n) => placesOf(n).places, new Set(wishes.keys())).rows.map((m) => packMobKey(m.name))) : listed
+    return (m) => (!listed.has(m.key) ? 'unnamed' : named.has(m.key) ? undefined : 'named')
+  }, [mobs, wishes, namedOnly, placesOf])
+}
+
+export function MapZoneDrops({ query, mobs, wishes, onMob, onOpenLoot }: {
   /** The sidebar's search box: it narrows by mob and item name. */
   query: string
-  /** The sidebar's mob rows, so a mob heading can open its card. */
+  /** The sidebar's mob rows (the Era chip's and Hide unnamed's), so a mob heading can open its card and the list
+   *  follows the Mobs view's filters. */
   mobs: readonly MobPaneRow[]
+  /** Row id -> the wish-list drops that mob carries: Named only keeps a wish-list dropper. */
+  wishes: ReadonlyMap<string, readonly string[]>
   onMob: (row: MobPaneRow, el: Element) => void
   onOpenLoot?: ((name: string) => void) | undefined
 }): JSX.Element {
@@ -116,9 +141,10 @@ export function MapZoneDrops({ query, mobs, onMob, onOpenLoot }: {
   const placesOf = useMobPlaces()
   const seenOf = useCorpseLoot()
   const [all, setAll] = useState(false)
+  const filter = useDropsFilter(mobs, wishes)
   const drops = useMemo(
-    () => zoneDropsByMob(packMobs, mode, { placesOf: (n) => placesOf(n).places, seenOf, shown: (m) => shown.has(m.key), ...(hideJunk ? { junk: junkOf } : {}) }),
-    [packMobs, mode, placesOf, seenOf, shown, hideJunk, junkOf]
+    () => zoneDropsByMob(packMobs, mode, { placesOf: (n) => placesOf(n).places, seenOf, shown: (m) => shown.has(m.key), filter, ...(hideJunk ? { junk: junkOf } : {}) }),
+    [packMobs, mode, placesOf, seenOf, shown, filter, hideJunk, junkOf]
   )
   const groups = useMemo(() => filterDropGroups(drops.groups, query), [drops.groups, query])
   const byKey = useMemo(() => new Map(mobs.map((m) => [packMobKey(m.name), m])), [mobs])
@@ -129,6 +155,7 @@ export function MapZoneDrops({ query, mobs, onMob, onOpenLoot }: {
   const shownGroups = all ? groups : groups.slice(0, FIRST_MOBS)
   return (
     <Box data-testid="maps-zone-drops" sx={{ pt: 0.5 }}>
+      <DropsHidden drops={drops} mode={mode} />
       {shownGroups.length === 0 && <Box sx={{ px: 1, color: 'text.disabled', typography: 'caption' }}>{query.trim() === '' ? 'No drop is known for the mobs this view lists.' : 'No mob or item matches.'}</Box>}
       {shownGroups.map((g) => (
         <Group key={g.key} g={g} paneRow={byKey.get(packMobKey(g.name)) ?? byKey.get(mobKey(g.name))} onMob={onMob} onOpenLoot={onOpenLoot} />
@@ -138,7 +165,6 @@ export function MapZoneDrops({ query, mobs, onMob, onOpenLoot }: {
           {all ? 'Show fewer' : `Show all ${String(groups.length)} mobs`}
         </Button>
       )}
-      <DropsFooter junk={drops.junk} hidden={drops.hidden} />
     </Box>
   )
 }

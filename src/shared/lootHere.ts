@@ -12,7 +12,8 @@
 //   3. Notable drops — THE CHEAP RULE: a magic item (the overlay's own "magic gear = rare", `isMagicItem`; no drop
 //      rates are committed) dropped by a raid or a named mob (the pack's sections). Raid first, then by the highest
 //      level among its droppers, then name.
-// A drop whose every mob the Era chip hides is off the list and counted in `hidden` ("N hidden by filters").
+// A drop whose every mob the Era chip hides is off the list and counted in `hidden`; one whose every mob the Raid /
+// Normal choice leaves out, in `viewHidden` (each "N hidden: <reason> · Show").
 //
 // The same pass answers the mob card and the mob list: `marks` (item key -> its marks) and `mobUpgrade` (mob key ->
 // the best upgrade it drops). One walk per zone and character; the hover reads maps.
@@ -77,6 +78,8 @@ export interface LootHere {
   notable: LootHereRow[]
   /** distinct drops off the list because the Era chip hides every mob that drops them */
   hidden: number
+  /** distinct drops off the list because the Raid / Normal choice leaves out every mob that drops them */
+  viewHidden: number
   /** item key -> its marks, for every listed drop that has one */
   marks: ReadonlyMap<string, LootMarks>
   /** mob key -> the best upgrade among its drops */
@@ -91,7 +94,7 @@ export interface LootHereLookups {
   collection?: ReadonlySet<string>
 }
 
-export const EMPTY_LOOT_HERE: LootHere = { upgrades: [], lists: [], notable: [], hidden: 0, marks: new Map(), mobUpgrade: new Map() }
+export const EMPTY_LOOT_HERE: LootHere = { upgrades: [], lists: [], notable: [], hidden: 0, viewHidden: 0, marks: new Map(), mobUpgrade: new Map() }
 
 const SECTION_ORDER: Readonly<Record<ZoneLootSection, number>> = { raid: 0, rare: 1, ph: 2, trash: 3 }
 
@@ -128,18 +131,26 @@ function listRank(m: LootMarks): number {
 
 const highest = (r: LootHereRow): number => r.mobs.reduce((n, m) => Math.max(n, m.hi ?? -1), -1)
 
-/** Every in-era drop once, with its droppers; and how many drops only hidden mobs carry. */
-function gather(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootMob) => boolean, inView: (m: ZoneLootMob) => boolean): { drops: Map<string, { drop: ZoneLootDrop; mobs: LootHereMob[] }>; hidden: number } {
+/** Distinct keys of `off` that no listed drop carries. */
+function offList(off: ReadonlySet<string>, listed: ReadonlyMap<string, unknown>): number {
+  let n = 0
+  for (const k of off) if (!listed.has(k)) n += 1
+  return n
+}
+
+/** Every in-era drop once, with its droppers; and how many drops only hidden mobs carry, by the Era chip and by the view. */
+function gather(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootMob) => boolean, inView: (m: ZoneLootMob) => boolean): { drops: Map<string, { drop: ZoneLootDrop; mobs: LootHereMob[] }>; hidden: number; viewHidden: number } {
   const drops = new Map<string, { drop: ZoneLootDrop; mobs: LootHereMob[] }>()
   const hiddenKeys = new Set<string>()
+  const viewKeys = new Set<string>()
   for (const m of mobs) {
-    // A mob the Raid / Normal choice leaves out (shared/zonePlace.ts) is skipped, never counted as hidden by the Era chip.
-    if (!inView(m)) continue
+    // A mob the Raid / Normal choice leaves out (shared/zonePlace.ts) is counted on its own line, not as the Era chip's.
     const on = shown(m)
+    const off = !inView(m) ? viewKeys : on ? null : hiddenKeys
     const mob: LootHereMob = { key: m.key, name: m.name, level: m.level, hi: m.hi, section: m.section }
     for (const d of m.drops) {
-      if (!on) {
-        hiddenKeys.add(d.key)
+      if (off !== null) {
+        off.add(d.key)
         continue
       }
       const by = d.common === true ? { ...mob, common: d.rarity === undefined ? {} : { rarity: d.rarity } } : mob
@@ -148,9 +159,7 @@ function gather(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootMob) => boolean
       else if (!at.mobs.some((x) => x.key === mob.key)) at.mobs.push(by)
     }
   }
-  let hidden = 0
-  for (const k of hiddenKeys) if (!drops.has(k)) hidden += 1
-  return { drops, hidden }
+  return { drops, hidden: offList(hiddenKeys, drops), viewHidden: offList(viewKeys, drops) }
 }
 
 /** The best upgrade each mob drops (mob key -> item and gain). */
@@ -169,7 +178,7 @@ function bestPerMob(upgrades: readonly LootHereRow[]): Map<string, MobUpgrade> {
 
 /** The zone's loot, ranked (file header). `shown` is the Era chip's verdict on a mob, `inView` the Raid / Normal choice's. */
 export function buildLootHere(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootMob) => boolean, look: LootHereLookups, inView: (m: ZoneLootMob) => boolean = () => true): LootHere {
-  const { drops, hidden } = gather(mobs, shown, inView)
+  const { drops, hidden, viewHidden } = gather(mobs, shown, inView)
   const upgrades: LootHereRow[] = []
   const lists: LootHereRow[] = []
   const notable: LootHereRow[] = []
@@ -188,7 +197,7 @@ export function buildLootHere(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootM
   upgrades.sort((a, b) => (b.marks.upgrade?.gain ?? 0) - (a.marks.upgrade?.gain ?? 0) || a.name.localeCompare(b.name))
   lists.sort((a, b) => listRank(a.marks) - listRank(b.marks) || a.name.localeCompare(b.name))
   notable.sort((a, b) => (a.notable === 'raid' ? 0 : 1) - (b.notable === 'raid' ? 0 : 1) || highest(b) - highest(a) || a.name.localeCompare(b.name))
-  return { upgrades, lists, notable, hidden, marks, mobUpgrade: bestPerMob(upgrades) }
+  return { upgrades, lists, notable, hidden, viewHidden, marks, mobUpgrade: bestPerMob(upgrades) }
 }
 
 /** "+12.3 Chest" — an upgrade's gain to one place, and its slot. */

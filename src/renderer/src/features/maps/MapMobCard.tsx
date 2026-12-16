@@ -24,7 +24,7 @@ import { goodBadVar } from '@shared/goodBad'
 import { JUNK_TITLE } from '@shared/junkItem'
 import { upgradeText, upgradeTitle, type LootMarks } from '@shared/lootHere'
 import { RESIST_AXIS_WORDS } from '@shared/resistTypes'
-import { CARD_LABEL, MOB_CARD_SLOT_PROPS, MobCard, type MobCardDrops, type MobCardNote } from '../../lib/hoverCards'
+import { CARD_BG, CARD_LABEL, MOB_CARD_SLOT_PROPS, MobCard, type MobCardDrops, type MobCardNote } from '../../lib/hoverCards'
 import { mainCardIcon } from '../../lib/mainCardDrops'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { Tooltip } from '../../lib/Tooltip'
@@ -36,7 +36,7 @@ import { rowNote } from './MapMobPaneRow'
 import type { MapPaneRow, MobPaneRow } from './mobPins'
 import { useZoneLoot } from './useZoneLootHere'
 import { coordText } from './waypoint'
-import { useHideJunk, useModeSeen, usePlaceMode } from './zonePlace'
+import { saveHideJunk, useHideJunk, useModeSeen, usePlaceMode } from './zonePlace'
 import { LIGHTBOX_ATTR, MobPortraitLarge, lightboxOpen } from './MobPortrait'
 
 /** The quick card lists this many drops; a pinned card lists every one the page states (up to this). */
@@ -154,7 +154,8 @@ export function ZoneMobCard({ row, pinned, onOpenLoot }: { row: MobPaneRow; pinn
   const drops = useMemo<MobCardDrops>(
     () => ({
       ...(seen === undefined ? {} : { seen }),
-      ...(hideJunk ? { hide: { test: junkOf, word: 'junk', title: JUNK_TITLE } } : {}),
+      // The pinned card takes the pointer: its count carries the Show that turns Hide junk off (the quick card does not).
+      ...(hideJunk ? { hide: { test: junkOf, word: 'junk', title: JUNK_TITLE, ...(pinned ? { onShow: () => { saveHideJunk(false) } } : {}) } } : {}),
       max: pinned ? PINNED_DROPS : QUICK_DROPS,
       common: pinned ? PINNED_COMMON : QUICK_COMMON,
       icon: mainCardIcon,
@@ -217,7 +218,8 @@ export function PinnedMobCard({ card, onClose, onOpenLoot }: { card: PinnedCard;
           <MobPortraitLarge name={card.row.name} />
           <ZoneMobCard row={card.row} pinned onOpenLoot={onOpenLoot} />
           {/* The pin's help, here and not as the pin's browser tooltip, which drew over this card's head (owner, 2026-12-15). */}
-          <Box data-testid="maps-mob-card-help" sx={{ color: CARD_LABEL, fontSize: 10, px: 0.5, pt: 0.25 }}>
+          {/* On the card's own ground: drawn bare, it mixed with the map's legend under it at 1600 (review 2026-12-16). */}
+          <Box data-testid="maps-mob-card-help" sx={{ color: CARD_LABEL, fontSize: 10, px: 0.5, py: 0.25, mt: 0.25, bgcolor: CARD_BG, borderRadius: '4px' }}>
             On the map: double-click a pin to copy its /waypoint, right-click to track it.
           </Box>
         </Box>

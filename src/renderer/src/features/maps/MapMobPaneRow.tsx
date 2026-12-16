@@ -111,6 +111,14 @@ export function captionSlot(row: MapPaneRow): typeof CAPTION_SLOT | (typeof CAPT
   return row.kind === 'mob' ? { ...CAPTION_SLOT, 'data-hover-card': 'mob' } : CAPTION_SLOT
 }
 
+const NAME_SLOT = { variant: 'body2', noWrap: true } as const
+
+/** The name line's props: a mob's name past the pane's max width ellipsises and its card (which opens on it) says it
+ *  whole, marked `data-hover-card` as the caption is; a label's name keeps the row's plain title. */
+export function nameSlot(row: MapPaneRow): typeof NAME_SLOT | (typeof NAME_SLOT & { 'data-hover-card': 'mob' }) {
+  return row.kind === 'mob' ? { ...NAME_SLOT, 'data-hover-card': 'mob' } : NAME_SLOT
+}
+
 /** What a row's action buttons act on: copy its /waypoint, put it on the track list. */
 export interface RowActions {
   tracked: boolean
