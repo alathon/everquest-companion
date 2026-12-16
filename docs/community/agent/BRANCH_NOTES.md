@@ -1108,6 +1108,25 @@ where one exists.
   MapMobPaneRow.tsx, the row's card anchors (`MobRowName`, `UpgradeMark`, `cardAt`) in MapMobCard.tsx, the view
   toggle (`PaneViewToggle`) in MapLootHere.tsx. Tests: tests/lootHere.test.mts, e2e `zone-page`.
 
+## Mob page: Show on map and the minimap (owner, 2026-12-16, branch `mob-page-map-1216`; requirements/map-improvements.md) — built, not seen on screen
+
+- THE DOOR. `features/mobs/MobMapDoor.tsx useMobMapDoor`: the page's catalog row (the pinned `entry`, else
+  `mobRowFor(name, catalog, page)`) and its zone line's zone go to `maps/mapFocus.ts mobMapSpot`: the zone (the line's,
+  else the page's one zone), the mob's Maps sidebar row there (`paneMobRows` with commons on, the Maps Era choice) and
+  the `MapFocus` when that row has a pin. "Show on map ›" = `openMapAt(focus)` with a pin, else `openMapZone(zone)`;
+  no zone, no link. Hosts thread `onOpenMapAt`: App -> MobsView -> MobDrill -> MobPage; the Faction Planner page too.
+  `pinTarget` (planner, tradeskills) is unchanged: it still excludes commons and answers null with no pin.
+- THE MINIMAP is the Faction Planner's: `MapMiniMap` gained `showEmpty` (draw the zone with no pins; the footer says
+  why) and `onOpen` (the frame is a button: click, Enter, Space; the floor dots stop propagation). The footer is
+  `maps/MiniMapFooter.tsx`, shared with the planner card (whose locs now also say "(N% of spawns)" when stated).
+  `mobs/MobPageMap.tsx` is `lazy()` behind `MobMapSlot`: its module and the map canvas load only when the page has a
+  zone; the geometry is `useMapData`'s IPC as on the Maps tab. Still nothing with no map file (the e2e harness).
+  `MobPage miniMap={false}` on the Faction Planner page (its Kill planner card shows the same map).
+- THE COLON FOLD. `shared/itemNameSpelling.ts foldItemSpelling` ("Spell:X" -> "Spell: X") runs inside every item join
+  key: renderer `itemCountKey` (after the +N strip; `normalizeItemName` is untouched because `itemVariantLevel` slices by
+  its length), `itemStats.itemTierKey`, `itemSources.sourceItemKey`, main `itemsDb.itemKey`, `mobDrops.tierFoldKey`. The
+  catalog had two such names (Spell:Dead Men Floating, Spell:Wandering Mind). `questCountKey` already stripped "spell:".
+
 ## Loot place: open world, Dungeon Crawl, raid (owner, 2026-12-15, branch `loot-raid-tag-1215`; requirements/loot-place.md) — built, not seen on screen
 
 - PER LOOTED COPY, the engine: `loot` rows carry `place` (`open` | `instance` | `raid`) and `stay` (the zone line's ts

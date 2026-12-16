@@ -69,6 +69,7 @@ import { rosterInZone, rosterNotOutYet } from './mobZone'
 import { useRosterEra } from './useRosterEra'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import type { MobTarget } from './mobTarget'
+import type { MapFocus } from '../maps/mapFocus'
 import { GameCommand } from '../../lib/GameCommand'
 import { ClearFilters } from '../../lib/ClearFilters'
 import { useEraShowAll, useEraView } from '../../lib/useEraFilter'
@@ -358,6 +359,7 @@ function MobDrill({
   onClose,
   onOpenLoot,
   onOpenMapZone,
+  onOpenMapAt,
   onOpenMob
 }: {
   target: MobTarget
@@ -368,6 +370,8 @@ function MobDrill({
   onOpenLoot?: (item: string) => void
   /** the page's zone line's route to the Maps tab — MobPage passes it through the same way */
   onOpenMapZone?: (zone: ZoneShort) => void
+  /** the page's "Show on map ›": the Zone map with the mob's pin ringed */
+  onOpenMapAt?: ((focus: MapFocus) => void) | undefined
   /** a placeholder link on the page's spawn line: that mob's page, in this drill */
   onOpenMob: (t: MobTarget) => void
 }): JSX.Element {
@@ -394,6 +398,7 @@ function MobDrill({
           kills={kills}
           onOpenLoot={onOpenLoot}
           onOpenMapZone={onOpenMapZone}
+          onOpenMapAt={onOpenMapAt}
           onOpenMob={onOpenMob}
         />
       </Box>
@@ -433,7 +438,8 @@ export default function MobsView({
   onTargetConsumed,
   nav,
   onOpenLoot,
-  onOpenMapZone
+  onOpenMapZone,
+  onOpenMapAt
 }: {
   target?: MobTarget | null
   targetNonce?: number
@@ -447,6 +453,8 @@ export default function MobsView({
   onOpenLoot?: (item: string) => void
   /** The page's zone line's route to the Maps tab — App's `openMapZone`, same posture. */
   onOpenMapZone?: (zone: ZoneShort) => void
+  /** The page's "Show on map ›" to the mob's pin — App's `openMapAt`, same posture. */
+  onOpenMapAt?: (focus: MapFocus) => void
 }): JSX.Element {
   const [query, setQuery] = useFilterState('mobs', 'query', '')
   const deferred = useDeferredValue(query)
@@ -507,6 +515,7 @@ export default function MobsView({
         onClose={() => setDrill(null)}
         onOpenLoot={onOpenLoot}
         onOpenMapZone={onOpenMapZone}
+        onOpenMapAt={onOpenMapAt}
         onOpenMob={setDrill}
       />
     )

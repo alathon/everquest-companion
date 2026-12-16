@@ -63,6 +63,9 @@ import { ItemDrillDown, type OpenItem } from './MobDropRow'
 import { AlsoLootedSection, DropsSection, dropSections, Quiet } from './MobDropsSection'
 import { knowledgeFromEntry } from './mobSearch'
 import { MobSpawnLine } from './MobSpawnLine'
+// "Show on map ›" and the zone's minimap with the mob's spawns (owner, 2026-12-16); the map itself loads lazily.
+import { MobMapSlot, useMobMapDoor } from './MobMapDoor'
+import type { MapFocus } from '../maps/mapFocus'
 // The wiki drop database's figures beside our own (requirements/drop-db-submit.md, 2026-11-29).
 import { useWikiDrops, WikiDropsCaption, WikiOnlySection } from './MobWikiDrops'
 // The Resists card (JOS-382). Its own feature directory, not this one, because the con-tooltip
@@ -257,15 +260,18 @@ function MobStats({
 function WikiLevelZone({
   zone,
   levelText,
-  onOpenMapZone
+  onOpenMapZone,
+  onShowOnMap
 }: {
   zone?: string
   levelText?: string
   onOpenMapZone?: ((zone: ZoneShort) => void) | undefined
+  /** "Show on map ›" after the line (MobMapDoor.tsx): the mob's pin, or its zone */
+  onShowOnMap?: (() => void) | undefined
 }): JSX.Element | null {
   // Deliberately falsiness, not nullishness: an empty string from the page says nothing, so a
   // blank zone AND a blank level renders no line at all (what `zone || levelText` always meant).
-  if (!zone && !levelText) return null
+  if (!zone && !levelText && onShowOnMap === undefined) return null
   const stem = zone ? dropZoneTarget(zone) : null
   return (
     <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
@@ -277,7 +283,19 @@ function WikiLevelZone({
         ))}
       {zone && levelText && ' · '}
       {levelText && `level ${levelText}`}
+      <ShowOnMapLink after={!!zone || !!levelText} onShow={onShowOnMap} />
     </Typography>
+  )
+}
+
+/** "Show on map ›" at the end of the zone line (owner, 2026-12-16); nothing when the host routes no map. */
+function ShowOnMapLink({ after, onShow }: { after: boolean; onShow: (() => void) | undefined }): JSX.Element | null {
+  if (onShow === undefined) return null
+  return (
+    <Box component="span" data-testid="mob-show-on-map" title="Opens the Maps tab at this mob's spawn (or its zone, when the page states no spawn).">
+      {after && ' · '}
+      <CellLink text="Show on map ›" onOpen={onShow} />
+    </Box>
   )
 }
 
@@ -400,7 +418,9 @@ export function MobPage({
   kills,
   onOpenLoot,
   onOpenMapZone,
-  onOpenMob
+  onOpenMapAt,
+  onOpenMob,
+  miniMap
 }: {
   target: MobTarget
   kills: KillMap
@@ -408,6 +428,10 @@ export function MobPage({
   onOpenLoot?: (item: string) => void
   /** the zone line's route to the Maps tab; absent, the zone stays the plain caption it was */
   onOpenMapZone?: (zone: ZoneShort) => void
+  /** "Show on map ›": the Zone map with this mob's pin ringed (appRouting `openMapAt`); absent, the zone alone */
+  onOpenMapAt?: (focus: MapFocus) => void
+  /** the zone's minimap with the mob's spawns; off where the host draws its own (the Faction Planner's card) */
+  miniMap?: boolean
   /** the spawn line's placeholder links to their own page; absent, they stay plain names */
   onOpenMob?: (t: MobTarget) => void
 }): JSX.Element {
@@ -426,6 +450,7 @@ export function MobPage({
   const wikiDb = useWikiDrops(mob, data?.page, data?.zone, !loading)
   const quests = data?.quests ?? []
   const wikiUrl = wikiPageUrl(data?.page)
+  const mapDoor = useMobMapDoor(mob, entry, data, { onOpenMapZone, onOpenMapAt })
 
   return (
     <>
@@ -439,8 +464,9 @@ export function MobPage({
         con={con}
         kill={kill}
       />
-      <WikiLevelZone zone={data?.zone} levelText={data?.levelText} onOpenMapZone={onOpenMapZone} />
+      <WikiLevelZone zone={data?.zone} levelText={data?.levelText} onOpenMapZone={onOpenMapZone} onShowOnMap={mapDoor.onShow} />
       <PageSpawnLine mob={mob} entry={entry} data={data} onOpenMob={onOpenMob} />
+      <MobMapSlot door={mapDoor} shown={miniMap !== false} />
       <DropsSection
         wiki={wiki}
         outOfEra={outOfEra}
