@@ -3,6 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { factsAsked, factsPass, questNamesOf, type BazaarFacts } from '../src/shared/bazaarFacts.ts'
+import { countBazaarItems, selectBazaarItems, summarizeBazaarItems } from '../src/shared/bazaar.ts'
 
 const none = { hideNoTrade: false, tradeskill: '', quest: '' }
 const meat: BazaarFacts = { noTrade: false, tradeskills: ['Baking'], quests: ['Gnome Kabobs for Grandma'] }
@@ -43,4 +44,25 @@ test('the Quest box offers every quest of the listed items once, sorted', () => 
   const facts: Record<string, BazaarFacts> = { 'Gnome Meat': meat, 'A Sword': sword, Spices: { ...meat, quests: ['Gnome Kabobs for Grandma'] } }
   assert.deepEqual(questNamesOf(['Spices', 'A Sword', 'Gnome Meat', 'Unknown'], (n) => facts[n]), ['Gnome Kabobs for Grandma', 'Warrior · Test of Blood'])
   assert.deepEqual(questNamesOf([], () => undefined), [])
+})
+
+test('Hide No Drop counts the entries it alone keeps off, and switching it off brings exactly those back', () => {
+  const sold = (item: string, price: number) => ({ day: '2026-12-15', dir: 'sell' as const, item, tier: 0, n: 1, unpriced: 0, min: price, max: price, sum: price, prices: [price] })
+  const every = summarizeBazaarItems({ rows: [sold('Bound Sword', 500), sold('Bound Shield', 2), sold('Free Sword', 300), sold('Unknown Gem', 100)] }, {})
+  const facts: Record<string, BazaarFacts> = {
+    'Bound Sword': { noTrade: true, tradeskills: [], quests: [] },
+    'Bound Shield': { noTrade: true, tradeskills: [], quests: [] },
+    'Free Sword': { noTrade: false, tradeskills: [], quests: [] }
+  }
+  const keepWith = (hideNoTrade: boolean) => (item: string): boolean => factsPass(facts[item], { hideNoTrade, tradeskill: '', quest: '' })
+  const sort = { key: 'lastDay' as const, desc: true }
+  const listed = (hideNoTrade: boolean, text = '', minPrice = 0): string[] =>
+    selectBazaarItems(every, { text, dir: 'all', sort, keep: keepWith(hideNoTrade), minPrice }).items.map((i) => i.item)
+  const hidden = (text = '', minPrice = 0): number =>
+    countBazaarItems(every, { text, dir: 'all', keep: keepWith(false), minPrice }, (x) => facts[x.item]?.noTrade === true)
+  assert.deepEqual(listed(true).sort(), ['Free Sword', 'Unknown Gem'])
+  assert.equal(hidden(), 2)
+  assert.equal(listed(false).length - listed(true).length, hidden(), 'the count is the rows the switch brings back')
+  assert.equal(hidden('sword'), 1, 'the search still applies')
+  assert.equal(hidden('', 10), 1, 'Price at least still applies')
 })
