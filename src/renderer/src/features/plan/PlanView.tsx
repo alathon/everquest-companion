@@ -84,11 +84,8 @@ import { useStatedLevel, type StatedLevel } from '../leveling/useStatedLevel'
 import { useEraOnly } from '../planner/plannerData'
 import type { MobTarget } from '../mobs/mobTarget'
 import PlanBracketCard from './PlanBracketCard'
-import { useOwnedUpgrades, usePlanCorpora, usePlanDeityHidden, usePlanRoute, usePlanWishes } from './planData'
-import { deityLabel } from '@shared/planner/deity'
-import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
-import { useDeity } from '../character/useDeity'
-import { useBoolPref } from '../combat/useCombatPrefs'
+import { useOwnedUpgrades, usePlanCorpora, usePlanDeity, usePlanDeityHidden, usePlanEraHidden, usePlanRoute, usePlanWishes } from './planData'
+import { PlanHiddenLine } from './PlanHiddenLine'
 import { ROLE_LABEL, planBlurb } from './planBlurb'
 import { EraFilterChip } from '../../components/EraFilterChip'
 import { useEraView } from '../../lib/useEraFilter'
@@ -328,36 +325,6 @@ export interface PlanViewProps {
   onOpenMob?: (t: MobTarget) => void
 }
 
-/**
- * THE DEITY RULE, SHOWN (owner, 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a filter to bring
- * it back"): while the log states a deity, a "Deity: X" chip that turns the rule off and on, and how many items it keeps
- * out of the plan. Drawn beside the blurb, where the header's one `nowrap` row has no room.
- */
-function DeityLine({ deity, on, setOn, hidden }: { deity: string | null; on: boolean; setOn: (v: boolean) => void; hidden: number }): JSX.Element | null {
-  if (deity === null) return null
-  return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', mb: 1, px: 0.5, flexShrink: 0 }}>
-      <Chip
-        size="small"
-        label={`Deity: ${deityLabel(deity)}`}
-        data-testid="plan-deity-toggle"
-        title={on ? 'Hiding items your deity cannot use. Click to show them.' : 'Click to hide items your deity cannot use.'}
-        color={on ? 'primary' : 'default'}
-        variant={on ? 'filled' : 'outlined'}
-        onClick={() => setOn(!on)}
-      />
-      <HiddenByFiltersNote count={on ? hidden : 0} reason={`not for your deity (${deityLabel(deity)})`} onShow={() => setOn(false)} testId="plan-deity-hidden" />
-    </Stack>
-  )
-}
-
-/** The Deity chip's state: the log's deity, the stored switch (on by default), and the deity that gates. */
-function usePlanDeity(): { known: string | null; on: boolean; setOn: (v: boolean) => void; deity: string | null } {
-  const known = useDeity()
-  const [on, setOn] = useBoolPref('eq.plan.deityOn', true)
-  return { known, on, setOn, deity: on ? known : null }
-}
-
 export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanViewProps = {}): JSX.Element {
   const { rows, ready } = useGearIndex()
   const classes = useGearClasses()
@@ -395,6 +362,7 @@ export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanV
   )
   const route = usePlanRoute(stated.level, picks, corpora, wishes.list)
   const deityHidden = usePlanDeityHidden(picks, corpora)
+  const eraHidden = usePlanEraHidden(picks, corpora)
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }} data-testid="plan-view">
@@ -422,7 +390,7 @@ export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanV
       >
         {planBlurb(role, classes.classes)}
       </Typography>
-      <DeityLine deity={god.known} on={god.on} setOn={god.setOn} hidden={deityHidden} />
+      <PlanHiddenLine god={god} deityHidden={deityHidden} era={eraHidden} setEraOnly={setEraOnly} />
 
       {/* THE EQUIP ADVISORY (fork ruling, kaltinril 2026-09-05: "if i have it in a bank slot and
           i'm an idiot it needs to tell me to equip it"): what your own bags and bank hold that
