@@ -28,6 +28,111 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.77",
+    "date": "2026-12-16",
+    "title": "Faster launch, raid/crawl/open-world loot tags, Maps zone loot and routes",
+    "groups": [
+      {
+        "heading": "Faster",
+        "items": [
+          {
+            "text": "Launch: the app saves where it got to in your log and picks up from there next time, so it is live in about a second instead of re-reading the whole log (a first launch after an update reads it once in full)."
+          },
+          {
+            "text": "Best in slot opens in well under a second, and coming back to it is near instant."
+          }
+        ]
+      },
+      {
+        "heading": "Where loot drops: raid, Dungeon Crawl or open world",
+        "items": [
+          {
+            "text": "Item hovers say where each source drops and where you looted your copy: Open world, Dungeon Crawl, Instance, or Raid (with its tier on hover)."
+          },
+          {
+            "text": "Raid-only and crawl-only items carry a square Raid / Dungeon Crawl chip on Best in slot cards and Next best rows."
+          },
+          {
+            "text": "Mob cards list a mob's common loot (with its rarity) apart from its main drops."
+          },
+          {
+            "text": "Loot to the wiki now reports Kunark raid instances as raid (they were sent as normal)."
+          }
+        ]
+      },
+      {
+        "heading": "Maps",
+        "items": [
+          {
+            "text": "Zone view: an All / Normal / Raid filter, a Drops by mob list, Hide junk, Named only and Hide unnamed, and a Clear filters button."
+          },
+          {
+            "text": "A looted +1 / +2 counts on its item's row instead of being listed again."
+          },
+          {
+            "text": "Bigger mob portraits; click one to enlarge it."
+          },
+          {
+            "text": "Closest port lists every good route, fastest first, with a travel-time estimate (your measured speed when known), and a Can use chip for routes you can take now. Ports from any of your class loadouts count (Rituals), and the renamed Kunark ports are back (Skyfire Mountains, The Emerald Jungle)."
+          },
+          {
+            "text": "Mob pages: Show on map, and a minimap with the mob's spawn points."
+          }
+        ]
+      },
+      {
+        "heading": "Best in slot and gear",
+        "items": [
+          {
+            "text": "Start from sits first on the toolbar; Era, Owned only, Deity, Excluded and Locked are a Filters row above the cards."
+          },
+          {
+            "text": "Items a newer item replaced are no longer offered; one you still wear is marked \"replaced by\"."
+          },
+          {
+            "text": "A \"?\" marks an item no source is known for (your own loot counts as a source)."
+          },
+          {
+            "text": "Amplified items: resists and growing penalties scale too, the bonus shows apart in the item window as the game does, and amplified ammo gains only SV Void +2."
+          },
+          {
+            "text": "Pets: a one-hander beside a two-hander is scored with its best off hand."
+          },
+          {
+            "text": "Upgrade hints follow the sheet's damage-first rule (no sword \"beats\" a better-ratio fist)."
+          },
+          {
+            "text": "Item icons on every list that names an item."
+          }
+        ]
+      },
+      {
+        "heading": "Nothing hidden without a way back",
+        "items": [
+          {
+            "text": "Every list that hides something says how many and why, with a Show to bring them back (for example \"2 hidden: not for your deity (Cazic Thule) · Show\" on the Gear tab)."
+          }
+        ]
+      },
+      {
+        "heading": "Game patch of 2026-12-15",
+        "items": [
+          {
+            "text": "The new spell file layout is read, and the last two Kunark teleport renames are known."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "A worn amplified item can score above its own Best in slot pick on the card."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.76",
     "date": "2026-12-15",
     "title": "Best in slot locks, zone page loot and mob cards, mini boss switch, XP Instance filter",
