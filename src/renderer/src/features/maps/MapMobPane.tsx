@@ -58,7 +58,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import { mobKey } from '@shared/mobKey'
 import type { CrossZoneRow, JumpTarget } from './crossZone'
 // A row's caption and its page door live next door (the file is at the line ceiling).
-import { PANE_ROW_HEIGHT, PinMark, SectionHead, WithRowActions, captionSlot, rowCaption, rowNote, type RowActions } from './MapMobPaneRow'
+import { PANE_ROW_HEIGHT, PinMark, SectionHead, WithRowActions, captionSlot, nameSlot, rowCaption, rowNote, type RowActions } from './MapMobPaneRow'
 import { HitSection } from './MapPaneHits'
 import type { FitColumn, FitMetrics } from '../../lib/columnFit'
 import { useColumnFit } from '../../lib/useColumnFit'
@@ -82,6 +82,7 @@ import { MapLootHere, PaneViewToggle } from './MapLootHere'
 import { MapZoneDrops } from './MapZoneDrops'
 import { HideJunkChip, NamedOnlyChip, PlaceModeNote, PlaceUnknownMark, ZonePlaceContext } from './zonePlace'
 import { HideUnnamedChip, PaneHiddenNotes } from './MapPaneHidden'
+import { MapsClearFilters } from './MapsClearFilters'
 import { RowPortrait } from './MobPortrait'
 import type { PaneView } from './useMapData'
 
@@ -92,9 +93,11 @@ export const PANE_WIDTH = 268
  * maximums if they need to (set some max)"). At a fixed 268 px a row's four buttons left a name about 100 px
  * ("Forager Gri…", "giant water…"); now the pane is as wide as the zone's longest name and level (or its
  * caption, the line under it) plus a row's fixed parts, measured in the app's font (`lib/columnFit.ts`),
- * and the map takes what is left.
+ * and the map takes what is left. The bound grew by the row's 42 px picture when the picture came (review 2026-12-16:
+ * six Chardok names cut, "Royal Sarnak H…", once the picture took its room); a name past it ellipsises and its card
+ * says it whole.
  */
-export const PANE_MAX_WIDTH = 360
+export const PANE_MAX_WIDTH = 360 + 42
 /** A row's fixed parts: the button's padding (16 a side), the pin (18) and the gaps (6, 6), the four action
  *  buttons (25 each, 4 after), the pane's border and scrollbar, and a mob's 36 px picture with its gap (MobPortrait.tsx). */
 const ROW_CHROME = 32 + 18 + 12 + 104 + 14 + 42
@@ -137,6 +140,8 @@ export interface MapMobPaneProps {
   onOpenMob?: (target: MobTarget) => void
   /** Open an item's Loot drill-down. Absent ⇒ a wished drop's name is plain text, no affordance. */
   onOpenLoot?: (name: string) => void
+  /** The Gear area's Best in slot tab (the Loot here upgrades note's link). */
+  onOpenBis?: (() => void) | undefined
   /** The drawn pin set hit its ceiling — said out loud rather than quietly trimmed. */
   pinsCapped: boolean
   /** The track list for this map, the /waypoint copy, and the centring a tracked row's click does. */
@@ -213,7 +218,7 @@ const Row = memo(function Row(p: RowProps): JSX.Element {
         // A mob's name is its card's anchor, which says all this; a label keeps the plain hover.
         title={row.kind === 'mob' ? undefined : [row.name, rowNote(row)].filter((t) => t != null && t !== '').join(': ')}
         sx={{ my: 0 }}
-        slotProps={{ primary: { variant: 'body2', noWrap: true }, secondary: captionSlot(row) }}
+        slotProps={{ primary: nameSlot(row), secondary: captionSlot(row) }}
       />
       {row.kind === 'mob' && (
         <>
@@ -449,7 +454,7 @@ export default memo(function MapMobPane(props: MapMobPaneProps): JSX.Element {
         </Stack>
         <Stack direction="row" spacing={0.5} sx={{ flexWrap: 'wrap', mt: 0.75 }} useFlexGap>
           <Tooltip
-            title={`${String(counts.located)} of ${String(counts.mobs)} named mobs here state a position`}
+            title={`${String(counts.located)} of ${String(counts.mobs)} mobs here state a position`}
           >
             <Chip
               size="small"
@@ -464,6 +469,7 @@ export default memo(function MapMobPane(props: MapMobPaneProps): JSX.Element {
           <HideJunkChip />
           <NamedOnlyChip />
           <HideUnnamedChip />
+          <MapsClearFilters />
           {pinsCapped && (
             <Tooltip title="Narrow the search to see the rest">
               <Chip
@@ -480,9 +486,9 @@ export default memo(function MapMobPane(props: MapMobPaneProps): JSX.Element {
 
       <Box ref={scrollRef} sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto' }} data-testid="maps-pane-scroll">
         {props.view === 'loot' ? (
-          <MapLootHere query={query} mobs={props.allMobs} onMob={(row, el) => { onSelect(row); const c = cardAt(row, el); if (c !== null) props.onCard(c) }} onOpenLoot={onOpenLoot} />
+          <MapLootHere query={query} mobs={props.allMobs} onMob={(row, el) => { onSelect(row); const c = cardAt(row, el); if (c !== null) props.onCard(c) }} onOpenLoot={onOpenLoot} onOpenBis={props.onOpenBis} />
         ) : props.view === 'drops' ? (
-          <MapZoneDrops query={query} mobs={props.allMobs} onMob={(row, el) => { onSelect(row); const c = cardAt(row, el); if (c !== null) props.onCard(c) }} onOpenLoot={onOpenLoot} />
+          <MapZoneDrops query={query} mobs={props.allMobs} wishes={props.wishes} onMob={(row, el) => { onSelect(row); const c = cardAt(row, el); if (c !== null) props.onCard(c) }} onOpenLoot={onOpenLoot} />
         ) : (
           <MobLists props={props} scrollRef={scrollRef} />
         )}

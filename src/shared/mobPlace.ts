@@ -8,7 +8,8 @@
 //               the player looted its corpse in a raid instance (`- Group` / `- Solo` zone line).
 //   OPEN WORLD  the player looted its corpse in the open world, or the wiki lists it in a zone and marks it no raid
 //               target (a raid-instance list's trash lives outside the instance too: questRaidMark.ts). Not inferred
-//               for a raid target, nor for a mob the player only ever looted in raids.
+//               for a raid target, nor for a mob the player has looted but never in the open world (only in raids, only
+//               in Dungeon Crawls, or both: owner, 2026-12-15, "a mob seen only in Dungeon Crawls Dungeon Crawl").
 //   CRAWL       the player looted its corpse in a completed Dungeon Crawl (shared/lootPlace.ts). An instance that
 //               printed no completion is not a place here: it is an instance of an open-world zone.
 // A mob the catalog does not know and the log never looted says nothing: no chip, never a guess.
@@ -89,12 +90,16 @@ function seenReasons(seen: SeenPlaces | undefined, why: Reasons): void {
   if (at.has('crawl')) (why.crawl ??= []).push('you looted it in a Dungeon Crawl')
 }
 
-/** The wiki's open world: a catalog mob in a named zone, no raid target, and not one the player only ever looted in raids. */
+/**
+ * The wiki's open world: a catalog mob in a named zone, no raid target, and not one the player's loot places only away
+ * from the open world (raids, Dungeon Crawls). Without that, every crawl mob the wiki lists in its zone was Open world as
+ * well, so no item was ever Dungeon Crawl loot on the card (2026-12-16 review: 534 Raid chips, 0 crawl).
+ */
 function wikiOpenReason(name: string, f: MobPlaceFacts): string | undefined {
   const seen = [...(f.seen?.places ?? [])]
-  const onlyRaidSeen = seen.length > 0 && seen.every((p) => p === 'raid')
+  const neverOpenSeen = seen.length > 0 && !seen.includes('open')
   const zones = (f.mob?.zones ?? []).filter((z) => z.trim() !== '')
-  if (f.mob === undefined || zones.length === 0 || isRaidTarget(name, f) || onlyRaidSeen) return undefined
+  if (f.mob === undefined || zones.length === 0 || isRaidTarget(name, f) || neverOpenSeen) return undefined
   return `the wiki lists it in ${zones.join(', ')} and marks no raid target`
 }
 

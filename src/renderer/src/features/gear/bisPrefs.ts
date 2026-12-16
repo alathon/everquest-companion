@@ -91,11 +91,6 @@ export interface BisPrefs {
    * back to the sheet's layout. Null = the sheet's own; a store written before it reads as none.
    */
   arrangement: BisArrangement | null
-  /**
-   * "Hide replaced items" (owner, 2026-12-15): leave out an item a newer one replaced (`GearRow.replacedBy`), unless
-   * held. On by default, drawn as a switch with its count, so the rule is never invisible. A store written before it reads on.
-   */
-  replaced: boolean
   /** The "Deity" switch: leave out items for deities the character does not follow, while the deity is known. On by default. */
   deityOn: boolean
 }
@@ -107,7 +102,7 @@ export const LEGENDS_STAT_CAP = ATTRIBUTE_HARD_CAP
  * The board as a new player gets it. The level is the cap, 55 (Rulers of Kunark; Kunark plan item 6).
  */
 export function defaultBisPrefs(): BisPrefs {
-  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN, ambidexterity: false, countBuffs: true, mode: 'tier', aims: {}, arrangement: null, replaced: true, deityOn: true }
+  return { preset: 'classes', board: null, step: DEFAULT_STEP, split: false, caps: {}, level: LEVEL_CAP, era: true, owned: false, list: null, targets: false, statCap: LEGENDS_STAT_CAP, spellHaste: 0, obtainable: false, obtainableMargin: OBTAINABLE_MARGIN, ambidexterity: false, countBuffs: true, mode: 'tier', aims: {}, arrangement: null, deityOn: true }
 }
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -195,7 +190,6 @@ export function sanitizeBisPrefs(raw: unknown): BisPrefs {
     mode: raw.mode === 'aims' ? 'aims' : 'tier',
     aims: sanitizeNumbers(raw.aims, AIM_KEYS),
     arrangement: sanitizeArrangement(raw.arrangement),
-    replaced: raw.replaced !== false,
     deityOn: raw.deityOn !== false
   }
 }

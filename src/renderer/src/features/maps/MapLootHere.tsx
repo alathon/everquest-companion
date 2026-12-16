@@ -11,19 +11,23 @@
 // and the mobs that drop it here. The sidebar's search box narrows these rows too (item and mob names).
 
 import { useMemo, useState, type JSX, type ReactNode } from 'react'
-import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, Link, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { upgradeTitle, type LootHereRow } from '@shared/lootHere'
 import { goodBadVar } from '@shared/goodBad'
+import { PLACE_MODE_LABEL } from '@shared/zonePlace'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import OutputKindLine from '../../components/OutputKindLine'
 import { CellLink } from '../../lib/CellLink'
 import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
+import { Tooltip } from '../../lib/Tooltip'
 import { DonorName } from '../planner/PlannerChips'
 import { CARD_DOOR } from './MapMobCard'
 import { filterPaneRows, type MobPaneRow } from './mobPins'
 import type { PaneView } from './useMapData'
 import { packMobKey, useZoneLoot } from './useZoneLootHere'
+import { useMapsEraShowAll } from './MapPaneHidden'
+import { savePlaceMode, usePlaceMode } from './zonePlace'
 
 /** Notable drops shown before "Show all". */
 const NOTABLE_FIRST = 25
@@ -61,22 +65,38 @@ function Reason({ row }: { row: LootHereRow }): JSX.Element | null {
   )
 }
 
-/** The mobs that drop it: a listed mob opens its card and rings its pin; a common one is its plain name. */
+/** One dropper: a listed mob opens its card and rings its pin; a common one is its plain name. */
+function Dropper({ m, first, byKey, onMob }: { m: LootHereRow['mobs'][number]; first: boolean; byKey: ReadonlyMap<string, MobPaneRow>; onMob: (row: MobPaneRow, el: Element) => void }): JSX.Element {
+  const paneRow = byKey.get(m.key)
+  return (
+    <Box component="span" {...{ [CARD_DOOR]: '' }}>
+      {!first && ', '}
+      {/* The link is focused by its own click (or Enter): the card opens beside it. */}
+      {paneRow === undefined ? m.name : <CellLink text={m.name} onOpen={() => { onMob(paneRow, document.activeElement ?? document.body) }} />}
+    </Box>
+  )
+}
+
+/** The mobs that drop it: the first few, then "+N more", which lists the rest on hover and opens them on a click. */
 function Droppers({ row, byKey, onMob }: { row: LootHereRow; byKey: ReadonlyMap<string, MobPaneRow>; onMob: (row: MobPaneRow, el: Element) => void }): JSX.Element {
-  const shown = row.mobs.slice(0, MOBS_SHOWN)
+  const [all, setAll] = useState(false)
+  const shown = all ? row.mobs : row.mobs.slice(0, MOBS_SHOWN)
+  const rest = row.mobs.slice(MOBS_SHOWN)
   return (
     <>
-      {shown.map((m, i) => {
-        const paneRow = byKey.get(m.key)
-        return (
-          <Box component="span" key={m.key} {...{ [CARD_DOOR]: '' }}>
-            {i > 0 && ', '}
-            {/* The link is focused by its own click (or Enter): the card opens beside it. */}
-            {paneRow === undefined ? m.name : <CellLink text={m.name} onOpen={() => { onMob(paneRow, document.activeElement ?? document.body) }} />}
-          </Box>
-        )
-      })}
-      {row.mobs.length > MOBS_SHOWN && ` +${String(row.mobs.length - MOBS_SHOWN)} more`}
+      {shown.map((m, i) => (
+        <Dropper key={m.key} m={m} first={i === 0} byKey={byKey} onMob={onMob} />
+      ))}
+      {rest.length > 0 && (
+        <>
+          {' '}
+          <Tooltip title={all ? '' : rest.map((m) => m.name).join(', ')}>
+            <Link component="button" variant="caption" data-testid="maps-loot-more-mobs" onClick={() => { setAll(!all) }} sx={{ verticalAlign: 'baseline' }}>
+              {all ? 'fewer' : `+${String(rest.length)} more`}
+            </Link>
+          </Tooltip>
+        </>
+      )}
     </>
   )
 }
@@ -104,7 +124,7 @@ function LootRow({ row, byKey, onMob, onOpenLoot }: { row: LootHereRow; byKey: R
   )
 }
 
-function Section({ title, note, testId, rows, total, empty, children, ...row }: { title: string; note: string; testId: string; rows: readonly LootHereRow[]; total?: number; empty: ReactNode; children?: ReactNode; byKey: ReadonlyMap<string, MobPaneRow>; onMob: (row: MobPaneRow, el: Element) => void; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element {
+function Section({ title, note, testId, rows, total, empty, children, ...row }: { title: string; note: ReactNode; testId: string; rows: readonly LootHereRow[]; total?: number; empty: ReactNode; children?: ReactNode; byKey: ReadonlyMap<string, MobPaneRow>; onMob: (row: MobPaneRow, el: Element) => void; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element {
   return (
     <Box data-testid={testId} sx={{ mb: 1 }}>
       <Stack sx={{ px: 1 }}>
@@ -130,15 +150,19 @@ function searchable(rows: readonly LootHereRow[]): (LootHereRow & { searchKey: s
   return rows.map((r) => ({ ...r, searchKey: `${r.name} ${r.mobs.map((m) => m.name).join(' ')}`.toLowerCase() }))
 }
 
-export function MapLootHere({ query, mobs, onMob, onOpenLoot }: {
+export function MapLootHere({ query, mobs, onMob, onOpenLoot, onOpenBis }: {
   /** The sidebar's search box: it narrows these rows by item and mob name. */
   query: string
   /** The sidebar's mob rows, so a mob named here can open its card. */
   mobs: readonly MobPaneRow[]
   onMob: (row: MobPaneRow, el: Element) => void
   onOpenLoot?: ((name: string) => void) | undefined
+  /** The Gear area's Best in slot tab. Absent ⇒ the upgrades note names it in plain text. */
+  onOpenBis?: (() => void) | undefined
 }): JSX.Element {
   const { loot, hasDump, ready } = useZoneLoot()
+  const mode = usePlaceMode()
+  const showEras = useMapsEraShowAll()
   const [allNotable, setAllNotable] = useState(false)
   const byKey = useMemo(() => new Map(mobs.map((m) => [packMobKey(m.name), m])), [mobs])
   const lists = useMemo(() => ({ upgrades: searchable(loot.upgrades), lists: searchable(loot.lists), notable: searchable(loot.notable) }), [loot])
@@ -150,7 +174,8 @@ export function MapLootHere({ query, mobs, onMob, onOpenLoot }: {
   if (!ready) return <Typography variant="caption" sx={{ color: 'text.disabled', px: 1 }} data-testid="maps-loot-reading">Reading this zone&apos;s loot&hellip;</Typography>
   return (
     <Box data-testid="maps-loot-here" sx={{ pt: 0.5 }}>
-      <Section title="Upgrades for you" note="better than what you wear now, scored on your Best in slot board" testId="maps-loot-upgrades" rows={upgrades} {...row}
+      <Section title="Upgrades for you" testId="maps-loot-upgrades"
+        note={onOpenBis === undefined ? 'Check Best in Slot tab' : <>Check <CellLink text="Best in Slot" onOpen={onOpenBis} /> tab</>} rows={upgrades} {...row}
         empty={hasDump ? 'Nothing here beats what you wear on your Best in slot board.' : <OutputKindLine kind="inventory" why="to compare drops with what you wear" quiet testId="maps-loot-dump-line" />} />
       <Section title="On your lists" note="wish list, quest plan" testId="maps-loot-lists" rows={onLists} empty="Nothing here is on your wish list or still needed by your quest plan." {...row} />
       <Section title="Notable drops" note="magic items of raid and named mobs" testId="maps-loot-notable" rows={shownNotable} total={notable.length} empty="No raid or named mob here drops a magic item." {...row}>
@@ -160,9 +185,10 @@ export function MapLootHere({ query, mobs, onMob, onOpenLoot }: {
           </Button>
         )}
       </Section>
-      <Box sx={{ px: 1, pb: 1 }}>
-        <HiddenByFiltersNote count={loot.hidden} one="drop" many="drops" testId="maps-loot-hidden" title="Only mobs the Maps Era chip leaves out drop them. Tick their release on the Era chip to list them." />
-      </Box>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ px: 1, pb: 1, flexWrap: 'wrap' }}>
+        <HiddenByFiltersNote count={loot.hidden} reason="Era chip" onShow={showEras} testId="maps-loot-hidden" title="Drops only mobs the Maps Era chip leaves out carry; Show lists every release and what is not out yet" />
+        <HiddenByFiltersNote count={loot.viewHidden} reason={`not in this view (${PLACE_MODE_LABEL[mode]})`} onShow={() => { savePlaceMode('all') }} testId="maps-loot-view-hidden" title="Drops only mobs the toolbar's Raid / Normal choice leaves out carry; Show picks All" />
+      </Stack>
     </Box>
   )
 }

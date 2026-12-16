@@ -153,15 +153,22 @@ export interface ZoneDrops {
   hidden: number
   /** item lines the Hide junk switch took off */
   junk: number
+  /** mobs with drops the mob list's own filters leave out, by filter (the Mobs view's rules, each with its Show) */
+  filtered: Record<DropsFilter, number>
 }
+
+/** The mob list's filters Drops by mob follows: the Era chip, Hide unnamed, Named only. */
+export type DropsFilter = 'era' | 'unnamed' | 'named'
 
 export interface ZoneDropsLookups {
   /** a mob's places (`mobPlaces`), by its name */
   placesOf: (name: string) => readonly DropPlace[]
   /** your looted copies off a mob, by its name (`lootByCorpse`) */
   seenOf: (name: string) => readonly PlacedLoot[] | undefined
-  /** the Era chip's verdict on a mob; absent lists every mob */
+  /** the Era chip's verdict on a mob; absent lists every mob. A mob it leaves out is counted under `filtered.era`. */
   shown?: (m: ZoneLootMob) => boolean
+  /** the mob list's other filters (Hide unnamed, Named only): which one leaves the mob out, or undefined */
+  filter?: (m: ZoneLootMob) => DropsFilter | undefined
   /** an item Hide junk takes off (by name, any tier); absent hides nothing */
   junk?: (item: string) => boolean
 }
@@ -203,15 +210,22 @@ function dropLines(m: ZoneLootMob, seen: readonly MobSeenDrop[]): ZoneDropLine[]
 /**
  * EVERY ITEM THAT DROPS IN THE ZONE FOR THE VIEW, BY MOB (owner, 2026-12-15, file header): the zone's pack mobs (the
  * caller passes the ones its Era chip lists), each with the wiki's table and the copies you looted in the view, tiers
- * folded. Raid and named mobs first, then the highest level. A mob with nothing to list is left out.
+ * folded. Raid and named mobs first, then the highest level. A mob with nothing to list is left out. The mob list's
+ * own filters (the Era chip, Hide unnamed, Named only) apply here too, each counted (review 2026-12-16: the list
+ * followed only the Era chip, silently).
  */
 export function zoneDropsByMob(mobs: readonly ZoneLootMob[], mode: PlaceMode, look: ZoneDropsLookups): ZoneDrops {
   const groups: ZoneDropGroup[] = []
   let raidData = false
   let hidden = 0
   let junk = 0
+  const filtered: Record<DropsFilter, number> = { era: 0, unnamed: 0, named: 0 }
   for (const m of mobs) {
-    if (look.shown !== undefined && !look.shown(m)) continue
+    const off = look.shown !== undefined && !look.shown(m) ? 'era' : look.filter?.(m)
+    if (off !== undefined) {
+      if (m.drops.length > 0) filtered[off] += 1
+      continue
+    }
     const name = firstName(m.name)
     const places = [...look.placesOf(name)]
     if (places.includes('raid')) raidData = true
@@ -225,7 +239,7 @@ export function zoneDropsByMob(mobs: readonly ZoneLootMob[], mode: PlaceMode, lo
     groups.push({ key: m.key, name: m.name, level: m.level, hi: m.hi, section: m.section, places, unplaced: v === 'unplaced', drops })
   }
   groups.sort((a, b) => SECTION_ORDER[a.section] - SECTION_ORDER[b.section] || (b.hi ?? -1) - (a.hi ?? -1) || a.name.localeCompare(b.name))
-  return { groups, raidData, hidden, junk }
+  return { groups, raidData, hidden, junk, filtered }
 }
 
 /** The keys (`tierFoldKey`) of the pack's junk drops (shared/junkItem.ts, stamped by main's pack build). */

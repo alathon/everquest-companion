@@ -15,12 +15,14 @@ DATA-REMOVAL = out of the game by an owner ruling, allowed to stay out.
 | Screen | Rule | Control | Count |
 | --- | --- | --- | --- |
 | Gear | deity (`gearFilter.matchesIdentity`, `GearFilters.deityOn`) | "Deity: X" chip (`gear-deity-toggle`), stored in the form, reset by Clear filters | `gear-deity-hidden`, empty-list line |
-| Best in slot | replaced items (`BisOptions.keepReplaced`) | "Hide replaced items" switch (`bis-hide-replaced`, prefs `replaced`) | `bis-replaced-hidden` |
 | Best in slot | deity (`bisAdmits` -> `usableBy`) | "Deity: X" switch (`bis-deity`, prefs `deityOn`) | `bis-deity-hidden` |
-| Pets > Best in slot | replaced items | "Hide replaced items" switch (`pets-bis-hide-replaced`, `eq.pets.bisHideReplaced`) | `pets-bis-replaced-hidden` |
 | Plan | deity (`wearable`, route and equip advisory) | "Deity: X" chip (`plan-deity-toggle`, `eq.plan.deityOn`) | `plan-deity-hidden` |
 | Pets > Pet wishlist | not out yet (chip read "Era: all") | the chip's "Also show what is not out yet" row (`eq.pets.bisEra`, shared with Pets BiS) | `pets-wish-not-out-hidden` |
 | Pets > Proc Exaltations to go get | not out yet | same | `pets-exalt-wish-not-out-hidden` |
+
+Taken back out the same night: the "Hide replaced items" switches and counts on Best in slot and the Pet Den's sheet
+(owner, 2026-12-15: "we don't need a filter and we never want to see replaced items"). Replaced items are DATA-REMOVAL: never offered, no
+switch, no count; one the player holds still shows where worn or held, tagged "replaced by X" (branch `bis-speed-1215`).
 
 Checked and left: BiS "Lore placed once" is a rule of the set, not a hide; BiS era and Excluded already had chips
 ("Excluded (N)"); the Gear Era menu and Owned toggle already had chips and empty-list counts.
@@ -61,6 +63,24 @@ launch like the tab's other filters (`lib/searchReset.ts`); the Leveling Guide h
 count whole zones only; Plan counts are candidate-pool items; Spell vendor "Show done" is session state; the Combat
 count is on the Combat tab only (Overview card and overlays have no scope control); Exaltations' owned/missing chips
 and "No charges" were not audited.
+
+## Fixed in round 3 (branch `maps-review-fixes-1216`, 2026-12-16): the Maps zone view's loot lists
+
+A review of the Maps zone view found its newer lists (Drops by mob, Loot here, the mob card, Closest port) hiding by
+rules with no count or no Show. Every switch below is now also reset by the zone view's "Clear filters"
+(`maps-clear-filters`, on the sidebar's chip row; `features/maps/MapsClearFilters.tsx`).
+
+| Screen | List | Rule | Control | Count (testid) |
+| --- | --- | --- | --- | --- |
+| Maps | Drops by mob | Hide unnamed, Named only (the list followed only the Era chip before) | the sidebar's chips | `maps-drops-unnamed-hidden`, `maps-drops-named-hidden` |
+| Maps | Drops by mob | Era chip (mobs it skips were uncounted) | Era chip; Show ticks every release and lists what is not out yet | `maps-drops-era-hidden` |
+| Maps | Drops by mob | Raid / Normal view | toolbar toggle; Show = All | `maps-drops-view-hidden` |
+| Maps | Drops by mob | Hide junk | "Hide junk" chip | `maps-drops-junk` (now with Show) |
+| Maps | Loot here | Raid / Normal view (dropped uncounted) | toolbar toggle; Show = All | `maps-loot-view-hidden` |
+| Maps | Loot here | Era chip | Era chip (Show added) | `maps-loot-hidden` |
+| Maps | mob pane | Raid / Normal view | toolbar toggle; Show = All (added to the note) | `maps-place-note-show` |
+| Maps | mob card (pinned) | Hide junk | "Hide junk" chip | `mob-card-hidden` with `mob-card-hidden-show` (the quick card takes no pointer: count only) |
+| Maps | Closest port | Can use (folded head named routes it hid) | "Can use" chip, now in Clear filters | `map-travel-hidden`; folded head `map-travel-folded` says "N hidden by Can use" |
 
 ## Data removals (allowed to stay out; said where made)
 

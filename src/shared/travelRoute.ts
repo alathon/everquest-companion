@@ -44,6 +44,11 @@ export interface RouteReach {
   owned?: (item: string) => boolean
   /** the level the log last stated; absent or null when it never has (no level check) */
   level?: number | null
+  /** Has the character this port spell, from ANY loadout (the Rituals tab: owner 2026-12-16, "I can cast a spell
+   *  from Rituals, so just because I'm WAR/MNK/SHM doesn't mean I can't use DRU or WIZ ports"): the spellbook
+   *  dump, else the classes the log has seen him play (`worldMap/routePorts.ritualHas`). Absent: the loadout on
+   *  now (`classes`) decides, as before. */
+  casts?: ((port: ZonePort) => boolean) | undefined
 }
 
 /** How the player gets onto a landing's port. `blocked`: he holds the item but cannot click it. */
@@ -150,8 +155,12 @@ export function routeNeed(landing: Landing, reach: RouteReach): { need: RouteNee
   const out = heldSplit(landing, reach)
   const { heldItems, blocked } = out
   const casts = landing.wizard.length > 0 || landing.druid.length > 0
-  if (reach.classes.length === 0 && reach.owned === undefined) return { need: 'unknown', ...out }
-  const self = (landing.wizard.length > 0 && reach.classes.includes('WIZ')) || (landing.druid.length > 0 && reach.classes.includes('DRU'))
+  if (reach.classes.length === 0 && reach.owned === undefined && reach.casts === undefined) return { need: 'unknown', ...out }
+  const { casts: has } = reach
+  const self =
+    has === undefined
+      ? (landing.wizard.length > 0 && reach.classes.includes('WIZ')) || (landing.druid.length > 0 && reach.classes.includes('DRU'))
+      : [...landing.wizard, ...landing.druid].some(has)
   if (self) return { need: 'self', ...out }
   if (heldItems.length > 0) return { need: 'held', ...out }
   if (casts) return { need: 'caster', ...out }
@@ -204,10 +213,43 @@ export function routeChoices(ranked: readonly RankedLanding[]): { near: RankedLa
   return { near, rest }
 }
 
+/** Can the character take this route now, alone (the Closest port row's "Can use" chip, owner 2026-12-16): a ritual
+ *  he has (`RouteReach.casts`) or an item he holds and can click. Nothing known of him judges nothing: it stays. */
+export function canTakeNow(r: RankedLanding): boolean {
+  return r.need === 'self' || r.need === 'held' || r.need === 'unknown'
+}
+
+/** What the Closest port row lists: the routes, how many more a "+N more routes" opens, how many "Can use" hid. */
+export interface RouteFold {
+  routes: RankedLanding[]
+  /** every route "Can use" keeps, in the body's order (the folded head names the first and counts the rest) */
+  listed: RankedLanding[]
+  /** routes past the folded row's room (0: everything fits); still counted while open, for "show fewer" */
+  more: number
+  hidden: number
+}
+
+/**
+ * THE ROW HOLDS WHOLE LINES (owner, 2026-12-16: "why do we have so much space still?", then a fifth route drawn
+ * half under the box's edge). Folded, the row has `room` lines for the routes; a "Can use" count takes one of
+ * them so a hide is never silent. Open, every route: the near ones first (`routeChoices`), the rest after.
+ */
+export function foldRoutes(ranked: readonly RankedLanding[], o: { canUse: boolean; room: number; open: boolean }): RouteFold {
+  const kept = o.canUse ? ranked.filter(canTakeNow) : ranked
+  const hidden = ranked.length - kept.length
+  const { near, rest } = routeChoices(kept)
+  const all = [...near, ...rest]
+  const room = Math.max(0, o.room - (hidden > 0 ? 1 : 0))
+  const more = Math.max(0, all.length - room)
+  return { routes: o.open ? all : all.slice(0, room), listed: all, more, hidden }
+}
+
 /** The route's estimated time as the row shows it: "~3:44 run", "~2:16 at 64/s"; null without an estimate. */
 export function tripText(landing: Landing, speed: { ups: number; measured: boolean }): string | null {
   const e = landing.estimate
   if (e == null) return null
+  // A port straight into the zone walks nothing (review 2026-12-16: it read "~0:00 run").
+  if (e.legs.length === 0) return 'lands here'
   const clock = clockOf(e.units, speed.ups)
   return `~${clock} ${speed.measured ? `at ${String(Math.round(speed.ups))}/s` : 'run'}${e.landingGuessed ? ', landing spot unknown' : ''}`
 }
@@ -217,6 +259,7 @@ export function tripWhy(landing: Landing, speed: { ups: number; measured: boolea
   const e = landing.estimate
   const pace = speed.measured ? `your measured ${String(Math.round(speed.ups))} units a second` : `run speed (${String(speed.ups)} units a second; no measured speed yet)`
   if (e == null) return 'No time estimate: a zone line on this route is not placed on its map, so it is ranked by the zones walked.'
+  if (e.legs.length === 0) return 'The port lands in this zone: no walk.'
   const legs = e.legs.map((l) => `${resolveZone(l.zone)?.name ?? l.zone} ${clockOf(l.units, speed.ups)}`).join(' + ')
   const from = e.landingGuessed ? 'from the middle of the landing zone (the port states no landing spot)' : 'from where the port lands'
   return `Estimate at ${pace}, in straight lines on the zone maps ${from} to each zone line on the way: ${legs}. Walls, hills and water make the real trip longer.`

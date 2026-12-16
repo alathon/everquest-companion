@@ -125,6 +125,8 @@ test('the router stores each view as it is left and hands it back on Back and Fo
 
 test('every tab with a kept search or filter draws the one shared Clear filters button', () => {
   const filterViews = new Set(calls().filter((c) => c.hook === 'useFilterState' || c.hook.startsWith('useRemembered')).map((c) => c.view))
+  // a switch kept in its own store registers with the button by hand (the Maps zone view's switches, 2026-12-16)
+  for (const [, text] of sources()) for (const m of text.matchAll(/\buseResettable\(\s*'(\w+)'/g)) filterViews.add(m[1] ?? '')
   // the Plan tab's stored fields are the plan's inputs, not filters: it draws no button
   filterViews.delete('plan')
   const buttons = new Set<string>()

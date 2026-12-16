@@ -24,7 +24,9 @@ import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { CARD_TIP_SX, Tooltip } from '../../lib/Tooltip'
 import { CLICK_THROUGH_POPPER, useCloseOnPointerDown } from '../../lib/clickThroughHover'
-import { useCurrentClasses } from '../profiles/ClassComboData'
+import { useComboSnap, useCurrentClasses } from '../profiles/ClassComboData'
+import { classesPlayed, ritualHas } from '@shared/worldMap/routePorts'
+import { useSpellbookDump } from '../../lib/useSpellbookDump'
 import { useOwnedProgress } from '../posky/ownedProgress'
 import { useQuestEvidence } from '../quests/useQuestEvidence'
 import { useZoneTravel } from './useZoneTravel'
@@ -114,8 +116,14 @@ function ItemName({ name, onOpenItem, plain }: { name: string; onOpenItem?: Open
  * browser tooltip on top of the item's own card). Each name is its own visible label under its card, and
  * whether he can click it is the need chip beside this one.
  */
+/** Item names a Maps row names before "+N": its line never wraps (owner, 2026-12-16). */
+const ITEMS_SHOWN = 2
+
 function ItemChip({ ports, held, onOpenItem, plain }: { ports: readonly ZonePort[]; held: readonly ZonePort[]; onOpenItem?: OpenItem; plain?: boolean }): JSX.Element | null {
   if (ports.length === 0) return null
+  // On the Maps row the line is one line high (MapTravelCard): the first names, then "+N" with the rest on hover.
+  const shown = plain === true ? ports : ports.slice(0, ITEMS_SHOWN)
+  const rest = ports.slice(shown.length).map((p) => p.item ?? p.spell)
   return (
     <Chip
       size="small"
@@ -126,9 +134,16 @@ function ItemChip({ ports, held, onOpenItem, plain }: { ports: readonly ZonePort
       label={
         <>
           {ports.length === 1 ? 'item' : `items ${String(ports.length)}`}
-          {ports.map((p) => (
+          {shown.map((p) => (
             <ItemName key={p.item ?? p.spell} name={p.item ?? p.spell} onOpenItem={onOpenItem} plain={plain} />
           ))}
+          {rest.length > 0 && (
+            <Tooltip title={rest.join(', ')}>
+              <Box component="span" data-testid="map-travel-items-more" sx={{ ml: 0.5, color: 'text.secondary' }}>
+                {`+${String(rest.length)}`}
+              </Box>
+            </Tooltip>
+          )}
         </>
       }
     />
@@ -224,6 +239,13 @@ function TripChip({ ranked, speed, plain }: { ranked: RankedLanding; speed: Rout
   return <Tooltip title={tripWhy(landing, speed)}>{chip}</Tooltip>
 }
 
+/** The whole row in words, its hover: the route, what it needs, and every item that lands here. */
+function rowTitle(ranked: RankedLanding): string {
+  const need = needLabel(ranked)
+  const items = ranked.landing.items.map((p) => p.item ?? p.spell)
+  return [routeLine(ranked.landing), need, items.length === 0 ? null : `items: ${items.join(', ')}`].filter((t) => t !== null).join(' · ')
+}
+
 /**
  * One zone you can land in, read left to right as the trip: "Port to Toxxulia Forest (Wizard L19/28/37,
  * Druid L17/25/32) → walk to Erudin → translocator to Erud's Crossing", its need, then any items.
@@ -256,9 +278,10 @@ export function RouteRow({
       {/* The time first, so the list reads as a column of times, fastest at the top, and a long route line never
           pushes it off the card's edge (owner, 2026-12-16). */}
       {speed !== undefined && timed && <TripChip ranked={ranked} speed={speed} plain={plain} />}
-      {/* Where it lands comes before the items and never shrinks: twelve item names once pushed
-          "lands in Misty Thicket" off the card's right edge (owner, 2026-11-17). */}
-      <Typography variant="caption" component="span" noWrap={plain !== true} sx={{ color: 'text.secondary', flexShrink: 0 }} title={routeLine(landing)}>
+      {/* On the Maps row the zone chain is what gives way (an ellipsis, the whole row on its hover), so the need and
+          item chips after it are never cut (review 2026-12-16: "needs a Wizard o" at 1280). The item chip names two
+          items at most, so it cannot push the landing off as twelve names once did (owner, 2026-11-17). */}
+      <Typography variant="caption" component="span" noWrap={plain !== true} sx={{ color: 'text.secondary', flexShrink: plain === true ? 0 : 1, minWidth: plain === true ? undefined : 0 }} title={rowTitle(ranked)}>
         {landing.path.length === 0 ? 'Port straight here: ' : 'Port to '}
         <Box component="span" sx={{ color: 'text.primary' }}>
           <ZoneLink zone={landing.zone} name={landing.zoneName} onPick={onPick} />
@@ -285,18 +308,25 @@ export function RouteRow({
 }
 
 /** What the app knows of the character: the classes the combo says it runs, the items it holds, and the level
- *  the log last stated (a held clicky needs its class and its Req Level, `shared/travelRoute.itemPortReasons`). */
+ *  the log last stated (a held clicky needs its class and its Req Level, `shared/travelRoute.itemPortReasons`).
+ *  The rituals he casts are his whole book, any loadout (the Rituals tab, `routePorts.ritualHas`): the dump, and
+ *  until it answers or without one, the classes the log has seen him play at his level. */
 export function useRouteReach(): RouteReach {
   const classes = useCurrentClasses()
+  const book = useSpellbookDump().book
+  const intervals = useComboSnap().intervals
   const [progress] = useOwnedProgress()
   const inventory = progress?.inventory
   // The World map's own source: the held count (export and loot since, folded onto the counting key), not the raw export rows.
   const { held } = useQuestEvidence()
   const level = useStatedLevel(useModule<ProgressionSnap>('progression') ?? EMPTY_PROGRESSION).level
   return useMemo(() => {
-    if (inventory === undefined) return { classes, level }
-    return { classes, level, owned: (item: string) => (held[questCountKey(item)] ?? 0) > 0 }
-  }, [classes, inventory, held, level])
+    const rituals = ritualHas({ book: book ?? null, classes: classesPlayed(intervals), level: level ?? null })
+    // no book and no caster class seen: nothing known of his rituals, the loadout on now decides as before
+    const casts = rituals.source.kind === 'none' ? undefined : rituals.has
+    if (inventory === undefined) return { classes, level, casts }
+    return { classes, level, casts, owned: (item: string) => (held[questCountKey(item)] ?? 0) > 0 }
+  }, [classes, inventory, held, level, book, intervals])
 }
 
 /** The landings ranked for this character (`shared/travelRoute.rankLandings`). */

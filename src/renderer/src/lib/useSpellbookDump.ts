@@ -26,8 +26,15 @@ export interface SpellbookDump {
   refresh: () => void
 }
 
+/**
+ * The last answer, kept for the next mount (owner, 2026-12-15: "best in slot page loads REALLY slow"): a remount shows it
+ * while it asks again, so a reader does not draw "no book yet" and then the book, working out everything it feeds twice
+ * (Best in slot's buffs searched the sheet again on every visit). Another character's answer is never shown (`heldNow`).
+ */
+let LAST: Held<Answer> | null = null
+
 export function useSpellbookDump(on = true): SpellbookDump {
-  const [held, setHeld] = useState<Held<Answer> | null>(null)
+  const [held, setHeld] = useState<Held<Answer> | null>(() => LAST)
   const [asks, setAsks] = useState(0)
   const refresh = useCallback(() => setAsks((n) => n + 1), [])
   useEffect(() => (on ? window.eq.onCharacter(refresh) : undefined), [on, refresh])
@@ -36,7 +43,9 @@ export function useSpellbookDump(on = true): SpellbookDump {
     let live = true
     const epoch = characterEpoch()
     const answer = (book: SpellbookSnapshot | null): void => {
-      if (live) setHeld(holdFor(epoch, { book, readAt: Date.now() }))
+      const next = holdFor(epoch, { book, readAt: Date.now() })
+      if (next !== null) LAST = next
+      if (live) setHeld(next)
     }
     // A failed read is no book: every reader then says what to type rather than guessing.
     void window.eq.getSpellbook().then(answer, () => answer(null))

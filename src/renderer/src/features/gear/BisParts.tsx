@@ -15,7 +15,7 @@ import { goodBadTint } from '@shared/goodBad'
 import type { GearRow } from '@shared/planner/gear'
 import { SOURCE_NOT_STATED } from '@shared/planner/sourceText'
 import { ItemIcon } from '../../lib/ItemIcon'
-import { LootedByYou, useLootedPlaces } from '../../lib/lootedByYou'
+import { LootedByYou, useLootedWhere } from '../../lib/lootedByYou'
 import { ItemPlaceChip, MobPlaceChips, useItemPlaceOf } from '../../lib/mobPlaces'
 import { AlignedGrid } from '../../lib/AlignedGrid'
 import { useMeasure } from '../../lib/useColumnFit'
@@ -171,18 +171,21 @@ export function NextBestRow({ row, mark, badges = [], score, compare, notes, doo
       >
         <HoverQuiet.Provider value={hover.quiet}>
           <ItemIcon name={row.name} />
-          {/* THE NAME HAS THE ROOM (owner, 2026-12-12, names broken letter by letter, "Shiss / ar / Fangs": "we need to
-              make sure this type of thing NEVER happens again!"): the notes sit on a line of their own under it, and the
-              name wraps at spaces only. No `minWidth: 0` and no `overflowWrap: 'anywhere'`: the column never shrinks below
-              its longest word (tests/e2e/layoutGuards.mts checks every word is on one line). */}
-          <Box sx={{ flex: 1 }} data-testid="bis-next-name">
-            <Typography variant="caption" component="div">
-              {row.name}
-              {on && <Box component="span" sx={{ ml: 0.5, color: 'success.main', fontWeight: 700 }}>{mark}</Box>}
-              {badges.map((badge) => (
-                <Box key={badge.label} component="span" title={badge.title} data-testid={badge.testId} onMouseEnter={() => hover.quiet(true)} onMouseLeave={() => hover.quiet(false)} sx={{ ml: 0.5, color: 'text.secondary', fontWeight: 700 }}>{badge.label}</Box>
-              ))}
-              <ItemPlaceChip at={place} />
+          {/* ONE LINE PER ROW (owner, 2026-12-12, names broken letter by letter, "Shiss / ar / Fangs": "we need to make
+              sure this type of thing NEVER happens again!"; 2026-12-16, a name with its Raid chip wrapped to three lines):
+              the name never wraps, never breaks inside a word, and ellipsises (its whole text on hover) only past the card's
+              width, which is worked out to hold it (sheetCardWidth.ts); its marks and place chip never leave its line. The
+              notes sit on a line of their own under it. */}
+          <Box sx={{ flex: 1, minWidth: 0 }} data-testid="bis-next-name">
+            <Typography variant="caption" component="div" sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
+              <Box component="span" title={row.name} data-testid="bis-next-name-text" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', minWidth: 0 }}>{row.name}</Box>
+              <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', flexShrink: 0, whiteSpace: 'nowrap' }}>
+                {on && <Box component="span" sx={{ ml: 0.5, color: 'success.main', fontWeight: 700 }}>{mark}</Box>}
+                {badges.map((badge) => (
+                  <Box key={badge.label} component="span" title={badge.title} data-testid={badge.testId} onMouseEnter={() => hover.quiet(true)} onMouseLeave={() => hover.quiet(false)} sx={{ ml: 0.5, color: 'text.secondary', fontWeight: 700 }}>{badge.label}</Box>
+                ))}
+                <ItemPlaceChip at={place} />
+              </Box>
             </Typography>
             {notes ? <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap', lineHeight: 1.2 }} data-testid="bis-next-notes">{notes}</Stack> : null}
           </Box>
@@ -534,18 +537,20 @@ export function CompareTable({ rows, head, against = 'Worn' }: { rows: readonly 
   )
 }
 
-/** Where the item comes from, under the hover's table, and where you looted it; with no stated source, your loot alone. */
+/**
+ * Where the item comes from, under the hover's table, and where you looted it. With no stated source, where you looted it
+ * most is where to get it (owner, 2026-12-16: "Where to get it: Karnor's Castle · Enraged Pawbuster (your loot)").
+ */
 export function SourceLine({ text, item, mob }: { text: string; item: string; mob?: string }): JSX.Element {
-  const looted = useLootedPlaces(item).length > 0
+  const yours = useLootedWhere(item)
+  const fromLoot = text === SOURCE_NOT_STATED && yours !== undefined
   return (
     <Box sx={{ borderTop: 1, borderColor: 'divider', pt: 0.25 }}>
-      {(text !== SOURCE_NOT_STATED || !looted) && (
-        <Typography variant="caption" component="div" data-testid="bis-source-line">
-          <Box component="span" sx={{ color: 'text.secondary' }}>Where to get it: </Box>
-          {text}
-          {mob !== undefined && <MobPlaceChips mob={mob} />}
-        </Typography>
-      )}
+      <Typography variant="caption" component="div" data-testid="bis-source-line">
+        <Box component="span" sx={{ color: 'text.secondary' }}>Where to get it: </Box>
+        {fromLoot ? `${yours} (your loot)` : text}
+        {!fromLoot && mob !== undefined && <MobPlaceChips mob={mob} />}
+      </Typography>
       <LootedByYou item={item} fontSize={12} />
     </Box>
   )

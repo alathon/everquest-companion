@@ -263,6 +263,16 @@ where one exists.
     `features/gear/BisView.tsx` (the tab, `BisTab` mount), `TierBoard.tsx`, `BisCells.tsx`,
     `bisPrefs.ts` (`eq.gear.tiers`, named lists `eq.gear.tierLists`), `bisText.ts`, `useBisData.ts`,
     `BisCompare.tsx` (the slot hover), `BisSavedLists.tsx`.
+  - KEPT ACROSS REMOUNTS (owner, 2026-12-15: "best in slot page loads REALLY slow"; audits/2026-12-15-bis-speed.md): the
+    sheet, its options, the tier model and the faded-chip walk sit in `lib/kept.ts` slots (`useBisSheet.ts`,
+    `useBisData.ts`, `BisView.useStated`). LAW: a new `BisOptions` field goes into the BASE slot's key too (by identity
+    when the window holds it stable, by value when a mount rebuilds it); `tests/bisSheetKept.test.mts` fails otherwise.
+    TRAP: a hook that starts empty on every mount and answers later (the spellbook, the stacking rows) reruns the whole
+    search on every visit; seed it from its last answer.
+    WARMED (2026-12-16): `gear/bisWarm.tsx` mounts `BisWarmWatch` 5 s after the engine is up; it mounts `BisWarmSheet` (the
+    tab's hooks, nothing drawn) once, then only when a watched input moved (5 s debounce), never while the tab is open.
+    LAWS: no clock (the owner's resource diet: nothing moved, no work); it asks what the tab asks (same prefs, inputs,
+    excluded and locked items): a new input to the tab's `useBisSheet` call goes into BisWarmSheet too (bisSheetKept test).
   - HASTE PER CARD (R1): the search counts the loadout's best haste once; every card, runner-up and the
     hover's worn score is `bisSheet.cellScore`: haste only above `BisCell.otherHaste` (the best haste
     of the picks in the other cells). The budget ranks nothing; it is shown only in the hover.
@@ -571,6 +581,9 @@ where one exists.
     ("In Classic, replaced the [[Ornate Dagger]]", Dragoon Dirk), read as the page states them. Tests:
     `bisReplaced.test.mts`, `bisLock.test.mts` (a locked Lore or replaced earring is never the other ear's pick or Next
     best).
+    THE "?" YIELDS TO THE PLAYER'S LOOT (owner, 2026-12-16, Bracer of the Witless): `sourceUnknown(row, looted)` is false when
+    `droppedBy.lootedPlaces` names where the character looted it (`useLootedItem`), and the hover's "Where to get it" then
+    reads `<zone> · <mob> (your loot)`. Owned but never looted keeps "?" when nothing else is known.
   - Unobtainable items (owner, 2026-11-25: "we simply need to just ignore items that are impossible
     to get before we even start our calculation"): main `itemsResearch.isUnobtainable` = the page's
     `{{:Does Not Exist}}` banner (`items.json doesNotExist`), `isUnfarmable` (GM event / GM only), or
@@ -4985,6 +4998,10 @@ Law: AGENTS.md "UI conventions". Audit of every list and the open ones: audits/2
   tab's stored Era choice). Current era of the Exaltations browser and Plan share one key: Clear filters on one changes
   both. `MarksList` (gear/BisExcluded.tsx) is the shared "named items with a way back" popover (BiS Excluded and Locked,
   Gaps marked players).
+- REPLACED ITEMS ARE REMOVED DATA, NOT A FILTER (owner, 2026-12-15, the same night: "we don't need a filter and we never want to see replaced items"). The "Hide replaced items" switches and their counts (Best in slot, the Pet Den's sheet) were taken out
+  on branch `bis-speed-1215`: `bisAdmits` refuses an unheld replaced row with no option to keep it, `bisHidden` counts
+  the deity rule only, the prefs `replaced` and `eq.pets.bisHideReplaced` are gone (an old store's value is dropped). A
+  held one still shows where it is worn or held, tagged "replaced by X".
 
 ## Popups stay inside the window (owner rule, 2026-12-03, standing; requirements/item-hover-cards.md)
 

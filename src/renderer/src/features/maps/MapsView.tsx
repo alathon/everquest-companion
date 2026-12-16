@@ -384,12 +384,14 @@ function MapTab({
   raw,
   sel,
   onOpenMob,
-  onOpenLoot
+  onOpenLoot,
+  onOpenBis
 }: {
   raw: string | undefined
   sel: ReturnType<typeof useZoneSelection>
   onOpenMob: (t: MobTarget) => void
   onOpenLoot: (name: string) => void
+  onOpenBis?: (() => void) | undefined
 }): JSX.Element {
   const { zone, auto, mode, pick, followCurrent } = sel
   const [prefs, setPrefs] = useState<MapPackPrefs>(loadPackPrefs)
@@ -514,6 +516,7 @@ function MapTab({
           zones={zones}
           onOpenMob={onOpenMob}
           onOpenLoot={onOpenLoot}
+          onOpenBis={onOpenBis}
         />
         {/* Reserved for the same reason and on the same condition as the toolbar's row (JOS-205). */}
         <CreditsMemo data={data} reserve={reserve} />
@@ -525,6 +528,7 @@ export default function MapsView({
   nav,
   onOpenMob,
   onOpenLoot,
+  onOpenBis,
   onOpenLeveling,
   onOpenStep
 }: {
@@ -532,6 +536,8 @@ export default function MapsView({
   nav: NavBack
   onOpenMob: (t: MobTarget) => void
   onOpenLoot: (name: string) => void
+  /** the Gear area's Best in slot tab, with a Back to Maps (the Loot here upgrades note) */
+  onOpenBis?: (() => void) | undefined
   /** the Leveling tab, bare (the "Moved to Leveling > Guide" link) */
   onOpenLeveling: () => void
   /** the Quests tab's plan with one step's panel open (the World map's steps) */
@@ -550,7 +556,7 @@ export default function MapsView({
           zone on the map, so it is the map's). The advice list is the other tab. `MapsTabs` owns
           the tab so this view stays under its complexity ceiling. */}
       <MapsTabs onPick={sel.pick} onOpenLeveling={onOpenLeveling} onOpenStep={onOpenStep} onOpenLoot={onOpenLoot}>
-        <MapTab raw={raw} sel={sel} onOpenMob={onOpenMob} onOpenLoot={onOpenLoot} />
+        <MapTab raw={raw} sel={sel} onOpenMob={onOpenMob} onOpenLoot={onOpenLoot} onOpenBis={onOpenBis} />
       </MapsTabs>
     </Stack>
   )

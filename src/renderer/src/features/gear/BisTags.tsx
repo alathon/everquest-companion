@@ -39,13 +39,17 @@ export function tradeTag(row: Pick<GearRow, 'flags' | 'dropMobs'>): CardTag | nu
 export const SOURCE_UNKNOWN_MARK = '?'
 export const SOURCE_UNKNOWN_TITLE = 'Where to get it is not known: no mob, quest, recipe, merchant or forage spot the data knows gives it'
 
+/** Has this character looted the item, by name (lib/lootedByYou.tsx `useLootedItem`). */
+export type LootedItem = (item: string) => boolean
+
 /**
  * THE "?" (owner, 2026-12-15: *"if we do not know where to get an item, put a ?"*): no source at all, the test that
  * makes the hover say "Source not stated" (`planner/sourceText.sourceUnknown`). Its own tag beside the "$", which
- * keeps its meaning (tradeable): an item can carry both. Null when some source is known.
+ * keeps its meaning (tradeable): an item can carry both. Null when some source is known, and when the player's own loot
+ * says where it drops (owner, 2026-12-16: Bracer of the Witless, looted, showed "?"): `looted`.
  */
-export function unknownSourceTag(row: SourceFields): CardTag | null {
-  return sourceUnknown(row) ? { label: SOURCE_UNKNOWN_MARK, color: 'default', title: SOURCE_UNKNOWN_TITLE, testId: 'bis-source-unknown' } : null
+export function unknownSourceTag(row: SourceFields & Pick<GearRow, 'name'>, looted: LootedItem): CardTag | null {
+  return sourceUnknown(row, looted(row.name)) ? { label: SOURCE_UNKNOWN_MARK, color: 'default', title: SOURCE_UNKNOWN_TITLE, testId: 'bis-source-unknown' } : null
 }
 
 /** "replaced by X": a held item a newer one replaced (`GearRow.replacedBy`; the sheets leave an unheld one out). */
@@ -55,13 +59,13 @@ export function replacedTag(row: Pick<GearRow, 'replacedBy'>): CardTag | null {
 }
 
 /** A card's marks: the "$", the "?" and "replaced by X", each when it applies, in that order. */
-export function marksOf(row: GearRow): CardTag[] {
-  return [tradeTag(row), unknownSourceTag(row), replacedTag(row)].filter((t): t is CardTag => t !== null)
+export function marksOf(row: GearRow, looted: LootedItem): CardTag[] {
+  return [tradeTag(row), unknownSourceTag(row, looted), replacedTag(row)].filter((t): t is CardTag => t !== null)
 }
 
 /** The marks said after a Next best name: the "$" and the "?", in that order; empty when neither applies. */
-export function nameBadges(row: GearRow): CardTag[] {
-  return [tradeTag(row), unknownSourceTag(row)].filter((t): t is CardTag => t !== null)
+export function nameBadges(row: GearRow, looted: LootedItem): CardTag[] {
+  return [tradeTag(row), unknownSourceTag(row, looted)].filter((t): t is CardTag => t !== null)
 }
 
 /**

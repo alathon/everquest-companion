@@ -5,7 +5,8 @@
 
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { blockedWhy, casterText, classCodes, itemPortReasons, needLabel, rankLandings, routeLine, walkChain } from '../src/shared/travelRoute'
+import { blockedWhy, canTakeNow, casterText, classCodes, foldRoutes, itemPortReasons, needLabel, rankLandings, routeLine, tripText, tripWhy, walkChain } from '../src/shared/travelRoute'
+import { ritualHas } from '../src/shared/worldMap/routePorts'
 import type { Landing, ZonePort } from '../src/shared/zoneTravel'
 
 const port = (where: [string, string], via: ZonePort['via'], spell: string, extra: { level?: number; item?: string } = {}): ZonePort => ({
@@ -165,4 +166,69 @@ test('the class words are the item`s codes, a long list cut after three', () => 
   assert.equal(classCodes(['RNG', 'DRU']), 'RNG/DRU')
   assert.equal(classCodes(['WAR', 'CLR', 'PAL', 'RNG']), 'WAR/CLR/PAL/RNG')
   assert.equal(classCodes(['WAR', 'CLR', 'PAL', 'RNG', 'DRU', 'ROG']), 'WAR/CLR/PAL +3')
+})
+
+// THE RITUALS TAB (owner, 2026-12-16: "remember that I can cast a spell from Rituals, so just because I'm WAR/MNK/SHM
+// doesn't mean I can't use DRU or WIZ ports"). His WAR-loadout spellbook dump holds Circle of Skyfire Mountains and
+// Skyfire Mountains Portal, yet Chardok's rows said "needs a Wizard or Druid": the row judged the loadout on now.
+
+const skyfire: Landing = {
+  zone: 'skyfire',
+  zoneName: 'Skyfire Mountains',
+  path: [{ zone: 'burningwood', name: 'The Burning Wood', kind: 'walk' }, { zone: 'chardok', name: 'Chardok', kind: 'walk' }],
+  wizard: [port(['skyfire', 'Skyfire Mountains'], 'wizard', "Tishan's Relocation", { level: 39 })],
+  druid: [port(['skyfire', 'Skyfire Mountains'], 'druid', 'Wind of the North', { level: 39 })],
+  items: []
+}
+
+test('a WAR/MNK/SHM whose book holds the port casts it from Rituals, under its new name too', () => {
+  const book = { names: ['Circle of Skyfire Mountains', 'Gate'], at: '2026-12-15T20:11:00Z' }
+  const casts = ritualHas({ book, classes: ['WAR', 'MNK', 'SHM', 'SHD'], level: 55 }).has
+  const ranked = rankLandings([tox, skyfire], { classes: ['WAR', 'MNK', 'SHM'], casts })
+  assert.deepEqual(ranked.map((r) => [r.landing.zone, needLabel(r)]), [
+    ['skyfire', 'you cast it'],
+    ['tox', 'needs a Wizard or Druid']
+  ])
+  // no book: the classes the log has seen him play, at his level, not the loadout on now
+  const played = ritualHas({ book: null, classes: ['WAR', 'DRU'], level: 20 }).has
+  assert.equal(needLabel(rankLandings([tox], { classes: ['WAR', 'MNK', 'SHM'], casts: played })[0]), 'you cast it', 'Tox ring 17 at 20')
+  assert.equal(needLabel(rankLandings([skyfire], { classes: ['WAR', 'MNK', 'SHM'], casts: played })[0]), 'needs a Wizard or Druid', 'level 39 at 20')
+})
+
+test('"Can use": a route needing a Wizard is hidden for a WAR/MNK/SHM, a held item route stays, the hide is counted', () => {
+  const owned = (item: string): boolean => item === '10 Dose Potion of the Bone Field'
+  const ranked = rankLandings([tox, bb, fob], { classes: ['WAR', 'MNK', 'SHM'], owned, casts: () => false })
+  assert.deepEqual(ranked.filter(canTakeNow).map((r) => r.landing.zone), ['fieldofbone'])
+  const on = foldRoutes(ranked, { canUse: true, room: 3, open: false })
+  assert.deepEqual([on.routes.map((r) => r.landing.zone), on.hidden, on.more], [['fieldofbone'], 2, 0])
+  // the folded head names only what the body would list (review 2026-12-16: it named routes "Can use" hid)
+  assert.deepEqual(on.listed.map((r) => r.landing.zone), ['fieldofbone'])
+  const off = foldRoutes(ranked, { canUse: false, room: 3, open: false })
+  assert.deepEqual([off.routes.length, off.hidden, off.more], [3, 0, 0])
+  // nothing known of him judges nothing
+  assert.equal(foldRoutes(rankLandings([tox, bb], { classes: [] }), { canUse: true, room: 3, open: false }).hidden, 0)
+})
+
+test('the folded row holds whole lines: 3 routes and "+N more", every route open; a hide count takes a line', () => {
+  const five = ['a', 'b', 'c', 'd', 'e'].map((z): Landing => ({ ...tox, zone: z, zoneName: z, path: [] }))
+  const ranked = rankLandings(five, { classes: [] })
+  const folded = foldRoutes(ranked, { canUse: false, room: 3, open: false })
+  assert.deepEqual([folded.routes.length, folded.more], [3, 2])
+  const opened = foldRoutes(ranked, { canUse: false, room: 3, open: true })
+  assert.deepEqual([opened.routes.length, opened.more], [5, 2], 'still counted open, for "show fewer"')
+  assert.equal(folded.listed.length, 5, 'the folded head counts every route, not the lines')
+  // a portal from here on the first line leaves two
+  assert.deepEqual(foldRoutes(ranked, { canUse: false, room: 2, open: false }).routes.length, 2)
+  const mixed = rankLandings([...five, fob], { classes: ['WAR'], owned: () => true, casts: () => false })
+  const on = foldRoutes(mixed, { canUse: true, room: 3, open: false })
+  assert.deepEqual([on.routes.map((r) => r.landing.zone), on.hidden, on.more], [['fieldofbone'], 5, 0])
+})
+
+test('a port straight into the zone shows no run time: "lands here", its hover says so (review 2026-12-16: "~0:00 run")', () => {
+  const speed = { ups: 39, measured: false }
+  const here: Landing = { ...tox, path: [], estimate: { units: 0, legs: [], landingGuessed: false } }
+  assert.equal(tripText(here, speed), 'lands here')
+  assert.equal(tripWhy(here, speed), 'The port lands in this zone: no walk.')
+  const walk: Landing = { ...tox, estimate: { units: 3900, legs: [{ zone: 'tox', units: 3900 }], landingGuessed: false } }
+  assert.equal(tripText(walk, speed), '~1:40 run')
 })

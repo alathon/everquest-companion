@@ -9,11 +9,11 @@
 // data it had: a Damage / Tank click on the Gear section does not pay for a sheet nobody sees.
 
 import { memo, useContext, useDeferredValue, useMemo, type JSX } from 'react'
-import { Box, CircularProgress, FormControlLabel, Paper, Stack, Switch, Typography } from '@mui/material'
+import { Box, CircularProgress, Paper, Stack, Typography } from '@mui/material'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { petSlotCount } from '@shared/pets/petFacts'
 import { petNotes, petUse } from '@shared/pets/petPlan'
-import type { ItemUpgradeState } from '@shared/itemUpgrade'
+import { isAmplified, type ItemUpgradeState } from '@shared/itemUpgrade'
 import type { PetSheet, PetSheetCard, PetSheetItem, PetSheetWorn } from '@shared/pets/petSheet'
 import type { PetMode } from '@shared/pets/petScore'
 import { isLoreRow } from '@shared/planner/bisSheet'
@@ -21,11 +21,11 @@ import { sourceMob, sourceText } from '@shared/planner/sourceText'
 import type { EquipSlot } from '@shared/planner/types'
 import { CellLink } from '../../lib/CellLink'
 import { placeLabel, useItemPlaceOf } from '../../lib/mobPlaces'
-import { useBoolPref } from '../combat/useCombatPrefs'
 import { CardTags, CompareLine, CompareTable, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SourceLine, useSheetCardMin, type CardTag, type ItemDoors } from '../gear/BisParts'
 import { ExcludedChip } from '../gear/BisExcluded'
-import { replacedTag, unknownSourceTag } from '../gear/BisTags'
-import { hasteNote } from '../gear/bisText'
+import { replacedTag, unknownSourceTag, type LootedItem } from '../gear/BisTags'
+import { useLootedItem } from '../../lib/lootedByYou'
+import { hasteNote, plusHead } from '../gear/bisText'
 import { usePetExcludedItems } from '../gear/excludedItems'
 import { useGearIndex, useUpgradeState } from '../gear/gearData'
 import { EraFilterChip } from '../../components/EraFilterChip'
@@ -35,8 +35,10 @@ import { petStatPairs, petStats, petStatText } from './petBisText'
 import { NOTE_COLOR, PetCheck, PetModeToggle, PetsNavContext, SCORE_TIP } from './petsBits'
 import { useWhileShown } from './useWhileShown'
 import { usePetSheet } from './usePetSheet'
-import { PET_ERA_KEY } from './usePetEra'
+import { usePetEraSwitch } from './usePetEra'
 import type { PetsData } from './usePets'
+
+const PETS_LIKE_FOR_LIKE = "Every item, your pet's too, is scored at this tier."
 
 /** What a card reads beside its own item. */
 interface CardContext {
@@ -44,6 +46,10 @@ interface CardContext {
   doors: ItemDoors
   /** the tier both sides are scored at */
   plus: number
+  /** the slider's Amplified box is on (+11 only) */
+  amplified: boolean
+  /** has this character looted the item (the "?" stays off then) */
+  looted: LootedItem
 }
 
 /** Why an item's haste counts less than it states in this set; Tank counts no haste at all. */
@@ -56,13 +62,13 @@ function hasteWords(item: PetSheetItem, mode: PetMode): string | undefined {
  * On your pet, owned (with its place in the hover), Lore, and the pets' own notes: your class, deity, you wear it.
  * `placeAt`: the item's place chip (Raid / Dungeon Crawl loot) stands after Lore, before the notes.
  */
-function tagsOf({ cand, owned }: PetSheetItem, d: PetsData): { tags: CardTag[]; placeAt: number } {
+function tagsOf({ cand, owned }: PetSheetItem, { d, looted }: Pick<CardContext, 'd' | 'looted'>): { tags: CardTag[]; placeAt: number } {
   const tags: CardTag[] = []
   if (cand.onPet) tags.push({ label: 'on pet', color: 'success' })
   if (owned) tags.push(ownedTag(cand.note ?? null, cand.where))
   if (isLoreRow(cand.row)) tags.push({ label: 'Lore', color: 'warning' })
   // the Gear sheet's "?" (nothing says where to get it) and "replaced by X" (held, a newer item replaced it)
-  for (const t of [unknownSourceTag(cand.row), replacedTag(cand.row)]) if (t !== null) tags.push(t)
+  for (const t of [unknownSourceTag(cand.row, looted), replacedTag(cand.row)]) if (t !== null) tags.push(t)
   const placeAt = tags.length
   for (const n of petNotes(cand, petUse(cand.row, d.setup.rule))) tags.push({ label: n.text, color: NOTE_COLOR[n.kind], title: n.tip })
   return { tags, placeAt }
@@ -119,7 +125,7 @@ function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot:
       {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{haste}</Typography>}
       {item.owned && <Typography variant="caption" sx={{ color: 'success.main' }}>{`You have one: ${item.cand.where}`}</Typography>}
       <SourceLine text={sourceText(item.cand.row)} item={item.cand.row.name} mob={sourceMob(item.cand.row)} />
-      <Typography variant="caption" sx={{ color: 'text.disabled' }}>{`Scored at +${String(at.plus)} (the slider).`}</Typography>
+      <Typography variant="caption" sx={{ color: 'text.disabled' }}>{`${plusHead(at.plus, at.amplified)}.`}</Typography>
     </Stack>
   )
 }
@@ -129,8 +135,8 @@ const TWIN: CardTag = { label: '×2', color: 'default', title: 'Two of it, one i
 
 /** The words under a next best's name: owned, and for a pair its off hand and what leaves the set for it. */
 /** After a Next best name: "×2" for a twin pair, and the Gear sheet's "?" when nothing says where to get it. */
-function badgesOf(n: PetSheetItem): CardTag[] {
-  return [n.pair?.twin === true ? TWIN : null, unknownSourceTag(n.cand.row)].filter((t): t is CardTag => t !== null)
+function badgesOf(n: PetSheetItem, looted: LootedItem): CardTag[] {
+  return [n.pair?.twin === true ? TWIN : null, unknownSourceTag(n.cand.row, looted)].filter((t): t is CardTag => t !== null)
 }
 
 function nextNotes(n: PetSheetItem): JSX.Element | null {
@@ -163,7 +169,7 @@ function PetNextBest({ card, slot, at, onInner }: { card: PetSheetCard; slot: Eq
           key={n.cand.id}
           row={n.cand.row}
           mark={n.cand.row.key === wornKey ? 'on pet' : undefined}
-          badges={badgesOf(n)}
+          badges={badgesOf(n, at.looted)}
           score={n.score}
           doors={at.doors}
           compare={<PetCompare item={n} slot={slot} worn={card.worn} label="Next best" at={at} />}
@@ -182,7 +188,7 @@ function PetCardBody({ item, slot, at }: { item: PetSheetItem; slot: EquipSlot; 
   return (
     <>
       <ItemLine row={item.cand.row} doors={at.doors} />
-      <CardTags {...tagsOf(item, at.d)} dropMobs={item.cand.row.dropMobs} />
+      <CardTags {...tagsOf(item, at)} dropMobs={item.cand.row.dropMobs} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{petStats(item.cand.row, slot, mode, setup.ctx).map((s) => `${s.label} ${petStatText(s)}`).join('  ·  ')}</Typography>
       {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{haste}</Typography>}
     </>
@@ -219,18 +225,18 @@ function PetCard({ card, at, open, onToggle }: { card: PetSheetCard; at: CardCon
 
 /** The ways back to what the sheet leaves out (owner, 2026-12-15: nothing is hidden without one), each switch's count. */
 interface SheetShows {
-  /** "Hide replaced items" off */
-  replaced: () => void
   /** the Era chip's Current era off: it lists what is not out yet */
   era: () => void
 }
 
-/** What each rule alone keeps off the sheet; the Era menu's ticks have no single switch, so its count names the chip. */
+/**
+ * What each rule alone keeps off the sheet; the Era menu's ticks have no single switch, so its count names the chip.
+ * Replaced items are removed data with no count (owner, 2026-12-15: "we never want to see replaced items").
+ */
 function SheetHidden({ sheet, show }: { sheet: PetSheet; show: SheetShows }): JSX.Element | null {
-  if (sheet.hiddenReplaced + sheet.hiddenEra + sheet.hiddenReleases === 0) return null
+  if (sheet.hiddenEra + sheet.hiddenReleases === 0) return null
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
-      <HiddenByFiltersNote count={sheet.hiddenReplaced} reason="replaced by a newer item" onShow={show.replaced} testId="pets-bis-replaced-hidden" />
       <HiddenByFiltersNote count={sheet.hiddenEra} reason="not out yet or undated" onShow={show.era} title="The Era chip's 'Also show what is not out yet' lists them." testId="pets-bis-not-out-hidden" />
       <HiddenByFiltersNote count={sheet.hiddenReleases} reason="left out by the Era chip" title="Tick their release on the Era chip to list them." testId="pets-bis-releases-hidden" />
     </Stack>
@@ -238,13 +244,14 @@ function SheetHidden({ sheet, show }: { sheet: PetSheet; show: SheetShows }): JS
 }
 
 /** The cards, worked out from the deferred data: the controls above answer at once and these follow. */
-const Sheet = memo(function Sheet({ d, tier, era, hideReplaced, show, excluded, wishes, onOpenLoot }: { d: PetsData; tier: ItemUpgradeState; era: boolean; hideReplaced: boolean; show: SheetShows } & ItemDoors): JSX.Element {
+const Sheet = memo(function Sheet({ d, tier, era, show, excluded, wishes, onOpenLoot }: { d: PetsData; tier: ItemUpgradeState; era: boolean; show: SheetShows } & ItemDoors): JSX.Element {
   const { rows } = useGearIndex()
   const state = useDeferredValue(tier)
   const eraOnly = useDeferredValue(era)
   const keys = useDeferredValue(excluded.keys)
-  const sheet = usePetSheet(d, rows, { state, eraOnly, excluded: keys, hideReplaced })
-  const at: CardContext = { d, plus: state.full, doors: { wishes, excluded, onOpenLoot } }
+  const sheet = usePetSheet(d, rows, { state, eraOnly, excluded: keys })
+  const looted = useLootedItem()
+  const at: CardContext = { d, plus: state.full, amplified: isAmplified(state), doors: { wishes, excluded, onOpenLoot }, looted }
   const word = d.mode === 'tank' ? 'Tank' : 'Damage'
   const placeOf = useItemPlaceOf()
   // What each card draws on a line of its own, for the cards' least width (BisParts.tsx `useSheetCardMin`).
@@ -252,10 +259,10 @@ const Sheet = memo(function Sheet({ d, tier, era, hideReplaced, show, excluded, 
     () =>
       sheet.cards.map((c) => {
         const wornKey = c.worn?.item?.cand.row.key
-        const rows = c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, badge: badgesOf(n).map((t) => t.label).join(' ') || undefined, place: placeLabel(placeOf(n.cand.row.dropMobs)), score: n.score.toFixed(1) }))
+        const rows = c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, badge: badgesOf(n, looted).map((t) => t.label).join(' ') || undefined, place: placeLabel(placeOf(n.cand.row.dropMobs)), score: n.score.toFixed(1) }))
         return { head: c.pick === undefined ? [] : [c.pick.cand.row.name], rows }
       }),
-    [sheet.cards, placeOf]
+    [sheet.cards, placeOf, looted]
   )
   const min = useSheetCardMin(lines)
   return (
@@ -289,10 +296,8 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
   const later = useDeferredValue<PetsData | null>(d, null)
   const index = useGearIndex()
   const upgrade = useUpgradeState()
-  const [eraOnly, setEraOnly] = useBoolPref(PET_ERA_KEY, true)
-  // "Hide replaced items" (owner, 2026-12-15: nothing is hidden without a control to bring it back), on by default.
-  const [hideReplaced, setHideReplaced] = useBoolPref('eq.pets.bisHideReplaced', true)
-  const show = useMemo<SheetShows>(() => ({ replaced: () => setHideReplaced(false), era: () => setEraOnly(false) }), [setHideReplaced, setEraOnly])
+  const [eraOnly, setEraOnly] = usePetEraSwitch()
+  const show = useMemo<SheetShows>(() => ({ era: () => setEraOnly(false) }), [setEraOnly])
   const wishes = useBisWishes()
   const excluded = usePetExcludedItems()
   const onOpenLoot = useContext(PetsNavContext).openLoot
@@ -305,15 +310,10 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
       <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap', my: 1 }} data-testid="pets-bis-controls">
         <PetModeToggle mode={d.mode} onMode={d.setMode} testId="pets-bis-mode" />
         <EraFilterChip tab="pets" later={!eraOnly} onLater={(later) => setEraOnly(!later)} />
-        <FormControlLabel
-          control={<Switch size="small" checked={hideReplaced} onChange={(e) => setHideReplaced(e.target.checked)} data-testid="pets-bis-hide-replaced" />}
-          label={<Typography variant="body2">Hide replaced items</Typography>}
-          title="Leave out items a newer one replaced, unless you hold a copy."
-          sx={{ mr: 0 }}
-        />
         <ExcludedChip rows={index.rows} excluded={excluded} onOpenLoot={onOpenLoot} />
-        <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="pets-bis" />
-        <Typography variant="caption" color="text.secondary">Every item, your pet&apos;s too, is scored at this tier.</Typography>
+        {/* The Gear sheet's compact slider (owner's review, 2026-12-16: the +11 route wrapped to two lines at 1280 px): the
+            route and the note behind its info icon, so the row stays one line. */}
+        <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="pets-bis" compact note={PETS_LIKE_FOR_LIKE} />
       </Stack>
       {d.gear === null && (
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }} data-testid="pets-bis-no-check">
@@ -323,7 +323,7 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
       {index.refused ? (
         <Typography color="text.secondary">The item data could not be read, so nothing can be ranked.</Typography>
       ) : later?.ready === true ? (
-        <Sheet d={later} tier={upgrade.state} era={eraOnly} hideReplaced={hideReplaced} show={show} excluded={excluded} wishes={wishes} onOpenLoot={onOpenLoot} />
+        <Sheet d={later} tier={upgrade.state} era={eraOnly} show={show} excluded={excluded} wishes={wishes} onOpenLoot={onOpenLoot} />
       ) : (
         <CircularProgress size={18} data-testid="pets-bis-loading" />
       )}

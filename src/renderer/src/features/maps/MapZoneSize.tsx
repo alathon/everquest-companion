@@ -32,9 +32,11 @@ export default function MapZoneSize({ bounds }: { bounds: MapBounds }): JSX.Elem
   const mine = fastestMeasured(speeds)
   const row = { display: 'flex', gap: 1, flexWrap: 'wrap' } as const
   return (
+    // zIndex 3, the legend's: above the raised zone-line labels (2), which took its "more" click once the sidebar grew
+    // by its pictures' width and the map narrowed (2026-12-16).
     <Box
       data-testid="maps-zone-size"
-      sx={{ position: 'absolute', left: 8, bottom: 8, zIndex: 2, px: 1, py: 0.5, borderRadius: 1, bgcolor: 'rgba(16,18,22,0.85)', border: '1px solid', borderColor: 'divider' }}
+      sx={{ position: 'absolute', left: 8, bottom: 8, zIndex: 3, px: 1, py: 0.5, borderRadius: 1, bgcolor: 'rgba(16,18,22,0.85)', border: '1px solid', borderColor: 'divider' }}
     >
       <Tooltip title="The zone map's drawn extent, west to east by north to south. The zone line can sit a little past the last drawn line, so the times are about, across the long side.">
         <Typography variant="caption" sx={{ display: 'block' }}>

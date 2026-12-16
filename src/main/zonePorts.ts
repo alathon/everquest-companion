@@ -69,6 +69,21 @@ import { CLASS_ABBRS } from '../shared/classCombo'
 const DESTINATION = /^(?:Teleport|Translocate|Evacuate)(?: group)? to (?:\(?([-0-9., ]+)\)? )?in (.+?)\.?$/i
 
 /**
+ * `Teleport target: dreadlands` — a fifth spelling, a lower-case zone stem and no coordinates: `Zephyr: Combines`
+ * (Druid 40, to The Dreadlands) states its landing only this way and was dropped (audit 2026-12-16). Its two other
+ * rows (`Decession`, `Egress I`) say `same`, which names no zone, and `resolveZone` turns them away.
+ */
+const TARGET = /^Teleport target:\s*(.+?)\.?$/i
+
+/** The coordinates (when stated) and the zone, as the effect line states them, or null. */
+function statedLanding(effect: string): { coords: string | undefined; zone: string } | null {
+  const full = DESTINATION.exec(effect)
+  if (full !== null) return { coords: full[1], zone: full[2].trim() }
+  const target = TARGET.exec(effect)
+  return target === null ? null : { coords: undefined, zone: target[1].trim() }
+}
+
+/**
  * WHERE THE PORT LANDS, ON THE ZONE'S MAP. The effect's three numbers are a `/loc` (north-south, east-west, height),
  * so the map spot is `mapGeometry.mapFromLoc`'s negation: x = -second, y = -first. Measured 2026-12-16 against the
  * owner's map files: read that way every port checked lands inside its own zone's drawn extent (Combine Gate
@@ -91,13 +106,13 @@ const NPC_ONLY = /cast by NPCs only/i
 /** The destination a teleport effect states, folded onto the catalog, or null. */
 function destinationOf(spell: SpellEntry): { zone: ZoneShort; zoneName: string; at?: MapSpot } | null {
   for (const effect of spell.effects ?? []) {
-    const stated = DESTINATION.exec(effect)
+    const stated = statedLanding(effect)
     if (stated === null) continue
     // The corpus spells destinations both ways - the stem `commons` and the display name
     // `Cazic Thule` - and `resolveZone` is the one door that takes either.
-    const entry = resolveZone(stated[2].trim())
+    const entry = resolveZone(stated.zone)
     if (entry === null) continue
-    const at = landingSpot(stated[1])
+    const at = landingSpot(stated.coords)
     return { zone: entry.short, zoneName: entry.name, ...(at === undefined ? {} : { at }) }
   }
   return null
