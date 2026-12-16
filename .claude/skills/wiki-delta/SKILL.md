@@ -51,8 +51,9 @@ pack's NPC class, raid zones, category zones and loot sets, only where the pack 
 our revision or later; owner, 2026-11-28: the delta lands after it); `scrape-delta.mts
 --titles-from-compare` (reads the changed pages and the pages the compare found never listed, then
 every follow-up: redirects, respawns, factions, races, page era, posky, bosses, images, drop
-groups, the page index); `eoz-import.mts --data-weight` again (idempotent; re-fills pages the delta
-read at the pack's own revision); `data-diff.mts` and `validate-data.mts`; one commit on the branch with
+groups, the page index; `--quest-pack-after`); `eoz-import.mts` again (idempotent; re-fills pages the delta
+read at the pack's own revision); the quest pack, the zone and numeral tables and the byte ledger, once each, through
+`gen-stamped.mts` (skipped while their inputs hold the bytes of their last run); `data-diff.mts` and `validate-data.mts`; one commit on the branch with
 the page counts, the wiki request counts and the data-diff summary; `eoz-compare.mts --release`;
 `known-reds.sh` on the branch; `git merge --no-ff` from the main tree; junctions deleted by
 handle, worktree and branch removed.
