@@ -59,6 +59,7 @@ import {
 } from '@mui/material'
 import type { CarryAll as CarryAllData, CarryRow } from '@shared/carryAll'
 import { EQ_ITEM_COLORS } from '../../lib/ItemWindow'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { normalizeQuery } from '../../lib/search'
 import { useWindowedRows } from '../../lib/useWindowedRows'
@@ -118,7 +119,10 @@ function CarryTableRow({ row }: { row: CarryRow }): JSX.Element {
           one now (JOS-181; owner ask, 2026-10-03), which opens below the row, takes no pointer
           events and states the full name a clipped cell cannot. */}
       <KnownItemTooltip name={row.name} clickThrough>
-        <TableCell sx={{ color: EQ_ITEM_COLORS.name }}>{row.name}</TableCell>
+        <TableCell sx={{ color: EQ_ITEM_COLORS.name }}>
+          <ItemIcon name={row.name} size={20} inline sx={{ mr: 0.75 }} />
+          {row.name}
+        </TableCell>
       </KnownItemTooltip>
       <TableCell sx={{ color: 'text.secondary', fontSize: 12 }} title={row.location}>
         {row.location}

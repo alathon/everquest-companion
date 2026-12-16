@@ -25,6 +25,7 @@ import { JUNK_TITLE } from '@shared/junkItem'
 import { upgradeText, upgradeTitle, type LootMarks } from '@shared/lootHere'
 import { RESIST_AXIS_WORDS } from '@shared/resistTypes'
 import { CARD_LABEL, MOB_CARD_SLOT_PROPS, MobCard, type MobCardDrops, type MobCardNote } from '../../lib/hoverCards'
+import { mainCardIcon } from '../../lib/mainCardDrops'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { Tooltip } from '../../lib/Tooltip'
 import { chipLabelParts, conCardTotalN, notableChips } from '../../overlay/conCardRows'
@@ -156,6 +157,7 @@ export function ZoneMobCard({ row, pinned, onOpenLoot }: { row: MobPaneRow; pinn
       ...(hideJunk ? { hide: { test: junkOf, word: 'junk', title: JUNK_TITLE } } : {}),
       max: pinned ? PINNED_DROPS : QUICK_DROPS,
       common: pinned ? PINNED_COMMON : QUICK_COMMON,
+      icon: mainCardIcon,
       render: (item) => (
         <>
           <DropName item={item} live={pinned} onOpenLoot={onOpenLoot} />

@@ -74,6 +74,7 @@ import {
   type GearCompareData
 } from '../gear/gearData'
 import { GearRowCompare } from '../gear/GearCompareCard'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { Tooltip } from '../../lib/Tooltip'
 import type { OwnedUpgrade } from './planOwned'
@@ -287,7 +288,12 @@ function emptyText(level: number | null, ready: boolean): string {
  *  index has the row, the item card when it does not (owner ask, 2026-10-03: no bare item names). */
 function OwnedUpgradeName({ up, compare }: { up: OwnedUpgrade; compare: GearCompareData }): JSX.Element {
   const row = compare.byKey.get(up.key)
-  const label = <span>{up.name}</span>
+  const label = (
+    <span>
+      <ItemIcon name={up.name} size={16} inline hold={false} sx={{ mr: 0.5 }} />
+      {up.name}
+    </span>
+  )
   if (row === undefined) {
     return (
       <KnownItemTooltip name={up.name} clickThrough>

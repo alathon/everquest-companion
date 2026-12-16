@@ -28,12 +28,14 @@ import { wikiPageUrl } from '@shared/wiki'
 import { zoneShortName, zoneShortNameFromCatalog } from '@shared/zones'
 import Tooltip from '../../lib/Tooltip'
 import { itemCountKey } from '../../lib/itemName'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { CellLink } from '../../lib/CellLink'
 import { useQuestPageLink } from '../../lib/questPageLink'
 import { EQ_ITEM_COLORS } from '../../lib/ItemWindow'
 import { MOB_CARD_SLOT_PROPS, MobCard } from '../../lib/hoverCards'
 import { mainMobLookup } from '../timers/mobLookup'
+import { MAIN_CARD_DROPS } from '../../lib/mainCardDrops'
 // The reward-name fold (`*` off, corpus key) — the same one the filters and the wishlist use.
 import { rewardKey as rewardKeyOf } from './factionFilters'
 import { unlocksNeedingQuest } from '@shared/unlocks/unlockGraph'
@@ -81,22 +83,25 @@ function ItemName({
 }): JSX.Element {
   const bare = name.replace(/\*+$/, '').trim()
   return (
-    <KnownItemTooltip name={bare}>
-      <Box
-        component="span"
-        data-testid="factions-item-name"
-        onClick={onOpen === undefined ? undefined : () => onOpen(bare)}
-        sx={{
-          color: EQ_ITEM_COLORS.name,
-          fontWeight: bold ? 700 : 400,
-          textDecoration: 'underline dotted',
-          textUnderlineOffset: 2,
-          cursor: onOpen === undefined ? 'default' : 'pointer'
-        }}
-      >
-        {name}
-      </Box>
-    </KnownItemTooltip>
+    <>
+      <ItemIcon name={bare} size={16} inline hold={false} sx={{ mr: 0.5 }} />
+      <KnownItemTooltip name={bare}>
+        <Box
+          component="span"
+          data-testid="factions-item-name"
+          onClick={onOpen === undefined ? undefined : () => onOpen(bare)}
+          sx={{
+            color: EQ_ITEM_COLORS.name,
+            fontWeight: bold ? 700 : 400,
+            textDecoration: 'underline dotted',
+            textUnderlineOffset: 2,
+            cursor: onOpen === undefined ? 'default' : 'pointer'
+          }}
+        >
+          {name}
+        </Box>
+      </KnownItemTooltip>
+    </>
   )
 }
 
@@ -208,7 +213,7 @@ function GiverLink({
 }): JSX.Element {
   return (
     <Tooltip
-      title={<MobCard mob={giver} lookup={mainMobLookup} />}
+      title={<MobCard mob={giver} lookup={mainMobLookup} drops={MAIN_CARD_DROPS} />}
       slotProps={MOB_CARD_SLOT_PROPS}
       disableInteractive
       placement="top-start"

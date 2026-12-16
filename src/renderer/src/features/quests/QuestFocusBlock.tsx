@@ -19,6 +19,7 @@ import { questNodeWay } from '@shared/quests/questWay'
 import { CopyLoc } from '../../components/CopyLoc'
 import type { QuestTabData } from './questData'
 import type { QuestLinks } from './questPlaces'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { QuestItemCard } from './QuestItemText'
 import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestRaiseFold } from './QuestRaiseFold'
@@ -44,24 +45,27 @@ const TONE: Record<QuestFocusTone, { color: string; mark: string }> = {
 /** An item's name: its card on hover, a click opens it in the side panel. */
 function ItemName({ item, data, links }: { item: string; data: QuestTabData; links: QuestLinks }): JSX.Element {
   return (
-    <QuestItemCard item={item} info={data.items[item]}>
-      <Box
-        component="span"
-        role="button"
-        tabIndex={0}
-        data-testid="quest-focus-item"
-        onClick={() => links.onOpenItem(item)}
-        onKeyDown={(e: React.KeyboardEvent) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault()
-            links.onOpenItem(item)
-          }
-        }}
-        sx={{ cursor: 'pointer', '&:hover, &:focus-visible': { textDecoration: 'underline' }, outline: 'none' }}
-      >
-        {questItemShownName(item, data.items[item])}
-      </Box>
-    </QuestItemCard>
+    <>
+      <ItemIcon name={questItemCardName(item, data.items[item])} size={20} inline sx={{ mr: 0.5 }} />
+      <QuestItemCard item={item} info={data.items[item]}>
+        <Box
+          component="span"
+          role="button"
+          tabIndex={0}
+          data-testid="quest-focus-item"
+          onClick={() => links.onOpenItem(item)}
+          onKeyDown={(e: React.KeyboardEvent) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault()
+              links.onOpenItem(item)
+            }
+          }}
+          sx={{ cursor: 'pointer', '&:hover, &:focus-visible': { textDecoration: 'underline' }, outline: 'none' }}
+        >
+          {questItemShownName(item, data.items[item])}
+        </Box>
+      </QuestItemCard>
+    </>
   )
 }
 

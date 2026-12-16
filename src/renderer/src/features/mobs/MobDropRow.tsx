@@ -24,6 +24,7 @@ import { Tooltip } from '../../lib/Tooltip'
 import { formatDropsPerKill } from '../../lib/formatRate'
 import { itemCountKey } from '../../lib/itemName'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
+import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { lootOf } from '../../lib/lootedByYou'
 import { getPoskyData } from '../../data'
 import { ItemDetailDialog } from '../loot/ItemDetailDialog'
@@ -173,6 +174,7 @@ function VariantList({ seen, onOpenItem }: { seen: SeenVariantGroup; onOpenItem:
           sx={{ alignItems: 'baseline', py: 0.1, minWidth: 0 }}
           data-testid="mob-drop-variant"
         >
+          <ItemIcon name={v.item} size={16} inline />
           <ItemName name={v.item} dim onOpen={() => onOpenItem(v.item)} />
           <Box sx={{ flexGrow: 1 }} />
           <Typography variant="caption" sx={{ color: 'text.secondary', flexShrink: 0 }}>
@@ -222,6 +224,7 @@ export function DropRow({
   return (
     <Box sx={{ py: 0.2, minWidth: 0 }} data-testid="mob-drop-row">
       <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'baseline', minWidth: 0, flexWrap: 'wrap' }}>
+        <ItemIcon name={item} size={ITEM_ICON_DENSE_PX} inline />
         <ItemName name={item} onOpen={() => onOpenItem(item, foldable)} />
         {era && <EraChip subject={era} />}
         {rarity && (

@@ -156,6 +156,9 @@ function PageLevelZone({ data }: { data: MobKnowledge | null }): JSX.Element | n
  */
 export interface MobCardDrops {
   render?: (item: string) => ReactNode
+  /** The item's icon, drawn before its name on every drop line (the main window's ItemIcon; owner, 2026-12-15: every list
+   *  that names an item shows its icon). Absent (the overlays): no icon, the card stays MUI-free. */
+  icon?: (item: string) => ReactNode
   max?: number
   /** Your loot of this mob as the surface counts it, in place of the lookup's (the Maps tab's Raid / Normal view counts
    *  only the copies looted in that place, 2026-12-15). Absent: the lookup's, every place. */
@@ -198,6 +201,7 @@ function DropRows({ rows, drops, testId }: { rows: ReturnType<typeof splitMobDro
     <>
       {rows.map((d) => (
         <div key={d.item} style={TEXT_STYLE} data-testid={testId}>
+          {drops?.icon?.(d.item)}
           {drops?.render === undefined ? <span style={{ color: CARD_ITEM }}>{d.item}</span> : drops.render(d.item)}
           {d.rarity !== undefined && <span style={{ color: CARD_LABEL }}> · {d.rarity}</span>}
           {d.seenCount !== undefined && (
@@ -229,12 +233,13 @@ function HiddenDrops({ hidden, hide }: { hidden: number; hide: MobCardDrops['hid
 }
 
 /** Evidence the page doesn't carry — secondary by construction. */
-function ExtraSeenDrops({ extraSeen }: { extraSeen: readonly MobSeenTierDrop[] }): JSX.Element | null {
+function ExtraSeenDrops({ extraSeen, icon }: { extraSeen: readonly MobSeenTierDrop[]; icon?: MobCardDrops['icon'] }): JSX.Element | null {
   if (extraSeen.length === 0) return null
   return (
     <CardSection label="Also looted by you:">
       {extraSeen.slice(0, MAX_DROPS).map((d) => (
         <div key={d.item} style={TEXT_STYLE}>
+          {icon?.(d.item)}
           <span style={{ color: CARD_ITEM }}>{d.item}</span>
           <span style={{ color: CARD_LABEL }}> ×{d.count}</span>
           {d.tiers !== undefined && <span style={{ color: CARD_LABEL }}> · {tiersText(d.tiers)}</span>}
@@ -415,7 +420,7 @@ export function MobCard({
       ))}
       <WikiDrops wiki={wiki} drops={drops} />
       <CommonDrops common={common} drops={drops} />
-      <ExtraSeenDrops extraSeen={extraSeen} />
+      <ExtraSeenDrops extraSeen={extraSeen} icon={drops?.icon} />
       <HiddenDrops hidden={hidden} hide={drops?.hide} />
       <MobQuests quests={quests} />
 

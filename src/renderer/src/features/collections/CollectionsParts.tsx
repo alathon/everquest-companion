@@ -8,6 +8,7 @@ import { HELD_LABELS, heldLine, moveInHint, type HeldPlace } from '@shared/colle
 import { collectionCopyLine } from '@shared/owned'
 import { chapterAchievementName, type CollectionHit } from '@shared/collections/search'
 import type { BookView, ChapterView, PageView } from '@shared/collections/view'
+import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { PLACE_COLOR } from './CollectionCase'
 import { useItemOpenProps } from './collectionsOpen'
@@ -147,7 +148,10 @@ function ListRow({ v }: { v: PageView['shown'][number] }): JSX.Element {
     <KnownItemTooltip name={v.item.name} clickThrough extra={extra ? <span>{extra}</span> : undefined}>
       <Box {...open} data-testid="collections-row" data-item-id={v.item.itemId} tabIndex={0} sx={{ display: 'grid', gridTemplateColumns: '10px minmax(0,1fr) auto', gap: 1, alignItems: 'center', px: 0.75, py: 0.5, borderRadius: '6px', cursor: open.onClick ? 'pointer' : undefined, '&:hover': { background: 'rgba(255,255,255,.03)' } }}>
         <Box component="i" sx={{ width: 10, height: 10, borderRadius: '2px', background: v.place ? PLACE_COLOR[v.place] : 'transparent', border: v.place ? 0 : '1px solid #9aa0ad' }} />
-        <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: v.place ? 'text.primary' : 'text.secondary' }}>{v.item.name}</Box>
+        <Box component="span" sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: v.place ? 'text.primary' : 'text.secondary' }}>
+          <ItemIcon name={v.item.name} size={ITEM_ICON_DENSE_PX} inline sx={{ mr: 0.75 }} />
+          {v.item.name}
+        </Box>
         <Box component="span" sx={{ fontSize: 12, whiteSpace: 'nowrap', color: v.place ? PLACE_COLOR[v.place] : 'text.secondary' }}>{heldLine(v.copies)}</Box>
         {hint && <Typography variant="caption" data-testid="collections-move-in" sx={{ gridColumn: '2 / 4', color: 'text.secondary', mt: '-2px' }}>{hint}</Typography>}
       </Box>

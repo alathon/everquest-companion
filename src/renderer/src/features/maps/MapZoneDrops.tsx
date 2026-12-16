@@ -14,6 +14,7 @@ import { mobKey } from '@shared/planner/itemSupply'
 import { tiersText } from '@shared/mobDrops'
 import { commonSplit, filterDropGroups, zoneDropsByMob, type ZoneDropGroup, type ZoneDropLine } from '@shared/zonePlace'
 import { CellLink } from '../../lib/CellLink'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { useMobPlaces } from '../../lib/mobPlaces'
 import { PlaceChips } from '../../lib/PlaceChips'
@@ -33,6 +34,7 @@ function DropLine({ line, held, onOpenLoot }: { line: ZoneDropLine; held: string
   const { markOf } = useZoneLoot()
   return (
     <Box data-testid="maps-drops-item" data-item={line.name} sx={{ pl: 2, pr: 1, typography: 'caption', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+      <ItemIcon name={line.name} size={16} inline sx={{ mr: 0.5 }} />
       <KnownItemTooltip name={line.name} clickThrough>
         <span>
           <DonorName name={line.name} onOpen={onOpenLoot} noTitle />

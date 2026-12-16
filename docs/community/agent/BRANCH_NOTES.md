@@ -10617,3 +10617,27 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   Preservation III (the owner's window shows both; MEASURED.md "No tier bar"), Robe of the Foci gains Extended
   Enhancement II (the wiki's own pack lists both). The first items with two foci: every reader (gear and effect
   indexes, worn focus, exaltation audit, item window) loops over all effects. Test: `itemLookupParseFixes.test.mts`.
+
+## Item icons in every list (2026-12-15, branch `item-icons-everywhere-1215`; requirements/item-icons-pack.md)
+
+- One component: `lib/ItemIcon.tsx` (by item name, through `itemMarks.ts`'s batch). `size` (22 default, `ITEM_ICON_DENSE_PX`
+  18 for caption rows, 14 to 16 inside text and chips), `inline` (centred on a line of text or in a baseline row), `hold`
+  (no icon: keep the box empty so a column lines up; `hold={false}` in a comma list, where a gap reads as a stray space).
+  Size and URL are pure in `lib/itemIconBox.ts` (`itemIconUrl` lives there now; ItemWindow re-exports it) so a unit test can
+  render a panel with icons; `useItemMarks` has a server snapshot for `renderToStaticMarkup`.
+- The mob hover card (`lib/hoverCards.tsx`) stays MUI-free: `MobCardDrops.icon` is a callback the main window passes
+  (`lib/mainCardDrops.tsx`, module scope like `mainMobLookup`); the overlays pass none and draw no icon.
+- A fixed-height (windowed) row keeps its height: the icon is smaller than the row (Carry-all 20 in 37, Leveling drops 18 in
+  26, recipe materials 14 in 36). A new icon in a windowed row checks its `ROW_HEIGHT` first.
+- Added: mob page drop rows and variants (all three sections, so the Bosses page and the Mobs tab), mob hover cards (Timers,
+  Factions givers, Maps), Maps Drops by mob and Loot here, World map wish list, zone key line, travel items, Overview current
+  mob / saved loot search / motes, Loot notable pickups and quest rewards, Carry-all, Leveling window drops, Quests focus
+  block, item buttons (side panel, Still to get, rewards) and the Plan Sell box, Collections Simple list, Factions quest
+  items, Tradeskills Next and recipe materials, Sky tab item links, chips, targets and ignored rewards, spell page items,
+  Pets items, exaltation audit and socket chips, Plan owned upgrades, Unlocks rewards, Recently considered, Wish list rows,
+  Void motes.
+- Already had one: Loot ledger, Currencies, Bazaar, Gear and BiS, Boss list and boss loot panel, Character slots,
+  Collections case, Tradeskills item labels, Wish add, effect rows, plan run tile, Overview recent drops, toasts, Sky overlay.
+- Left out, with reason: the Gaps tab (its item rows are the wiki's gaps, often the icon id itself); item names inside a
+  sentence (quest step text, graph nodes: node boxes are measured from text; chat messages); the Event log overlay and the
+  zone loot overlay (no item-marks bridge in the overlay preload); the item card itself (the item window draws the icon).

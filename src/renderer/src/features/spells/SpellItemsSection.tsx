@@ -28,6 +28,7 @@ import { Box, Chip, Stack, Typography } from '@mui/material'
 import type { SpellItemGroup, SpellItemSource } from '@shared/spellDetail'
 import type { SocketType } from '@shared/planner/types'
 import { Tooltip } from '../../lib/Tooltip'
+import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 
 /**
@@ -58,6 +59,7 @@ function ItemRow({ row }: { row: SpellItemSource }): JSX.Element {
       data-socket={row.socket}
       sx={{ alignItems: 'baseline', py: 0.25 }}
     >
+      <ItemIcon name={row.name} size={ITEM_ICON_DENSE_PX} inline />
       <KnownItemTooltip name={row.name} clickThrough>
         <Typography variant="body2">{row.name}</Typography>
       </KnownItemTooltip>

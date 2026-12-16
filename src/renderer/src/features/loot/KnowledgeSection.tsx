@@ -6,6 +6,7 @@ import { craftedByLabel, craftedByParts, recipeUseLabel } from '@shared/itemKnow
 import { tradeskillOf } from '@shared/tradeskills'
 import { wikiPageUrl } from '@shared/wiki'
 import { CellLink } from '../../lib/CellLink'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { useTradeskillLink } from '../../lib/tradeskillLink'
 import { useQuestPageLink } from '../../lib/questPageLink'
@@ -143,6 +144,7 @@ function QuestUseChip({ use, links }: { use: ItemQuestUse; links: KnowledgeLinks
           {outcomes.map((name, i) => (
             <Box component="span" key={name} sx={{ color: 'text.primary' }}>
               {i > 0 && ', '}
+              <ItemIcon name={name} size={14} inline hold={false} sx={{ mr: 0.25 }} />
               <KnownItemTooltip name={name} clickThrough>
                 <span>{links.onOpenItem ? <CellLink text={name} onOpen={() => links.onOpenItem?.(name)} /> : name}</span>
               </KnownItemTooltip>

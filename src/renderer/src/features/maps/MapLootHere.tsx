@@ -17,6 +17,7 @@ import { goodBadVar } from '@shared/goodBad'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import OutputKindLine from '../../components/OutputKindLine'
 import { CellLink } from '../../lib/CellLink'
+import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { DonorName } from '../planner/PlannerChips'
 import { CARD_DOOR } from './MapMobCard'
@@ -86,6 +87,7 @@ function LootRow({ row, byKey, onMob, onOpenLoot }: { row: LootHereRow; byKey: R
     <Box data-testid="maps-loot-row" data-item={row.name} sx={{ px: 1, py: 0.4 }}>
       <Stack direction="row" spacing={0.75} sx={{ alignItems: 'baseline', minWidth: 0 }}>
         <Box sx={{ minWidth: 0, flexGrow: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          <ItemIcon name={row.name} size={ITEM_ICON_DENSE_PX} inline sx={{ mr: 0.5 }} />
           <KnownItemTooltip name={row.name} clickThrough>
             <Typography component="span" variant="body2">
               <DonorName name={row.name} onOpen={onOpenLoot} noTitle />

@@ -49,6 +49,7 @@ import {
   type MoteTarget
 } from '@shared/planner/voidMotes'
 import { segmented } from '../combat/segmented'
+import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { DonorName } from '../planner/PlannerChips'
 import type { FitColumn, FitMetrics } from '../../lib/columnFit'
 import { useColumnFit } from '../../lib/useColumnFit'
@@ -256,6 +257,7 @@ function MoteRow({ advice, picks, target, onOpenLoot }: RowProps): JSX.Element {
       </TableCell>
       <TableCell sx={CELL}>
         <Stack direction="row" spacing={0.75} sx={{ alignItems: 'baseline', minWidth: 0 }}>
+          <ItemIcon name={advice.name} size={ITEM_ICON_DENSE_PX} inline />
           <DonorName name={advice.name} onOpen={onOpenLoot} bold={pick} />
           <Box component="span" data-testid="gear-motes-tier" sx={{ color: 'text.secondary', flexShrink: 0 }}>
             +{advice.tier}→+{advice.tier + Math.max(1, picks)}

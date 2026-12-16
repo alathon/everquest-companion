@@ -7,6 +7,7 @@
 import { Fragment, type JSX } from 'react'
 import { Box, Link } from '@mui/material'
 import { zoneKeyFor, type ZoneKeyQuest } from '@shared/zoneKeys'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { useQuestPageLink } from '../../lib/questPageLink'
 
@@ -37,6 +38,7 @@ export function ZoneKeyLine({ stem, onOpenItem, fontSize = 13 }: { stem: string 
   return (
     <Box data-testid="zone-key" data-key={k.key} sx={{ fontSize, color: 'text.secondary' }}>
       <Box component="span" sx={{ color: 'warning.main', fontWeight: 600 }}>Needs a key:</Box>{' '}
+      <ItemIcon name={k.key} size={16} inline hold={false} sx={{ mr: 0.5 }} />
       <KnownItemTooltip name={k.key} clickThrough>
         {name}
       </KnownItemTooltip>

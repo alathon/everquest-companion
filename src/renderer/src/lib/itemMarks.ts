@@ -126,7 +126,8 @@ export function useItemMarksSettledReader(): (name: string) => ItemMarks | null 
 
 /** The marks for an item name: undefined until its batch answers, or when the DB does not know it. */
 export function useItemMarks(name: string): ItemMarks | undefined {
-  useSyncExternalStore(subscribe, () => version)
+  // The third read serves a static render (a unit test's renderToStaticMarkup of a panel with icons).
+  useSyncExternalStore(subscribe, () => version, () => version)
   useEffect(() => requestItemMarks(name), [name])
   return marks.get(name) ?? undefined
 }

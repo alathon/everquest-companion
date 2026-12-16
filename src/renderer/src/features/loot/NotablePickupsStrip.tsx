@@ -6,6 +6,7 @@ import type { ItemKnowledge, LootEvent } from '@shared/types'
 import { recipeUseLabel } from '@shared/itemKnowledge'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { itemCountKey } from '../../lib/itemName'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { isTradeskillOnly } from '../../lib/itemKnowledgeView'
 import { useBoolPref } from '../combat/useCombatPrefs'
@@ -97,7 +98,12 @@ function PickupChip({
         variant="outlined"
         color={n.knowledge.lore ? 'warning' : 'secondary'}
         icon={n.knowledge.lore ? <AutoStoriesIcon /> : undefined}
-        label={label}
+        label={
+          <>
+            <ItemIcon name={n.item} size={16} inline sx={{ mr: 0.5 }} />
+            {label}
+          </>
+        }
         onClick={() => onSelect(n.item)}
         onDelete={() => onDismiss(key)}
         deleteIcon={<CloseIcon />}

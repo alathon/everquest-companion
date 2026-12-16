@@ -12,6 +12,7 @@ import { epicFilterWarnings, type EpicFilterWarning } from '../../../../shared/q
 import { questItemAliases, questPlanItemNeeds, type QuestItemNeed } from '../../../../shared/quests/questLootWarn'
 import { questCountKey } from '../../../../shared/quests/questEvidence'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
+import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import type { QuestTabData } from './questData'
 import { epicIndexOf } from './questEpicKeepData'
 import { useLootFilters } from './useLootFilters'
@@ -22,9 +23,12 @@ const NO_NEEDS: ReadonlyMap<string, QuestItemNeed> = new Map()
 
 function ItemLink({ item, onOpenItem }: { item: string; onOpenItem: (name: string) => void }): JSX.Element {
   return (
-    <Link component="button" variant="body2" onClick={() => onOpenItem(item)}>
-      {item}
-    </Link>
+    <>
+      <ItemIcon name={item} size={ITEM_ICON_DENSE_PX} inline sx={{ mr: 0.5 }} />
+      <Link component="button" variant="body2" onClick={() => onOpenItem(item)}>
+        {item}
+      </Link>
+    </>
   )
 }
 

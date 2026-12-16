@@ -20,6 +20,7 @@
 import { useState, type JSX } from 'react'
 import { Button, Collapse, Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { ownershipKey } from '@shared/planner/ownership'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import type { DuplicateFinding, ExaltationAudit } from './exaltationAudit'
 import type { Recommendations } from './socketRecommend'
@@ -33,6 +34,7 @@ function Name({ children }: { children: string }): JSX.Element {
   return (
     <KnownItemTooltip name={children}>
       <Typography component="span" variant="body2" sx={{ textDecoration: 'underline dotted', textUnderlineOffset: 2 }}>
+        <ItemIcon name={children} size={16} inline hold={false} sx={{ mr: 0.5 }} />
         {children}
       </Typography>
     </KnownItemTooltip>
