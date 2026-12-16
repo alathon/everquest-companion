@@ -8,6 +8,10 @@
 // "I don't have" filter lists a ported druid's Wind of the North as missing, and the World map's route drops the
 // port.
 //
+// The patched client (launcher 2026-12-15 17:49, snapshot `2026-12-14_1438`) named the other two: spell ids 1736 to
+// 1739 are the four Kunark teleports under their new names. The Dreadlands set (Circle of the Combines, Combine Portal
+// and the rest) kept its names.
+//
 // THE RULE: a pair goes in only on the game's own word (patch notes naming both names, or the client's
 // `spells_us.txt` giving one spell id both names in two snapshots: `client-files-diff.mts`). Never a guess from the
 // naming pattern. Each pair works both ways, so it stays right after the wiki catches up. Pure.
@@ -27,10 +31,14 @@ export interface SpellRename {
 
 const NOTES_1215 = 'official patch notes 2026-12-15, Spells: "for example, Wind of the North is now Circle of Skyfire Mountains, and Tishan\'s Relocation is now Skyfire Mountains Portal"'
 
-/** Every rename the game has stated. The other Kunark teleports wait for the patched client's spells_us.txt. */
+const CLIENT_1215 = "the patched client's spells_us.txt (snapshots 2026-12-09_1640_2208 -> 2026-12-14_1438, client-files-diff.mts)"
+
+/** Every rename the game has stated. */
 export const SPELL_RENAMES: readonly SpellRename[] = [
   { from: 'Wind of the North', to: 'Circle of Skyfire Mountains', patch: '2026-12-15', source: NOTES_1215 },
-  { from: "Tishan's Relocation", to: 'Skyfire Mountains Portal', patch: '2026-12-15', source: NOTES_1215 }
+  { from: "Tishan's Relocation", to: 'Skyfire Mountains Portal', patch: '2026-12-15', source: NOTES_1215 },
+  { from: 'Wind of the South', to: 'Circle of the Emerald Jungle', patch: '2026-12-15', source: `${CLIENT_1215}, spell id 1737` },
+  { from: "Markar's Relocation", to: 'Emerald Jungle Portal', patch: '2026-12-15', source: `${CLIENT_1215}, spell id 1739` }
 ]
 
 const PARTNER: ReadonlyMap<string, string> = new Map(

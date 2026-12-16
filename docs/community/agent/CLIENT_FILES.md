@@ -87,3 +87,8 @@ before the release after a patch.
   18:56, snapshot unchanged). Notes-only work and the rows the client diff must settle:
   `plans/2026-12-15-patch-check.md`. Today's client still prints `You being to feel healed by the snail.`
   (`spells_us_str.txt` 74066), the baseline for the notes' spelling and grammar fixes.
+- 2026-12-15 17:49 (launcher; snapshot `2026-12-14_1438`, the files' own build time): layout 192 fields, shift 19
+  (one column right before the slots; no reader change), the four Kunark teleports renamed (ids 1736-1739), Sacrifice
+  and Source-column strings in `eqstr_us.txt`, `spells_us_str.txt` unchanged (`plans/2026-12-15-patch-check.md`,
+  "The patched client"). The snapshot's name comes from the newest file's mtime, which can be a day before the
+  launcher ran.
