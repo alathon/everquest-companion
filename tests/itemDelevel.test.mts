@@ -96,6 +96,10 @@ test('an amplified +11 window is taken back through the amplification, its Void 
   const fist = delevel('Skill: Hand to Hand Atk Delay: 22<br>\nDMG: 36<br>\nSV VOID: +2<br>\nAccuracy: +27.5%', 11)
   assert.deepEqual([fist.block, fist.exact], ['Skill: Hand to Hand Atk Delay: 22<br>\nDMG: 16<br>', true])
   assert.ok(fist.notes.some((n) => /Amplif/.test(n)), 'the player is told it was read as amplified')
+  // Rod of Annihilation +11 amplified (the owner's, 2026-12-15; its penalties grow): INT "-420 -40" is -460, Mana -1150,
+  // SV Magic 23 (a resist takes the 20% too), SV Void 2 the slot's alone.
+  const rod = delevel('Skill: 1H Blunt Atk Delay: 40<br>\nDMG: 138<br>\nINT: -420 -40  MANA: -1150<br>\nSV MAGIC: +23<br>\nSV VOID: +2<br>\nAccuracy: +27.5%', 11, 0, true)
+  assert.deepEqual([rod.block, rod.exact], ['Skill: 1H Blunt Atk Delay: 40<br>\nDMG: 60<br>\nINT: -200  MANA: -500<br>\nSV MAGIC: +10<br>', true])
   // A stated SV VOID says neither: the stats the amplification moves are left for the player where the two readings part.
   const open = delevel('\nAC: 46  HP: +17<br>\nSV VOID: +20<br>', 11, 0)
   assert.equal(open.exact, false)

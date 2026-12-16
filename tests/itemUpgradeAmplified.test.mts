@@ -4,14 +4,16 @@
 // Windstriker (2026-12-10), Thornstinger and Bo Staff of Trorsmang (2026-12-08), and the owner's Engineer's Ring and
 // Wu's Fist of Mastery (2026-12-12, each +11 with its Amplification empty and then holding its own exaltation).
 // The base blocks are the committed pages' statsBlock, verbatim (items.json), the Thornstinger's with the rogue
-// Backstab default as in itemUpgradeKunarkWindows.test.mts. Open, and so not pinned: host or donor base (every
-// window holds the item's own exaltation), floor or round (no fraction above .4 yet), resists and regens.
+// Backstab default as in itemUpgradeKunarkWindows.test.mts. The owner's Rod of Annihilation (2026-12-15, +11 empty
+// and amplified, its penalties growing) adds the resists and a growing penalty to the 20%. Open, and so not pinned:
+// host or donor base (every window holds the item's own exaltation), floor or round (no fraction above .4 yet), regens.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { damageRatio, parseStatsBlock, wikiDefaultBackstab, type ItemStatBlock } from '../src/shared/itemStats'
 import {
   amplification,
+  withPenaltyRule,
   amplificationText,
   amplifiedParts,
   isAmplified,
@@ -40,6 +42,13 @@ const WINDSTRIKER = parseStatsBlock(
 )
 const THORNSTINGER = wikiDefaultBackstab(
   parseStatsBlock("MAGIC ITEM LORE ITEM NO DROP\n\nSlot: PRIMARY SECONDARY\n\nSkill: Piercing Atk Delay: 19\n\nDMG: 12 \n\nSTR: +5 DEX: +5 AGI: +5 HP: +50\n\nEffect: [[Rampage]] (Combat, Casting Time: Instant) at Level 45\n\nWT: 2.0 Size: SMALL\n\nClass: ROG\n\nRace: ALL")
+)
+// Its page predates the launch but its penalties grow (main/itemLaunchClass.ts MEASURED_GROW).
+const ROD_OF_ANNIHILATION = withPenaltyRule(
+  parseStatsBlock(
+    'LORE EQUIPPED ATTUNABLE PLACEABLE\n\nSlot: PRIMARY\n\nSkill: 1H Blunt Atk Delay: 40\n\nDMG: 60 \n\nINT: -200 MANA: -500\n\nSV MAGIC: +10\n\nWT: 5.0 Size: MEDIUM\n\nClass: NEC WIZ MAG ENC\n\nRace: ALL'
+  ),
+  true
 )
 const BO_STAFF = parseStatsBlock('MAGIC ITEM LORE ITEM NO DROP\n\nSlot: PRIMARY\n\nSkill: 2H Blunt Atk Delay: 35\n\nDMG: 42 \n\nSTR: +10 STA: +10\n\nWT: 5.0 Size: MEDIUM\n\nClass: MNK\n\nRace: ALL')
 
@@ -92,6 +101,39 @@ test('BO STAFF OF TRORSMANG +11 AMPLIFIED (2026-12-08): DMG 96 (RATIO 2.743), ST
   for (const k of ['STR', 'STA']) assert.deepEqual(stat(s, k), { key: k, value: '+23', amplified: 2 }, k)
 })
 
+test('ROD OF ANNIHILATION +11, AMPLIFICATION EMPTY (THE OWNER\'S, 2026-12-15): DMG 126, RATIO 3.15, INT -420, MANA -1050, SV MAGIC 21, NO VOID', () => {
+  const s = scaleStatBlock(ROD_OF_ANNIHILATION, EMPTY)
+  assert.deepEqual(
+    [s.dmg, s.atkDelay, ratio(s), valueOf(s, 'INT'), valueOf(s, 'MANA'), valueOf(s, 'SV MAGIC'), valueOf(s, 'SV VOID'), valueOf(s, 'ACCURACY')],
+    [126, 40, 3.15, '-420', '-1050', '+21', undefined, '+27.5%']
+  )
+  assert.equal(amplificationText(ROD_OF_ANNIHILATION, EMPTY), undefined)
+})
+
+test('ROD OF ANNIHILATION +11 AMPLIFIED (THE OWNER\'S, 2026-12-15): DMG 138, RATIO 3.45, INT -420 -40, MANA -1150, SV MAGIC 23, SV VOID 2', () => {
+  // 20% of each +0 value: DMG 60 -> +12, SV Magic 10 -> +2 (a resist takes it too), and the growing penalties
+  // INT -200 -> -40 and Mana -500 -> -100, sign kept. The one bonus (SV Magic) earns no synthetic Void, so the Void
+  // line is the amplification's 2 alone, as on Wu's Fist.
+  const s = scaleStatBlock(ROD_OF_ANNIHILATION, AMPLIFIED)
+  assert.deepEqual(
+    [s.dmg, s.atkDelay, ratio(s), valueOf(s, 'MANA'), valueOf(s, 'SV MAGIC'), valueOf(s, 'SV VOID'), valueOf(s, 'ACCURACY'), s.weight],
+    [138, 40, 3.45, '-1150', '+23', '+2', '+27.5%', '0.1']
+  )
+  assert.deepEqual(stat(s, 'INT'), { key: 'INT', value: '-460', amplified: -40 })
+  // The window draws the attribute "-420" and its part "-40" apart (the heroic colour); Mana and SV Magic read whole.
+  assert.deepEqual(amplifiedParts(stat(s, 'INT')!), { value: '-420', apart: '-40' })
+  assert.deepEqual(amplifiedParts(stat(s, 'MANA')!), { value: '-1150' })
+  assert.deepEqual(amplifiedParts(stat(s, 'SV MAGIC')!), { value: '+23' })
+  assert.equal(amplificationText(ROD_OF_ANNIHILATION, AMPLIFIED), 'Amplified: +12 DMG, -40 INT, -100 MANA, +2 SV MAGIC, +2 SV Void')
+  // The Gear tab, Best in slot and the Pet Den read the same numbers off the row's vector.
+  assert.deepEqual(scaleGearStats({ DMG: 60, DELAY: 40, INT: -200, MP: -500, SV_MAGIC: 10, WEIGHT: 5 }, AMPLIFIED, false, true), {
+    DMG: 138, DELAY: 40, INT: -460, MP: -1150, SV_MAGIC: 23, SV_VOID: 2, WEIGHT: 0.1
+  })
+  assert.deepEqual(scaleGearStats({ DMG: 60, DELAY: 40, INT: -200, MP: -500, SV_MAGIC: 10, WEIGHT: 5 }, EMPTY, false, true), {
+    DMG: 126, DELAY: 40, INT: -420, MP: -1050, SV_MAGIC: 21, WEIGHT: 0.1
+  })
+})
+
 test('THE GEAR TABLE AND BEST IN SLOT READ THE SAME AMPLIFIED NUMBERS (scaleGearStats over the same rule)', () => {
   const ring = { AC: 20, STR: 5, STA: 5, INT: 5, WIS: 5, AGI: 5, DEX: 5, CHA: 5, HP: 5, MP: 20, END: 20, WEIGHT: 0.1 }
   assert.deepEqual(scaleGearStats(ring, AMPLIFIED, true), { AC: 46, STR: 17, STA: 17, AGI: 17, DEX: 17, WIS: 17, INT: 17, CHA: 17, HP: 17, MP: 46, END: 46, SV_VOID: 13, WEIGHT: 0.1 })
@@ -102,9 +144,13 @@ test('THE GEAR TABLE AND BEST IN SLOT READ THE SAME AMPLIFIED NUMBERS (scaleGear
   assert.equal(scaleGearStats({ STR: 15, SV_VOID: 30 }, AMPLIFIED, false).SV_VOID, 41)
 })
 
-test('NOTHING ON RESISTS, REGENS, HASTE, ACCURACY, RANGE, WEIGHT OR A PENALTY; NOTHING BELOW +11 OR WITH THE SLOT EMPTY', () => {
-  for (const k of ['SV FIRE', 'SV_MAGIC', 'HP REGEN', 'MANA_REGEN', 'HASTE', 'RANGE', 'WEIGHT', 'ACCURACY', 'DELAY']) assert.equal(amplification(k, 40, AMPLIFIED), 0, k)
-  assert.equal(amplification('CHA', -30, AMPLIFIED), 0, 'a penalty gains nothing')
+test('THE FIVE RESISTS AND A GROWING PENALTY TAKE THE 20%; NOTHING ON REGENS, HASTE, ACCURACY, RANGE, WEIGHT, A STATED VOID OR A SHRINKING PENALTY', () => {
+  for (const k of ['SV FIRE', 'SV_COLD', 'SV POISON', 'SV_MAGIC', 'SV DISEASE']) assert.equal(amplification(k, 40, AMPLIFIED), 8, k)
+  for (const k of ['SV VOID', 'HP REGEN', 'MANA_REGEN', 'HASTE', 'RANGE', 'WEIGHT', 'ACCURACY', 'DELAY']) assert.equal(amplification(k, 40, AMPLIFIED), 0, k)
+  assert.equal(amplification('CHA', -30, AMPLIFIED), 0, 'a shrinking penalty gains nothing')
+  assert.equal(amplification('CHA', -30, AMPLIFIED, true), -6, 'a growing penalty grows by its 20%')
+  assert.equal(amplification('SV FIRE', -17, AMPLIFIED, true), -3, 'its size floored, toward zero, as the grow rule rounds')
+  assert.equal(amplification('CHA', -30, EMPTY, true), 0)
   assert.equal(amplification('HP', 50, EMPTY), 0)
   assert.equal(amplification('Mana', 20, AMPLIFIED), 4, 'the corpus spelling of a key is normalized')
   assert.equal(voidSaveAt(false, EMPTY), undefined)

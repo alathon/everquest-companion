@@ -291,8 +291,16 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   they settle: AC, Mana and End take floor(20% of the +0 value) like DMG, HP and the attributes (20 -> 4, 5 -> 1,
   16 -> 3.2 -> 3); the +2 SV Void comes even on an item whose un-amplified +11 shows none; Accuracy and Range
   unchanged. Built (`itemUpgrade.ts` "THE AMPLIFIED +11", `ItemUpgradeState.amplified`; the slider's Amplified box;
-  a worn item by its dump `-Slot11` row). Still open: host vs donor base (every window holds the item's own
-  exaltation), floor vs round (no fraction above .4 seen: 2.4, 3.2, 8.4), resists, regens, Haste, a stated SV Void.
+  a worn item by its dump `-Slot11` row). **Resists and growing penalties take it too** (2026-12-15, the owner's Rod
+  of Annihilation, two windows, page DMG 60, INT -200, Mana -500, SV Magic +10, penalties grow): +11 empty DMG 126,
+  Ratio 3.15, INT -420, Mana -1050, SV Magic 21, no Void; amplified DMG 138, Ratio 3.45, Dmg Bon 60, INT "-420 -40"
+  (the -40 in the heroic colour), Mana -1150, SV Magic 23, SV Void 2. So 20% of the +0 value, sign kept, on a
+  growing penalty (size floored) and on the five resists (10 -> 2); "10% of the +11 value" would say Mana -105.
+  Wu's Fist amplified (owner's window again, 2026-12-15): DMG 36, Delay 22, Dmg Bon 13, Ratio 1.636, SV Void 2, as
+  built. Built (`itemUpgrade.ts amplification`, branch `amplified-stats-1215`). Still open: host vs donor base
+  (every window holds the item's own exaltation), floor vs round (no fraction above .4 seen: 2.4, 3.2, 8.4), a
+  shrinking penalty, regens, Haste, a stated SV Void. The Rod's window reads Class: MAG (page NEC WIZ MAG ENC):
+  filed as an owner observation in `itemsResearch.json` (`classes`).
   The dump's index is 11 (2026-12-12, two +11 items: `Primary-Slot11  Wu's Fist of
   Mastery (Exaltation)`, `Fingers-Slot11  Engineer's Ring (Exaltation)`; `inventorySlots.ts AMPLIFICATION_SOCKET_INDEX`).
   **Every un-amplified +11 stat runs at level 11, built 2026-12-12** (owner, on "Some +11 stats shown at +10": "so if
