@@ -11,6 +11,7 @@ import assert from 'node:assert/strict'
 import type { GearRow } from '../src/shared/planner/gear'
 import { candidatePool, wearable, type PlanCorpora } from '../src/shared/planner/progressionPlan'
 import { bisAdmits } from '../src/shared/planner/bisSheet'
+import { planDeityHidden } from '../src/shared/planner/planDeityHidden'
 import type { GearOwnership, GearOwnershipMap, OwnedFact } from '../src/renderer/src/features/gear/gearOwnership'
 import { ownedKeysOf, ownedSide, ownedUpgrades } from '../src/renderer/src/features/plan/planOwned'
 
@@ -74,4 +75,15 @@ test('the equip advisory does not tell a Karana follower to equip a banked Scalp
   assert.deepEqual(advise('KARANA'), [])
   assert.deepEqual(advise('INNORUUK'), ['Scalp of the Ghoul Lord'])
   assert.deepEqual(advise(null), ['Scalp of the Ghoul Lord'])
+})
+
+// NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): the Plan's Deity chip says how many items it keeps out.
+test('the Plan counts what the deity rule alone keeps out: 1 for Karana, 0 for Innoruuk, unknown or the chip off', () => {
+  const plain = row({ key: 'plain cap', name: 'Plain Cap', slots: ['HEAD'], classes: ['WAR'], stats: { AC: 3 }, wikiSources: [{ mob: 'a ghoul', zone: 'Lower Guk' }] })
+  const corpora: PlanCorpora = { gear: [SCALP, plain], profiles: new Map(), mobLevel: () => 10, con: () => 'even', owned: new Set(), ownedBestBySlot: new Map() }
+  const hidden = (deity: string | null): number => planDeityHidden({ classes: ['WAR'], role: 'tank', eraOnly: false, deity }, corpora)
+  assert.equal(hidden('KARANA'), 1)
+  assert.equal(hidden('INNORUUK'), 0)
+  assert.equal(hidden(null), 0, 'unknown, or the chip off (the view passes null): nothing hidden, nothing counted')
+  assert.equal(planDeityHidden({ classes: ['WIZ'], role: 'tank', eraOnly: false, deity: 'KARANA' }, corpora), 0, 'a row the class gate refuses is not the deity rule\'s')
 })
