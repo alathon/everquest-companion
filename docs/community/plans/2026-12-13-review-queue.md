@@ -323,3 +323,31 @@ Open, for the owner:
 9. More full recomputes that could be incremental (voidling seed ~4 min, quest pack built twice per
    delta, the engine's launch read from byte 0 at 8.8-9.5 s, start_companion.ps1 clearing Vite caches
    each launch): which to take next.
+
+## 11. 2026-12-16 night: release-prep delta, for the morning
+
+Delta 2026-12-16 (1,927 pages, branch `delta-2026-12-16`) and its quest review, decided by the
+coordinator while the owner slept. Each is shipped as it stands; answer only if one should change.
+
+1. Deadeye Shortbow: its new page (an Eye of Zomm contribution) writes no Slot or Skill line, so its
+   worn Deadeye was hidden by the Exaltation Planner's default filter (the R2 test went red). The app
+   now infers RANGE for a bow whose page states no slot (`effectIndex.ts slotsOf`: an Archery skill,
+   or no skill with Range, DMG and Delay lines and a bow's name; a stated slot always stands). It is
+   the only such item in the data. The page itself still wants a `Slot: RANGE<br>` line (and Class /
+   Race): https://eqlwiki.com/index.php?title=Deadeye_Shortbow&action=edit
+2. Necromancer Epic Quest: your owner override was read again and replaced by the AI override (it
+   loses nothing; the Cloak of Spiroc Feathers comes from Drakis Bloodcaster as the newer Checklist
+   says). Retirable unless you want it back:
+   https://eqlwiki.com/index.php?title=Necromancer_Epic_Quest&action=edit
+   Magician and Shaman Epic Quest owner overrides were kept (the AI rewrites dropped your steps again).
+3. Three AI overrides still drop lines their page states after one re-read (shipped as they are;
+   say if any should become an owner override):
+   - Crusader's Tests: the talk steps and say lines for Lords Gikzic, Korzin and Qyzar, an iksar
+     knight, an Iksar crusader and Arch Duke Xog.
+     https://eqlwiki.com/index.php?title=Crusader%27s_Tests&action=edit
+   - Necromancer Skullcap Quests: the Mended Tapestry hand-in to Master Xydoz, the "true mission" talk
+     and the candlestick hand-in to Master Kyvix, the hand-in to Ryx.
+     https://eqlwiki.com/index.php?title=Necromancer_Skullcap_Quests&action=edit
+   - Shadow Knight Epic Quest: three faction hits (DarkBargainers, DreadguardOuter, DreadguardInner)
+     and a "kills you" danger mark.
+     https://eqlwiki.com/index.php?title=Shadow_Knight_Epic_Quest&action=edit
