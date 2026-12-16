@@ -429,6 +429,21 @@ impl BuffsModule {
         self.mining.borrow_mut().seed(key, counts);
     }
 
+    /// The overlay as the files seeded it, taken out before a checkpoint restore
+    /// (`Fold::restore_checkpoint_over_seeds`).
+    pub fn take_overlay_seeds(&self) -> crate::modules::buffs_mining::OverlaySeeds {
+        self.mining.borrow_mut().take_seeds()
+    }
+
+    /// After the restore: the seeds back, `own`'s bucket the checkpoint's.
+    pub fn adopt_overlay_seeds(
+        &self,
+        seeds: crate::modules::buffs_mining::OverlaySeeds,
+        own: &str,
+    ) {
+        self.mining.borrow_mut().adopt_seeds(seeds, own);
+    }
+
     /// The persistence view of the mined overlay — raw counts per source, no verdicts.
     #[must_use]
     pub fn overlay_register(&self) -> crate::message_overlay::OverlayRegister {
