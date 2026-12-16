@@ -47,6 +47,9 @@ export interface SpellVendorList {
   kunark: number
   /** the seen-once entries not marked Done, shown or not: the Show seen-once chip's count */
   seenOnce: number
+  /** the entries marked Done that Show done brings back, shown or not (the seen-once rule still applies): its chip's
+   *  count (owner, 2026-12-15: nothing is hidden without a way back) */
+  done: number
 }
 
 /** The lowest level a class gains a spell at, as the scroll STATES it: a vendor sells the scroll at its own level,
@@ -90,7 +93,7 @@ interface ListOpts {
   wikiZone?: (raw: string) => string
 }
 
-/** Every missing entry, one per spell page; the Done ones out unless `showDone`. */
+/** Every missing entry, one per spell page, the Done ones too. */
 function allUpdates(spells: readonly UnlockSpell[], seen: ReadonlyMap<string, JudgedVendorRow[]>, opts: ListOpts): SpellVendorUpdate[] {
   const out: SpellVendorUpdate[] = []
   const pages = new Set<string>()
@@ -98,7 +101,7 @@ function allUpdates(spells: readonly UnlockSpell[], seen: ReadonlyMap<string, Ju
     const rows = seen.get(spellNameKey(s.name))
     if (rows === undefined || pages.has(spellNameKey(s.name))) continue
     pages.add(spellNameKey(s.name))
-    out.push(...updatesOf(s, rows, opts.wikiZone).filter((u) => opts.showDone === true || opts.done?.has(u.key) !== true))
+    out.push(...updatesOf(s, rows, opts.wikiZone))
   }
   return out
 }
@@ -112,8 +115,11 @@ function allUpdates(spells: readonly UnlockSpell[], seen: ReadonlyMap<string, Ju
  */
 export function spellVendorUpdates(spells: readonly UnlockSpell[], seen: ReadonlyMap<string, JudgedVendorRow[]>, opts: ListOpts = {}): SpellVendorList {
   const groups = new Map<string, SpellVendorGroup>()
-  const all = allUpdates(spells, seen, opts)
-  const seenOnce = all.filter((u) => u.seenOnce && opts.done?.has(u.key) !== true).length
+  const isDone = (u: SpellVendorUpdate): boolean => opts.done?.has(u.key) === true
+  const every = allUpdates(spells, seen, opts)
+  const all = opts.showDone === true ? every : every.filter((u) => !isDone(u))
+  const seenOnce = every.filter((u) => u.seenOnce && !isDone(u)).length
+  const done = every.filter((u) => isDone(u) && (!u.seenOnce || opts.showSeenOnce === true)).length
   for (const u of all) {
     if (u.seenOnce && opts.showSeenOnce !== true) continue
     const g = groups.get(mobKey(u.merchant)) ?? { merchant: u.merchant, ...(u.zone !== undefined ? { zone: u.zone } : {}), kunark: 0, updates: [] }
@@ -129,5 +135,5 @@ export function spellVendorUpdates(spells: readonly UnlockSpell[], seen: Readonl
     total += g.updates.length
     kunark += g.kunark
   }
-  return { groups: out.sort(byGroup), total, kunark, seenOnce }
+  return { groups: out.sort(byGroup), total, kunark, seenOnce, done }
 }

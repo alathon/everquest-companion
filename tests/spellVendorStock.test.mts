@@ -223,4 +223,7 @@ test('the Gaps list leaves seen-once pairs out until Show seen-once, then marks 
   assert.equal(dead?.merchant, 'Elesseryl Terussar')
   // A Done seen-once entry is not counted on the chip.
   assert.equal(spellVendorUpdates(CATALOG, seen, { done: new Set([dead?.key ?? '']) }).seenOnce, 0)
+  // ...nor on Show done's while seen-once entries are hidden: Show done alone would not bring it back.
+  assert.equal(spellVendorUpdates(CATALOG, seen, { done: new Set([dead?.key ?? '']) }).done, 0)
+  assert.equal(spellVendorUpdates(CATALOG, seen, { done: new Set([dead?.key ?? '']), showSeenOnce: true }).done, 1)
 })
