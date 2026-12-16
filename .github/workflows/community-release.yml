@@ -16,9 +16,17 @@
 #      file, the blockmap and the identity every install depends on, that the tagged commit is on
 #      main_community and contains the version's notes commit, then creates the release with the
 #      installer, test.yml, the blockmap, the previous release's blockmap and SHA256SUMS.txt, NOT
-#      marked Latest. No install takes it until the owner promotes it (RELEASING.md).
+#      marked Latest. No install takes it until the owner promotes it (RELEASING.md);
+#   5. scripts/community/verify-release.sh, in its own read-only job: downloads the release as GitHub
+#      serves it and checks the five assets, SHA256SUMS.txt, test.yml's sha512 and size against the
+#      installer, and that the release marked Latest is still the previous one.
 #
-# Least privilege: the only token with write is this job's, and it is used only by `gh` in step 4.
+# CACHES: a run on a tag can restore only caches saved on its own ref or on the default branch, so
+# a cache this workflow saved under one tag was never read by the next (every run to 0.1.76 logged
+# "Cache not found"). community-cache-seed.yml builds the same keys on main_community; the npm and
+# cargo keys and paths here and there must stay identical.
+#
+# Least privilege: the only token with write is the release job's, and it is used only by `gh` in step 4.
 # The signing secrets reach one step, the installer build. Actions are pinned to the same commit SHAs
 # build.yml uses. The tag reaches scripts as the env var GITHUB_REF_NAME, never pasted into a `run:`
 # body.
@@ -41,8 +49,14 @@ jobs:
   # unit suite before the engine build started. Each check is now its own job on its own runner, and
   # the release job builds meanwhile; its "Wait for the checks" step stops the release, before
   # anything is published, unless both check jobs completed with success.
+  #
+  # TYPECHECK RIDES WITH LINT (2026-12-15). On run 49520345325 the unit job was the critical path
+  # (5m43s, the build done at 3m36s and waiting) and lint finished two minutes before it; typecheck
+  # (46 s) moved over, so the two check jobs end closer together. The job NAMES are what "Wait for the
+  # checks" matches: rename one only together with that step. Lint runs even when typecheck fails, so
+  # one red run reports both.
   lint:
-    name: Lint
+    name: Typecheck and lint
     runs-on: windows-latest
     permissions:
       contents: read
@@ -54,11 +68,16 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run lint
+      - id: install
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
 
   unit:
-    name: Typecheck and unit tests
+    name: Unit tests
     runs-on: windows-latest
     permissions:
       contents: read
@@ -76,8 +95,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run deps:electron
-      - name: Typecheck
-        run: npm run typecheck
       - name: Unit tests (only the known reds may fail)
         shell: bash
         run: bash scripts/community/known-reds.sh
@@ -123,8 +140,11 @@ jobs:
       - name: Install Electron binary
         run: npm run deps:electron
 
-      - name: Cache cargo
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6 (v6.1.0)
+      # RESTORE ONLY. A cache saved here would sit under this tag's ref, where no later tag can read
+      # it; community-cache-seed.yml saves this key on main_community. Paths, key and restore-keys
+      # must match that file's "Cache cargo" exactly, or the restore misses.
+      - name: Cache cargo (restore)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6 (v6.1.0)
         with:
           path: |
             ~/.cargo/registry/index
@@ -208,7 +228,7 @@ jobs:
         run: |
           for i in $(seq 1 120); do
             states=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" \
-              --jq '.jobs[] | select(.name == "Lint" or .name == "Typecheck and unit tests") | "\(.name)=\(.status)/\(.conclusion)"' | tr -d '\r')
+              --jq '.jobs[] | select(.name == "Typecheck and lint" or .name == "Unit tests") | "\(.name)=\(.status)/\(.conclusion)"' | tr -d '\r')
             echo "$states"
             finished=$(printf '%s\n' "$states" | grep -c '=completed/' || true)
             ok=$(printf '%s\n' "$states" | grep -c '=completed/success$' || true)
@@ -224,3 +244,28 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bash scripts/community/publish-release.sh --publish --target "$GITHUB_SHA"
+
+  # THE RELEASE AS GITHUB SERVES IT. publish-release.sh checked the files on the build runner; this
+  # job downloads what the release page now holds and checks it again, so nobody has to by hand
+  # (scripts/community/verify-release.sh: the five assets by name, SHA256SUMS.txt, test.yml's
+  # sha512 and size against the installer, not a draft or prerelease, and Latest still the previous
+  # release, whose blockmap rides along). A red here comes after publishing: the release exists but
+  # is not Latest, so no install has it (RELEASING.md: fixed by the next version, never by replacing
+  # an asset; the skill, "If it fails"). Its own runner and a read-only token: it only reads.
+  verify:
+    name: Verify the published release
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7 (v7.0.1)
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/community/verify-release.sh
+          sparse-checkout-cone-mode: false
+      - name: Download and check the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/community/verify-release.sh --tag "$GITHUB_REF_NAME"
