@@ -60,8 +60,7 @@ handle, worktree and branch removed.
 ## Read the output
 
 - **Dry run:** `N pages changed`, then the pages per file (items, mobs, spells, quests, no DB yet).
-  Tell the owner the count in one line. Hundreds of pages are normal since the Kunark launch
-  (2026-12-10 to 12-15: 518, 34, 470, 133, 20, 174, 795, 1,273); the count is information, not a
+  Tell the owner the count in one line. Hundreds of pages are normal since the Kunark launch; the count is information, not a
   reason to stop.
 - **New or changed pack fields** (each `eoz-import` run): `mobs.class +N ~N -N`, the same for
   `raidZones`, `categoryZones` and `lootSets`, then the pages skipped as newer in our cache than in
@@ -140,7 +139,7 @@ handle, worktree and branch removed.
 - The gate's worktree is `.claude/worktrees/delta-gate`, reused every run so eslint's cache stays
   warm (DATA_REFRESH.md, "The delta gate's worktree"). It holds no junction between runs and is not
   a work tree to clean up; `delta-gate.sh --remove` takes it down.
-- Before 2026-11-08 the steps were run by hand every time; the commits `Delta scrape <date>` on
+- The commits `Delta scrape <date>` on
   `main_community` show the shape of the data commit the script writes.
 
 ## When the script cannot run

@@ -16,8 +16,7 @@ and the dev Electron caches, backs up the game client's data files when a patch 
 ## The procedure
 
 0. **The installed build is not running.** The dev app is not run beside it (owner, 2026-11-17:
-   "my installed version was running silly you can't run dev when its up"; a dev launch that day
-   came up, attached its engine, and was closed within a minute). Check for `EQ Legends Companion
+   "my installed version was running silly you can't run dev when its up"). Check for `EQ Legends Companion
    TEST.exe` first; if it is up, do not launch and never close it: say so and ask the owner to quit
    it (tray Quit) or to say when. The settings copy in step 2 can still be done while it runs.
 
