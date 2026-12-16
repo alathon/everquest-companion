@@ -284,6 +284,11 @@ A page is a mob page only if its OWN text opens the template (indirect transclus
   text never states it. Measured on the cache: 231 pages take the default, 15 state their own;
   `wikiDefaultBackstab` agrees with the template on every cached page. The same box also generates
   `DMG Bonus: N @ lvl 50` (see DATA_REFRESH.md).
+- **Replaced items** (item cache, 2026-12-15): no template field; a sentence in `|notes` or the page head,
+  "Replaces [[X]]." on the new page, "Replaced by [[X]]" / "Replaced with [[X]]" on the old one, "Replaced the
+  [[X]]" / "This item replaced the no longer dropping [[X]]", and `{{Delete}} Replaced with X in EQL` (unlinked) on
+  the pre-upgrade Plane of Sky rewards. 37 item pages; often only one end says it. Parser
+  `main/itemReplacedParse.ts` (items.json `replaces` / `replacedBy`), joined both ways by `main/itemReplaced.ts`.
 - **statsblock flag line** (first line, measured 2026-10-20 on 11,594 cached pages): mostly classic
   caps, `MAGIC ITEM` 4,988, `LORE ITEM` 4,070, `NO DROP` 2,920; newer pages copy the Legends
   tooltip as-is (`Lore Equipped, No Trade, Quest`: No Trade 612, Lore Equipped 423, Quest 617).

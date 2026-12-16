@@ -187,6 +187,7 @@ import { isUnfilledItemBlueprint } from './itemBlueprint'
 import { itemPageMarkers } from './itemPageCategories'
 import { readCraftRecipes } from './itemCraftParse'
 import { parseSoldBy } from './itemSoldByParse'
+import { replacementFields } from './itemReplacedParse'
 import { EXCLUDED_NS, TRIVIAL_RE, bulletLines, firstLink } from './itemWikiLines'
 
 // The namespace skip list lives in the shared leaf; its readers still import it from here.
@@ -868,6 +869,8 @@ export function parseItemWikitext(
   | 'foragedNote'
   | 'foragedCategory' | 'ingredientCategory' | 'doesNotExist'
   | 'soldBy'
+  | 'replaces'
+  | 'replacedBy'
 > {
   if (isUnfilledItemBlueprint(wikitext)) return { lore: false, quest: false, questUses: [], dropsFrom: [] }
   const statsBlock = templateField(wikitext, 'statsblock') ?? undefined
@@ -907,6 +910,8 @@ export function parseItemWikitext(
       ? statsBlock.replace(/<br\s*\/?>/gi, '\n').replace(/[ \t]{2,}/g, ' ').trim()
       : undefined,
     // last, so a record re-derived with it (DATA_REFRESH.md, a new field) keeps its other keys in place
-    soldBy: soldByField(wikitext)
+    soldBy: soldByField(wikitext),
+    // after soldBy, the newest fields last (the same re-derive rule)
+    ...replacementFields(wikitext, notesRaw)
   }
 }
