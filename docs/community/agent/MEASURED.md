@@ -2178,3 +2178,16 @@ followed by its zone line within 10 minutes; 444 of them.
   those 100).
 - LOADING out and back into the same instance's zone line: 42 times; 11 logins straight back into one.
 - Deaths inside an instance: 142; only 8 were followed by the removal.
+
+### Which side of an instance a repeated zone line is (2026-12-16, fork #33)
+
+The owner's logs, Aug 12 to Dec 16, deduped. Ground truth: `<You> has been removed from <Zone>.` with LOADING within
+3 s = you stood inside (267 removals); without = outside (88). Rules scored on where they say you stood:
+- Only `creating instance` starts a private stay (the respawn fold until 2026-12-16): inside 252 of 267, outside 87 of
+  88. Every miss is a re-entry or a group mate's instance.
+- Any later identical zone line resumes (the loot tracker until 2026-12-16): 265, 85.
+- Shipped: 264, 86, and right in the minutes between that no removal line tests. From inside, the identical line is
+  the step OUT to the zone's open version (a login excepted); outside, it is the step back IN when the line before it
+  was this zone's, at any tier; walking in from another zone lands in the open version (4 of 4 cases: Sky 3, Hate 1).
+- Its known misses: an evac inside the instance (Sebilis, 2026-12-08 17:49:03), and `/pickzone` from the open +0 to the
+  instance's own tier within the hour (Lake Nerius 4, 2026-11-08 14:10:13): the log prints the same lines for both.
