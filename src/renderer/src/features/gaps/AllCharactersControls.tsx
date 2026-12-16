@@ -3,11 +3,16 @@
 // character yes"), and one line naming whose data is in the list, how old each saved part is, and
 // which are older than two months.
 
-import type { JSX } from 'react'
+import { useMemo, type JSX } from 'react'
 import { CircularProgress, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material'
 import { MAX_GAP_DAYS, type CharacterGaps } from '@shared/gapsAllCharacters'
 import { charactersLineEnd, savedWords } from '@shared/gapsOthersLine'
 import { Tooltip } from '../../lib/Tooltip'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
+import type { GapRow } from '@shared/gaps'
+import type { PlayerNames } from '@shared/gapPlayers'
+import type { GapView } from '@shared/gapPlayersHidden'
+import { daysHiddenRows, daysToShow } from '@shared/gapsDaysHidden'
 
 // Screen text is one short sentence (owner, 2026-10-21: "we just hit them with so much text to read").
 const WARNING = "Joins every character's saved Gaps across accounts and servers: can be a lot of data."
@@ -104,5 +109,31 @@ export function CharactersLine({ live, others, failed = false }: { live: string;
         end.text
       )}
     </Typography>
+  )
+}
+
+export interface DaysHiddenProps {
+  /** The rows Days back left out (useGapsData `older`). */
+  older: readonly GapRow[]
+  players: PlayerNames
+  view: GapView
+  days: number
+  onDays: (days: number) => void
+}
+
+/**
+ * "N hidden: older than 60 days · Show" beside the Shown line (owner, 2026-12-15: nothing is hidden without a way
+ * back). Show sets Days back just far enough to bring the counted rows back.
+ */
+export function DaysHiddenNote({ older, players, view, days, onDays }: DaysHiddenProps): JSX.Element | null {
+  const { domain, query, zone } = view
+  const rows = useMemo(() => daysHiddenRows(older, players, { domain, query, zone }), [older, players, domain, query, zone])
+  return (
+    <HiddenByFiltersNote
+      count={rows.length}
+      reason={`older than ${String(days)} ${days === 1 ? 'day' : 'days'}`}
+      onShow={() => onDays(daysToShow(rows, new Date()))}
+      testId="gaps-days-hidden"
+    />
   )
 }

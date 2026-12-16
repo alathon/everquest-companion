@@ -102,7 +102,7 @@ export default function SpellVendorUpdates(): JSX.Element | null {
     () => spellVendorUpdates(data.spells, judgedVendorRowsBySpell(snap, data.spells), { done, showDone, showSeenOnce, wikiZone: PAGE_EXTRAS.zoneName }),
     [data.spells, snap, done, showDone, showSeenOnce]
   )
-  const { groups, total, kunark, seenOnce } = list
+  const { groups, total, kunark, seenOnce, done: doneCount } = list
   if (total === 0 && seenOnce === 0 && done.size === 0) return null
   return (
     <Box sx={{ mb: 1.5 }} data-testid="spell-vendor-updates">
@@ -111,7 +111,15 @@ export default function SpellVendorUpdates(): JSX.Element | null {
           {shown ? '▾' : '▸'} Spell vendors missing from the wiki: {total} ({kunark} Kunark 51+)
         </Button>
         {shown && (
-          <Chip size="small" label="Show done" color={showDone ? 'primary' : 'default'} variant={showDone ? 'filled' : 'outlined'} onClick={() => setShowDone(!showDone)} />
+          <Chip
+            size="small"
+            label={`Show done (${String(doneCount)})`}
+            color={showDone ? 'primary' : 'default'}
+            variant={showDone ? 'filled' : 'outlined'}
+            onClick={() => setShowDone(!showDone)}
+            title="Entries you marked Done: hidden unless this is on."
+            data-testid="spell-vendor-show-done"
+          />
         )}
         {shown && seenOnce > 0 && (
           <Chip
