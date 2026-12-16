@@ -16,6 +16,7 @@
 //
 // Pure, relative imports; tests/mobPlace.test.mts.
 
+import type { LootedPlace } from './droppedBy'
 import { isAcquisition } from './lootDisposition'
 import { lootRowPlace, raidTier, PLACE_LABEL, PLACE_ORDER, type DropPlace } from './lootPlace'
 import { mobKey, type RaidFacts } from './planner/itemSupply'
@@ -123,6 +124,12 @@ export function mobPlaces(name: string, f: MobPlaceFacts): MobPlaces {
  * icon to the main panel so it can be seen at a quick glance next to owned and lore and $"): `raid` when every dropper
  * that is placed (`mobPlaces`) drops it only in a raid, `crawl` when every one drops it only in a Dungeon Crawl.
  * Nothing for the open world, for droppers of mixed places, or when no dropper is placed (never a guess).
+ *
+ * THE PLAYER'S OWN LOOT OF THE ITEM COMES FIRST (2026-12-16 review: War-Hardened Legplates, looted from a "Chest" in a
+ * Karnor's Castle raid, had no chip on its face while its hover said "You looted it: ... Raid"; a dropper named "Chest"
+ * drops in every place, so the droppers alone placed nothing). When the item's own loot lines (`lootedPlaces`, the
+ * hover's "You looted it") carry a place, the face chip is theirs: Raid when every placed line is a raid's, Dungeon Crawl
+ * when every one is a crawl's, else nothing. Only an item with no placed loot of its own falls back to its droppers.
  */
 export interface ItemPlace {
   place: 'raid' | 'crawl'
@@ -138,8 +145,32 @@ const nameList = (names: readonly string[]): string =>
 
 const ITEM_PLACE_WORD: Readonly<Record<ItemPlace['place'], string>> = { raid: 'Raid loot', crawl: 'Dungeon Crawl loot' }
 
-/** The item's place by its droppers (`dropMobs`, `''` where none is stated), each placed by `placesOf`; null when none qualifies. */
-export function itemPlace(dropMobs: readonly string[] | undefined, placesOf: (mob: string) => MobPlaces): ItemPlace | null {
+const OWN_WORDS: Readonly<Record<ItemPlace['place'], string>> = { raid: 'in a raid instance', crawl: 'in a Dungeon Crawl' }
+
+/** The item's place by the player's own loot of it; undefined when no loot line of it carries a place (the droppers decide). */
+function ownItemPlace(own: readonly LootedPlace[]): ItemPlace | null | undefined {
+  const placed = own.filter((p) => p.place !== undefined)
+  if (placed.length === 0) return undefined
+  const all = new Set(placed.map((p) => p.place))
+  const only = all.size === 1 ? [...all][0] : undefined
+  if (only !== 'raid' && only !== 'crawl') return null
+  const tiers = [...new Set(placed.flatMap((p) => p.tiers ?? []))]
+  const where = [...new Set(placed.map((p) => [p.zone, p.source ?? ''].filter((w) => w !== '').join(' · ')).filter((w) => w !== ''))]
+  const tierText = tiers.length === 0 ? '' : ` (${tiers.join(', ')})`
+  return { place: only, title: `${ITEM_PLACE_WORD[only]}: you looted it ${OWN_WORDS[only]}${tierText}${where.length === 0 ? '' : `: ${nameList(where)}`}` }
+}
+
+/**
+ * The item's place: by the player's own loot of it (`own`, `lootedPlaces` of its rows) when that names a place, else by its
+ * droppers (`dropMobs`, `''` where none is stated), each placed by `placesOf`; null when none qualifies.
+ */
+export function itemPlace(dropMobs: readonly string[] | undefined, placesOf: (mob: string) => MobPlaces, own: readonly LootedPlace[] = []): ItemPlace | null {
+  const mine = ownItemPlace(own)
+  return mine === undefined ? droppersPlace(dropMobs, placesOf) : mine
+}
+
+/** The item's place by its droppers alone. */
+function droppersPlace(dropMobs: readonly string[] | undefined, placesOf: (mob: string) => MobPlaces): ItemPlace | null {
   const mobs = new Map<string, string>()
   for (const m of dropMobs ?? []) if (m.trim() !== '' && !mobs.has(mobKey(m))) mobs.set(mobKey(m), m.trim())
   const placed: string[] = []

@@ -12,7 +12,7 @@ import { Box, Button, Link, Stack, Typography } from '@mui/material'
 import { AreaTitle } from '../../components/AreaTitle'
 import type { ClassAbbr } from '@shared/classCombo'
 import { questsOfReleases } from '@shared/questEra'
-import { useEraView } from '../../lib/useEraFilter'
+import { useEraShowAll, useEraView } from '../../lib/useEraFilter'
 import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, type QuestFilters } from '@shared/quests/questBrowse'
 import { questReleasesHidden } from '@shared/quests/questBrowseHidden'
 import { SearchField } from '../../lib/SearchField'
@@ -123,6 +123,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   // filters' `later` (an out-of-era quest is the list's own business, `browseQuests`).
   const later = filters.later === true
   const era = useEraView('quests', later)
+  const showAllEras = useEraShowAll('quests')
   const all = p.data.quests
   const quests = useMemo(() => questsOfReleases(all, era), [all, era])
   const { details } = p.data
@@ -180,7 +181,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
       <Typography variant="caption" component="div" data-testid="quests-count" sx={{ color: 'text.secondary', my: 0.75 }}>
         {result.rows.length} of {result.scope} quests
       </Typography>
-      <QuestHiddenLine result={result} releases={releases} onShowLater={() => set({ later: true })} onShowEpics={() => set({ epic: true })} />
+      <QuestHiddenLine result={result} releases={releases} onShowLater={() => set({ later: true })} onShowReleases={showAllEras} onShowEpics={() => set({ epic: true })} />
       {result.rows.length === 0 ? (
         <EmptyLine total={p.data.quests.length} here={filters.hereOnly ? here : undefined} noFavorites={filters.favorites && pins.length === 0} />
       ) : (

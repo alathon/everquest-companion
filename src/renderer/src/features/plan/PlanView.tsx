@@ -88,7 +88,7 @@ import { useOwnedUpgrades, usePlanCorpora, usePlanDeity, usePlanDeityHidden, use
 import { PlanHiddenLine } from './PlanHiddenLine'
 import { ROLE_LABEL, planBlurb } from './planBlurb'
 import { EraFilterChip } from '../../components/EraFilterChip'
-import { useEraView } from '../../lib/useEraFilter'
+import { useEraShowAll, useEraView } from '../../lib/useEraFilter'
 
 /** …and the two reaches, whose words are the gate they open (`progressionPlan` SOLO/GROUP_GATE). */
 const REACH_LABEL: Record<PlanReach, string> = {
@@ -332,6 +332,7 @@ export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanV
   const wishes = usePlanWishes()
   const [eraOnly, setEraOnly] = useEraOnly()
   const era = useEraView('plan', !eraOnly)
+  const showAllEras = useEraShowAll('plan')
   const [role, setRole] = useRemembered<GearRole>('eq.plan.role', sanitizePlanRole, 'plan')
   const [reach, setReach] = useRemembered<PlanReach>('eq.plan.reach', sanitizePlanReach, 'plan')
   const [survival, setSurvival] = useRemembered('eq.plan.survivability', sanitizePlanSurvivability, 'plan')
@@ -390,7 +391,7 @@ export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanV
       >
         {planBlurb(role, classes.classes)}
       </Typography>
-      <PlanHiddenLine god={god} deityHidden={deityHidden} era={eraHidden} setEraOnly={setEraOnly} />
+      <PlanHiddenLine god={god} deityHidden={deityHidden} era={eraHidden} setEraOnly={setEraOnly} onShowReleases={showAllEras} />
 
       {/* THE EQUIP ADVISORY (fork ruling, kaltinril 2026-09-05: "if i have it in a bank slot and
           i'm an idiot it needs to tell me to equip it"): what your own bags and bank hold that

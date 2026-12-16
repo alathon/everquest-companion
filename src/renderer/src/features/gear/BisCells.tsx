@@ -159,7 +159,7 @@ function Tags({ cell, owned, collected, worn, obtainNote }: { cell: BisCell; own
   if (row.classes.length === 0) tags.push({ label: 'classes not stated', color: 'warning' })
   if (kind !== null) tags.push({ label: KIND_LABEL[kind], color: 'default' })
   tags.push(...levelTags(row, { worn, held }, obtainNote))
-  return <CardTags tags={tags} dropMobs={row.dropMobs} placeAt={placeAt} />
+  return <CardTags tags={tags} item={row} placeAt={placeAt} />
 }
 
 /**
@@ -368,7 +368,7 @@ export default function BisCells(props: BisCellsProps): JSX.Element {
     () =>
       sheet.cells.map((c) => {
         const at = worn.get(c.cell)
-        const rows = c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, badge: badgeText(r.row, looted), place: placeLabel(placeOf(r.row.dropMobs)), score: r.score.toFixed(1) }))
+        const rows = c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, badge: badgeText(r.row, looted), place: placeLabel(placeOf(r.row)), score: r.score.toFixed(1) }))
         return { head: c.pick === undefined ? [] : [c.pick.row.name], rows, buttons }
       }),
     [sheet.cells, worn, buttons, placeOf, looted]

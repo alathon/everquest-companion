@@ -276,7 +276,7 @@ export default function GapsView(): JSX.Element {
   const held = snap.totals[domain] ?? 0
   const served = visibleGaps(rows ?? [], domain, '').length
   const hidden = sure.rows.length - visible.length
-  const view = { domain, query, zone }
+  const view = { domain, query, zone, later: list.later }
 
   // A full-height column whose last child, the table box, is the page's only scroller (GapsTable).
   // A quest row's Copy reads its live page against the same page context; Add quest / Add talk name quests (ForcedQuests).
@@ -326,7 +326,7 @@ export default function GapsView(): JSX.Element {
       {domain === 'figure' && <SpellFiguresLine />}
       <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline', flexWrap: 'wrap' }} useFlexGap>
         <ShownLine counts={{ visible: visible.length, held, served, hidden, uncertain: sure.hidden }} domain={domain} zone={zone} mine={mineWords(mine.pick, mine.active, allChars.on) + GAP_SHOW_WORDS[job.show]} tail={allChars.caption} />
-        <MarkedPlayers all={snap.rows} players={playerList} domain={domain} query={query} zone={zone} />
+        <MarkedPlayers all={snap.rows} players={playerList} view={view} />
         <DaysHiddenNote older={list.data.older} players={playerList.players} view={view} days={allChars.days} onDays={allChars.setDays} />
       </Stack>
       {allChars.on && <CharactersLine live={allChars.liveLabel} others={allChars.others} failed={allChars.failed} />}

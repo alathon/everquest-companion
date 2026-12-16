@@ -1,12 +1,12 @@
 // gapsDaysHidden — what the Gaps tab's Days back (default 60, gapsAllCharacters.ts) keeps off the list, so the
 // Shown line can say "N hidden: older than 60 days · Show" (owner, 2026-12-15: nothing is hidden without a way
 // back). The rows are read from the snapshots before the cut (the log's, the derived list's, each other
-// character's save); Show sets Days back just far enough to bring the counted ones back.
+// character's save); Show sets Days back just far enough to bring the counted ones back, on the cut's own clock.
 
-import { MAX_GAP_DAYS, seenByKey } from './gapsAllCharacters'
-import { visibleGaps, type GapRow, type GapsSnap } from './gaps'
+import { MAX_GAP_DAYS, cutoffOf, seenByKey } from './gapsAllCharacters'
+import type { GapRow, GapsSnap } from './gaps'
 import { withoutPlayers, type PlayerNames } from './gapPlayers'
-import type { GapView } from './gapPlayersHidden'
+import { inGapView, type GapView } from './gapPlayersHidden'
 
 const DAY_MS = 86_400_000
 
@@ -31,21 +31,34 @@ export function outsideWindow(sources: readonly (GapsSnap | null | undefined)[],
   return [...out.values()]
 }
 
-/** The local day a `2026-10-21 22:20:17` stamp key falls on, at its start. */
-function dayOf(stamp: string): number {
+/** The local time a `2026-10-21 22:20:17` stamp key names, as epoch ms. */
+function timeOf(stamp: string): number {
   const [y, m, d] = stamp.slice(0, 10).split('-').map(Number)
-  return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1).getTime()
+  const [hh, mm, ss] = stamp.slice(11, 19).split(':').map(Number)
+  return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1, hh || 0, mm || 0, ss || 0).getTime()
 }
 
-/** The Days back that brings every one of `rows` back, counted from the start of `today`; clamped to 1..MAX_GAP_DAYS. */
-export function daysToShow(rows: readonly GapRow[], today: Date): number {
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime()
+/**
+ * The Days back that brings every one of `rows` back at `now`; clamped to 1..MAX_GAP_DAYS. The cut is `now` less
+ * that many days AT THE SAME TIME OF DAY (`cutoffOf`), so whole days from midnight fell short (review 2026-12-16: at
+ * 22:00, a row seen 76 days ago at 10:00 needs 77, and Show set 76 and brought nothing back). A first guess from the
+ * clock, then settled on cutoffOf's own clock (calendar days, so a daylight-saving day counts as one).
+ */
+export function daysToShow(rows: readonly GapRow[], now: Date): number {
   const oldest = rows.reduce((min, r) => (r.last !== '' && r.last < min ? r.last : min), '9999')
   if (oldest === '9999') return 1
-  return Math.min(MAX_GAP_DAYS, Math.max(1, Math.round((start - dayOf(oldest)) / DAY_MS)))
+  const clamp = (n: number): number => Math.min(MAX_GAP_DAYS, Math.max(1, n))
+  let days = clamp(Math.ceil((now.getTime() - timeOf(oldest)) / DAY_MS))
+  while (days > 1 && cutoffOf(days - 1, now).stamp <= oldest) days--
+  while (days < MAX_GAP_DAYS && cutoffOf(days, now).stamp > oldest) days++
+  return days
 }
 
-/** Of the rows Days back left out, the ones the list on screen would show: no marked player, the domain, search and zone. */
+/**
+ * Of the rows Days back left out, the ones the list on screen would show: no marked player, the domain, search and
+ * zone, and the list's later rules (Show, I have it, Hide uncertain, Done: `GapView.later`), so Show brings back
+ * every row counted.
+ */
 export function daysHiddenRows(older: readonly GapRow[], players: PlayerNames, view: GapView): GapRow[] {
-  return visibleGaps(withoutPlayers(older, players), view.domain, view.query, view.zone)
+  return [...inGapView(withoutPlayers(older, players), view)]
 }

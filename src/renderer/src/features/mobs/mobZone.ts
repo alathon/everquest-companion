@@ -191,3 +191,15 @@ export function rosterNotOutYet(zoneRaw: string, catalog: MobEntry[], era: EraVi
   const all = lookupView(era)
   return mobsInZone(zoneRaw, catalog, (m) => mobHidden(m, era) && !mobHidden(m, all)).length
 }
+
+/**
+ * How many of the zone's mobs the roster leaves out because the Era menu unticks their release: the "N hidden:
+ * unticked releases · Show" count beside `rosterNotOutYet`'s (review 2026-12-16: Lake Rathetear with Kunark unticked
+ * listed 64 of its 74 mobs and said nothing of the other 10). A mob that is also not out yet is counted here, where
+ * the menu's Show (every release ticked) moves it to the "not out yet" count, so the two never miss a mob.
+ */
+export function rosterUnticked(zoneRaw: string, catalog: MobEntry[], era: EraView): number {
+  if (era.off.size === 0) return 0
+  const byMenu = lookupView(era)
+  return mobsInZone(zoneRaw, catalog, (m) => mobHidden(m, byMenu)).length
+}

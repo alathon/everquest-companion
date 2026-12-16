@@ -114,7 +114,7 @@ test('the notes draw one "N hidden: <reason> · Show" line per rule, and nothing
   assert.match(html, /3 hidden: not out yet/)
   assert.match(html, /data-testid="planner-era-not-out-hidden-show"/)
   assert.match(html, /2 hidden: releases unticked on the Era chip/)
-  assert.doesNotMatch(html, /planner-era-releases-hidden-show/)
+  assert.match(html, /data-testid="planner-era-releases-hidden-show"/, 'Show ticks every release (review 2026-12-16)')
   assert.match(html, /1 hidden: not usable by you/)
   assert.doesNotMatch(html, /planner-nonequip-hidden/)
   assert.equal(renderToStaticMarkup(createElement(DonorHiddenNotes, { ...props, hidden: NOTHING_HIDDEN_BY_RULE })), '')

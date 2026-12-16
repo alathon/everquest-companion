@@ -46,7 +46,7 @@ import { guideShowsOwnLog } from '@shared/guideJourney'
 import GuideJourneyTime from './GuideJourneyTime'
 import { guideJourneyHours, guideJourneyTime, guideJourneyTimeColumn, journeyBands, guideColumnAfterClick } from '@shared/guideJourneyTime'
 import { useRowFlash } from './useRowFlash'
-import { useEraView } from '../../../lib/useEraFilter'
+import { useEraShowAll, useEraView } from '../../../lib/useEraFilter'
 
 const SUBTITLE: Record<GuidePrefs['view'], string> = {
   levels: 'Levels per hour of active killing, by zone and level range.',
@@ -88,6 +88,7 @@ function GuideTables({ source, timeSource, timeLabel, prefs, shown, set, mine, w
   const rateMode = mine ? shown.rateMode : 'all'
   // the tick answers at once and the tables follow, as the other settings do (SPEED in the header)
   const era = useDeferredValue(useEraView('leveling', false))
+  const showAllEras = useEraShowAll('leveling')
   const names = useMemo(() => guideZoneNames(timeSource === undefined ? source : { ...source, gold: [...source.gold, ...timeSource.gold] }), [source, timeSource])
   const filter = useMemo((): GuideZoneFilter => ({ hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES, era }), [hidden, wishOnly, wishes, merge, excludeRaid, era])
   const data = useMemo(() => filterGuideData(source, filter), [source, filter])
@@ -159,7 +160,7 @@ function GuideTables({ source, timeSource, timeLabel, prefs, shown, set, mine, w
       <GuideFilters prefs={prefs} set={set} mine={mine} />
       {mine && prefs.view === 'levels' && prefs.rate === 'next' && <GuideNextClimb next={prefs.next} reincarnated={reincarnated} set={set} />}
       <GuideZoneBar names={names} prefs={prefs} set={set} />
-      <GuideHiddenLine source={source} data={data} filter={filter} options={options} table={table} runHours={runHours} prefs={shown} set={set} />
+      <GuideHiddenLine source={source} data={data} filter={filter} options={options} table={table} runHours={runHours} prefs={shown} set={set} onShowEra={showAllEras} />
       {view === 'levels' && <GuideRoute data={data} pick={pick} alternates={alternates} rateMode={rateMode} minHours={minMinutes / 60} />}
       <GuideHeatmap
         table={grid}

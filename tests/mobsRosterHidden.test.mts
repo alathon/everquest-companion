@@ -5,7 +5,7 @@
 import { afterEach, test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { MobEntry } from '../src/shared/types'
-import { rosterInZone, rosterNotOutYet } from '../src/renderer/src/features/mobs/mobZone'
+import { rosterInZone, rosterNotOutYet, rosterUnticked } from '../src/renderer/src/features/mobs/mobZone'
 import { MOB_CATALOG, searchLeftOut, searchMobs } from '../src/renderer/src/features/mobs/mobSearch'
 import { zoneExpansion } from '../src/shared/planner/era'
 import { mobHidden, eraView } from '../src/shared/eraView'
@@ -52,4 +52,20 @@ test('search: the count is every match an unticked release keeps off, and tickin
   assert.equal(searchMobs(query, 0).length - searchMobs(query, 0, (m) => !mobHidden(m, unticked)).length, left, 'the count is exactly what the menu keeps off')
   assert.equal(searchLeftOut(query, all), 0, 'every release ticked: nothing hidden')
   assert.ok(searchMobs(query, 0, (m) => !mobHidden(m, all)).some((h) => h.entry.page === kunark.page), 'ticked, it is listed')
+})
+
+test('roster: the mobs of an unticked release are counted too, and ticking every release lists them (review 2026-12-16)', () => {
+  // Lake Rathetear is a classic zone that also lists mobs the catalog places in Kunark.
+  const zone = 'Lake Rathetear'
+  const all = rosterInZone(zone, MOB_CATALOG, eraView(false))
+  const unticked = eraView(false, ['kunark'])
+  const shown = rosterInZone(zone, MOB_CATALOG, unticked)
+  const count = rosterUnticked(zone, MOB_CATALOG, unticked)
+  assert.ok(shown.length < all.length, 'unticking Kunark takes mobs off this roster')
+  assert.equal(count, all.length - shown.length, `the line counts every mob the menu took off (${String(shown.length)} of ${String(all.length)})`)
+  assert.equal(rosterUnticked(zone, MOB_CATALOG, eraView(false)), 0, 'every release ticked: nothing to count')
+  // With "not out yet" also on, the two counts together are every mob the roster leaves out.
+  const both = eraView(false, ['kunark'])
+  const every = rosterInZone(zone, MOB_CATALOG, eraView(true)).length
+  assert.equal(rosterInZone(zone, MOB_CATALOG, both).length + rosterNotOutYet(zone, MOB_CATALOG, both) + rosterUnticked(zone, MOB_CATALOG, both), every)
 })

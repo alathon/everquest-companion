@@ -79,7 +79,7 @@ test('the list says each count with its reason, Show on every switch, the Era co
   const noop = (): void => undefined
   const bundle = {
     zones: [], names: new Map(), picked: 0, maxLevel: 45, outOfEra: false, noFactionHits: true, order: 'matches' as const,
-    onMaxLevel: noop, onOutOfEra: noop, onNoFactionHits: noop, onOrder: noop, onOpenZone: noop, kills: new Map(),
+    onMaxLevel: noop, onOutOfEra: noop, onNoFactionHits: noop, onShowReleases: noop, onOrder: noop, onOpenZone: noop, kills: new Map(),
     hidden: slayerHidden(MOBS, [DRAKES], OPTS)
   }
   const html = renderToStaticMarkup(createElement(HiddenNotes, bundle))
@@ -87,7 +87,7 @@ test('the list says each count with its reason, Show on every switch, the Era co
   assert.match(html, /1 hidden: zones of faction hits only/)
   assert.match(html, /1 hidden: zones not out yet/)
   assert.match(html, /1 hidden: zones of releases unticked in Era/)
-  for (const id of ['level', 'faction', 'not-out']) assert.match(html, new RegExp(`data-testid="slayer-${id}-hidden-show"`))
-  assert.doesNotMatch(html, /slayer-era-hidden-show/)
+  // The Era chip's Show ticks every release (review 2026-12-16).
+  for (const id of ['level', 'faction', 'not-out', 'era']) assert.match(html, new RegExp(`data-testid="slayer-${id}-hidden-show"`))
   assert.equal(renderToStaticMarkup(createElement(HiddenNotes, { ...bundle, hidden: { level: 0, faction: 0, notOut: 0, releases: 0 } })), '')
 })

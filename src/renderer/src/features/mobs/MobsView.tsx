@@ -65,7 +65,7 @@ import { MobEraChip } from '../planner/PlannerChips'
 import { MobPage } from './MobPage'
 import { RecentlyConsidered } from './RecentlyConsidered'
 import { MOB_CATALOG, searchLeftOut, searchMobs, type MobHit } from './mobSearch'
-import { rosterInZone, rosterNotOutYet } from './mobZone'
+import { rosterInZone, rosterNotOutYet, rosterUnticked } from './mobZone'
 import { useRosterEra } from './useRosterEra'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import type { MobTarget } from './mobTarget'
@@ -191,8 +191,9 @@ const MobResultRow = memo(function MobResultRow({
 })
 
 /** Why the roster is empty: the zone's release is unticked, every mob is not out yet, or the catalog has none. */
-function emptyRosterText(zone: string, leftOut: boolean, notOut: number): string {
+function emptyRosterText(zone: string, leftOut: boolean, notOut: number, unticked = 0): string {
   if (leftOut) return `${zone} is hidden by the Era filter above.`
+  if (unticked > 0) return `The Era filter above hides every mob the catalog lists for ${zone}.`
   return notOut > 0 ? `Every mob the catalog lists for ${zone} is not out yet.` : `The catalog lists no mobs for ${zone}.`
 }
 
@@ -218,6 +219,7 @@ function ZoneRoster({
   zone,
   leftOut,
   notOut,
+  unticked,
   rows,
   kills,
   onOpen,
@@ -228,6 +230,8 @@ function ZoneRoster({
   leftOut: boolean
   /** The mobs left out only because they are not out yet, and the switch that lists them (useRosterEra). */
   notOut: { count: number; onShow: () => void }
+  /** The mobs of a release the Era menu unticks (rosterUnticked), and Show: every release ticked (useEraShowAll). */
+  unticked: { count: number; onShow: () => void }
   rows: MobEntry[]
   kills: KillMap
   onOpen: (t: MobTarget) => void
@@ -254,7 +258,8 @@ function ZoneRoster({
             - {rows.length} in the catalog
           </Typography>
         )}{' '}
-        <HiddenByFiltersNote count={notOut.count} reason="not out yet" onShow={notOut.onShow} testId="mobs-roster-not-out-hidden" dot={rows.length > 0} title="Show lists them (the Era chip's not out yet row)" />
+        <HiddenByFiltersNote count={notOut.count} reason="not out yet" onShow={notOut.onShow} testId="mobs-roster-not-out-hidden" dot={rows.length > 0} title="Show lists them (the Era chip's not out yet row)" />{' '}
+        <HiddenByFiltersNote count={unticked.count} reason="unticked releases" onShow={unticked.onShow} testId="mobs-roster-era-hidden" dot={rows.length + notOut.count > 0} title="Show ticks every release in the Era chip" />
       </Typography>
       {rows.length > 0 ? (
         <Box ref={scrollRef} sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto' }}>
@@ -272,7 +277,7 @@ function ZoneRoster({
           variant="body2"
           sx={{ color: 'text.disabled', p: 1 }}
         >
-          {emptyRosterText(zone, leftOut, notOut.count)}
+          {emptyRosterText(zone, leftOut, notOut.count, unticked.count)}
         </Typography>
       )}
     </Paper>
@@ -505,6 +510,10 @@ export default function MobsView({
     void met
     return { count: zone ? rosterNotOutYet(zone, MOB_CATALOG, offered) : 0, onShow: () => setRosterEraOnly(false) }
   }, [zone, met, offered, setRosterEraOnly])
+  const unticked = useMemo(() => {
+    void met
+    return { count: zone ? rosterUnticked(zone, MOB_CATALOG, offered) : 0, onShow: showAllEras }
+  }, [zone, met, offered, showAllEras])
 
   if (drill)
     return (
@@ -551,7 +560,7 @@ export default function MobsView({
         <>
           {zone ? (
             <>
-              <ZoneRoster zone={zone} leftOut={zoneHiddenHere(zone, offered)} notOut={notOut} rows={zoneRows} kills={kills} onOpen={openNative} met={met} />
+              <ZoneRoster zone={zone} leftOut={zoneHiddenHere(zone, offered)} notOut={notOut} unticked={unticked} rows={zoneRows} kills={kills} onOpen={openNative} met={met} />
               {zoneRows.length === 0 ? (
                 <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
                   <RecentlyConsidered rows={considered} onOpen={openNative} />
