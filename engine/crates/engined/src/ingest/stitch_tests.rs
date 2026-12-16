@@ -79,9 +79,13 @@ fn interleaved_sessions_fold_in_time_order() {
     .expect("open");
     let order: Vec<usize> = merged(&mut stitch).into_iter().map(|(i, _)| i).collect();
     assert_eq!(order, vec![0, 0, 1, 1, 1, 0, 0]);
-    // The live reader is handed back at the live log's own end.
-    let live = stitch.into_live();
+    // The live reader is handed back at the live log's own end, with the prior log read whole and
+    // every one of its lines before the live log's last (a checkpoint may be written).
+    let (live, folded) = stitch.into_live();
     assert_eq!(live.checkpoint_offset(), DRY.len() as u64);
+    assert_eq!(folded.logs.len(), 1);
+    assert_eq!(folded.logs[0].1, KAL.len() as u64);
+    assert!(folded.live_last);
 }
 
 #[test]
@@ -153,7 +157,8 @@ fn a_prior_log_that_will_not_open_is_left_out_and_a_partial_live_line_is_kept_ba
     .expect("open");
     assert!(stitch.priors().is_empty());
     assert_eq!(merged(&mut stitch).len(), 1);
-    let live = stitch.into_live();
+    let (live, folded) = stitch.into_live();
+    assert!(folded.logs.is_empty() && folded.live_last);
     assert_eq!(
         live.checkpoint_offset(),
         "[Tue Dec 08 11:00:00 2026] a1\n".len() as u64

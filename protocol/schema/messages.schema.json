@@ -910,6 +910,26 @@
         "scanBytes": {
           "description": "Bytes read by the scan, up to the mark it landed on. Absent while the scan is still running.",
           "type": "integer"
+        },
+        "resumedAt": {
+          "description": "THE FOLD CHECKPOINT (plan 2026-12-05 P2): the byte of the log the read resumed from, the end of what the restored checkpoint covered. Absent for a read from byte 0. `scanMs` then includes the restore, and `scanBytes` counts from byte 0.",
+          "type": "integer"
+        },
+        "restoreMs": {
+          "description": "How long restoring the fold checkpoint took. Absent when the read did not resume.",
+          "type": "integer"
+        },
+        "fullRead": {
+          "description": "Why the read was whole when a checkpoint was looked for and not used (none yet, the engine was updated, a setting changed, the log is not the one it was written for, ...). Absent when the read resumed or no checkpoint applies (no state folder).",
+          "type": "string"
+        },
+        "checkpointMs": {
+          "description": "How long the landing's checkpoint took to serialize on the ingest thread, before the world went live. Absent when none was written.",
+          "type": "integer"
+        },
+        "resumeCheck": {
+          "description": "Dev builds only: the background full read's verdict on a resumed read (equal, or the first difference). Absent until it has one, and always in an installed build.",
+          "type": "string"
         }
       },
       "additionalProperties": false

@@ -30,6 +30,7 @@ use eqlog::parse::Parser;
 use eqlog::tail::TailCore;
 use eqlog::{spelldb, Clock};
 
+use super::resume::Folded;
 use super::{
     answer_asks, answer_writes, character_of, pct_of, Ask, Cadence, Event, EventSink, Serving,
     Write, SCAN_READ_BYTES,
@@ -48,6 +49,9 @@ struct Source {
     lines: VecDeque<(i64, String)>,
     /// The key of the last stamped line read, which an unstamped line takes.
     last_key: i64,
+    /// The largest key of any line read: a prior log's must stay below the live log's last for a
+    /// checkpoint (`resume.rs`, `Folded::live_last`).
+    max_key: i64,
     /// The last stamp text and its millis: a second of play shares one stamp.
     memo: Option<(String, i64)>,
     done: bool,
@@ -63,6 +67,7 @@ impl Source {
             size,
             lines: VecDeque::new(),
             last_key: i64::MIN,
+            max_key: i64::MIN,
             memo: None,
             done: false,
         })
@@ -100,6 +105,7 @@ impl Source {
                 .consume(&buf[..got], |line| read.push(line.to_owned()));
             for line in read {
                 let key = self.key(clock, &line);
+                self.max_key = self.max_key.max(key);
                 self.lines.push_back((key, line));
             }
         }
@@ -204,9 +210,21 @@ impl Stitch {
         }
     }
 
-    /// The live log's reader, where the scan left it: the tail and the landed mark start here.
-    pub(super) fn into_live(mut self) -> TailCore {
-        self.sources.swap_remove(0).core
+    /// The live log's reader, where the scan left it: the tail and the landed mark start here. With
+    /// it, what was folded of each prior log, for the landing's checkpoint.
+    pub(super) fn into_live(mut self) -> (TailCore, Folded) {
+        let live_last = self.sources[0].last_key;
+        let priors_max = self.sources[1..].iter().map(|s| s.max_key).max();
+        let folded = Folded {
+            logs: self
+                .priors
+                .iter()
+                .zip(&self.sources[1..])
+                .map(|(path, source)| (path.clone(), source.core.read_offset()))
+                .collect(),
+            live_last: priors_max.is_none_or(|max| max < live_last),
+        };
+        (self.sources.swap_remove(0).core, folded)
     }
 }
 
@@ -227,9 +245,9 @@ pub(super) struct Scan<'a> {
     pub serving: &'a mut Serving,
 }
 
-/// Fold every file's history as one, merged by stamp. `Some(live reader)` once all of it is folded,
-/// `None` when a newer attach took the world.
-pub(super) fn scan(s: Scan<'_>) -> io::Result<Option<TailCore>> {
+/// Fold every file's history as one, merged by stamp. `Some(live reader, what was folded)` once all
+/// of it is folded, `None` when a newer attach took the world.
+pub(super) fn scan(s: Scan<'_>) -> io::Result<Option<(TailCore, Folded)>> {
     let mut stitch = Stitch::open(s.log, s.prior, Clock::new(s.live.clock().zone()))?;
     let parsers: Vec<Parser> = stitch
         .priors()
