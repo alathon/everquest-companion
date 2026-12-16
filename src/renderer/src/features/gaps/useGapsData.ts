@@ -10,7 +10,8 @@
 // why every `?? []` / `?? {}` below falls back to a module constant, never a fresh literal.
 
 import { useDeferredValue, useMemo } from 'react'
-import type { GapDomain, GapsSnap } from '@shared/gaps'
+import type { GapDomain, GapRow, GapsSnap } from '@shared/gaps'
+import { outsideWindow } from '@shared/gapsDaysHidden'
 import type { GapEditMap } from '@shared/gapEdits'
 import { GAPS_MODULE_ID } from '@shared/gaps'
 import { localDayOfIso } from '@shared/localDay'
@@ -164,6 +165,30 @@ export interface GapsData {
   forced: ForcedScope
   /** The attached character's hand edits: the rows added after this hook (captured items, pasted spells) take them too. */
   edits: GapEditMap
+  /** The rows Days back alone left out (gapsDaysHidden.ts), for the tab's count; none on the overlay's one-domain copy. */
+  older: readonly GapRow[]
+}
+
+const NO_ROWS: readonly GapRow[] = []
+
+/** A saved state's gaps snapshot, or null when it holds none. */
+const gapsOf = (x: unknown): GapsSnap | null => (x !== null && typeof x === 'object' && Array.isArray((x as GapsSnap).rows) ? (x as GapsSnap) : null)
+
+/** What Days back keeps off the list: the uncut log's, the derived list's and each other character's rows before the cut. */
+function useOlderRows(
+  window: { stamp: string } | null | undefined,
+  sources: { only: GapDomain | undefined; live: GapsSnap | null; derived: GapsSnap | null | undefined; joined: JoinedGaps | null; all: AllCharacters | null },
+  kept: GapsSnap | null | undefined
+): readonly GapRow[] {
+  const { live, derived } = sources
+  // The tab alone asks, not the overlay's one-domain copy.
+  const cut = sources.only === undefined ? window : null
+  // Under All characters, each other character's save too.
+  const others = sources.joined === null ? undefined : sources.all?.others
+  return useMemo(() => {
+    if (!cut || !kept) return NO_ROWS
+    return outsideWindow([live, derived, ...(others ?? []).map((o) => gapsOf(o.gaps))], kept.rows, cut.stamp)
+  }, [cut, live, derived, others, kept])
 }
 
 const NO_TALKS: readonly TalkVisit[] = []
@@ -354,9 +379,12 @@ export function useGapsData(all: AllCharacters | null = null, opts: GapsDataOpti
     [derive, engine, loot, killMobs, itemMobs, itemForage, respawn, cons, only, livePages, live, forced.forced, journals, questGifts]
   )
   const kills = lastKills([killMobs], () => killIndex(killMobs))
-  const shown = inWindow(snap, joined === null ? cut : deferredAll?.cut, only)
+  const window = joined === null ? cut : deferredAll?.cut
+  const shown = inWindow(snap, window, only)
   // The rows the player corrected by hand (owner, 2026-10-23: "EDIT values in the gaps tab").
   const edited = useEditedSnap(shown, live)
   const edits = useGapEdits(characterOf(live))
-  return { snap: edited, edits, engine, loot, ownLoot: liveLoot, kills, seenBy: joined?.seenBy, joining: all !== deferredAll, forced: useForcedScope(forced, snap, livePages) }
+  // Days back says how many it keeps off (owner, 2026-12-15).
+  const older = useOlderRows(window, { only, live: liveEngine, derived: snap, joined, all: deferredAll }, shown)
+  return { snap: edited, edits, engine, loot, ownLoot: liveLoot, kills, seenBy: joined?.seenBy, joining: all !== deferredAll, forced: useForcedScope(forced, snap, livePages), older }
 }
