@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-15T09:28:08.247Z",
+ "updatedAt": "2026-12-16T09:46:07.797Z",
  "redirects": [
   {
    "from": "1 Hand Blunt",
@@ -11340,10 +11340,6 @@
   {
    "from": "Necromancer Research",
    "to": "Skill Research"
-  },
-  {
-   "from": "Necromancer Skullcap",
-   "to": "Necromancer Skullcap Quests"
   },
   {
    "from": "Necromancer Words",

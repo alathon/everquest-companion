@@ -1,5 +1,5 @@
 {{Kunark Era}}
-[[File:npc_emperor_ganak.png|frame|Emperor Ganak]]
+[[File:npc_emperor_ganak.png|thumb|Emperor Ganak]]
 <div style="float:right;">__TOC__</div>
 {| class="questTopTable"
 ! ''' Start Zone: '''
@@ -47,9 +47,9 @@ Turn in these two medallions to [[Emperor Ganak]] and you should get the [[Traka
 
 {{CheckboxList}}
 * Collect [[Head of Troveg]] from [[Watch Captain Troveg]] in the raid instance of [[Karnor's Castle]].
-* Collect [[Runic Golem Core]] from the Chest after killing the Protector golem in the raid instance of [[Karnor's Castle]].
+* Collect [[Runic Golem Core]] from the Chest after killing the Protector golems in the raid instance of [[Karnor's Castle]].
 * Collect [[Blackened Crystal Heart]] from [[Drusella Sathir]] in the raid instance of [[Karnor's Castle]].
-* Trade [[Head of Troveg]] and [[Runic Golem Core]] to [[Packleader Tomar]] for [[Drolvarg Disguise]]. Iksar will need a sneak class  in your trio [ BRD, MNK, RNG, ROG ]
+* Trade [[Head of Troveg]] and [[Runic Golem Core]] to [[Packleader Tomar]] for [[Drolvarg Disguise]]. Iksar will need a sneak class  in your trio [ BRD, MNK, RNG, ROG ] (Packleader is in old FV city area on south side)
 * Collect [[Trakanon's Tooth]] from [[Trakanon]] in his raid instance.
 * Trade [[Trakanon's Tooth]] with [[Emperor Ganak]] for the [[Key to the Peak]].
 * Combine [[Drolvarg Disguise]] and [[Blackened Crystal Heart]] within [[Key to the Peak]] to receive [[Defiled Key to the Peak]] and [[Drolvarg Disguise]].

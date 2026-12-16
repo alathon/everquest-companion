@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-15T09:28:08.235Z",
+  "scrapedAt": "2026-12-16T09:46:07.786Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -7179,7 +7179,8 @@
         "Greenmist Design Pattern",
         "Greenmist Khukri Blade",
         "Sarnak Head Pack",
-        "Full Pack of Sarnak Heads"
+        "Full Pack of Sarnak Heads",
+        "Illegible Scroll"
       ],
       "expReward": true,
       "factions": [
@@ -23659,7 +23660,7 @@
     {
       "name": "Necromancer Epic Quest",
       "page": "Necromancer Epic Quest",
-      "eraTag": "Epics",
+      "eraTag": "Kunark",
       "startZone": "Nektulos Forest",
       "giver": "Venenzi Oberzendi",
       "classes": [
@@ -23819,7 +23820,18 @@
         "Gem of Yet to Come",
         "Jewel of Ganak",
         "Shiny Emerald",
-        "Forge Hammer of Dalnir"
+        "Forge Hammer of Dalnir",
+        "Flaxen Lock of Hair",
+        "Large Tassel Bookmark",
+        "Barbed Scale Whip"
+      ],
+      "factions": [
+        {
+          "name": "Brood of Kotiz",
+          "plain": true,
+          "up": true,
+          "amount": 5
+        }
       ]
     },
     {
@@ -38193,8 +38205,7 @@
         "The Overthere"
       ],
       "relatedNpcs": [
-        "Dom K`Perl",
-        "an Iksar tomb raider"
+        "an iksar tomb raider"
       ],
       "rewards": [
         {
@@ -38203,7 +38214,6 @@
       ],
       "requiredItems": [
         "Venril the Chief",
-        "Emerald",
         "Before Green"
       ]
     },

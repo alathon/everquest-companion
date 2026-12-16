@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Judge/reader dropped steps the page still states; restored from the previous review (2026-12-12 release)",
+  "note": "Judge/reader dropped steps the page still states; restored from the previous review (2026-12-12 release) Re-stamped at 209457 (2026-12-16 delta): the Master of Elements step takes the page's new line (Manifest Elements is now added to the spellbook, not a scroll), so it receives only the Orb of Mastery. The AI re-read at 209457 was not taken: it dropped the owner steps again.",
   "override": {
     "giverLoc": {
       "x": -665.27,
@@ -407,7 +407,6 @@
       {
         "id": "e8ca989c",
         "kind": "kill",
-        "note": "He is on a rare pop out of several (12) places; the drop rate is about 1 in 4.",
         "npc": "Magi P`Tasa",
         "order": 18,
         "part": "Element of Earth",
@@ -420,7 +419,6 @@
       {
         "id": "e46a791e",
         "kind": "kill",
-        "note": "He spawns (-500, -1100) just north of the glowing meteor every 22 minutes.",
         "npc": "Slixin Klex",
         "order": 19,
         "part": "Element of Earth",
@@ -495,7 +493,6 @@
       {
         "id": "a7a6a8fc",
         "kind": "kill",
-        "note": "He is also very difficult to kill because he is guarded by 6 guardians.",
         "npc": "Phinigel Autropos",
         "order": 24,
         "part": "Element of Water",
@@ -508,7 +505,6 @@
       {
         "id": "26cd1645",
         "kind": "kill",
-        "note": "Spawns every 5 minutes at (+2471, +2138), near the outpost.",
         "npc": "Captain Rottgrime",
         "order": 25,
         "part": "Element of Water",
@@ -516,13 +512,11 @@
           "Tears of Erollisi"
         ],
         "text": "Kill Captain Rottgrime in Karnor's Castle. Loot Tears of Erollisi.",
-        "warn": "You will take a Venril Sathir faction hit for killing Rottgrime; apparently it's a pretty sizable one",
         "zone": "Karnor's Castle"
       },
       {
         "id": "a010346e",
         "kind": "kill",
-        "note": "A level 48 named hill giant that spawns very frequently on Crag Hill.",
         "npc": "Tarbul Earthstrider",
         "order": 26,
         "part": "Element of Water",
@@ -651,24 +645,22 @@
         "order": 33,
         "part": "Spell Summon Orb",
         "receives": [
-          "Orb of Mastery",
-          "Manifest Elements"
+          "Orb of Mastery"
         ],
-        "text": "Go to the Master of Elements and give him the four Elements. Receive Orb of Mastery and a scroll of Manifest Elements."
+        "text": "Go to the Master of Elements and give him the four Elements. Receive Orb of Mastery and the spell Manifest Elements will be automatically added to your spellbook."
       }
     ]
   },
   "page": "Magician Epic Quest",
-  "pageRev": 204826,
+  "pageRev": 209457,
   "pageid": 15194,
   "reason": "contradiction",
-  "reviewedAt": "2026-12-14",
-  "rulesHash": "af77205ac503",
+  "reviewedAt": "2026-12-16",
+  "rulesHash": "bbf2eb79755b",
   "validation": {
     "ok": true,
     "unmatched": [],
     "unresolved": [
-      "item \"Manifest Elements\": not in our data",
       "note \"He is on a rare pop out of several (12) places; the drop rat\": not the page's words (several, places, rate), dropped",
       "note \"He spawns (-500, -1100) just north of the glowing meteor eve\": not the page's words (1100, north, glowing), dropped",
       "note \"He is also very difficult to kill because he is guarded by 6\": not the page's words (difficult, because, guarded), dropped",

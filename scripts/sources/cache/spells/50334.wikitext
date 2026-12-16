@@ -37,6 +37,6 @@ Abilities Double Attack, Riposte, Shield
 
 | where_to_obtain = 
 
-* Drops from Kunark Level 50+ Mobs
+<p>Level 50+ creatures in Kunark can drop this scroll. In [[Old Sebilis]], it drops from the [[skeletal duke]] in the Crypt and the [[spectral revenant]] in [[Emperor Chottal]]'s room.</p>
 
 }}

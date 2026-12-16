@@ -1,5 +1,4 @@
 {{Kunark Era}}
-
 [[File:Mage_Epic.png|200px|thumb|epic]]
 
 __NOTOC__
@@ -85,7 +84,7 @@ __NOTOC__
 * Give these items to [[Kihun Solstin]] in the [[Plane of Sky]] and receive the [[Element of Wind]].
 
 ==== Spell Summon Orb ====
-* Go to the [[Master of Elements]] and give him the four Elements. Receive [[Orb of Mastery]] and a scroll of [[Manifest Elements]].
+* Go to the [[Master of Elements]] and give him the four Elements. Receive [[Orb of Mastery]] and the spell [[Manifest Elements]] will be automatically added to your spellbook.
 ::(If Master of Elements isn't spawned, Hail [[Kihun Solstin]] and say "I want to see the master.")
 {{End}}
 
@@ -283,7 +282,20 @@ Receive [[Element of Wind]].
 
 ====Completing the Quest====
 
-Once you have given him the three items you will receive the Element of Wind. Also, the Master of Elements will spawn (Thought to spawn in the middle of the Quest Room in Plane of Sky but unsure). Give the four elements to the Master of Elements and he will in return, give you the scroll Summon Orb of Mastery.   If you are just doing the Element of Wind first, then you can come back when you are ready to turn in all four elements and say to Kihun, "I want to see the master."  Scribe this spell and then summon your epic weapon. 
+Once you have given him the three items, the Master of Elements will spawn in the middle of the quest giver room. 
+
+You say, 'Hail, *Master of Elements'
+: Master of Elements says, 'I... am... the... Master... of... Elements... Elements... Forgive... me. I am... unaccustomed... to... speaking... this... mortal... tongue.  Might... you... be... the... One?'
+You say, 'I am the one'
+: Master of Elements says, 'Trilith... Magi'kot... Knelt... Before... The... Orb... In... His... His... Last... Few... Moments... Of... Mortal... Life. He... Too... Believed... That... He... Had... The... Power... And... Balance... Needed... To... Grasp... Control... Of... The... Elements.  He... Was... Flawed.  Coming... To... Me... Is... A... Matter... Of... No... Small... Import.  Only... Only... One... Who... Is... Of... Balance... And... Power... Power... May... Control... The... Orb... Of... Mastery.  Give... Give... Me... The... Elements... You... Have... Gathered... And... I... Shall... See... If... You... Are... Ready... Ready... To control... The... Elements... Of... Life... Life... Life.'
+
+Give the four elements to the [[Master of Elements]].
+
+: Master of Elements says, 'You... are... balanced... and... powerful... for... a... mortal... Sarion... Sarion.  More... so... than... Magi'kot.  But... you... are... not... yet... ready... to... transcend... transcend... this... mortal... coil.  Take... take... seize... this... Orb... for... you... are... worthy... of... reward... and... with... the... aid... of... the... balance... balance... contained... within... the... Orb... you... may... yet... reach... the... ultimate... Mastery.'
+
+'''Reward'''
+*[[Orb of Mastery]]
+*[[Manifest Elements]] added to your spellbook
 
 Congratulations on your 'Orb of Mastery'!
 

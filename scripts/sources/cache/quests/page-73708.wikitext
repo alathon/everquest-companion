@@ -143,16 +143,16 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 
 {{CheckboxList}}
 
-* '''Scout Sihmoj — Six Images'''
-  ** Find [[Scout Sihmoj]] on one of the two small islands southwest of the zone.
-  ** Give Sihmoj the combined spirit seals.
+* '''Scout Shmoj — Six Images'''
+  ** Find [[Scout Shmoj]] on one of the two small islands southwest of the zone.
+  ** Give Shmoj the combined spirit seals.
   ** Receive a six-slot quest bag.
   ** The encounter spawns six images inside a nearby building.
   ** Kill all six images.
   ** Loot the required quest items from the images.
   ** Place the six items inside the quest bag.
   ** Combine the filled bag.
-  ** Return the combined bag to Sihmoj.
+  ** Return the combined bag to Shmoj.
 
 {{End}}
 
@@ -223,7 +223,7 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
 
 * '''Skyiron Shard'''
   ** Find and kill [[Mighty Golem]].
-  ** Loot one [[Skyiron Shard]].
+  ** Loot one [[Shard of Skyiron]].
 
 {{End}}
 
@@ -237,7 +237,7 @@ Use the quest seal to trigger each spirit encounter. Kill the spirit in each zon
   ** Place the following items inside the collection box:
   *** 2x [[Gem of the Void]]
   *** 1x [[Chunk of Dense Fungal Padding]]
-  *** 1x [[Skyiron Shard]]
+  *** 1x [[Shard of Skyiron]]
   ** Combine the items inside the box.
   ** Give the combined box to [[Weapons Master Paqas]].
   ** Receive two [[Jagged Claw of Rending]].

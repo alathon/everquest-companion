@@ -50,6 +50,8 @@
 {"pageid":34054,"title":"Swamp of No Hope"},
 {"pageid":34055,"title":"Lake of Ill Omen"},
 {"pageid":34056,"title":"Firiona Vie"},
+{"pageid":34057,"title":"Field of Bone"},
+{"pageid":34058,"title":"Kaesora"},
 {"pageid":34059,"title":"Kurn's Tower"},
 {"pageid":34060,"title":"Temple of Droga"},
 {"pageid":34062,"title":"The Overthere"},
@@ -459,7 +461,6 @@
 {"pageid":51168,"title":"Panic"},
 {"pageid":51169,"title":"Fear (effect)"},
 {"pageid":51170,"title":"Damage Shield"},
-{"pageid":52561,"title":"Coif of Wrath"},
 {"pageid":53020,"title":"Shadow Knight"},
 {"pageid":53046,"title":"Commands"},
 {"pageid":53050,"title":"Zone Spawn Timers"},
@@ -785,5 +786,6 @@
 {"pageid":74026,"title":"Eye of Zomm (Tool)"},
 {"pageid":74071,"title":"Tier'Dal Chainmail Tunic"},
 {"pageid":74082,"title":"Class Race Quest List/Berserker"},
-{"pageid":74084,"title":"Class Race Quest List/Beastlord"}
+{"pageid":74084,"title":"Class Race Quest List/Beastlord"},
+{"pageid":74149,"title":"Unswerving Hammer of Faith Summon"}
 ]

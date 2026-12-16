@@ -287,7 +287,30 @@ function excludedDonor(k: ResearchedKnowledge): boolean {
  */
 export function slotsOf(k: ResearchedKnowledge, scraped: readonly EquipSlot[]): EquipSlot[] {
   const curated = k.research?.slots
-  return curated === undefined ? [...scraped] : [...curated]
+  if (curated !== undefined) return [...curated]
+  if (scraped.length === 0 && isUnslottedBow(k)) return ['RANGE']
+  return [...scraped]
+}
+
+/** A bow's name: Bow, Shortbow, Longbow, Crossbow, as a whole word. "Bow Staff" and "Bow Cam" are tradeskill parts with no Range line. */
+const BOW_NAME = /\b(?:short|long|cross)?bow\b/i
+
+/**
+ * A BOW WHOSE PAGE STATES NO SLOT goes in the Range slot (2026-12-16 delta: the Deadeye Shortbow, an
+ * Eye of Zomm contribution page, writes "DMG: 15 Delay: 43 / Range: 50 / Effect: Deadeye (Worn)" and
+ * no Slot or Skill line, so its worn effect arrived slotless and R2's default filter hid it). Every
+ * page in the corpus that states a Range line states RANGE or AMMO in its slot, and every Archery
+ * weapon that states a slot states RANGE. Narrow on purpose: only where no Slot line was read at all
+ * (a stated slot is never overridden, the curated layer still wins), and only an Archery skill, or no
+ * skill with the Range, DMG and Delay lines of a weapon and a bow's name (an arrow is AMMO and is
+ * named so).
+ */
+function isUnslottedBow(k: ResearchedKnowledge): boolean {
+  const s = k.stats
+  if (s === undefined || (s.slot ?? '').trim() !== '') return false
+  const skill = (s.skill ?? '').trim()
+  if (/^Archery\b/i.test(skill)) return true
+  return skill === '' && (s.range ?? '').trim() !== '' && s.dmg !== undefined && s.atkDelay !== undefined && BOW_NAME.test(k.name)
 }
 
 /**

@@ -456,72 +456,65 @@ You say, 'Where is argest?'
 
 <u>PART I</u>
 
-First you must collect six scrolls. The scrolls are located in the following places:
+First you must collect six scrolls, all named [[Illegible Scroll]], but with identifying information of "Scroll of Vok Na Zov" I through VI. The scrolls are located in the following places:
 
-* I is dropped by the "failed crypt raider" in Kaesora.
+* Illegible Scroll I is dropped by the [[Failed crypt raider]] in [[Kaesora]].
 
-He also drops a note that reads:
+The failed crypt raider also drops a note that reads:
 
  I have found one more of the scrolls and have learned the final three were en route to
  be rescribed in some ancient city called Torsis. When I find them I shall see that the
  final four are rejoined in my masters realm.
 
-The reference to Torsis leads you to the City of Mist.
+The reference to Torsis leads you to the [[City of Mist]], where you can find the [[Spectral Courier]].
 
-* II, III, and IV are dropped by the Spectral Courier.
-* V is dropped by [[a dark librarian]] in Castle Mistmoore. Spawns in room 19 on map.
-* VI is dropped by [[a dark ass`t librarian]] in Castle Mistmoore. Spawns in room 23 on map.
+* Illegible Scrolls II, III, and IV are dropped by the [[Spectral Courier]].
+* Illegible Scroll V is dropped by [[a dark librarian]] in [[Mistmoore Castle]]. Spawns in room 19 on map.
+* Illegible Scroll VI is dropped by [[a dark ass`t librarian]] in [[Mistmoore Castle]]. Spawns in room 23 on map.
 
 <u>PART II</u>
 
-'''After collecting the scrolls, you must see and free the imprisoned Argest.'''
-'''[[Droga Jail Guide]]'''
-'''In the [[Droga Jail]] area kill [[a goblin penkeeper]] and [[a goblin penmaster]] (and place holders) until you loot:'''
+After collecting the scrolls, you must see and free the imprisoned Argest. In the slave caves of the [[Frontier Mountains]], kill [[a goblin penkeeper]] and [[a goblin penmaster]] (and place holders) until you loot:
 
 * [[A Bone Key]]
 * [[A Bone Necklace]]
 * [[A Stone Key]]
 
-
-'''An enslaved iksar (wearing chain armor) is also found in the Droga jail. After the revamp he can be found in the goblin caves at approximately -2165, +1635, -435 (left side spawn, the placeholder is "an iksar slave" on Legion of Cabilis faction). Alternatively, and probably more expediently, you can go the slave cave in Frontier Mountains at -2145, 1645, -435. Both the penkeeper and penmaster spawn in the cave with the Enslaved Iksar. Get your quest keys, turn it in to the  Enslaved Iksar to get the needle, and then run to Droga and use the machine to get your book. This version of the Iksar will not despawn after turn in.  '''
+[[An enslaved iksar]] (wearing chain armor) is found in same cave as the penkeeper and penmaster. 
 
 You say, 'Hail, an enslaved iksar'
 
 : an enslaved iksar looks up at you. You can tell his spirit is broken. His scars speak of a severe beating.
 
-You say, 'Where are the scrolls of Vok Na Zov?'
+You say, 'Kaesora Library'
 
-: an enslaved iksar says, 'Forget them. I believe all six scrolls lie in the [Kaesora Library] and that is no safe place for any explorer. The scrolls are not readable by any living person, but I came here in search of a machine which may be able to decipher them, the [Stupendous Contraption]. Should you return to Cabilis, see that the Arch Duke hears of the scrolls.'
+: An enslaved iksar says, 'Oh!  You heard of the ancient library I discovered in Kaesora?  I think the six [scrolls of Vok Na Zov] may lie there.  I have not yet actually found the location of the library and it is very dangerous to lurk within the ruins of Kaesora.  I would not venture there if I were you.'
 
-You say, 'What is this Stupendous Contraption?'
+You say, 'scrolls of Vok Na Zov'
 
-: an enslaved iksar says, 'I have learned it was a machine tinkered by a legendary gnome. It has many uses. It lies in the slave pens of Droga. Perhaps it may be used to decipher the [Scrolls of Vok Na Zov]. I have leearned that it will not work without a [contraption needle]. Luckily I have found one in my journeys.'
+: An enslaved iksar says, 'Forget them.  I believe all six scrolls lie in the [Kaesora Library] and that is no safe place for any explorer.  The scrolls are not readable by any living person, but I came here in search of a machine which may be able to decipher them, the [Stupendous Contraption].  Should you return to Cabilis, see that the Arch Duke hears of the scrolls.'
 
-You say, 'I need the contraption needle.'
+You say, 'Stupendous Contraption'
 
-: an enslaved iksar says, 'The contraption needle is a piece of the machine, the [Stupendous Contraption]. It won't operate without it and if you want it, you're going to have to bring me the [pen keys].'
+: An enslaved iksar says, 'I have learned it was a machine tinkered by a legendary gnome.  It has many uses. It lies in the slave pens of Droga.  Perhaps it may be used to decipher the [scrolls of Vok Na Zov]. I have learned that it will not work without a [contraption needle].  Luckily I have found one in my many journeys.'
 
-You say, 'Which pen keys?'
+You say, 'contraption needle'
 
-: an enslaved iksar says, 'Pen keys!! I need the pen keys to get out of here! Find the ones who hold these keys. Bring me the key to pen number 1 and both keys to the pen gates. Do so and I shall give you the [contraption needle].'
+: An enslaved iksar says, 'The contraption needle is a piece of the machine, the [Stupendous Contraption].  It won't operate without it and if you want it, you're going to have to bring me the [pen keys].'
 
-'''Hand him the three keys.'''
+You say, 'pen keys'
 
-: an enslaved iksar escapes with a flash, but before he goes, he speaks, 'At last!! The keys which shall bring me freedom! I thank you and here is the contraption needle. Good luck.'
+: An enslaved iksar says, 'Pen keys!  I need the pen keys to get out of here!  Find the ones who hold these keys. Bring me the key to pen number 1 and both keys to the pen gates.  Do so and I shall give you the [contraption needle].'
 
-'''You receive a[[ Coarse Iron Needle]].'''
+Hand him the three keys:
 
-'''In the pottery wheel (called Always Works / Tinmizer's Stupendous Contraption) at -197, +1114, -249 in Droga, combine:'''
+: An enslaved iksar escapes with a flash, but before he goes, he speaks,  'At last!  The keys which shall bring me freedom!  I thank you and here is the contraption needle.  Good luck.'
 
-* Coarse Iron Needle
-* Illegible Scroll
-* Illegible Scroll
-* Illegible Scroll
-* Illegible Scroll
-* Illegible Scroll
-* Illegible Scroll
+'''You receive the [[Coarse Iron Needle]].'''
 
-This produces a Stupendous Tome. Turn in this item along with your Hero's Khukri to Arch Duke Xog to complete the quest.
+Head back to the [[Temple of Droga]] and go to the jail, in the easternmost rooms past the locked doors. In the pottery wheel (called Tinmizer's Stupendous Contraption) in room at -197, +1114, -249, combine the [[Coarse Iron Needle]] and all 6 [[Illegible Scroll|Illegible Scrolls]] to receive the [[Stupendous Tome]]. 
+
+Go back to [[Arch Duke Xog]] in [[Cabilis]] and turn in this item, along with your [[Hero's Khukri]] to  to complete the quest:
 
 :Arch Duke Xog says, 'A legible tome of the scrolls of Vok Na Zov! What a find this is!! May the unholy curses of Cazic flow through you. Please accept the weapon of a Lord of Pain. To abandon it is to abandon our ways and earn yourself the hatred of our order.'
 
@@ -535,11 +528,11 @@ You receive the [[Lord of Pain's Khukri]].
 
 == Crusaders of Greenmist (#8) ==
 <br>
-{{Kunark Era}}
+[[Librarian Zimor]] can be found in [[Cabilis]] on the northeast corner of the first floor of the Shadow Knight guild.
 
-You say, 'Hail, Librarian Zimor' ''(Located in the top floor of the SK Guild)''
+You say, 'Hail, Librarian Zimor'
 
-: Librarian Zimor says 'Hail, citizen, I hope that you are here to assist. We are gathering Crusaders to make an assault on the Libraries of Chardok. The slave creations have thrived in their sanctuary for too long. The tomes and texts they have stolen to fill their library belong us. They are even rumored to have a text on the Sacred Khukri of Rile, the Greenmist. If you see such a tome, you must bring it to me immediately. May Cazic-Thule guide you! 
+: Librarian Zimor says, 'Hail, citizen, I hope that you are here to assist, there is much to do! We are gathering Crusaders to make an assault on the Libraries of Chardok while the Animists of the Khati Sha are battling a different heinous foe.  The slave creations of Chardok have thrived in their sanctuary for too long.  The tomes and texts they have stolen to fill their library belong to us.  They are even rumored to have a text on the Sacred Khukri of Rile, the Greenmist.  If you see such a tome, you must bring it to me immediately.  May Cazic-Thule guide you!'
 
 '''Kill Loremaster Piza'Tak or Grand LoreMaster Di`Korr in Chardok library. Loot [[The History of the Greenmist]].'''
 

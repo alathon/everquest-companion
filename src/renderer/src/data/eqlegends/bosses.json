@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-15T10:11:18.504Z",
+  "scrapedAt": "2026-12-16T09:51:50.385Z",
   "targets": [
     {
       "name": "Lord Nagafen",
@@ -355,6 +355,7 @@
         "Drusella Sathir"
       ],
       "zone": "Karnor's Castle",
+      "image": "https://eqlwiki.com/images/f/fe/Npc_drusella_sathir.png",
       "era": "kunark",
       "voidling": {
         "zone": "The Dreadlands",

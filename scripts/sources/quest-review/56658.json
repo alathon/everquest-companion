@@ -4,86 +4,12 @@
     "haiku",
     "sonnet"
   ],
-  "note": "The checklist says Plane of Sky for the Blade of Abrogation, the walkthrough Plane of Air (zone left out); the checklist says Lhranc gives Lhranc's Token, the walkthrough Lhranc's Coin (item left out of both steps). Smaka's elixir is a hand-in of platinum, so a give. The parser missed the Lhranc kill, the many faction receipts and the warnings.",
+  "note": "Checklist lines 84-85 (changed 2026-12-09 and 2026-12-10) say the Lhranc hand-in gives Lhranc's Token, which goes to the special Marl Kastane; the parser dropped that receipt, the Teydar hide step, the Lhranc fight (read from the respawn warning and 'when Lhranc dies'), and the second Marl say line. Smaka's coin hand-in is kept as a give. Line 1201 says the Letter to Duriek and Dusty Tome parts are not required, yet the Ghoulbane hand-in follows from the tome: left unmarked.",
   "override": {
     "factionGates": [
       {
         "standing": "Indifferent",
-        "text": "MAKE 100% CERTAIN that you are indifferent to the NPC you are doing the hand in with."
-      }
-    ],
-    "handIns": [
-      {
-        "item": "Darkforge Breastplate"
-      },
-      {
-        "item": "Darkforge Greaves"
-      },
-      {
-        "item": "Darkforge Helm"
-      },
-      {
-        "item": "Letter to Duriek"
-      },
-      {
-        "item": "Cough Elixir"
-      },
-      {
-        "item": "Dusty Tome"
-      },
-      {
-        "item": "Drake Spine"
-      },
-      {
-        "item": "Decrepit Hide"
-      },
-      {
-        "item": "Enchanted Platinum Bar"
-      },
-      {
-        "item": "Ghoulbane"
-      },
-      {
-        "item": "Soul Leech, Dark Sword of Blood"
-      },
-      {
-        "item": "Blade of Abrogation"
-      },
-      {
-        "item": "Decrepit Sheath"
-      },
-      {
-        "item": "Seal of Kastane"
-      },
-      {
-        "item": "Note to Marl"
-      },
-      {
-        "item": "Cell Key"
-      },
-      {
-        "item": "Blood of Kyrenna"
-      },
-      {
-        "item": "Dark Shroud"
-      },
-      {
-        "item": "Head of Glohnor"
-      },
-      {
-        "item": "Glohnor wrappings"
-      },
-      {
-        "item": "Corrupted Ghoulbane"
-      },
-      {
-        "item": "Heart of the Innocent"
-      },
-      {
-        "item": "Head of the Valiant"
-      },
-      {
-        "item": "Will of Innoruuk"
+        "text": "MAKE 100% CERTAIN that you are indifferent to the NPC you are doing the hand in with"
       }
     ],
     "steps": [
@@ -98,12 +24,6 @@
       },
       {
         "coin": "900 platinum",
-        "factions": [
-          {
-            "faction": "TrueSpirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Darkforge Breastplate"
@@ -117,7 +37,7 @@
         ],
         "id": "99c09765",
         "kind": "give",
-        "note": "You can get the armor through the Darkforge Armor Quests",
+        "note": "You can get the armor through the Darkforge Armor Quests.",
         "npc": "Kurron Ni",
         "order": 1,
         "part": "The Letter to Duriek",
@@ -135,13 +55,6 @@
         "text": "Kill Kurron Ni and Loot the Letter to Duriek"
       },
       {
-        "factions": [
-          {
-            "amount": 3,
-            "faction": "TrueSpirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Letter to Duriek"
@@ -166,23 +79,6 @@
       },
       {
         "coin": "1000 platinum",
-        "factions": [
-          {
-            "amount": 3,
-            "faction": "DarkBargainers",
-            "up": true
-          },
-          {
-            "amount": 1,
-            "faction": "DreadguardOuter",
-            "up": true
-          },
-          {
-            "amount": 1,
-            "faction": "DreadguardInner",
-            "up": true
-          }
-        ],
         "id": "0a9819e0",
         "kind": "give",
         "npc": "Smaka",
@@ -194,13 +90,6 @@
         "text": "Give Smaka 1000 Platinum for a Cough Elixir"
       },
       {
-        "factions": [
-          {
-            "amount": 3,
-            "faction": "TrueSpirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Cough Elixir"
@@ -226,13 +115,6 @@
         "zone": "The Hole"
       },
       {
-        "factions": [
-          {
-            "amount": 3,
-            "faction": "TrueSpirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Dusty Tome"
@@ -248,7 +130,6 @@
       {
         "id": "71c17b96",
         "kind": "kill",
-        "note": "You can also do it via The Sword of Nobility (Ghoulbane) Quest",
         "npc": "The froglok shin lord",
         "order": 9,
         "part": "The Corrupted Ghoulbane",
@@ -268,19 +149,18 @@
         "receives": [
           "Soul Leech, Dark Sword of Blood"
         ],
-        "text": "Kill Cazic-Thule and Loot The Soul Leech, Dark Sword of Blood (NOTE: Post Fear Revamp this now drops off Fear Golems Fright, Dread, and Terror)",
-        "warn": "He has the ability to harmtouch (his harmtouch essentially kills anyone) anyone in the zone"
+        "text": "Kill Cazic-Thule and Loot The Soul Leech, Dark Sword of Blood (NOTE: Post Fear Revamp this now drops off Fear Golems Fright, Dread, and Terror)"
       },
       {
         "id": "94560944",
         "kind": "loot",
-        "note": "Checklist says Plane of Sky, walkthrough says Plane of Air",
         "order": 11,
         "part": "The Corrupted Ghoulbane",
         "receives": [
           "Blade of Abrogation"
         ],
-        "text": "Kill monsters in Plane of Sky for the Blade of Abrogation"
+        "text": "Kill monsters in Plane of Sky for the Blade of Abrogation",
+        "zone": "Plane of Sky"
       },
       {
         "id": "59c026ad",
@@ -324,29 +204,19 @@
       {
         "gate": {
           "standing": "Indifferent",
-          "text": "SUPER IMPORTANT! DO NOT HAND IN ITEMS W/O indifferent status or better"
+          "text": "make sure you con INDIFFERENT STATUS"
         },
-        "id": "74b7ed28",
+        "id": "b9104f66",
         "kind": "faction",
         "note": "Hiding is not needed if you have better faction",
         "npc": "Teydar",
         "order": 15,
         "part": "The Corrupted Ghoulbane",
-        "text": "Open trade window, click Hide, and con Teydar INDIFFERENT STATUS",
+        "text": "Open trade window, click Hide and con Indifferent to Teydar in the Qeynos Aqueducts",
         "warn": "DO NOT HAND IN ITEMS W/O indifferent status or better",
         "zone": "Qeynos Aqueducts"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
-        "gate": {
-          "standing": "Indifferent",
-          "text": "BE HIDDEN (NOT FD) and ensure you con INDIFFERENT when handing the Drake Spine, the Decrepit Hide, and the enchanted platinum bar to Teydar."
-        },
         "gives": [
           {
             "item": "Drake Spine"
@@ -366,20 +236,12 @@
         "receives": [
           "Decrepit Sheath"
         ],
-        "text": "Give the Drake Spine, Decrepit Hide and Enchanted Platinum Bar to Teydar for a Decrepit Sheath",
-        "warn": "Feign Death WILL NOT WORK",
-        "zone": "Qeynos Aqueducts"
+        "text": "Give the Drake Spine, Decrepit Hide and Enchanted Platinum Bar to Teydar for a Decrepit Sheath"
       },
       {
-        "factions": [
-          {
-            "faction": "TrueSpirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
-          "text": "SUPER IMPORTANT! DO NOT HAND IN ITEMS W/O indifferent status or better"
+          "text": "make sure you con INDIFFERENT STATUS"
         },
         "gives": [
           {
@@ -404,12 +266,11 @@
           "Corrupted Ghoulbane"
         ],
         "text": "Go to Duriek. Open trade window, click Hide and make sure you con INDIFFERENT STATUS (Hiding is not needed if you have better faction). SUPER IMPORTANT! DO NOT HAND IN ITEMS W/O indifferent status or better. Give the Ghoulbane, the Soul Leech, Dark Sword of B…",
-        "zone": "Paineel"
+        "warn": "DO NOT HAND IN ITEMS W/O indifferent status or better"
       },
       {
         "id": "e18af7ce",
         "kind": "talk",
-        "note": "He spawns in the center room on the other side of the wall that surrounds the castle moat",
         "npc": "Lhranc",
         "optional": true,
         "order": 18,
@@ -420,7 +281,6 @@
       {
         "id": "c07a1c2f",
         "kind": "talk",
-        "note": "then say 'What prophecy?'",
         "npc": "Marl Kastane",
         "optional": true,
         "order": 19,
@@ -428,17 +288,11 @@
         "receives": [
           "Seal of Kastane"
         ],
-        "say": "I have the will of innoruuk",
+        "say": "I have the will of innoruuk, then What prophecy?",
         "text": "(Optional) Hail Marl Kastane in Kerra Isle and say 'I have the will of innoruuk' and 'What prophecy?' to get a Seal of Kastane",
         "zone": "Kerra Isle"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Seal of Kastane"
@@ -457,12 +311,6 @@
         "zone": "Paineel"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Note to Marl"
@@ -474,13 +322,11 @@
         "optional": true,
         "order": 21,
         "part": "The Dark Shroud",
-        "text": "(Optional) Give the Note to Marl to Marl Kastane",
-        "zone": "Kerra Isle"
+        "text": "(Optional) Give the Note to Marl to Marl Kastane"
       },
       {
         "id": "8374f6a6",
         "kind": "talk",
-        "note": "near the dock, at -5, +1145",
         "npc": "Knarthenne Skurl",
         "order": 22,
         "part": "The Dark Shroud",
@@ -504,15 +350,9 @@
         "order": 23,
         "part": "The Dark Shroud",
         "text": "Gather a Cell Key from a mimic (looks like a chest) in the city bank of the Hole",
-        "zone": "The Hole"
+        "zone": "the Hole"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
           "text": "You must be indifferent for this turn-in"
@@ -524,6 +364,7 @@
         ],
         "id": "43ca8d48",
         "kind": "give",
+        "note": "Use \"Hide\" Skill.",
         "npc": "Caradon",
         "order": 24,
         "part": "The Dark Shroud",
@@ -543,12 +384,6 @@
         "text": "Kill Kyrenna NOT Caradon (if it can be avoided) and Loot Blood of Kyrenna and Heart of Kyrenna"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
           "text": "You must be Indifferent for this turn in"
@@ -560,7 +395,7 @@
         ],
         "id": "80a3ba8f",
         "kind": "give",
-        "note": "Make sure to be Hidden for this turn in",
+        "note": "Make sure to be Hidden for this turn in.",
         "npc": "Marl Kastane",
         "order": 26,
         "part": "The Dark Shroud",
@@ -571,10 +406,6 @@
         "warn": "DONT FEIGN DEATH FOR THIS TURN-IN"
       },
       {
-        "gate": {
-          "standing": "Indifferent",
-          "text": "Make sure to con indiff w/ IVU!"
-        },
         "gives": [
           {
             "item": "Dark Shroud"
@@ -582,12 +413,12 @@
         ],
         "id": "20fa3f00",
         "kind": "give",
-        "note": "It is a rare spawn you might have to wait a while",
+        "note": "Make sure to con indiff w/ IVU!",
         "npc": "Ghost of Glohnor",
         "order": 27,
         "part": "Lhranc's Coin",
         "text": "Give the Dark Shroud to the Ghost of Glohnor in the Hole (Make sure to con indiff w/ IVU!)",
-        "zone": "The Hole"
+        "zone": "the Hole"
       },
       {
         "id": "f664bd3b",
@@ -602,12 +433,6 @@
         "text": "Kill Mummy of Glohnor and loot the Head of Glohnor and the Glohnor wrappings"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
           "text": "Make sure to con indifferent w/ hide!"
@@ -628,12 +453,6 @@
         "text": "Give the Head of Glohnor to Gerot Kastane and receive the Head of the Valiant (Make sure to con indifferent w/ hide!)"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
           "text": "Make sure to con indifferent w/ hide!"
@@ -672,12 +491,6 @@
         "text": "Combine the Heart of Kyrenna with the Soulcase to produce the Heart of the Innocent"
       },
       {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
           "text": "Make sure you are indifferent to him before you do the hand in, have someone else cast IVU on you before you hit trade"
@@ -701,24 +514,29 @@
         "npc": "Lhranc",
         "order": 32,
         "part": "Lhranc's Coin",
+        "receives": [
+          "Lhranc's Token"
+        ],
         "text": "Give the Corrupted Ghoulbane, the Heart of the Innocent, the Head of the Valiant and the Will of Innoruuk to Lhranc - Make sure you are indifferent to him before you do the hand in, have someone else cast IVU on you before you hit trade. He will respawn with…",
-        "warn": "He will respawn with the sword... prepare for a fight.",
-        "zone": "City of Mist"
+        "warn": "He will respawn with the sword... prepare for a fight. If you wipe in fight, Lhranc won't despawn."
       },
       {
-        "id": "8542ef73",
+        "id": "36280afd",
         "kind": "kill",
-        "note": "Approximate forces required: three 50+ groups",
         "npc": "Lhranc",
         "order": 33,
         "part": "Lhranc's Coin",
-        "text": "Kill Lhranc",
-        "zone": "City of Mist"
+        "text": "Kill Lhranc when he respawns"
       },
       {
+        "gives": [
+          {
+            "item": "Lhranc's Token"
+          }
+        ],
         "id": "e9b94be2",
         "kind": "give",
-        "note": "A special version of Marl Kastane will spawn just outside of Lhranc's building when Lhranc dies",
+        "note": "A special version of Marl Kastane will spawn in City of Mist just outside of Lhranc's building when Lhranc dies.",
         "npc": "Marl Kastane",
         "order": 34,
         "part": "Lhranc's Coin",
@@ -731,13 +549,13 @@
     ]
   },
   "page": "Shadow Knight Epic Quest",
-  "pageRev": 202649,
+  "pageRev": 208964,
   "pageid": 56658,
   "reading": {
     "factionGates": [
       {
         "standing": "Indifferent",
-        "text": "MAKE 100% CERTAIN that you are indifferent to the NPC you are doing the hand in with."
+        "text": "MAKE 100% CERTAIN that you are indifferent to the NPC you are doing the hand in with"
       }
     ],
     "handIns": [
@@ -818,14 +636,16 @@
       }
     ],
     "page": "Shadow Knight Epic Quest",
-    "pageRev": 202649,
+    "pageRev": 208964,
     "prereqQuests": [],
     "problems": [
-      "Blade of Abrogation zone: the checklist says Plane of Sky; the walkthrough says it is dropped by mobs in Plane of Air.",
-      "Lhranc's reward: the checklist says Lhranc's Token; the walkthrough says Receive Lhranc's Coin and later hands the Lhranc's Coin to Marl Kastane.",
-      "Platinum Bar: the player buys it and an enchanter makes the Enchanted Platinum Bar, but the page never says the Platinum Bar is handed in or who uses it.",
-      "The Head of the Valiant is called Valiant Head in one walkthrough line.",
-      "Kyrenna fight: the checklist says kill Kyrenna, not Caradon, if it can be avoided; the walkthrough says Caradon and Kyrenna both attack and both die."
+      "Line 693 says The Letter to Duriek and The Dusty Tome are NOT required portions, but their steps are not marked optional and the Ghoulbane steps follow from the tome.",
+      "The Buy a Platinum Bar step names no enchanter: the page says find an enchanter to make the Enchanted Platinum Bar, with no hand-in or combine for it.",
+      "The checklist says Lhranc will respawn with the sword and to prepare for a fight, without the word kill; the kill step is read from 'when Lhranc dies' and the fight line.",
+      "The Quick way paragraph (no bullet, before The Dark Shroud) repeats the optional seal steps and says each seal turn-in gives +5 TrueSpirit; it is not written as steps.",
+      "Darkforge Armor Quests and The Sword of Nobility (Ghoulbane) are named as ways to get items, not as prerequisites; prereqQuests left empty.",
+      "The Marl Kastane hail step gives two say phrases; written as one say field joined with 'then'.",
+      "The walkthrough sections below the checklist repeat these steps with dialogue; read for facts only, not as steps."
     ],
     "steps": [
       {
@@ -837,12 +657,6 @@
       },
       {
         "coin": "900 platinum",
-        "factions": [
-          {
-            "faction": "TrueSpirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Darkforge Breastplate"
@@ -855,10 +669,10 @@
           }
         ],
         "kind": "give",
-        "note": "You can get the armor through the Darkforge Armor Quests",
+        "note": "You can get the armor through the Darkforge Armor Quests.",
         "npc": "Kurron Ni",
         "part": "The Letter to Duriek",
-        "text": "Give Kurron Ni Darkforge Breastplate, Darkforge Greaves, Darkforge Helm and 900 platinum"
+        "text": "Give Kurron Ni the Darkforge Breastplate, Darkforge Greaves, Darkforge Helm and 900 platinum"
       },
       {
         "kind": "kill",
@@ -870,13 +684,6 @@
         "text": "Kill Kurron Ni and loot the Letter to Duriek"
       },
       {
-        "factions": [
-          {
-            "amount": 3,
-            "faction": "TrueSpirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Letter to Duriek"
@@ -885,7 +692,7 @@
         "kind": "give",
         "npc": "Duriek Bloodpool",
         "part": "The Dusty Tome",
-        "text": "Give the letter to Duriek Bloodpool in Paineel",
+        "text": "Give the letter to Duriek Bloodpool",
         "zone": "Paineel"
       },
       {
@@ -897,39 +704,15 @@
       },
       {
         "coin": "1000 platinum",
-        "factions": [
-          {
-            "amount": 3,
-            "faction": "DarkBargainers",
-            "up": true
-          },
-          {
-            "amount": 1,
-            "faction": "DreadguardOuter",
-            "up": true
-          },
-          {
-            "amount": 1,
-            "faction": "DreadguardInner",
-            "up": true
-          }
-        ],
         "kind": "buy",
         "npc": "Smaka",
         "part": "The Dusty Tome",
         "receives": [
           "Cough Elixir"
         ],
-        "text": "Give Smaka 1000 platinum for a Cough Elixir"
+        "text": "Give Smaka 1000 platinum"
       },
       {
-        "factions": [
-          {
-            "amount": 3,
-            "faction": "TrueSpirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Cough Elixir"
@@ -951,13 +734,6 @@
         "zone": "The Hole"
       },
       {
-        "factions": [
-          {
-            "amount": 3,
-            "faction": "TrueSpirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Dusty Tome"
@@ -970,13 +746,12 @@
       },
       {
         "kind": "kill",
-        "note": "You can also do it via The Sword of Nobility (Ghoulbane) Quest",
         "npc": "The froglok shin lord",
         "part": "The Corrupted Ghoulbane",
         "receives": [
           "Ghoulbane"
         ],
-        "text": "Kill the froglok shin lord and loot the Ghoulbane",
+        "text": "Kill The froglok shin lord in Ruins of Upper Guk and loot The Ghoulbane",
         "zone": "Upper Guk"
       },
       {
@@ -987,8 +762,7 @@
         "receives": [
           "Soul Leech, Dark Sword of Blood"
         ],
-        "text": "Kill Cazic-Thule and loot the Soul Leech, Dark Sword of Blood",
-        "warn": "He has the ability to harmtouch (his harmtouch essentially kills anyone) anyone in the zone"
+        "text": "Kill Cazic-Thule and loot The Soul Leech, Dark Sword of Blood"
       },
       {
         "kind": "loot",
@@ -996,7 +770,7 @@
         "receives": [
           "Blade of Abrogation"
         ],
-        "text": "Kill monsters in Plane of Sky for the Blade of Abrogation",
+        "text": "Kill monsters and loot the Blade of Abrogation",
         "zone": "Plane of Sky"
       },
       {
@@ -1006,7 +780,7 @@
         "receives": [
           "Drake Spine"
         ],
-        "text": "Kill Rharzar in Rathe Mountains for a Drake Spine",
+        "text": "Kill Rharzar and loot a Drake Spine",
         "zone": "Rathe Mountains"
       },
       {
@@ -1016,7 +790,7 @@
         "receives": [
           "Decrepit Hide"
         ],
-        "text": "Kill An ashenbone drake in Plane of Hate for a Decrepit Hide",
+        "text": "Kill An ashenbone drakes and loot a Decrepit Hide",
         "zone": "Plane of Hate"
       },
       {
@@ -1030,32 +804,22 @@
         "receives": [
           "Enchanted Platinum Bar"
         ],
-        "text": "Buy a Platinum Bar and find an enchanter to make an Enchanted Platinum Bar"
+        "text": "Buy a Platinum Bar"
       },
       {
         "gate": {
           "standing": "Indifferent",
-          "text": "SUPER IMPORTANT! DO NOT HAND IN ITEMS W/O indifferent status or better"
+          "text": "make sure you con INDIFFERENT STATUS"
         },
         "kind": "faction",
         "note": "Hiding is not needed if you have better faction",
         "npc": "Teydar",
         "part": "The Corrupted Ghoulbane",
-        "text": "Open trade window, click Hide, and con Teydar INDIFFERENT STATUS",
+        "text": "Open trade window, click Hide and con Indifferent to Teydar",
         "warn": "DO NOT HAND IN ITEMS W/O indifferent status or better",
         "zone": "Qeynos Aqueducts"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
-        "gate": {
-          "standing": "Indifferent",
-          "text": "BE HIDDEN (NOT FD) and ensure you con INDIFFERENT when handing the Drake Spine, the Decrepit Hide, and the enchanted platinum bar to Teydar."
-        },
         "gives": [
           {
             "item": "Drake Spine"
@@ -1073,20 +837,12 @@
         "receives": [
           "Decrepit Sheath"
         ],
-        "text": "Give the Drake Spine, Decrepit Hide and Enchanted Platinum Bar to Teydar",
-        "warn": "Feign Death WILL NOT WORK",
-        "zone": "Qeynos Aqueducts"
+        "text": "Give the Drake Spine, Decrepit Hide and Enchanted Platinum Bar to Teydar"
       },
       {
-        "factions": [
-          {
-            "faction": "TrueSpirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
-          "text": "SUPER IMPORTANT! DO NOT HAND IN ITEMS W/O indifferent status or better"
+          "text": "make sure you con INDIFFERENT STATUS"
         },
         "gives": [
           {
@@ -1109,37 +865,29 @@
           "Corrupted Ghoulbane"
         ],
         "text": "Give the Ghoulbane, the Soul Leech, Dark Sword of Blood, the Blade of Abrogation and the Decrepit Sheath to Duriek Bloodpool",
-        "zone": "Paineel"
+        "warn": "DO NOT HAND IN ITEMS W/O indifferent status or better"
       },
       {
         "kind": "talk",
-        "note": "He spawns in the center room on the other side of the wall that surrounds the castle moat",
         "npc": "Lhranc",
         "optional": true,
         "part": "The Dark Shroud",
-        "text": "(Optional) Hail Lhranc in the City of Mist",
+        "text": "Hail Lhranc in the City of Mist",
         "zone": "City of Mist"
       },
       {
         "kind": "talk",
-        "note": "then say 'What prophecy?'",
         "npc": "Marl Kastane",
         "optional": true,
         "part": "The Dark Shroud",
         "receives": [
           "Seal of Kastane"
         ],
-        "say": "I have the will of innoruuk",
-        "text": "(Optional) Hail Marl Kastane in Kerra Isle",
+        "say": "I have the will of innoruuk, then What prophecy?",
+        "text": "Hail Marl Kastane in Kerra Isle",
         "zone": "Kerra Isle"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Seal of Kastane"
@@ -1152,16 +900,10 @@
         "receives": [
           "Note to Marl"
         ],
-        "text": "(Optional) Hail Gerot Kastane in Paineel and give him the Seal of Kastane",
+        "text": "Hail Gerot Kastane and give him the Seal of Kastane",
         "zone": "Paineel"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gives": [
           {
             "item": "Note to Marl"
@@ -1171,12 +913,10 @@
         "npc": "Marl Kastane",
         "optional": true,
         "part": "The Dark Shroud",
-        "text": "(Optional) Give the Note to Marl to Marl Kastane",
-        "zone": "Kerra Isle"
+        "text": "Give the Note to Marl to Marl Kastane"
       },
       {
         "kind": "talk",
-        "note": "near the dock, at -5, +1145",
         "npc": "Knarthenne Skurl",
         "part": "The Dark Shroud",
         "receives": [
@@ -1200,12 +940,6 @@
         "zone": "the Hole"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
           "text": "You must be indifferent for this turn-in"
@@ -1216,9 +950,10 @@
           }
         ],
         "kind": "give",
+        "note": "Use \"Hide\" Skill.",
         "npc": "Caradon",
         "part": "The Dark Shroud",
-        "text": "Give the Cell Key to Caradon with the Hide skill"
+        "text": "Give the Cell Key to Caradon"
       },
       {
         "kind": "kill",
@@ -1232,12 +967,6 @@
         "text": "Kill Kyrenna and loot Blood of Kyrenna and Heart of Kyrenna"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
           "text": "You must be Indifferent for this turn in"
@@ -1248,30 +977,26 @@
           }
         ],
         "kind": "give",
-        "note": "Make sure to be Hidden for this turn in",
+        "note": "Make sure to be Hidden for this turn in.",
         "npc": "Marl Kastane",
         "part": "The Dark Shroud",
         "receives": [
           "Dark Shroud"
         ],
-        "text": "Give the Blood of Kyrenna to Marl Kastane and receive the Dark Shroud",
+        "text": "Give the Blood of Kyrenna to Marl Kastane",
         "warn": "DONT FEIGN DEATH FOR THIS TURN-IN"
       },
       {
-        "gate": {
-          "standing": "Indifferent",
-          "text": "Make sure to con indiff w/ IVU!"
-        },
         "gives": [
           {
             "item": "Dark Shroud"
           }
         ],
         "kind": "give",
-        "note": "It is a rare spawn you might have to wait a while",
+        "note": "Make sure to con indiff w/ IVU!",
         "npc": "Ghost of Glohnor",
         "part": "Lhranc's Coin",
-        "text": "Give the Dark Shroud to the Ghost of Glohnor",
+        "text": "Give the Dark Shroud to the Ghost of Glohnor in the Hole",
         "zone": "the Hole"
       },
       {
@@ -1285,12 +1010,6 @@
         "text": "Kill Mummy of Glohnor and loot the Head of Glohnor and the Glohnor wrappings"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
           "text": "Make sure to con indifferent w/ hide!"
@@ -1306,15 +1025,9 @@
         "receives": [
           "Head of the Valiant"
         ],
-        "text": "Give the Head of Glohnor to Gerot Kastane and receive the Head of the Valiant"
+        "text": "Give the Head of Glohnor to Gerot Kastane"
       },
       {
-        "factions": [
-          {
-            "faction": "Truespirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
           "text": "Make sure to con indifferent w/ hide!"
@@ -1330,7 +1043,7 @@
         "receives": [
           "Will of Innoruuk"
         ],
-        "text": "Give the Glohnor wrappings to Marl Kastane and receive the Will of Innoruuk"
+        "text": "Give the Glohnor wrappings to Marl Kastane"
       },
       {
         "kind": "craft",
@@ -1349,15 +1062,9 @@
         "text": "Combine the Heart of Kyrenna with the Soulcase"
       },
       {
-        "factions": [
-          {
-            "faction": "True Spirit",
-            "up": true
-          }
-        ],
         "gate": {
           "standing": "Indifferent",
-          "text": "Make sure you are indifferent to him before you do the hand in, have someone else cast IVU on you before you hit trade"
+          "text": "Make sure you are indifferent to him before you do the hand in"
         },
         "gives": [
           {
@@ -1380,16 +1087,13 @@
           "Lhranc's Token"
         ],
         "text": "Give the Corrupted Ghoulbane, the Heart of the Innocent, the Head of the Valiant and the Will of Innoruuk to Lhranc",
-        "warn": "He will respawn with the sword... prepare for a fight.",
-        "zone": "City of Mist"
+        "warn": "He will respawn with the sword... prepare for a fight. If you wipe in fight, Lhranc won't despawn."
       },
       {
         "kind": "kill",
-        "note": "Approximate forces required: three 50+ groups",
         "npc": "Lhranc",
         "part": "Lhranc's Coin",
-        "text": "Kill Lhranc",
-        "zone": "City of Mist"
+        "text": "Kill Lhranc when he respawns"
       },
       {
         "gives": [
@@ -1398,29 +1102,27 @@
           }
         ],
         "kind": "give",
-        "note": "A special version of Marl Kastane will spawn just outside of Lhranc's building when Lhranc dies",
+        "note": "A special version of Marl Kastane will spawn in City of Mist just outside of Lhranc's building when Lhranc dies.",
         "npc": "Marl Kastane",
         "part": "Lhranc's Coin",
         "receives": [
           "Innoruuk's Curse"
         ],
-        "text": "Give Lhranc's Token to Marl Kastane to receive Innoruuk's Curse",
+        "text": "Give Lhranc's Token to Marl Kastane",
         "zone": "City of Mist"
       }
     ],
-    "wikiFix": "Make the checklist and walkthrough agree on Lhranc's reward (Token or Coin) and on the Blade of Abrogation zone (Plane of Sky or Plane of Air)."
+    "wikiFix": "Mark the Letter to Duriek and Dusty Tome steps optional, or change line 693 to name which steps are optional."
   },
-  "reason": "contradiction",
-  "reviewedAt": "2026-12-11",
+  "reason": "prose",
+  "reviewedAt": "2026-12-16",
   "ruled": [
-    "handIns: hand-in drops Lhranc's Token",
     "steps: drops the rule step faction (\"Open trade window, click Hide and make sure you con INDIFFER\")",
-    "steps: step \"A special version of Marl Kastane will spawn in Ci\": gives drops Lhranc's Token"
+    "steps: step \"(Optional) Hail Marl Kastane in Kerra Isle and say\": say I have the will of innoruuk, then What prophecy? against the rules' I have the will of innoruuk"
   ],
   "rulesHash": "d17d04ac7d34",
   "signals": [
-    "getNeverHandedIn",
-    "pageChanged"
+    "getNeverHandedIn"
   ],
   "validation": {
     "ok": true,
@@ -1428,5 +1130,5 @@
     "unresolved": []
   },
   "verdict": "override",
-  "wikiFix": "State one zone for the Blade of Abrogation (checklist: Plane of Sky; walkthrough: Plane of Air). State one name for Lhranc's reward (checklist: Lhranc's Token; walkthrough: Lhranc's Coin). Use one name for the Head of the Valiant (the walkthrough also says Valiant Head)."
+  "wikiFix": "Say outright 'Kill Lhranc' after the Lhranc hand-in. State which of the Letter to Duriek and Dusty Tome steps are optional (or drop line 'are NOT required portions'). Add who makes the Enchanted Platinum Bar (an enchanter: hand-in or combine). The Short Walkthrough says Lhranc's Coin, the checklist says Lhranc's Token: use one name."
 }
