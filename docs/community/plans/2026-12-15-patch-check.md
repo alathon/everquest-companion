@@ -19,7 +19,38 @@ Actions: **BUILT** (on `patch-1215`), **NO APP CHANGE** (why), **WAIT FOR CLIENT
 - So the client-file diff and the export-format check below are the PRE-patch baseline. Both are re-run after
   the next launcher update (steps in "What is left").
 
-## Client files
+## The patched client (launcher 2026-12-15 17:49)
+
+The launcher patched at 17:49 local (`.DownloadInfo.txt`: `dbstr_us.txt`, `eqstr_us.txt` and more, 9.6 MB saved by
+delta). The files carry the build's own times, 2026-12-14 14:00-14:38 (machine time), so the snapshot is
+`2026-12-14_1438` (7 of 24 files changed since `2026-12-09_1640_2208`). Diff:
+`client-files-diff.mts 2026-12-09_1640_2208 2026-12-14_1438`, report beside the snapshot. Read with the game running;
+nothing written in the game folder. No `/outputfile` since the patch (newest exports 2026-12-14 20:34, pre-patch).
+
+| Finding | App | Action |
+| --- | --- | --- |
+| `spells_us.txt` layout 192 fields a row, shift 19 (was 191 / 18): one new column right before the slots (raw 190). Measured: 73,870 of 74,033 rows equal the old file with raw 190 removed; the other 163 are the rows below and wording. | Both readers (`spellsUsLayout.ts`, `layout.rs`) drop the unread block between aemaxtargets and the slots; no reader takes a field there. The app's own reader diffed the file: 48,009 keys, same count. | **NO APP CHANGE**; a test per reader pins shift 19 (`spellsUsLayout.test.mts`, `layout.rs`), comments updated. |
+| Spell ids 1736-1739 renamed: Wind of the North -> Circle of Skyfire Mountains, Wind of the South -> Circle of the Emerald Jungle, Tishan's Relocation -> Skyfire Mountains Portal, Markar's Relocation -> Emerald Jungle Portal. The Dreadlands set (Circle / Ring of the Combines, Combine Portal, Combine Gate, Translocate: Combine, Zephyr: Combines) kept its names. | `SPELL_RENAMES` had the two named in the notes. | **BUILT**: the other two pairs, source the client diff (test: both ways, no cross-pair join, Combines untouched). **WIKI EDIT**. |
+| 74149 `Thunderbolt (area bolt)` -> `Thundershower`. | No class can scribe it (every class level 255); no app data or code names either. | **NO APP CHANGE**. |
+| `Snail's Healing`, `Slug's Healing`, `Sloth's Healing`, `Trickster's Misdirection` (+ Trigger, Recourse; AA 399 in `dbstr_us.txt`) now spelled with the apostrophe. `spells_us_str.txt` is unchanged: 74066 still prints `You being to feel healed by the snail.` | Every name join folds apostrophes; the corrections pin on Snails Healing's message still matches the client. | **NO APP CHANGE**. **WIKI EDIT** (page titles). |
+| Regrowth of the Grove gains slot 2 SPA 189 (endurance over time, base 11, max 14); Spiritual Radiance slot 9 SPA 189 base 5, Spiritual Purity base 7. | Stacking reads slots from the player's file; no reader names SPA 189. | **NO APP CHANGE**. |
+| Eradicate Poison / Disease targetType 5 -> 51 (the notes' "targets you on an enemy target"). Sacrifice (1768) targetType 56 -> 6 (self). | Neither is in a group or lifetap rule. | **NO APP CHANGE**. |
+| `eqstr_us.txt` 15184-15186 new: Sacrifice now costs an unspent ability point (`You sacrificed one ability point. You now have %1 unspent ability points.`). | The line is not misread (it has the `ability point` needle but matches neither the gain nor the spend regex). The unspent pool (`aa.ts unspentAaPoints`: the last gain line's total minus later spends) reads one point high after a Sacrifice until the next gain line. | **OWNER QUESTION** Q4. |
+| `eqstr_us.txt` 17047-17050 new: `Bought`, `Dropped`, `Quest`, `Granted`: the Spells section's Source column words. | Q2. | **WAIT FOR EXPORTS**: whether `/outputfile spellbook` prints them. |
+| `dbstr_us.txt`: 29 spell description fixes (grammar, `Mind Break` -> `Mind Wrack Poison` in 74059's text, pet illusion full stops). | No pinned wording matches (`spellCorrectionsWording.ts`). | **NO APP CHANGE**. |
+| Achievements: 209640 `Conqueror of Timorous Deep` -> `Conqueror of Lake of Ill Omen`; `West Cabilis Traveler` component removed; Chardok and Veksar Traveler components kind 1 -> 2. `ZoneNames.txt`: Veeshan's Peak `12^60` -> `0^0`. | The raid list joins by boss name, not achievement name (`raidListKills.ts`); the dump readers are generic; ZoneNames' two numbers are not levels. | **NO APP CHANGE**. |
+
+## The 2026-12-16 notes (posted 2026-12-16T02:00Z)
+
+Read 2026-12-15 by `patch-notes-check.mjs` (https://www.everquestlegends.com/patch-notes/eql-update-notes-12-16-2026).
+
+| Game change | App | Action |
+| --- | --- | --- |
+| Bone, hide, scale and banded armor looks; Chardoki Golem Frame looks like plate; Vibrating Gauntlets / Hammer of Infuse no longer swap on right-click. | None. | **NO APP CHANGE**. |
+| The Task Overlay opens by default when a Dungeon Crawl progresses. | The crawl kill tracker reads the log, not the window. | **NO APP CHANGE**. |
+| Rewards window says `You have no rewards to claim.`; Marketplace Inspect button. | Not in `eqstr_us.txt`'s diff (window text); nothing reads it. | **NO APP CHANGE**. |
+
+## Client files (pre-patch baseline, 2026-12-14)
 
 | Finding | App | Action |
 | --- | --- | --- |
@@ -132,13 +163,22 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
   `crawl_kills_rules.rs`), or leave it? **Decided 2026-12-14 (owner, via the coordinator): fix it**, from the
   hotfix date; built for the two named NPCs (section hotfixes).
 
+- **Q4. Sacrifice and the unspent AA count.** Since this patch the necromancer's Sacrifice costs the caster one unspent
+  ability point and prints `You sacrificed one ability point. You now have N unspent ability points.` (from the client
+  text, 15186; no log has it yet). The app ignores the line, so the AA tab's unspent points and the 45 / 50 warning
+  read one point high after a Sacrifice until the next AA point is earned. Read the line (the pool takes its N), or
+  leave it? **Open.**
+
 ## Wiki edits (the owner's list)
 
 - Conjure Corpse (spell page and `Spell: Conjure Corpse`): no longer drops, cannot be made (2026-12-15).
 - Sloths Healing / Sloth's Healing: sold by Shaman spell merchants (names once seen); page title spelling.
-- Snails Healing, Tricksters Misdirection: the game's new spellings once the client shows them.
 - Wind of the North -> Circle of Skyfire Mountains, Tishan's Relocation -> Skyfire Mountains Portal (move the pages
-  so the old names redirect); the other Kunark teleports once the client diff names them.
+  so the old names redirect); from the patched client: Wind of the South -> Circle of the Emerald Jungle, Markar's
+  Relocation -> Emerald Jungle Portal. The Dreadlands (Combines) teleports kept their names.
+- Snail's Healing, Slug's Healing, Sloth's Healing, Trickster's Misdirection (spell and AA): the client's spellings
+  since this patch.
+- Conqueror of Timorous Deep -> Conqueror of Lake of Ill Omen (achievement 209640); West Cabilis Traveler gone.
 - Nature's Recovery, Tunare's Renewal: not available to players (2026-12-15).
 - Foreign Quarter Inhabitants -> Foreign Explorers (faction page and the mob pages that list it).
 - Sir Hobble, Squire Fuzzmin: Emerald Warriors members.
@@ -151,12 +191,13 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
    add each to `NO_CRAWL_CREDIT` (with the 12-11 listing stamp, 2026-12-11T18:00:00Z) once the game or the owner
    names it; a finished crawl's count one above the learned need, with such a kill in its list, is the sign.
 
-1. After the client updates: snapshot and diff; add every Kunark teleport rename to `SPELL_RENAMES`; for every
-   changed message the corrections layer pins, update `spellCorrections*` and regenerate the overlay; read the
-   endurance slots of Regrowth of the Grove and the two Beastlord spells.
+1. Done 2026-12-15 (section "The patched client"): the two other teleport pairs added; no pinned message changed;
+   the endurance slots read. When the wiki moves `Tricksters Misdirection` to the apostrophe spelling, the
+   regenerated AA table needs the same key in `aaEffectTable.ts` (`AA_EFFECT_DEFS` is keyed by the table's name).
 2. After the owner's first post-patch exports: re-run the four readers on copies (this page's numbers are the
    baseline); see whether the spellbook export has a Source column (Q2).
 3. First post-patch `/alt list`: Trickster's Misdirection's spelling; Unbound Destruction (other branch).
+4. Q4 (Sacrifice): a first logged `You sacrificed one ability point.` line confirms the client text.
 
 ## Status
 
@@ -172,3 +213,9 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
 - 2026-12-14: merged (f0ec33391). Second pass on the same branch, the owner's answers: Q1 (b) built as the removal
   flag `ownersKeep` (Conjure Corpse: out of every offer, kept for owners, "No longer obtainable"); Q3 built for
   Lhranc and Black Dire from the 12-10 hotfix (`NO_CRAWL_CREDIT`); Q2 waits for a real export.
+- 2026-12-15: the client patched (launcher 17:49; snapshot `2026-12-14_1438`). Diffed with the game running (read
+  only). Built on a new `patch-1215` (off `main_community` at 929f62eba): the two other Kunark teleport renames
+  (Wind of the South, Markar's Relocation) from the client diff; tests pinning the new 192-field layout (shift 19)
+  in both readers, no reader change. Tests: `spellsUsLayout`, `spellsUsParse`, `spellbookOwnership`,
+  `worldMapRoutePorts`, `spellAcUnits`, `classPools` (54 green); `cargo test -p fold --lib spells_us::layout` 7
+  green; eslint clean. The 2026-12-16 notes: no app change. Open: Q2 (export), Q4 (Sacrifice).

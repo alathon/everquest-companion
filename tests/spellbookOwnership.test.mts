@@ -63,3 +63,13 @@ test('a spell the game renamed (2026-12-15) is owned under either name, both way
   assert.equal(admitsSpellOwnership('Circle of Skyfire Mountains', 'owned', before), true, 'and after the wiki catches up')
   assert.equal(admitsSpellOwnership('Skyfire Mountains Portal', 'owned', before), false, 'one pair never joins another')
 })
+
+test('the two Kunark teleports the patched client named (2026-12-15, spell ids 1737 and 1739) join both ways', () => {
+  const after = spellbookOwnedKeys({ names: ['Circle of the Emerald Jungle', 'Emerald Jungle Portal'] })
+  assert.equal(admitsSpellOwnership('Wind of the South', 'owned', after), true)
+  assert.equal(admitsSpellOwnership("Markar's Relocation", 'owned', after), true)
+  const before = spellbookOwnedKeys({ names: ["Markar's Relocation"] })
+  assert.equal(admitsSpellOwnership('Emerald Jungle Portal', 'owned', before), true)
+  assert.equal(admitsSpellOwnership('Circle of the Emerald Jungle', 'missing', before), true, 'one pair never joins another')
+  assert.equal(admitsSpellOwnership('Circle of the Combines', 'missing', after), true, 'the Dreadlands set kept its names')
+})
