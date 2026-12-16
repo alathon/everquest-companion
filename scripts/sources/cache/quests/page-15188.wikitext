@@ -137,12 +137,30 @@ Combine the scepter, gems, and hammer in the forge to receive the [[Sceptre of E
 You receive a shiny new [[Sorcerer Skullcap]].
 
 == Necromancer 8th Rank ==
-I got the {{:Yellow Whip}} on the west wall from [[a wulfware lonewolf]].  Seemed to path in like all the other Lycanthrope spawns.   Posting in case we can ever do this quest.
+For the eighth skullcap, start by talking to [[An Iksar hermit]] in [[Cabilis]]: 
 
-Note:
+You say, 'Hail, an Iksar hermit'
 
-Got the {{:Yellow Whip}} from a decaying skeleton in nektulos forest.
+: An Iksar hermit looks at you with one good eye.  His left eye is covered with pus.  'I seek a [great sorcerer].'
+
+You say, 'great sorcerer'
+
+'''Your faction standing with Brood of Kotiz has been adjusted by 5.''' (This is a way to farm [[Brood of Kotiz]] faction very easily!)
+'''You receive a [[Flaxen Hilt]].'''
+
+: An Iksar hermit hands you a flaxen hilt or handle of sorts.  It has four round slots on one end.  'Insert within what used to be.  Return it to me when all is complete.  With it shall you gain your Sorcerer's Skullcap.  Go and prove your knowledge.'
+
+You must combine 3 items in the hilt:
+* [[Flaxen Lock of Hair]] from [[Chief RokGus]] in [[Temple of Droga]] (rare drop)
+* [[Yellow Whip]] from [[A wulfware lonewolf]] in [[Dreadlands]] (wanders the east end)
+* [[Large Tassel Bookmark]] from [[The Tome Raider]] quest which starts in [[Kaesora]]
+
+It creates the [[Barbed Scale Whip]] (lore of "The Lash of Kozzdavada"). Take this back to [[Cabilis]] and give it, and your [[Sorcerer Skullcap]], to [[an Iksar hermit]]:
+
+: An Iksar hermit takes the flail and vanishes with a brilliant flash!  Within your hands appears a skullcap.  You hear a voice echo through the cave.   'Well done.  You are a formidable necromancer.  We thank you.'
+
+'''You receive the [[Necromancer Skullcap]].'''
 
 [[Category:Quests]]
-[[Category:West Cabilis]]
+[[Category:Cabilis]]
 [[Category:Necromancer Quests]]

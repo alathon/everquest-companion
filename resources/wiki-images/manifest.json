@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T10:11:52.853Z",
+  "generatedAt": "2026-12-16T09:52:19.696Z",
   "note": "Images shipped with the app so it never fetches art at runtime. Every file states the exact upstream URL it came from. Item icons are taken from the GitHub data pack the wiki publishes when it holds them (the same wiki files), else fetched from that URL. Regenerate with `npm run fetch:images`.",
   "sources": [
     "https://eqlwiki.com/",
@@ -7,8 +7,8 @@
     "https://wiki.project1999.com/"
   ],
   "totals": {
-    "files": 843,
-    "bytes": 2461433
+    "files": 845,
+    "bytes": 2517624
   },
   "images": [
     {
@@ -3400,6 +3400,13 @@
       "sha256": "796dbd846925d94eee6bbcdcdced4c39764b011b6fe73cf94c505b79058a7154"
     },
     {
+      "file": "item-6771.png",
+      "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_6771.png",
+      "kind": "item",
+      "bytes": 1685,
+      "sha256": "b8959fb5f0f038a3e61ada737cae5ba20c518b7a25b28240498c657c786070fb"
+    },
+    {
       "file": "item-678.png",
       "url": "https://eqlwiki.com/index.php?title=Special:Redirect/file/Item_678.png",
       "kind": "item",
@@ -5785,6 +5792,13 @@
       "kind": "boss",
       "bytes": 6691,
       "sha256": "fb2ca582782228f2e2606a98c1ff183a23f35c3fe17d91c64917ad0de33bf3b8"
+    },
+    {
+      "file": "url-8d853a84de74031fe5719ca3.jpg",
+      "url": "https://eqlwiki.com/images/f/fe/Npc_drusella_sathir.png",
+      "kind": "boss",
+      "bytes": 54506,
+      "sha256": "fea100cdf65dc76e388bc77be984441803929ee5a4511c0553d4706e09603cf0"
     },
     {
       "file": "url-8dd9725892d4705dcc67f8cb.jpg",

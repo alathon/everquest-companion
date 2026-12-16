@@ -314,9 +314,95 @@ The following information is complete for Everquest Legends' Classic Era. Rulers
 |28
 | +14
 |69%
+|-
+| style="text-align:center;" |'''54'''
+|[[Spirit of Omakin Summon|Spirit of Omakin]]
+|41
+|???
+|???
+|28?
+| +???
+|???%
+|-
+| style="text-align:center;" |'''56'''
+|[[Spirit of Zehkes Summon|Spirit of Zehkes]]
+|43
+|???
+|???
+|28?
+| +???
+|???%
+|-
+| style="text-align:center;" |'''58'''
+|[[Spirit of Khurenz Summon|Spirit of Khurenz]]
+|45
+|???
+|???
+|28?
+| +???
+|???%
+|-
+| style="text-align:center;" |'''60'''
+|[[Spirit of Khati Sha Summon|Spirit of Khati Sha]]
+|47
+|???
+|???
+|28?
+| +???
+|???%
 |}
 ==== Reagents ====
 Beastlord pets do not have a reagent required to summon.
+
+== [[Cleric]] Pets ==
+
+{| class="eoTable2"
+! Character Level
+! Pet Spell
+! Pet Level
+! Pet HP
+! Damage
+! Delay
+! Bonus Damage
+! Dual Wield 
+|-
+| 54
+| [[Unswerving Hammer of Faith Summon|Unswerving Hammer of Faith]]
+| 41
+| 730
+| 21?
+| 28?
+| +23?
+| ??
+|-
+|}
+==== Reagents ====
+Cleric pets do not have a reagent required to summon.
+
+== [[Druid]] Pets ==
+
+{| class="eoTable2"
+! Character Level
+! Pet Spell
+! Pet Level
+! Pet HP
+! Damage
+! Delay
+! Bonus Damage
+! Dual Wield 
+|-
+| 55
+| [[Nature Walkers Behest Summon|Nature Walkers Behest]]
+| ??
+| ??
+| ??
+| ??
+| ??
+| ??
+|-
+|}
+==== Reagents ====
+Druid pets do not have a reagent required to summon.
 
 == [[Enchanter]] Pets ==
 
@@ -437,6 +523,15 @@ Beastlord pets do not have a reagent required to summon.
 | 28
 | +10
 | 65%
+|-
+| style="text-align:center;"|'''55'''
+| [[Zumaik's Animation Summon|Zumaik's Animation]]
+| 41 
+| ??
+| ??
+| 28?
+| +??
+| ??%
 |}
 ==== Reagents ====
 Enchanter pets all require [[Tiny Dagger|Tiny Daggers]] to summon.
@@ -788,8 +883,71 @@ Enchanter pets all require [[Tiny Dagger|Tiny Daggers]] to summon.
 |style="text-align: center;"| 31
 |style="text-align: center;"| 28
 |style="text-align: center;"| +17
-|style="text-align: center;"| 70%+?
+|style="text-align: center;"| 71%
 |}
+
+{| class="wikitable"
+|+Vocarate<br>(Level 45? Elementals)
+!Character Level
+!Elemental
+!Hit Points
+!Damage
+!Delay
+!Bonus Damage
+!Dual Wield
+|-
+|style="text-align: center;"|51
+|style="text-align: center;"|[[Vocarate: Earth Summon|Earth]]
+|style="text-align: center;"|???
+|style="text-align: center;" rowspan="4"| ???
+|style="text-align: center;" rowspan="4"| 28?
+|style="text-align: center;" rowspan="4"| +???
+|style="text-align: center;" rowspan="4"| ???%
+|-
+|style="text-align: center;"|52
+|style="text-align: center;"|[[Vocarate: Fire Summon|Fire]]
+|style="text-align: center;"|???
+|-
+|style="text-align: center;"|53
+|style="text-align: center;"|[[Vocarate: Air Summon|Air]]
+|style="text-align: center;"|???
+|-
+|style="text-align: center;"|54
+|style="text-align: center;"|[[Vocarate: Water Summon|Water]]
+|style="text-align: center;"|???
+|}
+
+{| class="wikitable"
+|+Greater Vocaration<br>(Level 48? Elementals)
+!Character Level
+!Elemental
+!Hit Points
+!Damage
+!Delay
+!Bonus Damage
+!Dual Wield
+|-
+|style="text-align: center;"|57
+|style="text-align: center;"|[[Greater Vocaration: Earth Summon|Earth]]
+|style="text-align: center;"|???
+|style="text-align: center;" rowspan="4"| ???
+|style="text-align: center;" rowspan="4"| 28?
+|style="text-align: center;" rowspan="4"| +???
+|style="text-align: center;" rowspan="4"| ???%
+|-
+|style="text-align: center;"|58
+|style="text-align: center;"|[[Greater Vocaration: Fire Summon|Fire]]
+|style="text-align: center;"|???
+|-
+|style="text-align: center;"|59
+|style="text-align: center;"|[[Greater Vocaration: Air Summon|Air]]
+|style="text-align: center;"|???
+|-
+|style="text-align: center;"|60
+|style="text-align: center;"|[[Greater Vocaration: Water Summon|Water]]
+|style="text-align: center;"|???
+|}
+
 
 ==== Reagents ====
 Magician pets all require a [[Malachite]] to summon.
@@ -1082,6 +1240,33 @@ The greater focus items ({{:Staff of Elemental Mastery: Water}}, {{:Staff of Ele
 | 28
 | +13
 | 68%
+|-
+| style="text-align:center;"|'''53'''
+| [[Minion of Shadows Summon|Minion of Shadows]]
+| 43
+| ??
+| ??
+| 28?
+| +??
+| ??%
+|-
+| style="text-align:center;"|'''56'''
+| [[Servant of Bones Summon|Servant of Bones]]
+| 44
+| ??
+| ??
+| 28?
+| +??
+| ??%
+|-
+| style="text-align:center;"|'''59'''
+| [[Emissary of Thule Summon|Emissary of Thule]]
+| 47
+| ??
+| ??
+| 28?
+| +??
+| ??%
 |}
 ==== Reagents ====
 Necromancer pets all require [[Bone Chips]] to summon.
@@ -1151,6 +1336,15 @@ When used with [[Invoke Death]], the focus provides +10 STR/STA/AGI, which grant
 | 28
 | +11
 | 55%
+|-
+| style="text-align:center;"|'''45'''
+| [[Spirit of the Howler Summon|Spirit of the Howler]]
+| 39
+| ???
+| ??
+| 28?
+| +??
+| ??%
 |}
 ==== Reagents ====
 Shaman pets do not require a reagent to summon.
@@ -1220,33 +1414,52 @@ These pets are identical to the [[Necromancer]] pets, Shadowknights just get the
 | 30
 | +0
 | 30%
+|-
+| style="text-align:center;"|'''52'''
+| [[Malignant Dead Summon|Malignant Dead]]
+| 33
+| 2281
+| 17
+| 29
+| +5
+| 49%
+|-
+| style="text-align:center;"|'''58'''
+| [[Cackling Bones Summon|Cackling Bones]]
+| 37
+| 2733
+| 19
+| 28
+| +9
+| 57%
 |}
 ==== Reagents ====
 Just like Necromancer pets, Shadow Knight pets all require [[Bone Chips]] to summon.
 
-== [[Druid]] Pets ==
-
-In current Everquest Legends, Druids can only Charm animals as pets, the details below are not relevant to the current state of the game.
+== [[Wizard]] Pets ==
 
 {| class="eoTable2"
-! Spell
-! Level
+! Character Level
+! Pet Spell
 ! Pet Level
-! Pet Class
-! ~HP
-! Max Hit
-! Kick/Bash Dmg
+! Pet HP
+! Damage
+! Delay
+! Bonus Damage
+! Dual Wield 
 |-
-| Nature Walkers Behest
-| 55
-| 23-28
-| Warrior
-| 200-300
-| 20-30
-| 30
+| 59
+| [[Flaming Sword of Xuzl Summon|Flaming Sword of Xuzl]]
+| ??
+| ??
+| ??
+| ??
+| ??
+| ??
 |-
 |}
-This pet is not very useful as a standard pet. Some Druids use it together with clicky [[Reclaim Energy]] items as a way to store mana. (It is a good guard pet in low level zones while afk) The above stats were collected from a live server and may be inaccurate if there were ever any updates pertaining to this pet.
+==== Reagents ====
+Wizard pets do not have a reagent required to summon.
 
 == Pet Commands ==
 

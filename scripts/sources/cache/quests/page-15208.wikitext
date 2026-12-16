@@ -157,7 +157,7 @@ You say, 'You can buy booze.'
 
 : Bondl Felligan suddenly becomes completely sober and says, 'Very well, shaman, please come with me.'
 
-'''Follow him to the Jade Tiger's Den. Head up to the second floor, middle room and go inside. There you'll find a greater spirit waiting.'''
+'''Follow him to the Jade Tiger's Den. Head up to the third floor, middle room and go inside. There you'll find a greater spirit waiting.'''
 
 You say, 'Hail a greater spirit'
 
@@ -777,21 +777,13 @@ Be warned, however, as the golems of the area can see through Invisibility to Un
 
 === Part 9 - High Scale Kirn ===
 
-For the next encounter you will need about 1 groups of level 60's. Proceed to The Hole, near Paineel. High Scale Kirn is located in the tower beyond the city. Check out this map from EQ Atlas. Kirn is #3. You might also want to try the maps at EQ Maps. Kirn's respawn time is four hours.
+Proceed to The Hole, near Paineel. High Scale Kirn's spawn location has changed. Kirn DOES NOT spawn at #3 here. He now spawns in the upper floor, of the building that's on the South side of the map, opposite of UT (it's just south of #11 on the map). Kirn's respawn time is four hours (needs confirmation).
 
-As far as getting to Kirn, there are two options.
+As far as getting to Kirn, there are two options. 
 
-Option 1: Yael drop down. This method should take about 20-30 minutes. Drop down from Paineel into Yaels pit. Some people are able to survive the fall, others are not. Lets hope your cleric does. If you drop down and immediately run into the water you won't aggro the surrounding mobs. From here you follow the tunnel up to the undead tower. Kill the roaming golem / elementals and then IVU up to the flat before Kirn.
+Option 1: Yael drop down. This method should take about 20-30 minutes. Drop down from Paineel into Yaels pit. From here you follow the tunnel that is opposite of the undead tower. Kill the roaming golem / elementals as you work your way past Jaeil the Wretched, until you exit the tunnel near loc (0, 500). Head south through the building and up the stairs. You'll come out near a building, to the south, that has arches on either side of it's entrance. Head through the building, to the top, he is located on the North side behind a closed door. He shares the room with an elemental spawn at loc (-16, +266).
 
-Option 2: Work your way through the city. This method can take up to 2 hours. Eventually you will come to an open area with the tower off in the distance. The open area has 2 spawns - a rock golem and elemental. Kill those, move up. You have 6 minutes. The open area faces the tower and dips down, flattening in the bottom before rising again towards the tower. In this area before the tower you will come across a few roamers.
-
-Your destination is ahead. Work your way to the base of the tower. In front of the castle are two spawns - revenant/wanderers. Now you have a choice.
-
-1) Invisibility versus Undead - The Keeper of the Tomb in the left hand courtyard of the revenant tower will eat 2-3 groups alive if you aggro him. The good news is that Invisibility versus Undead works in the tower (even though some of the revenants will scowl at you, they will not attack). Go through the gate, run through the middle main doors of the tower and to the back where a single door opens to stairs leading upward. Follow this up a couple flights to Kirn himself, then drop invisibility in his room. The disadvantage to this method is that it can be messy if a couple of raid memebers have invisibility drop on them and die. Make SURE everybody knows before hand to let people die if they get attacked - just drag the corpses up and rez them once you are situated.
-
-2) Kill your way through (be wary of the Keeper). Pull to the flat to prevent continuously fighting the 6 minute respawns at the top. This may be tough as you attract all of the roamers from the Master Yael tunnel. If you have been tearing through the mobs previously, it should be no problem progressing and moving up the tower. However, if you are not killing very fast you should probably not pull the inside of the tower for one or two rotations. Split up the spawn from this area first. Next, wait until the two revenants at the doorway spawn and then kill them. You then have 6 minutes to kill around 3 revenants in the first room of the tower. The trick here is to move inside. Do not try to pull a great portion of the tower to the outside; the respawn rate and number of mobs is likely to be too high. Work your way up to Kirn.
-
-Once you get to High Scale Kirn, kill the three revanants in his aggro range. Since Kirn is indifferent you should not be using area effect spells of any kind. Give Kirn the icon.
+Option 2: Work your way through the city. This method can take up to 2 hours. Eventually you will come to an area that's just west and south of #16 on the map. There's a tunnel entrance to your right and a building with arches on either side of the entrance, straight ahead. Go straight and work your way through the building to the top, to find High Scale Kirn as mentioned above.
 
         High Scale Kirn looks down at the icon in his hands for a long moment before speaking. 'Why did you bring me this? Are you 
         here to accuse me of the queen's death?' High Scale Kirn chuckles venomously and continues, 'I am High Scale and beyond your 

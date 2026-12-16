@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-15T09:28:08.235Z",
+  "scrapedAt": "2026-12-16T09:46:07.786Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -10018,7 +10018,7 @@
     {
       "page": "A dark ass`t librarian",
       "name": "a dark ass`t librarian",
-      "level": "33",
+      "level": "32-33",
       "zones": [
         "Mistmoore Castle"
       ],
@@ -10050,7 +10050,6 @@
       "relatedQuests": [
         "Crusader's Tests"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -26579,7 +26578,6 @@
         "Ultra Rare · 9%",
         "Ultra Rare · 9%"
       ],
-      "noImage": true,
       "class": "Shaman"
     },
     {
@@ -27159,7 +27157,6 @@
         "10"
       ],
       "image": "npc_a_goblin_bonecharmer.png",
-      "noImage": true,
       "class": "Necromancer"
     },
     {
@@ -27189,7 +27186,6 @@
         "10"
       ],
       "image": "npc_a_goblin_boneseer.png",
-      "noImage": true,
       "class": "Necromancer"
     },
     {
@@ -27217,7 +27213,6 @@
         "1"
       ],
       "image": "npc_a_goblin_boneslaver.png",
-      "noImage": true,
       "class": "Necromancer"
     },
     {
@@ -27345,7 +27340,6 @@
         "1"
       ],
       "image": "npc_a_goblin_cavehunter.png",
-      "noImage": true,
       "class": "Rogue"
     },
     {
@@ -27396,7 +27390,8 @@
         "Goblin Parrying Dagger",
         "Goblin Backstabber",
         "Sainy's Singing Dagger",
-        "Leather Whip"
+        "Leather Whip",
+        "Brick of Deathsteel Ore"
       ],
       "outOfEra": true,
       "factions": [
@@ -27408,7 +27403,6 @@
         "1"
       ],
       "image": "npc_a_goblin_depredator.png",
-      "noImage": true,
       "class": "Shadow Knight"
     },
     {
@@ -27435,7 +27429,6 @@
         "10"
       ],
       "image": "npc_a_goblin_dirtcaller.png",
-      "noImage": true,
       "class": "Magician"
     },
     {
@@ -27461,7 +27454,6 @@
         "+"
       ],
       "image": "npc_a_goblin_dirtscriber.png",
-      "noImage": true,
       "class": "Magician"
     },
     {
@@ -27489,7 +27481,6 @@
         "10"
       ],
       "image": "npc_a_goblin_dirttracer.png",
-      "noImage": true,
       "class": "Magician"
     },
     {
@@ -27606,7 +27597,6 @@
         "1"
       ],
       "image": "npc_a_goblin_fanatic.png",
-      "noImage": true,
       "class": "Shadow Knight"
     },
     {
@@ -27632,7 +27622,6 @@
         "1"
       ],
       "image": "npc_a_goblin_firedrowser.png",
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -27661,7 +27650,6 @@
         "1"
       ],
       "image": "npc_a_goblin_flamedrowser.png",
-      "noImage": true,
       "class": "Wizard"
     },
     {
@@ -28434,7 +28422,7 @@
       "name": "a goblin penkeeper",
       "level": "34",
       "zones": [
-        "Temple of Droga"
+        "Temple of Droga or Frontier Mountains (in the slave caves)"
       ],
       "drops": [
         "A Stone Key",
@@ -28462,7 +28450,10 @@
         "Crusader's Tests"
       ],
       "noImage": true,
-      "class": "Warrior"
+      "class": "Warrior",
+      "categoryZones": [
+        "Temple of Droga"
+      ]
     },
     {
       "page": "A goblin penmaster",
@@ -28470,7 +28461,7 @@
       "name": "a goblin penmaster",
       "level": "34",
       "zones": [
-        "Temple of Droga"
+        "Temple of Droga or Frontier Mountains (in the slave caves)"
       ],
       "drops": [
         "A Bone Necklace",
@@ -28496,7 +28487,10 @@
         "Crusader's Tests"
       ],
       "noImage": true,
-      "class": "Warrior"
+      "class": "Warrior",
+      "categoryZones": [
+        "Temple of Droga"
+      ]
     },
     {
       "page": "A goblin peon",
@@ -29218,7 +29212,8 @@
         "Frontier Mountains"
       ],
       "drops": [
-        "Green Goblin Skin"
+        "Green Goblin Skin",
+        "Leather Whip"
       ],
       "outOfEra": true,
       "factions": [
@@ -29230,7 +29225,6 @@
         "10"
       ],
       "image": "npc_a_goblin_slavedriver.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -29243,7 +29237,8 @@
         "Frontier Mountains"
       ],
       "drops": [
-        "Goblin Scribblings"
+        "Goblin Scribblings",
+        "Mt. Death Mineral Salts"
       ],
       "outOfEra": true,
       "factions": [
@@ -29255,7 +29250,6 @@
         "1"
       ],
       "image": "npc_a_goblin_slinker.png",
-      "noImage": true,
       "class": "Rogue",
       "categoryZones": [
         "Temple of Droga",
@@ -29292,7 +29286,6 @@
         "10"
       ],
       "image": "npc_a_goblin_soothsayer.png",
-      "noImage": true,
       "class": "Shaman"
     },
     {
@@ -29309,10 +29302,13 @@
         "Choker of Majdd",
         "Eye of Melnor"
       ],
-      "outOfEra": true,
-      "otherNames": [
-        "A Goblin Soothsayer (Droga)"
+      "loc": [
+        {
+          "ns": 474,
+          "ew": 1767
+        }
       ],
+      "outOfEra": true,
       "factions": [
         "Goblins of Mountain Death",
         "Brood of Di`Zok"
@@ -29322,7 +29318,9 @@
         "1"
       ],
       "image": "npc_a_goblin_soothsayer.png",
-      "noImage": true,
+      "otherNames": [
+        "A Goblin Soothsayer (Droga)"
+      ],
       "class": "Shaman"
     },
     {
@@ -29355,7 +29353,6 @@
         "1"
       ],
       "image": "npc_a_goblin_stalagknight.png",
-      "noImage": true,
       "class": "Shadow Knight"
     },
     {
@@ -29403,7 +29400,8 @@
         "Ring of the Stonechanters",
         "Black Pearl",
         "Green Goblin Skin",
-        "Jade Ring"
+        "Jade Ring",
+        "Chant Rock"
       ],
       "outOfEra": true,
       "factions": [
@@ -29415,7 +29413,6 @@
         "10"
       ],
       "image": "npc_a_goblin_stonechanter.png",
-      "noImage": true,
       "class": "Cleric"
     },
     {
@@ -29435,7 +29432,9 @@
         "Mt. Death Mineral Salts",
         "Fine Steel Weapons",
         "Leather Whip",
-        "Part of Tasarin's Grimoire Pg. 390"
+        "Part of Tasarin's Grimoire Pg. 390",
+        "Grinning Goblin Brew",
+        "Brick of Deathsteel Ore"
       ],
       "outOfEra": true,
       "factions": [
@@ -29444,10 +29443,9 @@
       ],
       "factionAmounts": [
         "-30",
-        "1"
+        "5"
       ],
       "image": "npc_a_goblin_taskmaster.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -29660,7 +29658,6 @@
         "+"
       ],
       "image": "npc_a_goblin_warder.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -29940,7 +29937,9 @@
         "Drogan Obsidian Dagger",
         "Drogan Warlord's Insignia",
         "Green Goblin Skin",
-        "Mt. Death Mineral Salts"
+        "Mt. Death Mineral Salts",
+        "Grinning Goblin Brew",
+        "Brick of Deathsteel Ore"
       ],
       "outOfEra": true,
       "factions": [
@@ -29978,7 +29977,6 @@
         "Ultra Rare · 7%",
         "Ultra Rare · 7%"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -58691,11 +58689,10 @@
         }
       ],
       "outOfEra": true,
-      "image": "?",
+      "image": "npc_a_spectral_courier.png",
       "commonDrops": [
         "Jade Ring"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -65006,7 +65003,7 @@
     },
     {
       "page": "A very unpleasant hand",
-      "eraTag": "Hate",
+      "eraTag": "Classic",
       "name": "A very unpleasant hand",
       "level": "?",
       "zones": [
@@ -76696,7 +76693,13 @@
       "name": "an enslaved iksar",
       "level": "30",
       "zones": [
-        "Temple of Droga"
+        "Frontier Mountains"
+      ],
+      "loc": [
+        {
+          "ns": -2167,
+          "ew": 1632
+        }
       ],
       "outOfEra": true,
       "factions": [
@@ -76711,8 +76714,10 @@
       "relatedQuests": [
         "Crusader's Tests"
       ],
-      "noImage": true,
-      "class": "Warrior"
+      "class": "Warrior",
+      "categoryZones": [
+        "Temple of Droga"
+      ]
     },
     {
       "page": "An Enslaved Iksar Miner",
@@ -79476,8 +79481,32 @@
       "relatedQuests": [
         "Necromancer Skullcap Quests"
       ],
-      "noImage": true,
       "class": "GM Necromancer"
+    },
+    {
+      "page": "An Iksar hermit",
+      "eraTag": "Kunark",
+      "name": "an Iksar Hermit",
+      "level": "70",
+      "zones": [
+        "Cabilis"
+      ],
+      "drops": [
+        "None"
+      ],
+      "loc": [
+        {
+          "ns": -728,
+          "ew": 502,
+          "z": 5
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_an_iksar_hermit.png",
+      "relatedQuests": [
+        "Necromancer Skullcap Quests#Necromancer_8th_Rank"
+      ],
+      "class": "Necromancer GM"
     },
     {
       "page": "An iksar knight",
@@ -79875,6 +79904,25 @@
       "class": "Monk"
     },
     {
+      "page": "An iksar tomb raider",
+      "eraTag": "Kunark",
+      "name": "An iksar tomb raider",
+      "level": "34",
+      "zones": [
+        "Emerald Jungle"
+      ],
+      "drops": [
+        "Venril the Chief",
+        "Before Green"
+      ],
+      "outOfEra": true,
+      "image": "npc_an_iksar_tomb_raider.png",
+      "relatedQuests": [
+        "The Tome Raider"
+      ],
+      "class": "Warrior"
+    },
+    {
       "page": "An Iksar tomb raider",
       "eraTag": "Kunark",
       "name": "an Iksar tomb raider",
@@ -79906,9 +79954,7 @@
         "10",
         "10"
       ],
-      "image": "npc_an_iksar_tomb_raider.png",
-      "noImage": true,
-      "class": "Warrior"
+      "image": "npc_an_iksar_tomb_raider.png"
     },
     {
       "page": "An Iksar Trustee",
@@ -115171,7 +115217,8 @@
         "Swamp of No Hope"
       ],
       "drops": [
-        "Emerald"
+        "Emerald",
+        "Deadeye Shortbow"
       ],
       "outOfEra": true,
       "factions": [
@@ -121888,7 +121935,6 @@
       "relatedQuests": [
         "Necromancer Epic Quest"
       ],
-      "noImage": true,
       "class": "Necromancer"
     },
     {
@@ -122520,7 +122566,6 @@
         "Crusader's Tests",
         "Spirit Wracked Cord Quest"
       ],
-      "noImage": true,
       "class": "Necromancer"
     },
     {
@@ -126551,7 +126596,7 @@
       "name": "Enraged Pawbuster",
       "level": "?",
       "zones": [
-        "Karnor's Castle - Solo"
+        "Karnor's Castle"
       ],
       "loc": [
         {
@@ -128534,12 +128579,11 @@
         }
       ],
       "outOfEra": true,
-      "image": "Failed crypt raider.jpg",
+      "image": "npc_failed_crypt_raider.jpg",
       "relatedQuests": [
         "Crusader's Tests",
         "Rare Coins"
       ],
-      "noImage": true,
       "class": "Cleric"
     },
     {
@@ -131613,7 +131657,6 @@
         "Druid Epic Quest",
         "Ranger Epic Quest"
       ],
-      "noImage": true,
       "class": "Druid"
     },
     {
@@ -136497,7 +136540,6 @@
       ],
       "outOfEra": true,
       "image": "npc_gangrenous_scarab.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -191868,12 +191910,12 @@
       "name": "Librarian Zimor",
       "level": "61",
       "zones": [
-        "East Cabilis"
+        "Cabilis"
       ],
       "loc": [
         {
-          "ns": 958,
-          "ew": 296,
+          "ns": 968,
+          "ew": 313,
           "z": 32
         }
       ],
@@ -191888,7 +191930,6 @@
       "relatedQuests": [
         "Crusader's Tests"
       ],
-      "noImage": true,
       "class": "Necromancer"
     },
     {
@@ -207286,12 +207327,10 @@
       ],
       "loc": [
         {
-          "ns": -520,
-          "ew": -1530,
-          "pct": 20
+          "ns": 2450,
+          "ew": 790
         }
       ],
-      "respawn": "2 hours",
       "factions": [
         "Allize Taeew",
         "Allize Volew"
@@ -225645,7 +225684,8 @@
       ],
       "drops": [
         "Ornate Rune Blade",
-        "Broken Seal"
+        "Broken Seal",
+        "Ornate Rune Shield"
       ],
       "loc": [
         {
@@ -225655,8 +225695,7 @@
         }
       ],
       "outOfEra": true,
-      "image": "?",
-      "noImage": true,
+      "image": "npc_ravenous_war_bone_skeleton.png",
       "class": "Warrior"
     },
     {
@@ -232633,6 +232672,31 @@
       ],
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "Scout Vyrak",
+      "eraTag": "Kunark",
+      "name": "Scout Vyrak",
+      "level": "15",
+      "zones": [
+        "Emerald Jungle"
+      ],
+      "drops": [
+        "None"
+      ],
+      "loc": [
+        {
+          "ns": 240,
+          "ew": 4214,
+          "z": 32
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_scout_vyrak.png",
+      "relatedQuests": [
+        "Beastlord Epic Quest"
+      ],
+      "class": "Beastlord"
     },
     {
       "page": "Scraps",
@@ -243389,7 +243453,9 @@
       "name": "Sir Edwin Motte",
       "level": "33",
       "zones": [
-        "various (Qeynos Hills)"
+        "various (Qeynos Hills",
+        "East Freeport",
+        "Rathe Mountains)"
       ],
       "drops": [
         "Ringmail Cape",
@@ -243402,8 +243468,15 @@
       "loc": [
         {
           "ns": 1432,
-          "ew": -2239,
-          "pct": 3
+          "ew": -2239
+        },
+        {
+          "ns": -209.17,
+          "ew": -886.15
+        },
+        {
+          "ns": 3941.51,
+          "ew": -1366.49
         }
       ],
       "factions": [
@@ -244977,7 +245050,7 @@
         "Tolan's Darkwood Gauntlets",
         "Fist of Zek",
         "Soul Binder",
-        "Busted Prayer Beads"
+        "Wild Lord's Sandals"
       ],
       "loc": [
         {
@@ -244991,12 +245064,6 @@
         }
       ],
       "outOfEra": true,
-      "factions": [
-        "Venril Sathir"
-      ],
-      "factionAmounts": [
-        "-30"
-      ],
       "image": "npc_skeletal_captain.png",
       "class": "Warrior"
     },
@@ -245102,6 +245169,7 @@
         "Spell: Breath of Karana",
         "Spell: Cannibalize III",
         "Spell: Talisman of the Brute",
+        "Spell: Spirit of the Howler",
         "Spell: Levant",
         "Spell: Pillar of Lightning",
         "Spell: Scars of Sigil",
@@ -245543,7 +245611,6 @@
         "Cannibalize II (Evil)",
         "Beastlord Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -248505,21 +248572,7 @@
         "Trakanon's Teeth"
       ],
       "drops": [
-        "Fire Opal",
-        "Glove of Rallos Zek",
-        "Rune of Infraction",
-        "Essence of Rathe",
-        "Opal Bracelet",
-        "Mithril Amulet",
-        "Sapphire",
-        "Fire Emerald",
-        "Crystallized Sulfur",
-        "Salil's Writ Pg. 288 (Left)",
-        "Nilitim's Grimoire Pg. 301",
-        "Nilitim's Grimoire Pg. 35",
-        "Words of Collection (Azia)",
-        "Words of the Suffering",
-        "Words of Convocation"
+        "Gem of the Void"
       ],
       "loc": [
         {
@@ -248550,6 +248603,9 @@
       ],
       "outOfEra": true,
       "image": "npc_spectral_champion.png",
+      "relatedQuests": [
+        "Beastlord Epic Quest"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -248565,20 +248621,8 @@
         "Jarsath Battle Sword",
         "Granite Face Grinder",
         "Blood Ember Bracer",
-        "Star Ruby Earring",
-        "Emerald Ring",
-        "Star Ruby",
-        "Jasper",
-        "Opal Bracelet",
         "Spell: Manasink",
-        "Torch",
-        "Nilitim's Grimoire Pg. 300",
-        "Nilitim's Grimoire Pg. 35",
-        "Salil's Writ Pg. 174 (Right)",
-        "Rune of Attraction",
-        "Crystallized Sulfur",
-        "Breath of Ro (Item)",
-        "Essence of Rathe"
+        "Gem of the Void"
       ],
       "loc": [
         {
@@ -248588,6 +248632,9 @@
       ],
       "outOfEra": true,
       "image": "npc_spectral_commander.png",
+      "relatedQuests": [
+        "Beastlord Epic Quest"
+      ],
       "class": "Warrior"
     },
     {
@@ -249002,7 +249049,8 @@
         "Old Sebilis"
       ],
       "drops": [
-        "Blood Ember Vambraces"
+        "Blood Ember Vambraces",
+        "Spell: Spirit of the Howler"
       ],
       "factions": [
         "Trakanon",
@@ -249993,7 +250041,6 @@
       "relatedQuests": [
         "Necromancer Epic Quest"
       ],
-      "noImage": true,
       "class": "Necromancer"
     },
     {
@@ -255572,7 +255619,6 @@
         "Druid Epic Quest",
         "Ranger Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -262660,7 +262706,6 @@
       "relatedQuests": [
         "The Tome Raider"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {

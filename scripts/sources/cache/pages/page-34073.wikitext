@@ -68,7 +68,7 @@
 </li><li> 14. Laboratory with [[Brogg]] who drops {{:Clay Guardian Shield}}, {{:Ebon Mace}}, {{:Tolan's Darkwood Bracer}}
 </li><li> 15. "Disco Two" with [[froglok commander]] who drops {{:Donal's Helm of Mourning}}, {{:Granite Face Grinder}} (?), {{:Green Jade Halberd}}, {{:Sebilite Scale Boots}}, {{:Sebilite Scale Mask}}
 </li><li> 16. [[froglok pickler]] who drops {{:Donal's Bracer of Mourning}}, {{:Sebilite Scale Belt}}, {{:Sebilite Scale Coat}}, {{:Zealot's Incarnadine Sword}}
-</li><li> 17. "The Crypt" with Imperial Crypt Guards and [[crypt caretaker]], who drops {{:Deepwater Helm}}, {{:Obulus Mantle}}, and {{:Rod of Annihilation}}
+</li><li> 17. "The Crypt" with Imperial Crypt Guards and [[crypt caretaker]], who drops {{:Deepwater Helm}}, {{:Obulus Mantle}}, and {{:Rod of Annihilation}}. The [[skeletal duke]] in the Crypt can drop [[Spirit of the Howler|Spell: Spirit of the Howler]].
 </li>
  <ul><li> 17a. [[Arch Duke Iatol]] who drops {{:Jaundiced Bone Bracer}}, {{:Silken Whip of Ensnaring}}, {{:Ykeshan War Club}}
  </li><li> 17b. [[Harbinger Freglor]] who drops {{:Box of Nil Space}}, {{:Cane of Harmony}}, {{:Knuckle Dusters}}
@@ -76,7 +76,7 @@
  </li><li> 17d. [[Baron Yosig]] who drops {{:Journeyman's Walking Stick}}, {{:Luminescent Staff}}, {{:Tolan's Darkwood Helm}}
  </li></ul>
 <li> 18. [[blood of chottal]] who drops {{:Breath of Harmony}}, {{:Cone of the Mystics}}, {{:Tolan's Darkwood Vambraces}}
-</li><li> 19. [[Emperor Chottal]] who drops {{:Deepwater Vambraces}}, {{:Nathsar Greatsword}}, {{:Rod of Lamentation}}, {{:Rod of Mourning}}, and [[Spectral Harbinger]] (PH for Emperor) who drops {{:Granite Face Grinder}}
+</li><li> 19. [[Emperor Chottal]] who drops {{:Deepwater Vambraces}}, {{:Nathsar Greatsword}}, {{:Rod of Lamentation}}, {{:Rod of Mourning}}, and [[Spectral Harbinger]] (PH for Emperor) who drops {{:Granite Face Grinder}}. The [[spectral revenant]] in this room can drop [[Spirit of the Howler|Spell: Spirit of the Howler]].
 </li></ul>
 
 A is underwater tunnel to point A on map of Second Level

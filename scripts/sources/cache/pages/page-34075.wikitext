@@ -25,7 +25,7 @@ Consider yourself warned!
 |60+
 |-
 ! ''' Types of Monsters: '''
-|Racnar, Raptors, Lava Drake, Guardian Wurms
+|Racnar, Drakes, Guardian Wurms, Drolvargs, Skeletons, Iksar Necromancers
 |-
 ! ''' Notable NPCs: '''
 |[[Commander Grimsnarl]], [[Venril`s Left Hand]], [[Venril Sathir]], [[Nexona]], [[Hoshkar]], [[Phara Dar]]
@@ -68,10 +68,16 @@ Consider yourself warned!
 |-
 | [[Venril`s Left Hand]]
 | N/A
-| {{:Frozen Zweihander}}, {{:Dragonbone Short Sword}}, {{:Left Eye of Xalgoz}}, {{:Spear of Constriction}}, {{:Malevolent Shortblade}}, {{:Smoldering Cudgel}}, {{:Envenomed Runeblade}}, {{:Solist's Robe of Abrogation}}, {{:Eye of Xalgoz}}
+| {{:Frozen Zweihander}}, {{:Dragonbone Short Sword}}, {{:Left Eye of Xygoz}}, {{:Spear of Constriction}}, {{:Malevolent Runeblade}}, {{:Smoldering Cudgel}}, {{:Envenomed Runeblade}}, {{:Solist's Robe of Abrogation}}, {{:Eye of Xygoz}}
 
 |-
 | [[Venril Sathir]]
+| N/A
+| {{:Ring of Unholy Conquest}}, {{:A Failed Phylactery}}, Kunark Class Armor Leggings
+|-
+| [[Drolvarg Scoundrel]]
+| N/A
+| {{:Veridix's Shortsword}}, {{:Sarnak Channeler Staff}}, {{:Orchid Bloom Katana}}, {{:Katana of Enduring Stone}}
 |-
 | [[Phara Dar]]
 | Magic Resist

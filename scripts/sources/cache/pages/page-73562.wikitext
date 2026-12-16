@@ -20,6 +20,10 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** [[Quill]] and [[Piece of Parchment]] — vendor supplies.
 ** [[Empty Ink Vial]] — obtain from [[Reania Jukle]] in [[Qeynos Catacombs]].
 
+* '''Magician — [[Orb of Mastery]] '''
+** Quest for [[Shovel of Ponz]]
+** Quest for [[Broom of Trilon]]
+
 * '''Paladin — [[Fiery Defender]]'''
 ** [[SoulFire]] and [[Fiery Avenger]] are prerequisite quest items.
 ** Complete the separate SoulFire and Fiery Avenger quests; they are not listed as farm drops on this page.
@@ -38,20 +42,16 @@ These are required or useful components, but they are not ordinary mob-farming t
 == Antonica ==
 
 === [[Cazic-Thule]] ===
-
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Mastery pages (alternative source)'''
-** Kill alligators in [[Cazic-Thule]] for the [[Torn Pages of Mastery]].
+** Kill alligators in [[Cazic-Thule]] for [[Torn Page of Mastery Earth]], [[Torn Page of Mastery Fire]], [[Torn Page of Mastery Water]] and [[Torn Page of Mastery Wind]].
 ** Alternative source: [[A Magician]] or [[A Goblin Magician]] in [[Najena]].
 ** Four pages are required.
 
 {{End}}
-
 === [[East Karana]] ===
-
 {{CheckboxList}}
-
 * '''Druid — [[Nature Walkers Scimitar]] | Bowl preparation'''
 ** Trigger the [[Dark Elf Corruptor]] encounter through the druid quest sequence.
 ** Kill the Dark Elf Corruptor.
@@ -61,13 +61,9 @@ These are required or useful components, but they are not ordinary mob-farming t
 
 * '''Magician — [[Orb of Mastery]] | Element of Water component'''
 ** Obtain [[Rain of Karana]] from the [[Tarbul Earthstrider]]
-
 {{End}}
-
 === [[Everfrost Peaks]] ===
-
 {{CheckboxList}}
-
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Antonica'''
 ** Forage [[Chilled Tundra Root]].
 *** Kill a [[corrupted wooly mammoth]].
@@ -80,13 +76,19 @@ These are required or useful components, but they are not ordinary mob-farming t
 
 * '''Ranger — [[Swiftwind]] / [[Earthcaller]] | Hardened Mixture'''
 ** Forage [[Chilled Tundra Root]].
-
 {{End}}
 
-=== [[Halas]] ===
-
+=== [[Feerrott]] ===
 {{CheckboxList}}
 
+* '''Beastlord — [[Claw of the Savage Spirit]] | Ice Bear Totem'''
+** Find  Scout Noglak (367, -2439, -37) n the east side of the zone.
+** Give him the quest seal to trigger the encounter.
+** Kill the spirit north of Noglak. (1104, -2828, -10)
+** Loot Totem of the Spider hand him to receive [[Wrapped Spider Totem]]
+{{End}}
+=== [[Halas]] ===
+{{CheckboxList}}
 * '''Wizard — [[Staff of the Four]] | '''
 ** Buy the potion called  [[Ro's Breath]] from  [[Dargon]], outside the shaman guild.
 *** Take the potion to [[Camin]] in [[Erudin]], receive potion back with the charge missing
@@ -95,24 +97,15 @@ These are required or useful components, but they are not ordinary mob-farming t
 ***** Give [[Note to Arantir]] to [[Dargon]] to spawn [[Arantir Karondor]], then hail him. 
 ***** Give him the [[Blue Crystal Staff]], [[Gnarled Staff]], and [[Staff of Gabstik]]. Receive a [[Magically Sealed Bag]].
 ***** Give the [[Magically Sealed Bag]] to [[Solomen]], receive the [[Staff of the Four]]
-
-
 {{End}}
-
 === [[Kithicor Forest]] ===
-
 {{CheckboxList}}
-
 * '''Magician — [[Orb of Mastery]] | Words of Magi'Kot'''
 ** Kill an [[enraged dread wolf]]. 
 **Loot [[Torn Page of Magi`kot pg. 1]].
-
 {{End}}
-
 === [[Lake Rathetear]] ===
-
 {{CheckboxList}}
-
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Antonica'''
 ** Kill a [[corrupted shaman]].
 ** Loot [[Clean Lakewater]].
@@ -121,43 +114,38 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Need Head from Qeynos Hill Fist to turn in.  Kill Sir Edwin Motte QH and loot his Head
 ** Give the Head to Kazen Fecae for the [[Symbol of the Apprentice]].
 
+* '''Magician — [[Orb of Mastery]] | '''
+** Hail Rykas in Lake Rathetear. 
+** Receive [[Token of Mastery]].
+*** Give him the [[Words of Magi`kot]], the [[Power of the Elements]], and the [[Words of Mastery]].
+*** Receive the [[Power of the Orb]].
+
 * '''Warrior — [[Jagged Blade of War]] | First hilt'''
 ** Retrieve the ground-spawned [[Unjeweled Dragon Head Hilt]] from the lake floor.
 ** Collect one [[Diamond]], one [[Jacinth]], and one [[Black Sapphire]] for the hilt combine.
 ** The three gems are tradeable and are often purchased rather than camped.
 
-
 * '''Cleric — [[Water Sprinkler of Nem Ankh]] | Orb of Frozen Water'''
 ** Loot [[Lord Bergurgle's Crown]] from [[Lord Bergurgle]] (2777, 159)
 ** Give Lord Bergurgle's Crown to [[Shmendrik Lavawalker]] to spawn [[Natasha Whitewater]] nearby - receive [[Oil of Fennin Ro]] (3614, 0)
 ** Kill [[Shmendrik Lavawalker]]to spawn A Spirit of Flame
-
-
-
 {{End}}
-
 === [[Lavastorm Mountains]] ===
-
 {{CheckboxList}}
-
 * '''Monk — [[Celestial Fists]] | Fist of Fire'''
 ** Find a [[fire sprite]].
 ** Say "I challenge Eejag" to trigger [[Eejag]].
 ** Kill Eejag.
 ** Loot [[Charred Scale]].
-
 {{End}}
-
 === [[Lower Guk]] ===
-
 {{CheckboxList}}
-
 * '''Magician — [[Orb of Mastery]] | Words of Magi'kot'''
-** Kill a [[bloodthirsty ghoul]].
-** Loot [[Torn Page of Magi'kot pg. 3]].
+** Kill [[A bloodthirsty ghoul]].
+** Loot [[Torn Page of Magi`kot pg. 3]].
 
 * '''Enchanter — [[Staff of the Serpent]] | Jeb's Seal components'''
-** Charm a [[ghoul scribe]].
+** Charm [[A ghoul scribe]].
 ** Use the quest's ink-vial step to obtain [[Ink of the Dark]].
 ** Kill [[the ghoul arch magus]].
 ** Loot 2x [[Shining Metallic Robes]] Need one for Rogue too.
@@ -171,44 +159,43 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Kill [[The froglok king]] on the live side.
 ** Loot [[Mithril Two-Handed Sword]].
 ** This is one of the four weapons required if the Jagged Diamond Dagger does not drop from Renux.
+{{End}}
+=== [[Najena]] ===
+{{CheckboxList}}
+* '''Magician — [[Orb of Mastery]] | Element of Wind component'''
+** Give the torn pages to [[Akksstaff]]
+** [[Torn Page of Mastery Earth]]
+** [[Torn Page of Mastery Fire]]
+** [[Torn Page of Mastery Water]]
+** [[Torn Page of Mastery Wind]]
+** Receive the [[Words of Mastery]].
+
+* '''Necromancer - [[Scythe of the Shadowed Soul]]'''
+** Kill [[Najena (NPC)|Najena]] and loot [[Flowing Black Robe]].
 
 {{End}}
 
 === [[Nektulos Forest]] ===
-
 {{CheckboxList}}
-
 * '''Paladin — [[Fiery Defender]] Tainted Darksteel Shield'''
 ** Say to [[Kirak Vil]] "I am a Paladin" to get him to agro
 ** Kill [[Kirak Vil]].
 ** Loot [[Tainted Darksteel Shield]].
-
 {{End}}
-
 === [[Neriak Third Gate]] ===
-
 {{CheckboxList}}
-
 * '''Rogue — [[Ragebringer]] | Stanos parchment'''
-** Pickpocket [[Tani N'Mar]].
+** Pickpocket [[Tani N`Mar]].
 ** Obtain [[Stained Parchment Bottom]].
-
 {{End}}
-
 === [[North Freeport]] ===
-
 {{CheckboxList}}
-
 * '''Shaman — [[Spear of Fate]] | after  1 of 4 location's for [[a lesser spirit]]  '''
 ** give the [[Tiny Gem]] to [[Bondl Felligan]] who will lead stop say 'You can buy booze' then lead you to the Jade Tiger and spawn [[a greater spirit]].
 ** Talk to  [[a greater spirit]] and say 'Heyokah' you get an [[Opaque Gem]].
-
 {{End}}
-
 === [[Ocean of Tears]] ===
-
 {{CheckboxList}}
-
 * '''Bard — [[Singing Short Sword]] | Optional lute component'''
 ** Kill [[Quag Maelstrom]].
 ** Loot [[Alluring Horn]].
@@ -222,18 +209,15 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Loot [[Robe of the Oracle]].
 ** This robe is one of four components used to obtain [[Cazic Quill]] if it is not obtained from General V'ghera.
 
-* '''Warrior Turn In — [[The Blades]]'''
+* '''Warrior Turn In — [[Jagged Blade of War]]'''
 ** Give Block of Permafrost, A Keg of Vox Tail Ale, and the two(2) Rebreathers to [[Denken Strongpick]] in Ocean of Tears.
-
 {{End}}
-
 === [[Permafrost]] ===
-
 {{CheckboxList}}
 
-* '''Beastlord — [[Claws of the Savage Spirit]] | Ice Bear Totem'''
-** Trigger the [[Icebound Spirit]] encounter.
-** Kill the spirit.
+* '''Beastlord — [[Claw of the Savage Spirit]] | Ice Bear Totem'''
+** Use the quest seal to trigger the [[Icebound Spirit]] encounter. (-231, -26, 4)
+** Kill the spirit. near the area where the raid Voidling is found, in the ice giant fortress.
 ** Loot [[Totem of the Ice Bear]].
 
 * '''Warrior — [[Jagged Blade of War]] | Red Scabbard components'''
@@ -241,23 +225,16 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Loot [[Block of Permafrost]].
 ** Kill goblin wizards.
 ** Loot [[Heart of Frost]].
-
 {{End}}
 
 === [[Qeynos Catacombs]] ===
-
 {{CheckboxList}}
-
 * '''Enchanter — [[Staff of the Serpent]] | Jeb's Seal components'''
 ** Obtain an [[Empty Ink Vial]] from [[Reania Jukle]].
 ** This is a vendor/quest supply item, not a mob drop.
-
 {{End}}
-
 === [[Rathe Mountains]] ===
-
 {{CheckboxList}}
-
 * '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
 ** Kill [[Rharzar]]. /way 1412, 1993, 1
 ** Loot [[Drake Spine]].
@@ -275,39 +252,27 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Loot [[Envy]] and [[Woe]].
 ** Kill [[Tabien the Goodly]]. /way 6325, 1570
 ** Loot [[Marr's Promise]].
-
-
-
 {{End}}
-
 === [[South Karana]] ===
-
 {{CheckboxList}}
-
 * '''Magician — [[Orb of Mastery]] | Element of Wind component'''
 ** Kill [[Quillmane]].
 ** Loot [[Pegasus Feather Cloak]].
 ** Alternative source: [[Keeper of Souls]] in the [[Plane of Sky]].
 
-* '''Bard — [[]] | '''
+* '''Bard — [[Singing Short Sword]] | '''
 ** Ask Baenar Swiftsong in South Karana, “what doll,” receive Solusek Mining Company Invoice
 
 {{End}}
-
 === [[South Ro]] ===
-
 {{CheckboxList}}
 
 * '''Bard — [[Singing Short Sword]] | Torch sequence'''
 ** No mob-drop component is required in this zone.
 ** The Torch of Ro progression item is obtained through the Bard quest sequence and is therefore not listed as a farm drop.
-
 {{End}}
-
 === [[Solusek's Eye]] ===
-
 {{CheckboxList}}
-
 * '''Magician — [[Orb of Mastery]] | Power of the Elements'''
 ** Kill a [[Lava elemental]] or [[Blazing Elemental]].
 ** Loot [[Power of Fire]].
@@ -315,34 +280,22 @@ These are required or useful components, but they are not ordinary mob-farming t
 * '''Cleric — [[Water Sprinkler of Nem Ankh]]'''
 ** Kill [[Lord Gimblox]].
 ** Loot [[Lord Gimblox's Signet Ring]].
-
 {{End}}
-
 === [[Splitpaw Lair]] ===
-
 {{CheckboxList}}
-
 * '''Rogue — [[Ragebringer]] | Cazic Quill (optional)'''
-** Kill [[Ishva Mal]].
+** Kill [[The Ishva Mal]].
 ** Loot [[Robe of the Ishva]].
 ** Alternative source: rare drop from [[Coercer Q'ioul]] in [[Kithicor Forest]].
-
 {{End}}
-
 === [[Toxxulia Forest]] ===
-
 {{CheckboxList}}
-
 * '''Berserker — [[Kerasian Axe of Ire]] | Pre-loot'''
 ** Kill a [[Reeking Skunk]].
 ** Loot [[Scent Gland]].
-
 {{End}}
-
 === [[Upper Guk]] ===
-
 {{CheckboxList}}
-
 * '''Paladin — [[Fiery Defender]] | Fiery Avenger prerequisite'''
 ** Kill [[The froglok shin lord]].
 ** Loot [[Ghoulbane]].
@@ -351,31 +304,32 @@ These are required or useful components, but they are not ordinary mob-farming t
 * '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
 ** Kill [[The froglok shin lord]].
 ** Loot [[Ghoulbane]].
-
+{{End}}
+=== [[West Commonlands]] ===
+{{CheckboxList}}
+* '''Magician — [[Orb of Mastery]] | Power of the Elements'''
+** Give [[Torn Page of Magi`kot pg. 1]], 
+** [[Torn Page of Magi`kot pg. 2]], 
+** [[Torn Page of Magi`kot pg. 3]] 
+** to [[Jahsohn Ak`sot]]
+** Receive [[Words of Magi`kot]].
 {{End}}
 
 === [[West Freeport]] ===
-
 {{CheckboxList}}
-
 * '''Necromancer — [[Scythe of the Shadowed Soul]] | Symbol of the Apprentice'''
 ** Find [[Sir Edwin Motte]] near the docks.
 ** Kill him.
-** Loot [[Sir Edwin Motte's Head]].
+** Loot [[Head of Sir Edwin Motte]].
 ** Sir Edwin has several possible spawn locations; East Freeport is commonly used.
 
 * '''Paladin — [[Fiery Defender]] |  '''
 ** Tell a peasant woman at (-190, -725) "I will take it to him." Receive: Bucket of Water
 ** Give the [[Bucket of Water]] to [[Joshua]] at (-245, -710) in the back of the bakery. 
 ** Receive: [[Bucket of Pure Water]]
-
-
 {{End}}
-
 === [[Western Plains of Karana]] ===
-
 {{CheckboxList}}
-
 * '''Bard — [[Singing Short Sword]] | Started - Maestro's Symphony Page 24 Bottom'''
 ** Talk to [[Konia Swiftfoot]] receive a Torch of Misty 
 *** Go Misty Thicket (-130, -54), 
@@ -383,38 +337,38 @@ These are required or useful components, but they are not ordinary mob-farming t
 ***Lake Rathetear (2430, 2580) and 
 ***come back.
 
-
 * '''Shaman — [[Spear of Fate]] | after  Erud's Crossing '''
 ** Turn [[Small Gem]] into [[a wandering spirit]]
-** Turn in [[Envy]], [[Woe]], and [[Marr’s Promise]] to the [[a wandering spirit]]
+** Turn in [[Envy]], [[Woe]], and [[Marr's Promise]] to the [[a wandering spirit]]
 ** Receive a [[Sparkling Gem]]
-
-
 
 * '''Enchanter — [[Staff of the Serpent]] | Jeb's Seal components'''
 ** Purchase a [[Quill]] and a [[Piece of Parchment]].
 ** Use them in the quest encounter that spawns [[Thrackin Griften]].
 ** Kill Thrackin Griften.
 ** Loot [[White Paper]].
-
 {{End}}
 
 == [[Faydwer]] ==
 
 === Butcherblock Mountains ===
-
 {{CheckboxList}}
-
 * '''Shaman — [[Spear of Fate]] | Starting encounter (optional location)'''
 ** Kill [[Peg Leg]] in the Butcherblock Mountains at location
 ** say ,`I wish to know more` to the spawned spirit to obtain the [[Tiny Gem]].
 ** This is a quest-triggered item, not a normal mob drop.
 
+* '''Magician — [[Orb of Mastery]] | Element of Wind component'''
+** Give these to [[Walnan]].
+** the [[Power of Wind]].
+** the [[Power of Fire]].
+** the [[Power of Water]].
+** the [[Power of Earth]].
+** Receive the [[Power of the Elements]].
 
 * '''Wizard — [[Staff of the Four]] | Do Halas first '''
 ** Talk to Kandin Firepot in Butcherblock. Hand him Note from Arantir, say "what oil?" to receive Golem Sprocket.
 ** Give the oil to Kandin Firepot. Receive the Staff of Gabstik and Note to Arantir.
-
 {{End}}
 
 === [[Dagnor's Cauldron]] ===
@@ -422,8 +376,20 @@ These are required or useful components, but they are not ordinary mob-farming t
 {{CheckboxList}}
 
 * '''Berserker — [[Kerasian Axe of Ire]] | Trial of Strategy'''
-** Complete the triggered encounter with [[Praklion of the Cauldron]].
-** Loot [[Treanik's Tarnished Axe]].
+** [[Treanik Ireblade]] is located at (-1585, +210, +180). 
+** Give her the [[Note for Treanik]].
+** You say, 'What sense of strategy?'
+*** find and kill [[Praklion of the Cauldron]] (-525, -1400). Drunk u became from here if no Alcohol Tolerance
+*** Loot [[Treanik's Tarnished Axe]] and give it to [[Treanik Ireblade]].
+*** You receive A Bone Trinket.
+*** Go back to Keras.
+
+* '''Magician — [[Orb of Mastery]] | Element of Wind component'''
+** Takes the three items to [[Jinalis Andir]] 
+*** [[Staff of Elemental Mastery: Water]].
+*** [[Tears of Erollisi]].
+*** [[Rain of Karana]].
+**** receive the [[Element of Water]].
 
 {{End}}
 
@@ -454,13 +420,13 @@ These are required or useful components, but they are not ordinary mob-farming t
 * '''Magician — [[Orb of Mastery]] | Elemental components'''
 ** Kill [[Undertow]].
 ** Loot [[Blazing Wand]].
-** Kill [[Phinigel Autropos]].
-** Loot [[Staff of Elemental Mastery: Water]].
+*** Kill [[Phinigel Autropos]].
+*** Loot [[Staff of Elemental Mastery: Water]].
 
 * '''Rogue — [[Ragebringer]] | Cazic Quill (optional)'''
 ** Kill [[Phinigel Autropos]].
 ** Loot [[Robe of the Kedge]].
-** Alternative source: rare drop from [[Coercer Q'ioul]] in [[Kithicor Forest]].
+*** Alternative source: rare drop from [[Coercer Q'ioul]] in [[Kithicor Forest]].
 
 * '''Wizard — [[Staff of the Four]]'''
 ** Kill [[Phinigel Autropos]].
@@ -480,10 +446,10 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Kill a [[Corrupted brownie]].
 ** Loot [[Green Heartwood Branch]].
 
-* '''Beastlord — [[Claws of the Savage Spirit]] | Wolf Totem'''
-** Trigger the [[Spirit of Malevolence]] encounter.
-** Kill the spirit.
-** Loot [[Totem of the Wolf]].
+* '''Beastlord — [[Claw of the Savage Spirit]] | Wolf Totem'''
+** Find [[Scout Rauntiq]], Give him the quest seal to trigger the [[Spirit of Malevolence]] encounter. (192, -1894, -50)
+** Kill the spirit to the south of Rauntiq. (-267, -1649, 4)
+** Loot [[Totem of the Wolf]]. give him for [[Wrapped Wolf Totem]]
 
 {{End}}
 
@@ -492,7 +458,7 @@ These are required or useful components, but they are not ordinary mob-farming t
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Power of the Elements'''
-** Kill a [[gypsy dancer]].
+** Kill  [[A gypsy dancer]].
 ** Loot [[Power of Wind]].
 
 * '''Shaman — [[Spear of Fate]]'''
@@ -535,8 +501,8 @@ These are required or useful components, but they are not ordinary mob-farming t
 {{CheckboxList}}
 
 * '''Magician — [[Orb of Mastery]] | Words of Magi'kot'''
-** Kill [[Tentacle Terrors]].
-** Loot [[Torn Page of Magi'kot pg. 2]].
+** Kill [[A tentacle terror (Unrest)|a tentacle terror]].
+** Loot [[Torn Page of Magi`kot pg. 2]].
 
 {{End}}
 
@@ -582,11 +548,12 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Kill a [[Gnashing Kobold]].
 ** Loot [[Gnashing Kobold Paw]].
 
-* '''Beastlord — [[Claws of the Savage Spirit]] | Watcher Totem'''
-** Trigger the [[Spirit of Torment]] encounter.
+* '''Beastlord — [[Claw of the Savage Spirit]] | YOU WILL NEED LEVITATION FOR THIS.'''
+** Find Scout Skogsra in the northeast corner of the zone.  (3642, -3532, 1308)
+** Give Skogsra the quest seal to trigger the [[Spirit of Torment]] encounter.
+** Levitate and run on top of waterfall.
 ** Kill the spirit.
-** Loot [[Totem of the Watcher]].
-
+** Loot [[Totem of the Watcher]]. Give him for [[Wrapped Watcher totem]]
 {{End}}
 
 === [[The Hole]] ===
@@ -610,7 +577,7 @@ These are required or useful components, but they are not ordinary mob-farming t
 *** Trigger and kill [[Kyrenna]].
 *** Loot [[Blood of Kyrenna]] and [[Heart of Kyrenna]].
 **** Kill the [[Mummy of Glohnor]].
-**** Loot [[Head of Glohnor]] and [[Glohnor Wrappings]].
+**** Loot [[Head of Glohnor]] and [[Glohnor wrappings]].
 
 * '''Shaman — [[Spear of Fate]]'''
 ** Retrieve the ground-spawned [[Icon of the High Scale]] in [[City of Mist]].
@@ -668,7 +635,7 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Loot [[Head of a Prince]].
 
 * '''Monk — [[Celestial Fists]] | Robe of the Whistling Fists'''
-** Kill an [[iksar betrayer]].
+** Kill [[an iksar betrayer]].
 ** Loot [[A Metal Pipe]] (Fi).
 
 * '''Necromancer — [[Scythe of the Shadowed Soul]]'''
@@ -690,7 +657,7 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Loot [[Torch of the Elements]].
 
 *'''Druid — [[Nature Walkers Scimitar]] | Runecrested Bowl'''
-** Kill a [[black reaver]].
+** Kill a [[A black reaver]].
 ** Loot [[Jade Reaver]].
 
 * '''Shaman — [[Spear of Fate]]'''
@@ -718,7 +685,7 @@ These are required or useful components, but they are not ordinary mob-farming t
 {{CheckboxList}}
 
 * '''Monk — [[Celestial Fists]] | Robe of the Whistling Fists'''
-** Kill a [[drolvarg pawbuster]].
+** Kill [[A Drolvarg Pawbuster]].
 ** Loot [[A Metal Pipe]] (Zan).
 
 * '''Warrior — [[Jagged Blade of War]] | Second hilt'''
@@ -730,6 +697,12 @@ These are required or useful components, but they are not ordinary mob-farming t
 === [[Emerald Jungle]] ===
 
 {{CheckboxList}}
+
+* '''Beastlord — [[Claw of the Savage Spirit]] | Gorilla Totem'''
+** Use the quest seal to trigger the [[Spirit of Rage]] encounter. (248, 4204, 32)
+** If the [[Totem Fiendling]] appears, defeat it to continue the encounter.
+** Kill the [[Spirit of Rage]]. (-568, 4053, -53)
+** Loot [[Totem of the Gorilla]].
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Kunark'''
 ** Kill a [[Corrupted Gorilla]].
@@ -747,12 +720,6 @@ These are required or useful components, but they are not ordinary mob-farming t
 **** Turn in the Neh`Ashiir's Diary to [[Spirit Sentinel]]  (+3685, -640)
 ***** Take Scale to Spirit Sentinel wolf (+3685, -640) need ally +1000 faction hit from previous quest
 
-* '''Beastlord — [[Claws of the Savage Spirit]] | Gorilla Totem'''
-** Trigger the [[Spirit of Rage]] encounter.
-** If the [[Totem Fiendling]] appears, defeat it to continue the encounter.
-** Kill the Spirit of Rage.
-** Loot [[Totem of the Gorilla]].
-
 {{End}}
 
 === [[Field of Bone]] ===
@@ -764,13 +731,26 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Loot [[Sands of the Mystics]].
 
 * '''Shaman — [[Spear of Fate]] | Starting encounter (optional location)'''
-** A qualifying mob can trigger a [[lesser spirit]] after it is killed.
+** A qualifying mob can trigger [[a lesser spirit]] after it is killed.
 ** Speak to the spawned spirit to obtain the [[Tiny Gem]].
 ** This is a quest-triggered item, not a normal mob drop.
 
-* '''Beastlord — [[Claws of the Savage Spirit]] | Starting encounter'''
-** speak to Grand Animist on the island on the north side of the zone.
+* '''Beastlord — [[Claw of the Savage Spirit]] | Starting encounter'''
+** Speak to [[Grand Animist]] on the island on the north side of the zone.(2115, 3625, -145)
+** Say "what beast".
+** Hand Him [[Ancient War Commendation]] From Karnor's Castle
+** Receive the [[Official Seal of the Khati Sha]]. and [[Carved Wooden Chest]]
+*** After completing all six spirit encounters, combine the six collected seals.
+*** Give the combined result to Elder Animist Dumu.
+**** Continue to the Timorous Deep stage.
 
+* '''Berserker — [[Kerasian Axe of Ire]] | Trial of the Mirages:'''
+* Give Mardic Crimsonsteel the note. (2115, 3625, -145)
+* You get teleported to a sealed room by yourself.
+** Kill Berserkers Image loot [[Axe of Lost Souls]]. 
+*** Say "Return" to return to [[Mardic Crimsonsteel]]
+*** Hail Mardic Crimsonsteel receive Image Essence
+**** back to LoIO
 
 {{End}}
 
@@ -782,6 +762,11 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Kill [[Drolvarg Warlord]].
 ** Loot [[Petrified Werewolf Skull]].
 
+* '''Beastlord — [[Claw of the Savage Spirit]]  '''
+** kill [[Skeletal warlord]].
+** Loot his  [[Ancient War Commendation]].
+** Return the drop to Elder Animist Dumu in Field of Bone.
+
 * '''Druid — [[Nature Walkers Scimitar]]'''
 ** Trigger the spawned [[Drusella Sathir]] encounter using the required quest components.
 ** Kill the triggered Venril Sathir.
@@ -789,7 +774,7 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** A multiquested Pulsing Green Stone may also be available.
 
 * '''Monk — [[Celestial Fists]] | Robe of the Whistling Fists'''
-** Kill a [[drolvarg pawbuster]].
+** Kill [[A Drolvarg Pawbuster]].
 ** Loot [[A Metal Pipe]] (Zan).
 
 * '''Wizard — [[Staff of the Four]]'''
@@ -808,13 +793,41 @@ These are required or useful components, but they are not ordinary mob-farming t
 
 {{End}}
 
-=== [[Lake of Ill]] Omen ===
+=== [[Lake of Ill Omen]] ===
 
 {{CheckboxList}}
 
 * '''Berserker — [[Kerasian Axe of Ire]] | Trial of Blood'''
-** Kill [[Impervious Bloodbeast]] during the triggered trial.
-** Loot [[Bloodbeast Tooth]].
+** Hail [[Keras McArik]] (-110, -3400, +235)
+** Say '(I wish to take this great stride)'
+** You receive [[Throwing Axe of the Spirit]] and [[Medal of Blood]].
+*** [[Lingering Axefall]] may be found at (65, +2490, +210). 
+*** Give him the [[Throwing Axe of the Spirit]].
+*** You say, '(What were you sent to defeat?)'
+*** You receive [[Bore Axes of the Spirit]]. hail Lingering Axefall for more.
+**** [[Impervious Bloodbeast]] will spawn a bit North  (635, 2455, 260)
+**** The Bloodbeast does not aggro or summon. Upon killing the beast: Your best bet is to stay out of melee range and throw Bore Axes of the Spirit at it
+**** Kill [[Impervious Bloodbeast]] during the triggered trial. 
+**** Loot [[Bloodbeast Tooth]] from the corpse and head back to [[Keras McArik]].
+***** Give him the tooth and the [[Medal of Blood]].
+***** You receive [[McArik-Crafted Bandage]] (3 charges of Greater Healing) and a new [[Medal of Mirages]]
+***** Say, '(I am ready for this challenge.)'
+***** You receive [[A Sealed Note for Mardic]]. 
+****** You can find [[Mardic Crimsonsteel]] in the Field of Bone at (2115, 3625, -145).
+******* Give him the Image Essence and Medal of Mirages received by Field of Bones challenge
+******* You receive the Medal of Strategy.
+******* You say, 'I will strategize in battle.'
+******* You receive Note for Treanik. Treanik Ireblade is located in Dagnor's Cauldron at -1585, +210, +180
+******** Give Keras McArik Bone Trinket and Medal of Strategy 
+******** Receive [[Medal of Fervid Rage]]
+********* Give Keras McArik [[Burning Essence of Rage]] from PoF and [[Medal of Fervid Rage]] receive [[Medal of Hunting]]
+********** You say, 'What must I do?'
+********** Combine [[Decaying Liver]] from Disease-Ridden Gorilla in Emerald Jungle (-1525, -90, -325). Stonebrunt Mountains (+1885, +2340, 799) [[Gnashing Kobold Paw]],  Reeking Skunk in Toxxulia Forest [[Skunk Scent Gland]], and [[Gate Potion]] in [[McArik Reagent Satchel]]
+********** Receive Bag of Image Essence Dust
+********** Hand this to Keras McArik along with your Medal of Hunting.
+********** Receive Medal of Mastery
+*********** Go to [[Warsliks Woods]], Hail [[Lurking Hopeful]]
+*********** Give Keras McArik [[Maniac's Garbled Tome]] and [[Medal of Mastery]] receive [[Kerasian Axe of Ire]]
 
 * '''Druid — [[Nature Walkers Scimitar]] | Spirit of Kunark'''
 ** Kill a [[Corrupted barracuda]].
@@ -835,6 +848,12 @@ These are required or useful components, but they are not ordinary mob-farming t
 * '''Magician — [[Orb of Mastery]] | Elemental components'''
 ** Kill [[Captain Rottgrime]].
 ** Loot [[Tears of Erollisi]].
+***Bring these all to [[Tiblner Milnik]]. 
+****  [[Staff of Elemental Mastery: Earth]].
+**** [[Dirt of Underfoot]].
+**** [[Shovel of Ponz]].
+**** [[Broom of Trilon]].
+**** Receive [[Element of Earth]].
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Enlightenment'''
 ** Retrieve the ground-spawned [[The One Key]].
@@ -867,10 +886,12 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Kill [[Ulump Pujluk]].
 ** Loot [[Froglok Essence]].
 
-* '''Beastlord — [[Claws of the Savage Spirit]] | Alligator Totem'''
-** Trigger the [[Spirit of Sorrow]] encounter.
-** Kill the spirit.
+* '''Beastlord — [[Claw of the Savage Spirit]] | Alligator Totem'''
+** Find Scout ODyer near the Tomar's Terrorfields zone entrance. (-3654, 2324, 40)
+** Give Odyer the quest seal to trigger the [[Spirit of Sorrow]] encounter.
+** Kill the spirit northeast of ODyer. (-2900, 2187, -11)
 ** Loot [[Totem of the Alligator]].
+** Hand him Totem for [[Wrapped Alligator Totem]]
 
 {{End}}
 
@@ -886,10 +907,16 @@ These are required or useful components, but they are not ordinary mob-farming t
 * '''Warrior — [[Jagged Blade of War]] | Second hilt'''
 ** Retrieve the ground-spawned [[Severely Damaged Dragon Head Hilt]] from the chessboard area.
 
-* '''Beastlord — [[Claws of the Savage Spirit]] | Shards of Broken Glass'''
-** Complete the [[Draz Nurakk]] encounter associated with [[Scout Sihmoj]].
-** Collect six [[Shards of Broken Glass]] from the spawned enemies.
-** Keep all six shards for the container combine.
+* '''Beastlord — [[Claw of the Savage Spirit]] | Shards of Broken Glass'''
+** Find Scout Sihmoj on one of the two small islands southwest of the zone. (-8974, 2978, 259)
+** Give Sihmoj the combined spirit seals.
+** Receive a six-slot quest bag.
+** The encounter spawns six images inside a nearby building.
+** Kill all six images.
+** Loot the required quest items from the images.
+** Place the six items inside the quest bag.
+** Combine the filled bag.
+** Return the combined bag to Sihmoj.
 
 {{End}}
 
@@ -920,24 +947,20 @@ These are required or useful components, but they are not ordinary mob-farming t
 {{CheckboxList}}
 
 * '''Berserker — [[Kerasian Axe of Ire]] | Final trial'''
-** Complete the triggered goblin encounter.
-** Kill [[Raving Goblinmaster]].
-** Loot [[Maniac's Garbled Tome]].
+** Give [[Lurking Hopeful]] 1000 platinum to spawn [[Raving Goblinmaster]] to the North
+** Target Raving Goblinmaster and say "I am a berserker and I am ready" to start timed event. 60 seconds per wave
+*** Move North defeat wave 1
+*** Move North defeat wave 2
+*** Move North defeat wave 3
+*** Move North defeat wave 4
+*** Move North hail Raving Goblinmaster to start final fight
+*** Kill [[Raving Goblinmaster]].
+*** Loot [[Maniac's Garbled Tome]].
+**** Back to LoIO
 
 {{End}}
 
 == The Planes ==
-
-=== [[Plane of Air]] ===
-
-{{CheckboxList}}
-
-* '''Warrior — [[Jagged Blade of War]] | Red Scabbard'''
-** Kill [[Spiroc Lord]].
-** Loot [[Spiroc Wingblade]].
-** This is a Plane of Air item, not a Plane of Sky item.
-
-{{End}}
 
 === [[Plane of Fear]] ===
 
@@ -946,6 +969,9 @@ These are required or useful components, but they are not ordinary mob-farming t
 * '''Bard — [[Singing Short Sword]] | Mystical Lute Head'''
 ** Kill an [[Amygdalan warrior]].
 ** Loot [[Amygdalan Tendril]].
+
+* '''Beserker — [[Kerasian Axe of Ire]] | Trial of Fervid Rage:'''
+** Kill Ireblind Imp loot [[Burning Essence of Rage]] ([[a scareling]] > [[Enraged Imp]] (indifferent until attacked) > [[Ireblind Imp]])
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Phantasm'''
 ** Kill a [[Wraith of a Shissir]].
@@ -985,7 +1011,7 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** Loot [[Staff of Elemental Mastery: Earth]].
 
 * '''Enchanter — [[Staff of the Serpent]] | Test of Phantasm'''
-** Kill a [[forsaken revenant]].
+** Kill [[A forsaken revenant]].
 ** Loot [[Essence of a Vampire]].
 
 * '''Necromancer — [[Scythe of the Shadowed Soul]]'''
@@ -1006,11 +1032,11 @@ These are required or useful components, but they are not ordinary mob-farming t
 ** The ground spawn has a long respawn timer.
 
 * '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
-** Kill an [[ashenbone drake]].
+** Kill [[An Ashenbone Drake]].
 ** Loot [[Decrepit Hide]].
 
 * '''Warrior — [[Jagged Blade of War]] | Red Scabbard''' DC 
-** Kill [[a very unpleasant hand's]]. spam from  [[Hand of the Maestro]]
+** Kill [[a very unpleasant hand]].
 ** Loot [[Hand of the Maestro]].
 
 {{End}}
@@ -1022,7 +1048,14 @@ These are required or useful components, but they are not ordinary mob-farming t
 * '''Magician — [[Orb of Mastery]]'''
 ** Kill the appropriate mobs on the seventh island.
 ** Loot [[Crown of Elemental Mastery]].
-** Alternative source for [[Pegasus Feather Cloak]]: [[Keeper of Souls]].
+*** Alternative and easier source for [[Pegasus Feather Cloak]]: [[Keeper of Souls]].
+**** Give these items to [[Kihun Solstin]]
+**** [[Crown of Elemental Mastery]].
+**** [[Elemental Binder]].
+**** [[Pegasus Feather Cloak]].
+**** and receive the [[Element of Wind]].
+***** Go to the [[Master of Elements]] and give him the four Elements. 
+***** Receive [[Orb of Mastery]] and a scroll of [[Manifest Elements]] in your spellbook.
 
 * '''Monk — [[Celestial Fists]] | Fist of Air'''
 ** On Dojorn's Island (Island 1.5), trigger [[Gwan]] through the presence encounter.
@@ -1035,18 +1068,23 @@ These are required or useful components, but they are not ordinary mob-farming t
 ***handing 10g to the Thunder Spirit Princess on Island 1 to spam Gkzzallk On Island 3
 
 * '''Ranger — [[Swiftwind]] / [[Earthcaller]]'''
-** Kill [[essence tamers]].
+** Kill [[An Essence Tamer]].
 ** Loot [[Swirling Sphere of Color]].
 
 * '''Shadow Knight — [[Innoruuk's Curse]] | Corrupted Ghoulbane'''
 ** Kill the appropriate Plane of Sky mobs.
 ** Loot [[Blade of Abrogation]].
 
+* '''Warrior — [[Jagged Blade of War]] | Red Scabbard'''
+** Kill [[Spiroc Lord]].
+** Loot [[Spiroc Wingblade]].
+
 {{End}}
 
 == Individual Epic Quest Guides ==
 
 * [[Bard Epic Quest]]
+* [[Beastlord Epic Quest]]
 * [[Berserker Epic Quest]]
 * [[Cleric Epic Quest]]
 * [[Druid Epic Quest]]
@@ -1061,6 +1099,5 @@ These are required or useful components, but they are not ordinary mob-farming t
 * [[Shaman Epic Quest]]
 * [[Warrior Epic Quest]]
 * [[Wizard Epic Quest]]
-* Beastlord Epic: [https://www.eqprogression.com/beastlord-1-0-epic-quest/ EQProgression — Beastlord 1.0 Epic Quest]
 
 {{End}}

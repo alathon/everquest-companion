@@ -1,6 +1,6 @@
 {
  "source": "eqlwiki.com — |respawn_time on every page in the committed mob catalog",
- "scrapedAt": "2026-12-15",
+ "scrapedAt": "2026-12-16",
  "rows": [
   {
    "key": "a bandit",
@@ -2401,7 +2401,7 @@
   {
    "key": "mortificator syythrak",
    "page": "Mortificator Syythrak",
-   "text": "2 hours",
+   "text": "2 hours (probably not)",
    "seconds": 7200
   },
   {
