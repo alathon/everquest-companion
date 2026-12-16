@@ -5,6 +5,17 @@ source. Cite these instead of classic-EQ folklore. Each says how it was measured
 re-checked. "Owner's log" = the owner's character log, Aug 2026 onward (multiclass WAR/MNK/SHM,
 SK, others).
 
+## Reading a player's history
+
+A player's history is NOT just the live log: the live `eqlog_<Name>_<server>.txt` holds only the
+tail since the last archive cut. The rest is in `Logs\companion-archive\` beside it (raw
+`eqlog_<Name>_<server>_<from>_to_<to>.log.gz`, plus the app's `*.segment.json` / `*.buckets.json`),
+and the owner also has `Logs\eqlog_Drywrought_oggok.before-language-strip-2026-10-17.bak`. Any
+question about the past (levels, kills, XP per kill, loot, "have I ever...") reads all of them in
+time order, deduped (two archive files can overlap). A helper brief that sends a log path names the
+archive folder too. Other players' zips (`player-logs/<name>/`, git-ignored) have the same layout
+(owner, 2026-12-05: "you keep forgetting there are archived logs").
+
 ## Spells
 
 - **`spells_us.txt` column layout moves with game patches** (`src/main/resist/spellsUsLayout.ts`,

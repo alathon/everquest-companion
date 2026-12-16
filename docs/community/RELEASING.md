@@ -74,8 +74,8 @@ part, each with `--dry-run`: `scripts/community/release-bump.sh` (skill steps 1.
 
 **Two gates come first** (owner, 2026-10-22: "i never told you to release something, we should
 ALWAYS do a delta scrape before a release"): a release is cut only on the owner's explicit word to
-release, and only after a delta scrape has brought the data up to today's wiki. test.31 went out
-without either. The owner's own request to release IS that word: the chain runs through the tag and
+release, and only after a delta scrape has brought the data up to today's wiki (why: see
+[history](history/RELEASING.md#procedure-two-gates-test31-2026-10-22)). The owner's own request to release IS that word: the chain runs through the tag and
 the watched run without a confirming question, and he is never asked "release now?" unprompted; the
 agent waits for him to say it (skill step 0.1, with the 2026-10-24 ruling behind it).
 
@@ -83,7 +83,7 @@ agent waits for him to say it (skill step 0.1, with the 2026-10-24 ruling behind
 from eoz and delta scrape should always run before a release"; "should run when i ask"): the
 compare, the delta with `--titles-from-compare`, then the compare once more with `--release`, which
 exits 1 while anything is behind (`wiki-delta.sh` does all three; DATA_REFRESH.md). No age of the
-pack stands in for the delta (the 2026-10-23 five-hour rule is withdrawn). The same pair runs
+pack stands in for the delta. The same pair runs
 whenever the owner asks for a delta or a data refresh, with no condition attached. At release prep
 a delta that is hours old runs again (owner, 2026-12-09; skill step 0.2): "once a day" never ships
 hours-stale wiki data.
@@ -96,7 +96,7 @@ delta has merged (DATA_REFRESH.md, "The two tradeskill guides"; its three outcom
 
 **Why the gate starts before the bump** (owner, 2026-12-14: "how come it takes us 2-4 hours to get a
 release out"; 2026-12-15: "as long as it doesn't miss something"): `release-gate.sh` runs every lane
-at once (25 minutes one after another became the e2e wall, 8 to 10 minutes), on the final trunk
+at once (the e2e wall, 8 to 10 minutes), on the final trunk
 while the notes are written; the bump then changes only the version, the notes and docs, which
 `release-carry.mts` proves from the changed lines, so the gate's green result carries to the bumped
 tree and only typecheck, lint, the unit suite and the version specs run again (about 2 minutes).
@@ -150,8 +150,13 @@ The outline, each step pointing at the skill:
    release bump's lockfile change still finds the newest seeded cache; npm ci and cargo fetch only
    what changed. Run it by hand (`gh workflow run community-cache-seed.yml --repo
    kaltinril/everquest-companion --ref main_community`) only after a big dependency or toolchain change.
-6. **Try it before anyone gets it** on a test install, never the owner's own: skill section 4. The
-   feed still serves the previous release until step 7.
+6. **Try it before anyone gets it** on a test install, never the owner's own, WHEN the release
+   changes the installer or update path (`electron-builder.yml`, `build/installer.nsh` or another
+   installer script, the updater code in `src/main`, the `electron` / `electron-builder` /
+   `electron-updater` versions): skill section 4 has the check. Otherwise the test install is skipped
+   and the release report says so; the CI job "Verify the published release" checks every file the
+   updater reads (`test.yml` sha512 and size against the installer, `SHA256SUMS.txt`, the five
+   assets). The feed still serves the previous release until step 7.
 7. **Promote, on the owner's word:** skill section 4. This is the step that reaches players, within
    hours, and it has no undo: `allowDowngrade` is off, so from here a fault is fixed by the next
    version. The owner is never asked to promote; his own words say when.
@@ -171,8 +176,7 @@ unpromoted. Deleting a release is the owner's call.
 **Wanted since 2026-12-05** (owner: "i dont' care about putting it on the store, i just want it
 signed"), through Azure Artifact Signing, Basic tier, US$9.99 a month, under the owner's legal name
 as an individual. The research, prices and what players see are in
-[plans/2026-12-05-code-signing.md](plans/2026-12-05-code-signing.md). It was shelved from
-2026-10-07 for the cost.
+[plans/2026-12-05-code-signing.md](plans/2026-12-05-code-signing.md).
 
 **The pipeline is ready and switched by the secrets** (since 2026-12-05). Until the six
 secrets below exist, `community-release.yml` builds the same unsigned installer as before. Once they
@@ -283,12 +287,9 @@ the end of the month in progress). Files already signed stay valid (timestamped)
   is [MS-STORE.md](MS-STORE.md), parked: it signs only the Store's MSIX, never this installer, and the owner
   wants the installer signed (2026-12-05). Free signing services (SignPath Foundation) require an
   OSI licence, which the original code's FSL is not (until it converts in 2028).
-- **Auto-update: on since test.20**, without signing. What it took: the generic `publish` block
-  above, `publisherName` dropped from the TEST build (with it every unsigned update is rejected),
-  the `TEST_BUILD` early-out in `src/main/updater.ts` removed, and the publish script uploading
-  `test.yml` and the installer's `.blockmap` with every release, and the test package renamed
-  `everquest-companion-test` so it has its own install folder and updater cache (a one-click
-  install is named after the package; before test.20 both apps shared one folder). A release reaches
+- **Auto-update: on since test.20**, without signing. No `publisherName` in the build: with it
+  every unsigned update is rejected (how it was switched on:
+  [history](history/RELEASING.md#not-done-auto-update-what-it-took-test20)). A release reaches
   installs only once it is marked Latest (step 7), and an install older than test.20 never updates: those players
   download once by hand. Each release also carries the previous release's `.blockmap`, so an
   install one version behind downloads only what changed; one further behind gets the whole
@@ -307,6 +308,5 @@ the end of the month in progress). Files already signed stay valid (timestamped)
     never changed. An install seeded by an earlier build gets the imported sounds on its next
     launch, once.
 - **The front page** is the root `README.md` on `main_community`, the default branch since
-  2026-10-09. Until 2026-11-19 it was `.github/README.md`, shown by GitHub in place of the original
-  app's README at the root; that copy is removed and the root page is the project's own, so there
-  is one front page.
+  2026-10-09. It is the one front page: there is no `.github/README.md`
+  ([history](history/RELEASING.md#not-done-the-front-page-github-readme-2026-11-19)).

@@ -37,7 +37,7 @@ bash scripts/community/quest-review.sh prepare                # or --era=kunark 
    size guideline, with `scripts/sources/quest-review/READER.md` and that batch's files (prompt
    in QUEST_REVIEW.md, "The loop"). Wait for all of them.
    Since 2026-12-14 a small run is spread one or a few pages to a batch (`READER_CAPS.spread` 8,
-   `JUDGE_CAPS.spread` 6): spawn every batch at once. A delta's 8 pages read by one agent took 8.7 minutes.
+   `JUDGE_CAPS.spread` 6): spawn every batch at once.
 3. `bash scripts/community/quest-review.sh compare`.
 4. Spawn one **Sonnet** subagent (`model: sonnet`) per batch in
    `scripts/sources/cache/quest-review/judge/BATCHES.json` with `JUDGE.md`. None listed: skip.

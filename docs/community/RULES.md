@@ -148,10 +148,7 @@ and 4).
     the day's new issues to about 10 or more, ours stay in `ISSUES.md` and only players' reports
     go on GitHub, so the tracker is not flooded. Otherwise `ISSUES.md` is only for offline issues
     (those not tracked on this repo's GitHub) and the original repo's sweep (owner, 2026-12-05:
-    "ISSUES.md is mainly for any offline issues, we should start putting all issues into github
-    that are not being worked/fixed ... I don't wnat to flood the issues and scare people"; and
-    "it's only for issues we are not tracking in issues on github"; the full words are in
-    `ISSUES.md`).
+    "I don't wnat to flood the issues and scare people"; the full words are in `ISSUES.md`).
 
 ## Files left as the original wrote them, and the wiki
 
@@ -221,8 +218,7 @@ and 4).
 
 20. **Players report to this repo.** Its issues page is linked from the app. The fix lands on
     `main_community`. A report is filed on the original repo only when the owner asks (rule 9);
-    until 2026-11-19 a report whose cause was in the original code was filed there too (owner,
-    2026-10-09), and ISSUES.md keeps those links.
+    ISSUES.md links the ones filed there before 2026-11-19.
 
 ## How code is written
 
