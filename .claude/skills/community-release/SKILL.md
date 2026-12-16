@@ -149,11 +149,9 @@ them; the by-hand commands stay here as the fallback.
    whole gate by hand after a test-only fix. The workflow runs typecheck, lint and unit again in CI
    (its `known-reds.sh` retries a failing unit test alone too).
 7. **Push** `main_community` to `origin` (never `upstream`): `release-tag.sh` does it first.
-   After a change to `package-lock.json`, `engine/Cargo.lock` or `engine/rust-toolchain.toml`, the
-   cache seed runs once on the pushed trunk before the tag, or that release's `npm ci` starts cold:
-   `gh workflow run community-cache-seed.yml --repo kaltinril/everquest-companion --ref
-   main_community` (RELEASING.md, "What the workflow does"). The npm key hashes the whole lockfile,
-   so the bump's own version lines change it too.
+   No cache step is needed before the tag: both caches restore by prefix (`npm-release-<os>-`,
+   `cargo-release-<os>-`) from what `community-cache-seed.yml` last saved on `main_community`, so the
+   bump's own lockfile change does not make the run cold (RELEASING.md, "What the workflow does").
 
 ## 2. The tag
 

@@ -8,7 +8,8 @@
 # there, where every tag run can read them.
 #
 # THE KEYS MUST MATCH community-release.yml EXACTLY: the same setup-node commit, node-version and
-# `cache: npm` (its key is node-cache-<os>-<arch>-npm-<hash of package-lock.json>), and the same
+# the npm cache step's path, key and restore-keys (npm-release-<os>-<lockfile hash>, restored by prefix,
+# since each release bump changes the lockfile), and the same
 # cargo paths, key and restore-keys (a cache's version is computed from its paths, so a different
 # path list is a miss even under the same key). Change one file, change both.
 #
@@ -47,12 +48,19 @@ jobs:
         with:
           persist-credentials: false
 
-      # Saves node-cache-<os>-<arch>-npm-<lockfile hash> in its post step, unless that key exists.
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7 (v7.1.0)
         with:
           node-version: 24
-          cache: npm
+      # npm's cache by a PREFIX: every release bump changes package-lock.json (its version lines), so
+      # a tag run's exact key never matches what this seed saved on main_community; restore-keys
+      # takes the newest seeded one and npm ci fetches only what changed. Same path and keys in both files.
+      - name: Cache npm
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6 (v6.1.0)
+        with:
+          path: ~/AppData/Local/npm-cache
+          key: npm-release-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-release-${{ runner.os }}-
 
       - name: Install dependencies
         run: npm ci

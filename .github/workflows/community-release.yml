@@ -67,7 +67,15 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7 (v7.1.0)
         with:
           node-version: 24
-          cache: npm
+      # npm's cache by a PREFIX: every release bump changes package-lock.json (its version lines), so
+      # the exact key never matches what community-cache-seed.yml saved on main_community; restore-keys
+      # takes the newest seeded one and npm ci fetches only what changed. Same path and keys in both files.
+      - name: Cache npm (restore)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6 (v6.1.0)
+        with:
+          path: ~/AppData/Local/npm-cache
+          key: npm-release-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-release-${{ runner.os }}-
       - id: install
         run: npm ci
       - name: Typecheck
@@ -92,7 +100,15 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7 (v7.1.0)
         with:
           node-version: 24
-          cache: npm
+      # npm's cache by a PREFIX: every release bump changes package-lock.json (its version lines), so
+      # the exact key never matches what community-cache-seed.yml saved on main_community; restore-keys
+      # takes the newest seeded one and npm ci fetches only what changed. Same path and keys in both files.
+      - name: Cache npm (restore)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6 (v6.1.0)
+        with:
+          path: ~/AppData/Local/npm-cache
+          key: npm-release-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-release-${{ runner.os }}-
       - run: npm ci
       - run: npm run deps:electron
       - name: Unit tests (only the known reds may fail)
@@ -122,7 +138,15 @@ jobs:
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7 (v7.1.0)
         with:
           node-version: 24
-          cache: npm
+      # npm's cache by a PREFIX: every release bump changes package-lock.json (its version lines), so
+      # the exact key never matches what community-cache-seed.yml saved on main_community; restore-keys
+      # takes the newest seeded one and npm ci fetches only what changed. Same path and keys in both files.
+      - name: Cache npm (restore)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6 (v6.1.0)
+        with:
+          path: ~/AppData/Local/npm-cache
+          key: npm-release-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: npm-release-${{ runner.os }}-
 
       - name: The tag names this version
         shell: bash
