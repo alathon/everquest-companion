@@ -6,7 +6,8 @@
  * thread's long tasks (50 ms and over) in the SETTLE window after the click (their sum, count, and where the last one
  * ends: when the page stopped working), and the release build's `[bis] sheet` lines when the tree under test has them.
  * EQ_PROBE_PROFILE=<file.cpuprofile> also writes a renderer CPU profile of the last visit (symbolicate with the bundle's
- * maps: scripts/symbolicate.mts); EQ_PROBE_PROFILE_FIRST=<file> the same of the first open. No `.e2e.` in the name, so `run-all.mts` never sweeps it.
+ * maps: scripts/symbolicate.mts); EQ_PROBE_PROFILE_FIRST=<file> the same of the first open. EQ_PROBE_IDLE=<ms> then
+ * leaves the window on the Overview and sums the long tasks over that long with nothing moving. No `.e2e.` in the name, so `run-all.mts` never sweeps it.
  *
  *   EQ_PROBE_SRC=<folder> [EQ_PROBE_RUNS=5] [EQ_PROBE_SETTLE=6000] node --import tsx tests/e2e/bisSpeedProbe.mts
  *
@@ -24,6 +25,7 @@ const RUNS = Number(process.env.EQ_PROBE_RUNS ?? 5)
 const SETTLE = Number(process.env.EQ_PROBE_SETTLE ?? 6000)
 const PROFILE = process.env.EQ_PROBE_PROFILE ?? ''
 const PROFILE_FIRST = process.env.EQ_PROBE_PROFILE_FIRST ?? ''
+const IDLE = Number(process.env.EQ_PROBE_IDLE ?? 0)
 const CELL = '[data-testid="bis-cell"]'
 const wait = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
@@ -161,6 +163,15 @@ async function main(): Promise<void> {
       console.log(`visit ${String(i + 1)}: sheet ${v.drawn}, first card ${v.cards.toFixed(0)} ms, long tasks ${v.longSum.toFixed(0)} ms in ${String(v.longCount)}, settled at ${v.lastEnd.toFixed(0)} ms`)
     }
     await profiled(page)
+    if (IDLE > 0) {
+      // The window left on the Overview with nothing moving: the warm-up must cost nothing (no clock, change-driven).
+      await page.click('[data-testid="nav-overview"]')
+      await wait(SETTLE + 15_000)
+      await page.evaluate(`(() => { window.__lt = []; })()`)
+      await wait(IDLE)
+      const idle = (await page.evaluate(`(() => window.__lt.reduce((s, x) => s + x[1], 0))()`)) as number
+      console.log(`idle ${String(IDLE / 1000)} s on the Overview: long tasks ${idle.toFixed(0)} ms`)
+    }
   } finally {
     await launched.close()
     await removeUserData(userData)

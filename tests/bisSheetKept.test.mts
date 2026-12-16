@@ -62,7 +62,10 @@ test('the idle warm-up asks the sheet what the tab asks, and never runs beside t
     return [...call.matchAll(/(classes|deity|model|state|statCaps|outside|excluded|locked)\b/g)].map((x) => x[1]).filter((v, i, a) => a.indexOf(v) === i).sort()
   }
   assert.deepEqual(opts(warm), opts(view), 'the same option names')
-  const gate = read('features/gear/bisWarm.tsx')
-  assert.match(gate, /if \(!on \|\| view === 'bis'\) return null/)
+  // Change-driven, never on a clock (owner's resource diet, audits/2026-12-05-resource-diet.md): no interval, no re-warm
+  // timer; the watch works the sheet out when a watched input moved and the tab is not open.
+  assert.match(warm, /const open = view === 'bis'/)
+  assert.match(warm, /return warm && !open \? <BisWarmSheet \/> : null/)
+  for (const src of [warm, read('features/gear/bisWarm.tsx')]) assert.doesNotMatch(src, /setInterval|REWARM/)
   assert.match(read('App.tsx'), /<BisWarm view=\{view\} \/>/)
 })
