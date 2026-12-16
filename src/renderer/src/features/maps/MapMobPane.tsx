@@ -41,7 +41,7 @@
 // MapBody floats over the map, because a control that hides a panel has to live somewhere the
 // panel is not.
 
-import { memo, useMemo, useRef, type JSX, type RefObject } from 'react'
+import { memo, useContext, useMemo, useRef, type JSX, type ReactNode, type RefObject } from 'react'
 import {
   Box,
   Chip,
@@ -80,7 +80,8 @@ import { useWindowedRows } from '../../lib/useWindowedRows'
 import { CARD_DOOR, MobRowName, PinnedMobCard, UpgradeMark, cardAt, type PinnedCard } from './MapMobCard'
 import { MapLootHere, PaneViewToggle } from './MapLootHere'
 import { MapZoneDrops } from './MapZoneDrops'
-import { HideJunkChip, NamedOnlyChip, PlaceModeNote, PlaceUnknownMark } from './zonePlace'
+import { HideJunkChip, NamedOnlyChip, PlaceModeNote, PlaceUnknownMark, ZonePlaceContext } from './zonePlace'
+import { HideUnnamedChip, PaneHiddenNotes } from './MapPaneHidden'
 import { RowPortrait } from './MobPortrait'
 import type { PaneView } from './useMapData'
 
@@ -283,8 +284,11 @@ function Section({
   crawled,
   empty,
   cardId,
-  onCard
+  onCard,
+  under
 }: {
+  /** Under the heading: what the list's rules keep off it (the mob section's PaneHiddenNotes). */
+  under?: ReactNode
   /** The pinned card's row id, and the door that pins one. */
   cardId: string | null
   onCard: (card: PinnedCard) => void
@@ -310,6 +314,7 @@ function Section({
   return (
     <Stack spacing={0.5} sx={{ mb: 1 }}>
       <SectionHead title={title} note={note} />
+      {under}
       {rows.length > 0 ? (
         <div ref={anchorRef}>
           <div style={{ height: win.topPad }} />
@@ -350,6 +355,8 @@ function Section({
 function MobLists({ props, scrollRef }: { props: MapMobPaneProps; scrollRef: RefObject<HTMLDivElement | null> }): JSX.Element {
   const { zoneName, hasMap, mobs, labels, hits, counts, query } = props
   const { selectedId, onSelect, onHit, wishes, onOpenMob, onOpenLoot } = props
+  const hid = useContext(ZonePlaceContext).paneHidden
+  const allHidden = hid !== undefined && hid.unnamed + hid.notOut + hid.releases > 0
   return (
     <>
         <MapTrackedSection track={props.track} onCopy={props.onCopy} onCenter={props.onCenter} />
@@ -357,6 +364,7 @@ function MobLists({ props, scrollRef }: { props: MapMobPaneProps; scrollRef: Ref
         <Section
           title="Named mobs"
           note="wiki"
+          under={<PaneHiddenNotes />}
           rows={mobs}
           selectedId={selectedId}
           onSelect={onSelect}
@@ -373,7 +381,7 @@ function MobLists({ props, scrollRef }: { props: MapMobPaneProps; scrollRef: Ref
             zoneName == null
               ? 'No zone is open.'
               : counts.mobs === 0
-                ? 'The mob catalog has no rows for this zone.'
+                ? allHidden ? 'Every mob here is hidden: Show above lists them.' : 'The mob catalog has no rows for this zone.'
                 : 'No mob matches.'
           }
         />
@@ -455,6 +463,7 @@ export default memo(function MapMobPane(props: MapMobPaneProps): JSX.Element {
           <PaneViewToggle view={props.view} onView={props.onView} />
           <HideJunkChip />
           <NamedOnlyChip />
+          <HideUnnamedChip />
           {pinsCapped && (
             <Tooltip title="Narrow the search to see the rest">
               <Chip

@@ -63,7 +63,7 @@ import type { MobEntry } from '@shared/types'
 // test runner. Same constraint, same reasoning as mobSearch.ts:33. (`shared/zones` is pure — its
 // own only import is type-only — so nothing follows it into the test process.)
 import { zoneKey, zoneSpellingsFor } from '../../../../shared/zones'
-import { mobHidden, type EraAsk } from '../../../../shared/eraView'
+import { lookupView, mobHidden, type EraAsk, type EraView } from '../../../../shared/eraView'
 
 /** The zone fold (rules 1-3 above), re-exported for the renderer callers that import it from here. */
 export { zoneKey }
@@ -179,4 +179,15 @@ function byLevelThenName(a: MobEntry, b: MobEntry): number {
  */
 export function rosterInZone(zoneRaw: string, catalog: MobEntry[], era: EraAsk = true): MobEntry[] {
   return mobsInZone(zoneRaw, catalog, (m) => !mobHidden(m, era))
+}
+
+/**
+ * How many of the zone's mobs the roster leaves out only because they are not out yet: the "N hidden: not out yet"
+ * count beside the roster's heading (owner, 2026-12-15: nothing is hidden without a way back). A mob of a release the
+ * Era menu unticks is not counted, and nothing is while `era.later` (the switch is off).
+ */
+export function rosterNotOutYet(zoneRaw: string, catalog: MobEntry[], era: EraView): number {
+  if (era.later) return 0
+  const all = lookupView(era)
+  return mobsInZone(zoneRaw, catalog, (m) => mobHidden(m, era) && !mobHidden(m, all)).length
 }
