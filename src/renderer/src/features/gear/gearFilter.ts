@@ -150,6 +150,12 @@ export interface GearFilters {
    * exaltation made from one, or a loot line); this flag only says whether to apply it.
    */
   ownedOnly: boolean
+  /**
+   * APPLY THE CHARACTER'S DEITY (owner, 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a
+   * filter to bring it back"). ON by default; it narrows only while the deity is known (`GearFilterDeps.deity`), and
+   * the toolbar's "Deity: X" chip shows it and switches it off. The count line says how many it hides.
+   */
+  deityOn: boolean
 }
 
 export const DEFAULT_GEAR_FILTERS: GearFilters = {
@@ -174,7 +180,9 @@ export const DEFAULT_GEAR_FILTERS: GearFilters = {
   // OFF by default, and that is the search-first ruling again: the tab opens on the CORPUS, which
   // is the question a planner asks first ("what is out there"). "What do I already have" is the
   // second question and it is one click away.
-  ownedOnly: false
+  ownedOnly: false,
+  // ON by default: an item your god forbids is not a candidate. The chip that says so is always drawn while it narrows.
+  deityOn: true
 }
 
 /**
@@ -504,7 +512,7 @@ function matchesIdentity(row: GearRow, filters: GearFilters, deps: GearFilterDep
   if (!matchesHeldKind(row, filters.weaponTypes)) return false
   if (!zoneMatches(row, filters.zones)) return false
   if (!effectMatches(row, filters.effect, filters.classes)) return false
-  if (!deityFits(row.deities ?? [], deps.deity ?? null)) return false
+  if (filters.deityOn && !deityFits(row.deities ?? [], deps.deity ?? null)) return false
   return !classMismatch(row.classes, filters.classes) && !benefitMismatch(row, filters.classes)
 }
 
@@ -543,6 +551,20 @@ export function ownedHiddenByEra(rows: readonly GearRow[], filters: GearFilters,
   const noMenu: GearFilterDeps = { ...deps, leftOut: undefined }
   let n = 0
   for (const r of rows) if (ownedOrLooted(r) && leftOut(r) && matchesGear(r, filters, noMenu)) n++
+  return n
+}
+
+/**
+ * HOW MANY ROWS THE DEITY RULE ALONE KEEPS OFF THE LIST (owner, 2026-12-15: nothing is hidden without a control to
+ * bring it back). Counted: rows naming deities this character does not follow that every other filter would list.
+ * 0 while the rule is off or the deity unknown. Only deity-restricted rows (a few hundred) pay the full match.
+ */
+export function hiddenByDeity(rows: readonly GearRow[], filters: GearFilters, deps: GearFilterDeps): number {
+  const deity = deps.deity ?? null
+  if (!filters.deityOn || deity === null) return 0
+  const off: GearFilters = { ...filters, deityOn: false }
+  let n = 0
+  for (const r of rows) if (!deityFits(r.deities ?? [], deity) && matchesGear(r, off, deps)) n++
   return n
 }
 

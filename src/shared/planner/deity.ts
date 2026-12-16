@@ -95,6 +95,11 @@ function fold(raw: string): string {
     .trim()
 }
 
+/** A folded key as a player reads it on a chip: `CAZIC THULE` -> `Cazic Thule`. */
+export function deityLabel(key: string): string {
+  return key.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase())
+}
+
 /** Is this folded token one the game itself names? Unknown tokens are reported, never repaired. */
 export function isDeity(key: string): boolean {
   return KNOWN.has(key)
