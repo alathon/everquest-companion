@@ -9918,6 +9918,13 @@ end of the launch, never at quit; A8 dev builds verify every resume; A9 the perf
     (`a_restore_takes_every_other_source_from_the_files_as_they_are_now`) goes red.
   - The landing is the only save point: never after a tick, a session mark or a confirmed sighting
     (`Serving.wrote`); `save_checkpoint` refuses queued derived events in every build.
+  - The attach-time defines must not depend on load timing (2026-12-15, branch `checkpoint-key-1215`):
+    the push before an attach (`pushAllDefines` → `readDefine(op, true)`) carries no late-loading
+    data (`buffTrust`'s `clientDurations`, `durationsForPush`); the full set goes when the fold
+    begins (`engineClientHost.ts foldingBegan`) and on the table's load, and the engine applies it at
+    the landing. Anything else loaded late that a define reads belongs in the same rule, or two
+    launches with nothing changed key differently. The key hashes each family apart (file format
+    2), and a "setting changed" refusal names the families on stderr.
   - A define during the read is NOT applied mid-history (2026-12-15, branch `checkpoint-write-1215`):
     `answer_writes` answers it while `Serving.reading` and the landing applies every held define that
     differs from the fold's (`Resume::catch_up`), after the save. The app re-pushes `buffTrust` when

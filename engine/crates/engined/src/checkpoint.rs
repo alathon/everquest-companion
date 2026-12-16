@@ -28,7 +28,7 @@ use crate::spawn::DIAGNOSTIC_PREFIX;
 pub const DIR: &str = "fold-checkpoint";
 
 /// This file's own format (the header's shape). The body's is `fold::checkpoint::FORMAT`, in the key.
-pub const FILE_FORMAT: u32 = 1;
+pub const FILE_FORMAT: u32 = 2;
 
 /// The log's first 64 KiB and the 64 KiB before the covered end: the archive's `HEAD_BYTES` rule.
 const EDGE: u64 = 64 * 1024;
@@ -59,7 +59,7 @@ pub struct Key {
     /// The resolved zone's name or fixed offset.
     pub zone: String,
     /// SHA-256 over the five define families as applied before the first byte.
-    pub defines: String,
+    pub defines: std::collections::BTreeMap<String, String>,
     /// The character's other logs (`priorLogs`), as the attach named them.
     pub priors: Vec<String>,
 }
@@ -227,17 +227,29 @@ pub fn engine_stamp() -> Option<&'static str> {
         .as_deref()
 }
 
-/// SHA-256 over the define families as the world holds them (sorted by family, compact JSON).
+/// SHA-256 of each define family's payload as the world holds it (compact JSON: `serde_json`'s map
+/// sorts its keys, so the app's key order cannot move it), by family, so a refusal can name the
+/// families that moved ([`settings_changed`]).
 #[must_use]
-pub fn defines_hash(defines: &[(String, serde_json::Value)]) -> String {
-    let mut hash = Sha256::new();
-    for (family, payload) in defines {
-        hash.update(family.as_bytes());
-        hash.update(b"\n");
-        hash.update(payload.to_string().as_bytes());
-        hash.update(b"\n");
-    }
-    hex(&hash.finalize())
+pub fn defines_hash(
+    defines: &[(String, serde_json::Value)],
+) -> std::collections::BTreeMap<String, String> {
+    defines
+        .iter()
+        .map(|(family, payload)| (family.clone(), sha256_hex(payload.to_string().as_bytes())))
+        .collect()
+}
+
+/// The define families whose payload differs between two keys (present in one only included).
+#[must_use]
+pub fn settings_changed(saved: &Key, now: &Key) -> Vec<String> {
+    let families: std::collections::BTreeSet<&String> =
+        saved.defines.keys().chain(now.defines.keys()).collect();
+    families
+        .into_iter()
+        .filter(|f| saved.defines.get(*f) != now.defines.get(*f))
+        .cloned()
+        .collect()
 }
 
 /// SHA-256 of `bytes`, as hex.

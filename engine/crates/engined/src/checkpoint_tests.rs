@@ -82,7 +82,11 @@ fn header(log: &Path) -> Header {
             character: "A".into(),
             bucket: String::new(),
             zone: "UTC".into(),
-            defines: "d".into(),
+            defines: [
+                ("alerts".to_owned(), "a".to_owned()),
+                ("buffTrust".to_owned(), "b".to_owned()),
+            ]
+            .into(),
             priors: Vec::new(),
         },
         live: Print {
@@ -131,8 +135,10 @@ fn the_key_names_what_changed() {
     let a = header(Path::new("x")).key;
     let mut b = a.clone();
     assert_eq!(key_difference(&a, &b), None);
-    b.defines = "other".into();
+    b.defines.insert("buffTrust".into(), "other".into());
+    b.defines.insert("roster".into(), "new".into());
     assert_eq!(key_difference(&a, &b), Some("a setting changed"));
+    assert_eq!(settings_changed(&a, &b), ["buffTrust", "roster"]);
     b.engine = "new".into();
     assert_eq!(key_difference(&a, &b), Some("the engine was updated"));
     let mut c = a.clone();
@@ -183,4 +189,19 @@ fn the_sweep_takes_a_checkpoint_whose_log_is_gone_and_keeps_the_rest() {
     assert!(!gone.exists(), "its log does not exist");
     assert!(kept.exists());
     let _ = fs::remove_dir_all(&dir);
+}
+
+/// The app's object key order is not part of a setting: the same payload in two orders keys alike.
+#[test]
+fn a_payloads_key_order_does_not_move_the_key() {
+    let one: serde_json::Value =
+        serde_json::from_str(r#"{"externals":["a"],"unknownSource":true,"clientDurations":{}}"#)
+            .expect("json");
+    let two: serde_json::Value =
+        serde_json::from_str(r#"{"clientDurations":{},"unknownSource":true,"externals":["a"]}"#)
+            .expect("json");
+    assert_eq!(
+        defines_hash(&[("buffTrust".into(), one)]),
+        defines_hash(&[("buffTrust".into(), two)])
+    );
 }
