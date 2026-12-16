@@ -170,7 +170,8 @@ git push origin "community-$v"
 ```
 
 The tag must be exactly `community-<package.json version>`; the workflow stops otherwise. Never a
-`v*` tag: that starts the creator's release job in `build.yml`.
+`v*` tag: no workflow on `main_community` runs on one since 2026-12-15, but a `v*` tag on an older
+commit (or on `main`) still starts the original's release job from that commit's `build.yml`.
 
 ## 3. Watch it
 

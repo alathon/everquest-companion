@@ -315,7 +315,8 @@ Open, for the owner:
 4. Release skill section 4, "try it on a test install": script it, or mark it optional.
 5. Delete the 10 stale non-retired branches (proto-1127-*, ui-probe, xp-new-session-hover), 3 stale
    worktrees and the leftover files in `.claude/worktrees`?
-6. `build.yml` / `pages.yml` (original repo's, never triggered here): remove or keep.
+6. `build.yml` / `pages.yml` (original repo's, never triggered here): remove or keep. Owner,
+   2026-12-15: remove; done on `drop-creator-workflows-1215` (site/ kept).
 7. Trim the release-session reading (~120k tokens: AGENTS.md, WORKFLOW.md, INDEX.md rows) by moving
    history out: how far.
 8. The 28 dead tag caches (4.16 GiB): delete with the command in the ci-speed report.

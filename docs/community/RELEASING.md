@@ -54,8 +54,11 @@ them (the reasons are in `plans/BASICALLY_DONE/2026-11-19-own-project.md`, Part 
 
 ## Why the tag is `community-<version>`
 
-A GitHub Release always creates a tag. `.github/workflows/build.yml` runs its `release` job on
-any `v*` tag. That job is the original repo's release path: it expects the original app's file
+A GitHub Release always creates a tag. Only `community-*` tags start a release on `main_community`.
+The original's `.github/workflows/build.yml` ran its `release` job on any `v*` tag; it was removed
+from `main_community` on 2026-12-15, but a tag starts the workflows of the commit it points at, so
+a `v*` tag on an older commit (or on `main`) would still run it. That job is the original repo's
+release path: it expects the original app's file
 names (`latest.yml`, `everquest-companion-Setup-<version>.exe`), which this repo's
 `electron-builder.yml` never produces, so a `v0.1.N` tag here would publish nothing: the
 job fails, at the latest when it looks for those files after the build. `community-0.1.N`
@@ -108,13 +111,14 @@ tip's tree and the trunk's gate is that green stamp (agent/DATA_REFRESH.md, "One
 branch"; skill step 0.2).
 
 Since 2026-10-08 a release is built and published by GitHub Actions
-(`.github/workflows/community-release.yml`) when a `community-<version>` tag is pushed, as the
-creator's releases are by `build.yml` on a `v*` tag. Nothing is built on the owner's machine.
+(`.github/workflows/community-release.yml`) when a `community-<version>` tag is pushed (the
+creator's were by `build.yml` on a `v*` tag; removed from the fork 2026-12-15). Nothing is built
+on the owner's machine.
 
 **Pushing branches never releases anything** (owner, 2026-10-08: branches go up between
-releases without starting a version). Only the `community-*` tag starts `community-release.yml`;
-`build.yml` builds on a push to `main` (a CI check that publishes nothing) and releases only on a
-`v*` tag, which the fork never pushes. Pushing `main_community` starts no workflow at all, so it is
+releases without starting a version). Only the `community-*` tag starts `community-release.yml`.
+The original's `build.yml` (on a push to `main` and on `v*` tags, neither of which the fork pushes)
+was removed on 2026-12-15. Pushing `main_community` starts no workflow at all, so it is
 pushed whenever the work is done and tested, and a release is only ever the deliberate tag (step 4
 below, skill section 2).
 

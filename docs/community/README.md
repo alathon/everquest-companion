@@ -130,4 +130,6 @@ brought in on a work branch (rules 4 to 7), with its row in ADOPTIONS.md.
 **`main` stays where it is.** It moves only if the owner asks for it to be brought up to the
 original's, and then by fast-forward (`git fetch upstream main:main`), never by a commit;
 `releaseNotes.ts` then follows rule 13. A push of `main` to `origin` starts `build.yml` (and
-`infra.yml` or `pages.yml` when their paths changed): those workflows trigger on that branch.
+`infra.yml` or `pages.yml` when their paths changed): those workflows trigger on that branch and
+live in `main`'s own tree. `main_community` has none of them (`build.yml` and `pages.yml` were
+removed there on 2026-12-15).
