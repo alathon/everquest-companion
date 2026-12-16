@@ -211,11 +211,25 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
   )
 }
 
-function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade, children }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach; ambi: { on: boolean; fromAas: boolean }; upgrade: ReactNode; children?: ReactNode }): JSX.Element {
+/**
+ * THE TOOLBAR (owner, 2026-12-15: "move these filters after or something, too much going on here, and I want the Start
+ * from to be close to the front left"): the mode, the board's start (Start from, Save as…, Reset board), the classes,
+ * the level and Obtainable, then the character's own numbers and the upgrade slider. The item filters are a row of their
+ * own beside the summary line and its hidden counts (`Filters`).
+ */
+function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach; ambi: { on: boolean; fromAas: boolean }; upgrade: ReactNode }): JSX.Element {
   return (
     <Stack direction="row" useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 1 }} data-testid="bis-controls">
-      <Group>
+      <Group testId="bis-start-group">
         <ModeToggle prefs={prefs} setPrefs={setPrefs} />
+        <BisStartFrom prefs={prefs} setPrefs={setPrefs} setup={setup} />
+        {prefs.preset === 'classes' && prefs.list === null && <GuideCredit />}
+        {/* an action is a button, like Save as… beside it; an on/off filter is a switch (the visual review, 2026-12-12) */}
+        <Button size="small" variant="outlined" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })}>
+          Reset board
+        </Button>
+      </Group>
+      <Group>
         <ChipMultiSelect options={CLASS_ABBRS} value={classes.classes} onChange={classes.set} label="Classes" placeholder="every class" optionLabel={classDisplayName} minWidth={190} testId="bis-classes" />
         {classes.offer !== null && (
           <Chip
@@ -228,20 +242,6 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade, child
             onClick={classes.adopt}
           />
         )}
-      </Group>
-      {/* the item filters beside the classes: at 1280 px the toolbar is three rows, at 1600 px and up two */}
-      <Group>
-        <EraFilterChip tab="bis" later={!prefs.era} onLater={(later) => setPrefs({ ...prefs, era: !later })} />
-        <FormControlLabel control={<Switch checked={prefs.owned} onChange={(e) => setPrefs({ ...prefs, owned: e.target.checked })} data-testid="bis-owned" />} label="Owned only" sx={{ mr: 0 }} />
-        {children}
-      </Group>
-      <Group>
-        <BisStartFrom prefs={prefs} setPrefs={setPrefs} setup={setup} />
-        {prefs.preset === 'classes' && prefs.list === null && <GuideCredit />}
-        {/* an action is a button, like Save as… beside it; an on/off filter is a switch (the visual review, 2026-12-12) */}
-        <Button size="small" variant="outlined" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })}>
-          Reset board
-        </Button>
       </Group>
       <ObtainableControls prefs={prefs} setPrefs={setPrefs} reach={reach} />
       <Group>
@@ -259,6 +259,23 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade, child
         <BuffsBox prefs={prefs} setPrefs={setPrefs} />
       </Group>
       {upgrade}
+    </Stack>
+  )
+}
+
+/**
+ * THE ITEM FILTERS, A ROW OF THEIR OWN above the summary line and its "N hidden" counts (owner, 2026-12-15: "move these
+ * filters after or something"): Era, Owned only, the Deity switch, and the Excluded and Locked chips (`children`). Each
+ * stays on screen with its value, so nothing is hidden without a way back (AGENTS.md).
+ */
+function Filters({ prefs, setPrefs, deity, children }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; deity: string | null; children?: ReactNode }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }} data-testid="bis-filters">
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>Filters</Typography>
+      <EraFilterChip tab="bis" later={!prefs.era} onLater={(later) => setPrefs({ ...prefs, era: !later })} />
+      <FormControlLabel control={<Switch checked={prefs.owned} onChange={(e) => setPrefs({ ...prefs, owned: e.target.checked })} data-testid="bis-owned" />} label="Owned only" sx={{ mr: 0 }} />
+      <DeitySwitch prefs={prefs} setPrefs={setPrefs} deity={deity} />
+      {children}
     </Stack>
   )
 }
@@ -337,11 +354,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
         reach={reach}
         ambi={ambi}
         upgrade={<UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" compact note={LIKE_FOR_LIKE} />}
-      >
-        <DeitySwitch prefs={prefs} setPrefs={setPrefs} deity={knownDeity} />
-        <ExcludedChip rows={rows} excluded={excludedItems} onOpenLoot={onOpenLoot} />
-        <LockedChip rows={rows} locked={locked} onOpenLoot={onOpenLoot} />
-      </Controls>
+      />
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 440px) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <TierBoard
           setup={setup}
@@ -365,6 +378,10 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
               <AimPresets prefs={prefs} setPrefs={setPrefs} statCap={statCap.value} />
             </AimSummary>
           )}
+          <Filters prefs={prefs} setPrefs={setPrefs} deity={knownDeity}>
+            <ExcludedChip rows={rows} excluded={excludedItems} onOpenLoot={onOpenLoot} />
+            <LockedChip rows={rows} locked={locked} onOpenLoot={onOpenLoot} />
+          </Filters>
           <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
             <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
               {summaryText(sheet, setup)}
