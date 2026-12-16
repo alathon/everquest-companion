@@ -290,3 +290,35 @@ Open for the next session:
    and /alt list print 5. Sebilite protector's eqlwiki portrait is labelled "sebilite guardian".
 6. The AC softcap is documented (ACMitigation.txt) but not applied: needs the owner's stats window
    with and without one AC-only item.
+
+## 10. 2026-12-15 afternoon: release-process review landed
+
+A read-only review of the whole release process (one Fable helper) ranked 14 savings and 10 stale
+spots; the owner said do every one with a clear yes. Merged on `main_community`: CI caches seeded on
+the default branch and restored by prefix (`community-cache-seed.yml`, run twice by hand, green),
+typecheck rides with lint, a job verifies the published release (`verify-release.sh`); the delta gate
+reuses one worktree (`.claude/worktrees/delta-gate`, eslint cache warm) and the gate engine target is
+an engine donor; `wiki-delta.sh` starts the gate and the override re-check; one release-prep branch
+gated once (DATA_REFRESH.md); the release skill carries the owner's release rulings and real gate
+times; `last-red` cleared on green; CI retries a flaky unit test alone; reds print live;
+`release-bump.sh` / `release-tag.sh`; ledger time fields; the Developer's route is incremental (queue
+section 9 item 1; 94 s -> 4-12 s). Pet BiS: a one-hander on a two-hander's Primary card is scored with
+its best off hand (Wu's Fist read as Primary-only; not a set bug). Unproven until a real release: the
+cache hits, warm delta-gate lint, the verify job, the background gate from an agent's shell.
+
+Open, for the owner:
+1. Engine `cargo clean` per release (skill section 6, his 11-27 ruling): keep, or clean on a size
+   threshold (2.5-4 min per gate).
+2. Bazaar tab: rename to Market with an Auction House section (sales, purchases, parcels from the
+   log; listings have no item name in the log) beside the chat prices. Mockup first?
+3. Fork #17 (Denon's Dirge Echo): close, no reply by the Monday he set.
+4. Release skill section 4, "try it on a test install": script it, or mark it optional.
+5. Delete the 10 stale non-retired branches (proto-1127-*, ui-probe, xp-new-session-hover), 3 stale
+   worktrees and the leftover files in `.claude/worktrees`?
+6. `build.yml` / `pages.yml` (original repo's, never triggered here): remove or keep.
+7. Trim the release-session reading (~120k tokens: AGENTS.md, WORKFLOW.md, INDEX.md rows) by moving
+   history out: how far.
+8. The 28 dead tag caches (4.16 GiB): delete with the command in the ci-speed report.
+9. More full recomputes that could be incremental (voidling seed ~4 min, quest pack built twice per
+   delta, the engine's launch read from byte 0 at 8.8-9.5 s, start_companion.ps1 clearing Vite caches
+   each launch): which to take next.
