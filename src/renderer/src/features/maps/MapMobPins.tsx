@@ -56,6 +56,12 @@ function pinText(row: MobPaneRow, pin: MobPin, wished?: readonly string[], upgra
   return `${row.name}${level} at ${coordText(pin)}${share}${wish}${up}`
 }
 
+/** The hovered pin's label: the name and level only (owner, 2026-12-15: the long line ran across the map); the spot,
+ *  share, wish-list drops and upgrade are on the mob card a click pins. */
+function pinName(row: MobPaneRow): string {
+  return row.level === undefined || row.level === '' ? row.name : `${row.name} (${row.level})`
+}
+
 export interface MapMobPinsProps {
   /** The pins to draw — already capped and keyed by `pinsForRows`, in list order. */
   pins: readonly PlacedPin[]
@@ -79,6 +85,8 @@ export interface MapMobPinsProps {
   crawled: ReadonlySet<string>
   /** A click also pins the mob's card beside the pin (MapMobCard.tsx). */
   onCard: (card: PinnedCard) => void
+  /** A mob card is pinned open: the pins drop their browser tooltip, which drew over the card's head (the card says it). */
+  cardOpen?: boolean
 }
 
 /** A pin's opacity: raised when selected, faint when Crawl mode says you killed it here. */
@@ -88,7 +96,7 @@ function pinOpacity(selected: boolean, crawled: boolean): number {
 }
 
 export function MapMobPins(props: MapMobPinsProps): JSX.Element {
-  const { pins, vp, selectedId, wishes, onMark, onCopy, tracked, onToggleTrack, crawled, onCard } = props
+  const { pins, vp, selectedId, wishes, onMark, onCopy, tracked, onToggleTrack, crawled, onCard, cardOpen = false } = props
   const { mobUpgradeOf } = useZoneLoot()
   const { toScreen } = vp
   // The hovered pin's key. Its text is drawn INSTANTLY as DOM beside the pin — the same deferred
@@ -126,7 +134,7 @@ export function MapMobPins(props: MapMobPinsProps): JSX.Element {
             data-wished={wished == null ? undefined : 'true'}
             data-crawled={killed ? 'true' : undefined}
             {...{ [CARD_DOOR]: '' }}
-            title={`${pinText(row, pin, wished)}\nDouble-click: copy /waypoint. Right-click: ${tracked.has(row.id) ? 'untrack' : 'track'}.`}
+            title={cardOpen ? undefined : `${pinText(row, pin, wished, mobUpgradeOf(row.name))}\nDouble-click: copy /waypoint. Right-click: ${tracked.has(row.id) ? 'untrack' : 'track'}.`}
             // Keyboard-reachable (mapPinChrome.tsx): a pin is a control, and a control a
             // keyboard cannot reach is a mouse-only feature on a surface the pane already
             // drives from the keyboard.
@@ -181,7 +189,7 @@ export function MapMobPins(props: MapMobPinsProps): JSX.Element {
           lift={PIN_PX}
           color={wishes.has(hovered.row.id) ? wishColor : pinColor}
           art={mobPortraitUrl(hovered.row.name, getBossData().targets)}
-          text={pinText(hovered.row, hovered.pin, wishes.get(hovered.row.id), mobUpgradeOf(hovered.row.name))}
+          text={pinName(hovered.row)}
         />
       )}
     </div>

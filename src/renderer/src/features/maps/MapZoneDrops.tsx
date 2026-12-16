@@ -95,7 +95,7 @@ export function MapZoneDrops({ query, mobs, onMob, onOpenLoot }: {
   const byKey = useMemo(() => new Map(mobs.map((m) => [packMobKey(m.name), m])), [mobs])
   if (!ready) return <Typography variant="caption" sx={{ color: 'text.disabled', px: 1 }} data-testid="maps-drops-reading">Reading this zone&apos;s loot&hellip;</Typography>
   if (mode === 'raid' && !drops.raidData) {
-    return <Box data-testid="maps-drops-no-raid" sx={{ p: 1, color: 'text.secondary', typography: 'caption' }}>{placeNoteText({ mode, unplaced: new Set(), raidData: false, hidden: 0 })}</Box>
+    return <Box data-testid="maps-drops-no-raid" sx={{ p: 1, color: 'text.secondary', typography: 'caption' }}>{placeNoteText({ mode, unplaced: new Set(), raidData: false, hidden: 0, namedHidden: 0 })}</Box>
   }
   const shownGroups = all ? groups : groups.slice(0, FIRST_MOBS)
   return (

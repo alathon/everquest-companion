@@ -17,7 +17,7 @@ import { isAcquisition } from './lootDisposition'
 import { lootRowPlace, type DropPlace } from './lootPlace'
 import { foldSeenTiers, tierFoldKey } from './mobDrops'
 import type { MobSeenDrop } from './mobTypes'
-import { mobKey } from './planner/itemSupply'
+import { isNamed, mobKey } from './planner/itemSupply'
 import type { LootEvent } from './types'
 import type { ZoneLootMob, ZoneLootSection } from './zoneLoot'
 
@@ -232,4 +232,14 @@ export function filterDropGroups(groups: readonly ZoneDropGroup[], query: string
     }
   }
   return out
+}
+
+/**
+ * NAMED ONLY (owner, 2026-12-15, Chardok's mob list: "I have no 'named mob' filter"): the app's one named rule,
+ * `planner/itemSupply.ts isNamed` (a proper name, not the common shape `Di`zok elite guard`), or a raid target by its
+ * places. A row whose drops are on the wish list stays. The wiki has no named flag of its own (isNamed's header).
+ */
+export function namedOnlyRows<T extends { id: string; name: string }>(rows: readonly T[], placesOf: (name: string) => readonly DropPlace[], keep: ReadonlySet<string>): { rows: T[]; hidden: number } {
+  const out = rows.filter((r) => keep.has(r.id) || isNamed(r.name) || placesOf(r.name).includes('raid'))
+  return { rows: out, hidden: rows.length - out.length }
 }

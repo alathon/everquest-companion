@@ -27,9 +27,9 @@ import { loadPaneOpen, loadPaneView, savePaneOpen, savePaneView, useMapsEra, typ
 import type { MapViewport } from './useMapViewport'
 import { useZoneTrack, type ZoneTrack } from './useZoneTrack'
 import { useCrawlMode, type CrawlMode } from './useCrawlMode'
-import { placeMobRows } from '@shared/zonePlace'
+import { namedOnlyRows, placeMobRows } from '@shared/zonePlace'
 import { useMobPlaces } from '../../lib/mobPlaces'
-import { usePlaceMode, type ZonePlace } from './zonePlace'
+import { useNamedOnly, usePlaceMode, type ZonePlace } from './zonePlace'
 import type { PinnedCard } from './MapMobCard'
 import {
   filterPaneRows,
@@ -127,8 +127,11 @@ export function useMapPane({ zoneName, points, catalog, mapId, onCenter, view = 
   const mode = usePlaceMode()
   const placesOf = useMobPlaces()
   const placed = useMemo(() => placeMobRows(allMobs, mode, (name) => placesOf(name).places), [allMobs, mode, placesOf])
-  const place = useMemo<ZonePlace>(() => ({ mode, unplaced: placed.unplaced, raidData: placed.raidData, hidden: placed.hidden }), [mode, placed])
-  const mobs = useMemo(() => (view !== 'mobs' ? placed.rows : filterPaneRows(placed.rows, q)), [placed, q, view])
+  // Named only (zonePlace.tsx): common mobs off the list and the map; a wish-list dropper stays.
+  const namedOnly = useNamedOnly()
+  const named = useMemo(() => (namedOnly ? namedOnlyRows(placed.rows, (name) => placesOf(name).places, new Set(wishes.keys())) : { rows: placed.rows, hidden: 0 }), [namedOnly, placed, placesOf, wishes])
+  const place = useMemo<ZonePlace>(() => ({ mode, unplaced: placed.unplaced, raidData: placed.raidData, hidden: placed.hidden, namedHidden: named.hidden }), [mode, placed, named.hidden])
+  const mobs = useMemo(() => (view !== 'mobs' ? named.rows : filterPaneRows(named.rows, q)), [named, q, view])
   const labels = useMemo(() => filterPaneRows(allLabels, q), [allLabels, q])
   const counts = useMemo(() => paneCounts(allMobs, allLabels), [allMobs, allLabels])
   const drawn = useMemo(() => pinsForRows(mobs), [mobs])
@@ -380,6 +383,8 @@ export interface PaneOverlay {
   crawled: ReadonlySet<string>
   /** A pin's click also pins its mob's card beside it (MapMobCard.tsx). */
   openCard: (card: PinnedCard) => void
+  /** A card is pinned open: the pins drop their browser tooltip (MapMobPins.tsx). */
+  cardOpen: boolean
 }
 
 export function paneOverlay(pane: ZonePaneState): PaneOverlay | null {
@@ -393,6 +398,7 @@ export function paneOverlay(pane: ZonePaneState): PaneOverlay | null {
     tracked: pane.track.ids,
     toggleTrack: pane.track.toggle,
     crawled: pane.crawl.killed,
-    openCard: pane.openCard
+    openCard: pane.openCard,
+    cardOpen: pane.card !== null
   }
 }

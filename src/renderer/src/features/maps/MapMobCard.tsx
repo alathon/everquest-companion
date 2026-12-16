@@ -34,6 +34,7 @@ import type { MapPaneRow, MobPaneRow } from './mobPins'
 import { useZoneLoot } from './useZoneLootHere'
 import { coordText } from './waypoint'
 import { useHideJunk, useModeSeen, usePlaceMode } from './zonePlace'
+import { LIGHTBOX_ATTR, MobPortraitLarge, lightboxOpen } from './MobPortrait'
 
 /** The quick card lists this many drops; a pinned card lists every one the page states (up to this). */
 const QUICK_DROPS = 8
@@ -187,7 +188,8 @@ export function PinnedMobCard({ card, onClose, onOpenLoot }: { card: PinnedCard;
   const anchor = useMemo(() => ({ getBoundingClientRect: () => DOMRect.fromRect({ x: rect.left, y: rect.top, width: rect.width, height: rect.height }) }), [rect])
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose()
+      // An open portrait lightbox takes Escape first; the card stays.
+      if (e.key === 'Escape' && !lightboxOpen()) onClose()
     }
     document.addEventListener('keydown', onKey)
     return () => {
@@ -198,12 +200,18 @@ export function PinnedMobCard({ card, onClose, onOpenLoot }: { card: PinnedCard;
     <Popper open anchorEl={anchor} placement={card.placement} sx={{ zIndex: (t) => t.zIndex.modal }}>
       {/* The item cards a pinned card opens are portals: a click on one is not a click outside. Nor is a click on another
           card's door (a mob row, a pin, a loot row's mob), which pins that card in this one's place. */}
-      <ClickAwayListener onClickAway={(e) => { if (!(e.target instanceof Element && e.target.closest(`[data-hover-card], .MuiPopper-root, [${CARD_DOOR}]`) !== null)) onClose() }}>
+      <ClickAwayListener onClickAway={(e) => { if (!(e.target instanceof Element && e.target.closest(`[data-hover-card], .MuiPopper-root, [${CARD_DOOR}], [${LIGHTBOX_ATTR}], .MuiDialog-root`) !== null)) onClose() }}>
         <Box data-testid="maps-mob-card-pinned" sx={{ position: 'relative', mx: 1, maxHeight: '80vh', overflow: 'auto' }}>
           <IconButton size="small" aria-label="Close the card" data-testid="maps-mob-card-close" onClick={onClose} sx={{ position: 'absolute', top: 2, right: 2, color: CARD_LABEL, p: 0.25 }}>
             <CloseIcon sx={{ fontSize: 14 }} />
           </IconButton>
+          {/* The picture, large; a click shows it whole (MobPortrait.tsx). */}
+          <MobPortraitLarge name={card.row.name} />
           <ZoneMobCard row={card.row} pinned onOpenLoot={onOpenLoot} />
+          {/* The pin's help, here and not as the pin's browser tooltip, which drew over this card's head (owner, 2026-12-15). */}
+          <Box data-testid="maps-mob-card-help" sx={{ color: CARD_LABEL, fontSize: 10, px: 0.5, pt: 0.25 }}>
+            On the map: double-click a pin to copy its /waypoint, right-click to track it.
+          </Box>
         </Box>
       </ClickAwayListener>
     </Popper>

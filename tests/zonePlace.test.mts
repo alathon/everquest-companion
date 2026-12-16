@@ -10,7 +10,7 @@ import { mobKey } from '../src/shared/planner/itemSupply'
 import type { DropPlace } from '../src/shared/lootPlace'
 import type { LootEvent } from '../src/shared/types'
 import type { ZoneLootMob } from '../src/shared/zoneLoot'
-import { filterDropGroups, junkKeys, lootByCorpse, lootPlaceInMode, mobModeVerdict, placeMobRows, seenInMode, zoneDropsByMob } from '../src/shared/zonePlace'
+import { filterDropGroups, junkKeys, namedOnlyRows, lootByCorpse, lootPlaceInMode, mobModeVerdict, placeMobRows, seenInMode, zoneDropsByMob } from '../src/shared/zonePlace'
 
 const T = 1_765_000_000_000
 
@@ -117,4 +117,12 @@ test('junk is plain merchant gear only: Fine Steel and Bronze go, quest items, L
   for (const n of ['Fine Steel Rapier', 'Bronze Long Sword', 'Banded Leggings', 'Small Cloth Cape', 'Patchwork Pants']) assert.equal(junk(n), true, n)
   for (const n of ['Fine Steel Dagger', 'Rusty Dagger', 'Cloth Cap', 'Shard of Night', 'Sarnak Blood', 'Crystallized Sulfur', 'Ancient Blade', 'Banded Orc Vest', 'Cracked Darkwood Shield']) assert.equal(junk(n), false, n)
   assert.equal(isJunkItem('Fine Steel Rapier', null), false)
+})
+
+test('Named only keeps proper names, raid targets and wish-list droppers; common-shaped names go', () => {
+  const names = ['Loremaster Piza`tak', 'Di`zok elite guard', 'Queen Velazul Di`zok', 'a sarnak janissary', 'Solusek kobold king', 'sarnak hatchling', 'a wished rat']
+  const rows = names.map((name) => ({ id: name, name }))
+  const out = namedOnlyRows(rows, (n) => (n === 'sarnak hatchling' ? ['raid'] : []), new Set(['a wished rat']))
+  assert.deepEqual(out.rows.map((r) => r.name), ['Loremaster Piza`tak', 'Queen Velazul Di`zok', 'Solusek kobold king', 'sarnak hatchling', 'a wished rat'])
+  assert.equal(out.hidden, 2)
 })

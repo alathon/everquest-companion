@@ -80,7 +80,8 @@ import { useWindowedRows } from '../../lib/useWindowedRows'
 import { CARD_DOOR, MobRowName, PinnedMobCard, UpgradeMark, cardAt, type PinnedCard } from './MapMobCard'
 import { MapLootHere, PaneViewToggle } from './MapLootHere'
 import { MapZoneDrops } from './MapZoneDrops'
-import { HideJunkChip, PlaceModeNote, PlaceUnknownMark } from './zonePlace'
+import { HideJunkChip, NamedOnlyChip, PlaceModeNote, PlaceUnknownMark } from './zonePlace'
+import { RowPortrait } from './MobPortrait'
 import type { PaneView } from './useMapData'
 
 /** The pane's narrowest width. `flexShrink:0` so the map, not the list, absorbs a window resize. */
@@ -94,8 +95,8 @@ export const PANE_WIDTH = 268
  */
 export const PANE_MAX_WIDTH = 360
 /** A row's fixed parts: the button's padding (16 a side), the pin (18) and the gaps (6, 6), the four action
- *  buttons (25 each, 4 after), and the pane's border and scrollbar. */
-const ROW_CHROME = 32 + 18 + 12 + 104 + 14
+ *  buttons (25 each, 4 after), the pane's border and scrollbar, and a mob's 36 px picture with its gap (MobPortrait.tsx). */
+const ROW_CHROME = 32 + 18 + 12 + 104 + 14 + 42
 /** Text only: the gaps are in `ROW_CHROME`. */
 const PANE_METRICS: FitMetrics = { size: 14, headSize: 14, headWeight: 400, pad: 0, headPad: 0 }
 const PANE_FIT: readonly FitColumn<MapPaneRow>[] = [
@@ -204,6 +205,7 @@ const Row = memo(function Row(p: RowProps): JSX.Element {
       sx={{ gap: 0.75, alignItems: 'center', height: PANE_ROW_HEIGHT, py: 0, ...(crawled ? { opacity: 0.4 } : {}) }}
     >
       <PinMark locatable={locatable} wished={wished != null && wished.length > 0} />
+      <RowPortrait row={row} />
       <ListItemText
         primary={<MobRowName row={row} locatable={locatable} pinned={pinned} onCard={onCard} />}
         secondary={rowCaption(row, wished, onOpenLoot)}
@@ -452,6 +454,7 @@ export default memo(function MapMobPane(props: MapMobPaneProps): JSX.Element {
           <CrawlChip crawl={props.crawl} />
           <PaneViewToggle view={props.view} onView={props.onView} />
           <HideJunkChip />
+          <NamedOnlyChip />
           {pinsCapped && (
             <Tooltip title="Narrow the search to see the rest">
               <Chip

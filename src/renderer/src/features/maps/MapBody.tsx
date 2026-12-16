@@ -281,6 +281,7 @@ function MapSurface({
           onToggleTrack={pane.toggleTrack}
           crawled={pane.crawled}
           onCard={pane.openCard}
+          cardOpen={pane.cardOpen}
         />
       )}
       {tracked.length > 0 && <MapTrackedLayer points={tracked} vp={vp} />}

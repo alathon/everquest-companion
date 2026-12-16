@@ -105,8 +105,8 @@ export function PinHoverCard({
             ev.currentTarget.style.display = 'none'
           }}
           style={{
-            width: 44,
-            height: 44,
+            width: 72,
+            height: 72,
             objectFit: 'cover',
             borderRadius: 4,
             boxShadow: '0 0 0 1px rgba(0,0,0,0.85)'

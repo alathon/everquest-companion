@@ -1045,7 +1045,7 @@ where one exists.
   before AND pins the card (`useZonePane` `card`, one at a time, closed on a zone change, Escape, its x, a click
   outside that is not on a popper/hover card). An unlocatable row (disabled button) takes the click on its name span
   (`pointerEvents: auto`). A map pin's click pins the card beside the pin; its hover stays the instant DOM name card
-  (JOS-143) with "upgrade: X +n Slot" added to the text. Mob rows lost their native `title` (the card says it).
+  (JOS-143): name and level only since 2026-12-15 (the upgrade is on the native title and the card). Mob rows lost their native `title` (the card says it).
 - UPGRADE = Best in slot's worn compare (`shared/planner/bisUpgrade.ts wornUpgrade`): `cellScore(item)` minus
   `cellScore(worn)` in the same cell, both beside the SHEET's cell (BisCompare.tsx's two calls). Fitting cells only;
   never Ammo or an Any cell; a bare cell is worn 0; a two-hander in Primary is weighed against both hands; the item
@@ -1138,6 +1138,16 @@ where one exists.
   Hide junk: `shared/junkItem.ts` (rule in its header), stamped `junk` on pack drops by main; `useZoneLoot().junkOf`
   excludes marked items; `MobCardDrops.hide` + `hideMobDrops`. Tiers: `shared/mobDrops.ts foldSeenTiers` over
   `shared/itemTierName.ts` (moved from dropObs/events.ts, which re-exports it). Tests: zonePlace, mobDrops.
+
+- MOB PICTURES, NAMED ONLY, PIN POLISH (owner, 2026-12-15, branch `maps-place-1215`; requirements map-improvements.md)
+  — built, not seen on screen. `maps/MobPortrait.tsx`: pictures only from the shipped raid roster (`mobArt.ts`); the
+  catalog's 8,204 `image` names are NOT bundled and must not be fetched per mob (owner's word needed to bundle them).
+  Lightbox = MUI Dialog marked `data-portrait-lightbox`; the pinned card ignores Escape while one is open and a click in
+  it is not a click outside. Rows: `RowPortrait` (ROW_CHROME +42). Named only: `shared/zonePlace.ts namedOnlyRows`
+  (`isNamed` without the sole-dropper set, which lives in main; raid places; wish droppers kept), in useMapPane after the
+  place filter, count in `ZonePlace.namedHidden`. Pins: `cardOpen` drops the native title; hover label `pinName` (name +
+  level). The Closest port row stays at BODY_H: content sizing failed maps.e2e's anti-bounce probe (map moved 490 to 431).
+  e2e `mapPinSteps.stepPinClick` presses Escape first (the row step's pinned card covers the first pin).
 
 ## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
 

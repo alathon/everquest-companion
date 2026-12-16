@@ -105,6 +105,56 @@ export function junkHiddenText(n: number): string | null {
   return n === 0 ? null : `+${String(n)} junk hidden`
 }
 
+// ---- Named only (owner, 2026-12-15: "I have no 'named mob' filter"; shared/zonePlace.ts namedOnlyRows) -------------
+// Off by default (All), remembered in `eq.maps.namedOnly` (only on stored). Narrows the mob list and its pins.
+
+export const NAMED_ONLY_KEY = 'eq.maps.namedOnly'
+let namedChosen: boolean | null = null
+
+export function loadNamedOnly(): boolean {
+  if (namedChosen !== null) return namedChosen
+  try {
+    return localStorage.getItem(NAMED_ONLY_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function saveNamedOnly(on: boolean): void {
+  namedChosen = on
+  try {
+    if (on) localStorage.setItem(NAMED_ONLY_KEY, '1')
+    else localStorage.removeItem(NAMED_ONLY_KEY)
+  } catch {
+    // Storage refused: the choice still holds for this session.
+  }
+  for (const l of listeners) l()
+}
+
+export function useNamedOnly(): boolean {
+  return useSyncExternalStore(subscribe, loadNamedOnly)
+}
+
+/** The pane's "Named only" switch; its hover says how many common mobs it hides. */
+export function NamedOnlyChip(): JSX.Element {
+  const on = useNamedOnly()
+  const { namedHidden } = useContext(ZonePlaceContext)
+  const hid = on && namedHidden > 0 ? ` ${String(namedHidden)} common ${namedHidden === 1 ? 'mob' : 'mobs'} hidden.` : ''
+  return (
+    <Chip
+      size="small"
+      variant={on ? 'filled' : 'outlined'}
+      data-testid="maps-named-only"
+      data-on={on ? 'true' : 'false'}
+      label={on ? `Named only${namedHidden > 0 ? ` (-${String(namedHidden)})` : ''}` : 'Named only'}
+      title={`${on ? 'On' : 'Off'}: list and pin only named mobs (a proper name, not a common one like "Di\`zok elite guard") and raid targets; a mob that drops a wish-list item stays.${hid}`}
+      onClick={() => {
+        saveNamedOnly(!on)
+      }}
+    />
+  )
+}
+
 /** The zone view's place choice, live. */
 export function usePlaceMode(): PlaceMode {
   return useSyncExternalStore(subscribe, loadPlaceMode)
@@ -140,10 +190,12 @@ export interface ZonePlace {
   raidData: boolean
   /** mob rows the view leaves out */
   hidden: number
+  /** mob rows Named only leaves out (0 when it is off) */
+  namedHidden: number
 }
 
 const NO_IDS: ReadonlySet<string> = new Set()
-export const ALL_PLACES: ZonePlace = { mode: 'all', unplaced: NO_IDS, raidData: false, hidden: 0 }
+export const ALL_PLACES: ZonePlace = { mode: 'all', unplaced: NO_IDS, raidData: false, hidden: 0, namedHidden: 0 }
 
 export const ZonePlaceContext = createContext<ZonePlace>(ALL_PLACES)
 
