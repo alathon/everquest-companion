@@ -103,18 +103,24 @@ export interface MyPortsInput {
 const MARK: Readonly<Record<'druid' | 'wizard', PortMark>> = { druid: 'D', wizard: 'W' }
 const CLASS_OF: Readonly<Record<'druid' | 'wizard', string>> = { druid: 'DRU', wizard: 'WIZ' }
 
-/** Which casts are the character's, and on what grounds. */
-function ritualsOf(casts: readonly ZonePort[], inp: MyPortsInput): { kept: ZonePort[]; source: RitualSource } {
+/** Does the character have this ritual (the Rituals tab, any loadout), and on what grounds: the book when there is
+ *  one, else the classes played at the stated level. Also the Closest port row's "you cast it" (travelRoute.ts). */
+export function ritualHas(inp: Pick<MyPortsInput, 'book' | 'classes' | 'level'>): { has: (p: ZonePort) => boolean; source: RitualSource } {
   if (inp.book !== null) {
     // a renamed port is in the book under either name (spellRenames.ts: Wind of the North / Circle of Skyfire Mountains)
     const book = new Set(inp.book.names.flatMap((n) => spellNameVariants(n).map(spellCanonKey)))
-    return { kept: casts.filter((p) => book.has(spellCanonKey(p.spell))), source: { kind: 'book', at: inp.book.at } }
+    return { has: (p) => p.via !== 'item' && book.has(spellCanonKey(p.spell)), source: { kind: 'book', at: inp.book.at } }
   }
   const classes: string[] = [...new Set(inp.classes)].filter((c) => c === 'DRU' || c === 'WIZ').sort()
-  if (classes.length === 0 || inp.level === null) return { kept: [], source: { kind: 'none' } }
+  if (classes.length === 0 || inp.level === null) return { has: () => false, source: { kind: 'none' } }
   const level = inp.level
-  const kept = casts.filter((p) => p.via !== 'item' && classes.includes(CLASS_OF[p.via]) && (p.level ?? 99) <= level)
-  return { kept, source: { kind: 'classes', classes, level } }
+  return { has: (p) => p.via !== 'item' && classes.includes(CLASS_OF[p.via]) && (p.level ?? 99) <= level, source: { kind: 'classes', classes, level } }
+}
+
+/** Which casts are the character's, and on what grounds. */
+function ritualsOf(casts: readonly ZonePort[], inp: MyPortsInput): { kept: ZonePort[]; source: RitualSource } {
+  const { has, source } = ritualHas(inp)
+  return { kept: casts.filter(has), source }
 }
 
 const portOf = (p: ZonePort): RoutePort =>
