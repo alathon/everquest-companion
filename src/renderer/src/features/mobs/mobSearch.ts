@@ -31,6 +31,7 @@ import type { MobEntry, MobKnowledge } from '@shared/types'
 // mobLookupLocal.ts is split out of mobLookup.ts. Type-only imports are erased, so they keep
 // the alias. If a fourth file needs this, teach tsx the paths instead of spreading this.
 import { scoreQuery, tokenize } from '../../../../shared/fuzzy'
+import { mobHidden, type EraView } from '../../../../shared/eraView'
 import mobsJson from '../../data/eqlegends/mobs.json'
 
 interface MobCatalog {
@@ -98,6 +99,14 @@ export function searchMobs(text: string, limit: number = DEFAULT_LIMIT, keep: (m
       (a.entry.page < b.entry.page ? -1 : a.entry.page > b.entry.page ? 1 : 0)
   )
   return limit > 0 ? hits.slice(0, limit) : hits
+}
+
+/**
+ * How many mobs match `text` that the tab's Era menu leaves off the search (a release unticked there): the search's
+ * "N hidden: unticked releases" count, every match counted, not only the listed few. 0 with every release ticked.
+ */
+export function searchLeftOut(text: string, era: EraView): number {
+  return era.off.size === 0 ? 0 : searchMobs(text, 0, (m) => mobHidden(m, era)).length
 }
 
 /**
