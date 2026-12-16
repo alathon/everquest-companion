@@ -44,12 +44,10 @@ import { engineFormula } from './parityFormula.mjs'
  *  differs. A path ending in `/` or a stem covers every input under or starting with it. */
 const FORMULA = [
   'engine/crates/eqlog/',
-  'engine/crates/fold/src/lib.rs',
-  'engine/crates/fold/src/event.rs',
-  'engine/crates/fold/src/jsfn.rs',
-  'engine/crates/fold/src/modules/progression',
-  'engine/crates/fold/src/modules/leveling',
-  'engine/crates/fold/src/modules/loot.rs',
+  // The whole fold crate (review 2026-12-16): a hand list missed loot_place.rs, crawl_kills.rs,
+  // message_overlay.rs, persist.rs and announce.rs, so a change there would have reused stale folds.
+  // Any fold change now costs one full run (~30 s), never a wrong route.
+  'engine/crates/fold/src/',
   'engine/crates/parity/',
   'src/main/data/messageOverlay.baseline.json'
 ]
