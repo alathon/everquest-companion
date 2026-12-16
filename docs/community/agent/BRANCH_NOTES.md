@@ -975,6 +975,23 @@ where one exists.
   callers, so pack installs do not invalidate.
 - Port destinations: Teleport to / Teleport group to / Translocate to / Evacuate to / Evacuate
   group to.
+- A RENAMED PORT IS THE SAME PORT (owner 2026-12-16, Chardok listed only the Dreadlands): `portsInClient` tries
+  `spellRenames.spellNameVariants` when the client lacks the corpus name; the port keeps `spell` (the corpus name, for
+  the spell card) and carries `gameName` (hovers, World map). Before this every Skyfire and Emerald Jungle port fell out
+  after the 2026-12-15 patch. A new rename goes in `spellRenames.ts` only (its rule: the game's own word).
+- ROUTE TIMES (owner 2026-12-16: "The Dreadlands is a HUGE zone and the port is at the OPPOSITE side"):
+  `shared/routeTime.landingEstimate`, straight lines on the zone maps from the port's landing (`ZonePort.at`: the
+  effect's coords are a /loc, map spot = (-second, -first), `zonePorts.landingSpot`, checked inside each zone's extent)
+  to the next zone line (`ZoneExit.at`: every label point of that seam, merged across layers and packs), then zone line
+  to zone line; nothing in the zone you arrive in. A floor, shown as "~M:SS run" or "at N/s" (the player's fastest
+  measured /loc pair, `useRouteSpeed`), legs on hover. No landing spot: middle of the zone's zone lines, said on the
+  chip. A seam no map places: no time, the route keeps the search's (zone-count) place (`travelRoute.quickestFirst`
+  reorders only the timed routes among their own slots, so the comparator never mixes measures). The card lists
+  `routeChoices.near` (as few zones as the closest or one more, plus self/held), at least the old three; past four the
+  quickest plus "N more routes" (`map-travel-more`, per zone); the body keeps `BODY_H` and scrolls. Chardok on the
+  owner's maps: Skyfire 8,727 units (3:44 run), Dreadlands 20,618 (8:49; 8,491 from the druid ring to the Burning
+  Wood line). Test: `tests/closestPortRoutes.test.mts` (fixture from the default pack's labels; owner-maps check skips
+  without the client).
 - Item ports (2026-12-04): a spell whose class line says "cast by NPCs only" is kept for the item join and
   never offered as a cast; every port potion's spell is one (`Field of Bone Port`, `Frost Port`, `Swamp Port`,
   `Thurgadin Gate`), and they were all dropped until then. A click written with its level (`Cazic Gate  as
@@ -1113,6 +1130,25 @@ where one exists.
 - File moves at the line ceiling: `MapPaneHits.tsx` (the Other zones section), `PinMark`/`SectionHead` into
   MapMobPaneRow.tsx, the row's card anchors (`MobRowName`, `UpgradeMark`, `cardAt`) in MapMobCard.tsx, the view
   toggle (`PaneViewToggle`) in MapLootHere.tsx. Tests: tests/lootHere.test.mts, e2e `zone-page`.
+
+## Mob page: Show on map and the minimap (owner, 2026-12-16, branch `mob-page-map-1216`; requirements/map-improvements.md) — built, not seen on screen
+
+- THE DOOR. `features/mobs/MobMapDoor.tsx useMobMapDoor`: the page's catalog row (the pinned `entry`, else
+  `mobRowFor(name, catalog, page)`) and its zone line's zone go to `maps/mapFocus.ts mobMapSpot`: the zone (the line's,
+  else the page's one zone), the mob's Maps sidebar row there (`paneMobRows` with commons on, the Maps Era choice) and
+  the `MapFocus` when that row has a pin. "Show on map ›" = `openMapAt(focus)` with a pin, else `openMapZone(zone)`;
+  no zone, no link. Hosts thread `onOpenMapAt`: App -> MobsView -> MobDrill -> MobPage; the Faction Planner page too.
+  `pinTarget` (planner, tradeskills) is unchanged: it still excludes commons and answers null with no pin.
+- THE MINIMAP is the Faction Planner's: `MapMiniMap` gained `showEmpty` (draw the zone with no pins; the footer says
+  why) and `onOpen` (the frame is a button: click, Enter, Space; the floor dots stop propagation). The footer is
+  `maps/MiniMapFooter.tsx`, shared with the planner card (whose locs now also say "(N% of spawns)" when stated).
+  `mobs/MobPageMap.tsx` is `lazy()` behind `MobMapSlot`: its module and the map canvas load only when the page has a
+  zone; the geometry is `useMapData`'s IPC as on the Maps tab. Still nothing with no map file (the e2e harness).
+  `MobPage miniMap={false}` on the Faction Planner page (its Kill planner card shows the same map).
+- THE COLON FOLD. `shared/itemNameSpelling.ts foldItemSpelling` ("Spell:X" -> "Spell: X") runs inside every item join
+  key: renderer `itemCountKey` (after the +N strip; `normalizeItemName` is untouched because `itemVariantLevel` slices by
+  its length), `itemStats.itemTierKey`, `itemSources.sourceItemKey`, main `itemsDb.itemKey`, `mobDrops.tierFoldKey`. The
+  catalog had two such names (Spell:Dead Men Floating, Spell:Wandering Mind). `questCountKey` already stripped "spell:".
 
 ## Loot place: open world, Dungeon Crawl, raid (owner, 2026-12-15, branch `loot-raid-tag-1215`; requirements/loot-place.md) — built, not seen on screen
 
@@ -4951,6 +4987,10 @@ Law: AGENTS.md "UI conventions". Audit of every list and the open ones: audits/2
   paint did not refilter; `deps.deity` is in the key now.
 - The Pet Den has ONE Current era switch, `eq.pets.bisEra` (`pets/usePetEra.ts`): Best in slot, the Pet wishlist and
   Proc Exaltations to go get all read it.
+- Round 2 (2026-12-16): every list in the audit counts. "Show" for unticked releases = `useEraShowAll(tab)` (clears that
+  tab's stored Era choice). Current era of the Exaltations browser and Plan share one key: Clear filters on one changes
+  both. `MarksList` (gear/BisExcluded.tsx) is the shared "named items with a way back" popover (BiS Excluded and Locked,
+  Gaps marked players).
 - REPLACED ITEMS ARE REMOVED DATA, NOT A FILTER (owner, 2026-12-15, the same night: "we don't need a filter and we never want to see replaced items"). The "Hide replaced items" switches and their counts (Best in slot, the Pet Den's sheet) were taken out
   on branch `bis-speed-1215`: `bisAdmits` refuses an unheld replaced row with no option to keep it, `bisHidden` counts
   the deity rule only, the prefs `replaced` and `eq.pets.bisHideReplaced` are gone (an old store's value is dropped). A

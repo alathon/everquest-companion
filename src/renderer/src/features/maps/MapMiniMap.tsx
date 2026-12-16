@@ -14,7 +14,11 @@
 // are how a wrong guess is put right. "Level N of M" is the Maps tab stepper's own wording.
 //
 // NO MAP, NO BOX. Until the zone's map has loaded, when this machine has no map file for it (the e2e
-// harness has none), or with no pins, it renders nothing at all: no empty frame.
+// harness has none), or with no pins, it renders nothing at all: no empty frame. A host that says why there is no pin
+// (the mob page: "no location on the wiki page", owner 2026-12-16) asks for the bare zone with `showEmpty`.
+//
+// A CLICK OPENS THE FULL MAP when the host routes one (`onOpen`, the mob page): the frame is the button, the floor
+// dots keep their own click.
 
 import { useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, Typography } from '@mui/material'
@@ -47,6 +51,10 @@ export interface MapMiniMapProps {
   title: ReactNode
   /** drawn under the map ("Show on map ›" and the loc) */
   footer?: ReactNode
+  /** draw the zone even with no pins (the footer says why); default: no pins, no box */
+  showEmpty?: boolean
+  /** a click on the map opens the full one (the Maps tab); absent, the map is a picture */
+  onOpen?: () => void
 }
 
 const small = { fontSize: 12, color: 'text.secondary' } as const
@@ -74,7 +82,8 @@ function Pin({ at }: { at: { px: number; py: number } }): JSX.Element {
 /** The floor dots, lowest at the bottom: the filled one is bright, a ring marks the pin's floor. */
 function FloorDots({ bands, floor, pinFloor, onFloor }: { bands: readonly FloorBand[]; floor: number; pinFloor: number; onFloor: (f: number) => void }): JSX.Element {
   return (
-    <Box data-testid="minimap-floors" sx={{ position: 'absolute', right: 8, bottom: 8, display: 'flex', flexDirection: 'column-reverse', gap: '5px', zIndex: 4 }}>
+    // a dot's click changes the floor, never opens the full map (the frame's `onOpen`)
+    <Box data-testid="minimap-floors" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()} sx={{ position: 'absolute', right: 8, bottom: 8, display: 'flex', flexDirection: 'column-reverse', gap: '5px', zIndex: 4 }}>
       {bands.map((b, i) => (
         <Box
           key={`${String(b.lo)}:${String(b.hi)}`}
@@ -142,16 +151,30 @@ function useMiniMap(zone: ZoneShort, pins: readonly MiniMapPin[]) {
 const FRAME = { position: 'relative', width: MINIMAP_W, height: MINIMAP_H, bgcolor: 'background.default', border: 1, borderColor: 'divider', borderRadius: 1, overflow: 'hidden' } as const
 const LEVEL_CHIP = { position: 'absolute', right: 6, top: 6, zIndex: 4, px: 0.75, py: 0.25, fontSize: 11, bgcolor: 'background.paper', border: 1, borderColor: 'divider', borderRadius: 1 } as const
 
-export default function MapMiniMap({ zone, pins, title, footer }: MapMiniMapProps): JSX.Element | null {
+/** The frame, and with `onOpen` the button that opens the full map (a click, Enter or Space). */
+function frameProps(onOpen: (() => void) | undefined) {
+  if (onOpen === undefined) return { sx: FRAME }
+  return {
+    sx: { ...FRAME, cursor: 'pointer', '&:focus-visible': { outline: '1px solid', outlineColor: 'primary.main' } },
+    role: 'button',
+    tabIndex: 0,
+    title: 'Open the full map',
+    'data-testid': 'minimap-open',
+    onClick: onOpen,
+    onKeyDown: onActivateKey(onOpen)
+  }
+}
+
+export default function MapMiniMap({ zone, pins, title, footer, showEmpty = false, onOpen }: MapMiniMapProps): JSX.Element | null {
   const { data, bands, pinFloor, vp, links } = useMiniMap(zone, pins)
   const [picked, setPicked] = useState<number | null>(null)
   const floor = pinFloor >= 0 && picked !== null && picked < bands.length ? picked : pinFloor
   const zBand = useMemo(() => (floor >= 0 ? bandRange(bands, floor) : null), [bands, floor])
-  if (!data || !vp || pins.length === 0) return null
+  if (!data || !vp || (pins.length === 0 && !showEmpty)) return null
   return (
     <Box data-testid="minimap" data-zone={zone} data-floors={bands.length}>
       <Typography sx={{ fontSize: 13, fontWeight: 600, mb: 0.75 }}>{title}</Typography>
-      <Box sx={FRAME}>
+      <Box {...frameProps(onOpen)}>
         <MapCanvas lines={data.lines} vp={vp} layers={DEFAULT_LAYERS} zBand={zBand} />
         <MapPointsLayer points={links} vp={vp} layers={DEFAULT_LAYERS} bands={bands} floor={floor >= 0 ? floor : null} />
         {pins.map((p, i) => (

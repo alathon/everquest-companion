@@ -69,12 +69,14 @@
 // of its group; the `Usable by me` chip hides them instead, remembered per viewer, default off.
 
 import { type JSX, useCallback, useDeferredValue, useEffect, useMemo, useRef } from 'react'
-import { Box, Link, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { SocketType } from '@shared/planner/types'
 import type { CharacterSnap } from '@shared/types'
 import type { UnusableReason } from '@shared/planner/usability'
 import { useModule } from '../../lib/useModule'
+import { donorHidden, donorShown, type DonorAsk, type DonorHidden } from './donorHidden'
+import { DonorHiddenNotes } from './DonorHiddenNotes'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { useMetVersion } from '../../lib/useMetInLog'
 import EffectFilterBar from './EffectFilterBar'
@@ -83,7 +85,6 @@ import {
   DEFAULT_FILTERS,
   donorEraOf,
   donorUnusable,
-  filterDonors,
   hiddenByView,
   useDonors,
   useEraOnly,
@@ -96,7 +97,7 @@ import {
   type OwnedMode
 } from './plannerData'
 import { browserRows, groupDonors, usableFirst, type BrowserRow, type GroupAxis } from './plannerGroups'
-import { itemFits, type ItemFocus } from './plannerPreset'
+import type { ItemFocus } from './plannerPreset'
 import { sourceIndex } from './sourceIndex'
 // JOS-329 — the gear area's one form-memory mechanism. It lives beside the Gear tab because the
 // four tabs are ONE area (appViews.GEAR_AREA_VIEWS) and the rule they share had to have one home;
@@ -164,33 +165,28 @@ function useVisibleRows(input: RowsInput): {
   rows: BrowserRow[]
   hidden: HiddenByView
   unusable: UnusableMap
-  classHidden: number
+  ruleHidden: DonorHidden
 } {
   const { donors, filters, text, planClasses, view, focus, axis, open } = input
   // The era filter reads the player's own log too (lib/useMetInLog): refilter when it meets more.
   const met = useMetVersion()
+  const ask = useMemo<DonorAsk>(() => ({ filters: { ...filters, text }, planClasses, view, focus }), [filters, text, planClasses, view, focus])
+  // ONE pass, ONE rule — `donorShown` (donorHidden.ts): the bar's filter, then `itemFits` (plannerPreset.ts), which
+  // is R3's no on worn and click haste plus R2's two halves asked about the HOST rather than the set: an effect can
+  // only move into an item it shares a slot AND a class with — and, under the trio-only toggle, into an item the
+  // set can still wear once the socket has narrowed it. Nothing about it is restated here.
   const filtered = useMemo(() => {
     void met
-    const rows = filterDonors(donors, { ...filters, text }, planClasses, view)
-    // ONE pass, ONE rule — `itemFits` (plannerPreset.ts), which is R3's no on worn and click haste plus R2's
-    // two halves asked about the HOST rather than the set: an effect can only move into an item it
-    // shares a slot AND a class with — and, under the trio-only toggle, into an item the set can
-    // still wear once the socket has narrowed it. Nothing about it is restated here.
-    const wearer = filters.trioOnly ? planClasses : []
-    return focus === null ? rows : rows.filter((d) => itemFits(d, focus, wearer))
-  }, [donors, filters, text, planClasses, view, focus, met])
-  // THE CLASS FILTER, MADE HONEST (owner's game fact, 2026-12-10): a socketed item is usable only by
-  // host ∩ donor classes, so hiding a donor your class is not in is right - but it must say so. The
-  // count is what the same filter would show with the class gate off, minus what it shows now.
-  const classHidden = useMemo(() => {
+    return donors.filter(donorShown(ask))
+  }, [donors, ask, met])
+  // NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): what each chip's rule alone keeps off, said always.
+  // The class half is the owner's game fact of 2026-12-10: a socketed item is usable only by host ∩ donor classes.
+  const ruleHidden = useMemo(() => {
     void met
-    if (!filters.trioOnly || planClasses.length === 0) return 0
-    const all = filterDonors(donors, { ...filters, text, trioOnly: false }, planClasses, view)
-    const shown = focus === null ? all : all.filter((d) => itemFits(d, focus, []))
-    return Math.max(0, shown.length - filtered.length)
-  }, [donors, filters, text, planClasses, view, focus, met, filtered.length])
+    return donorHidden(donors, ask)
+  }, [donors, ask, met])
   // What the character cannot use is marked and sinks below what it can (owner, 2026-10-25); the
-  // hide choice already ran inside `filterDonors`, so whatever is left here is shown marked.
+  // hide choice already ran inside `donorShown`, so whatever is left here is shown marked.
   const unusable = useMemo(() => unusableMap(filtered, planClasses, view), [filtered, planClasses, view])
   const groups = useMemo(
     () => usableFirst(groupDonors(filtered, axis, donorEraOf), (d) => unusable.has(d)),
@@ -201,7 +197,7 @@ function useVisibleRows(input: RowsInput): {
     void met
     return rows.length > 0 ? NOTHING_HIDDEN : hiddenByView(donors, { ...filters, text }, planClasses, view)
   }, [rows.length, donors, filters, text, planClasses, view, met])
-  return { rows, hidden, unusable, classHidden }
+  return { rows, hidden, unusable, ruleHidden }
 }
 
 // ---- the browser ---------------------------------------------------------------------
@@ -477,7 +473,7 @@ export default function EffectBrowser({
     () => ({ eraOnly: eraTab, nonEquip: nonEquip[0], owned: ownedMode, ownedKeys, hideCharged, wearer, hideUnusable }),
     [eraTab, nonEquip, ownedMode, ownedKeys, hideCharged, wearer, hideUnusable]
   )
-  const { rows, hidden, unusable, classHidden } = useVisibleRows({
+  const { rows, hidden, unusable, ruleHidden } = useVisibleRows({
     donors,
     filters,
     text: deferredText,
@@ -533,14 +529,14 @@ export default function EffectBrowser({
         focus={focus}
         setFocus={pickItem}
       />
-      {classHidden > 0 && (
-        <Typography variant="body2" data-testid="planner-class-hidden" sx={{ color: 'text.secondary', px: 1, pb: 0.5 }}>
-          {`${String(classHidden)} hidden: your class can't use the item once this is socketed. `}
-          <Link component="button" variant="body2" onClick={() => change({ ...filters, trioOnly: false })}>
-            Show them anyway
-          </Link>
-        </Typography>
-      )}
+      <DonorHiddenNotes
+        hidden={ruleHidden}
+        era={era}
+        nonEquip={nonEquip}
+        usable={usableFilter.hide}
+        onShowClasses={() => change({ ...filters, trioOnly: false })}
+        focused={focus !== null}
+      />
 
       <Box
         ref={scrollRef}

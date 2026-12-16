@@ -184,7 +184,7 @@ export function useGapsList(opts: { background?: boolean } = {}): GapsList {
   const [hereOnly, setHereOnly] = useBoolPref(ZONE_HERE_KEY, false)
   const current = charSnap?.zone ?? null
   const zone = hereOnly ? current : null
-  // Mobs rows the player marked as players are gone for good (owner, 2026-10-19).
+  // Mobs rows the player marked as players leave the list (owner, 2026-10-19); the Shown line counts them and unmarks (MarkedPlayers.tsx).
   const playerList = usePlayerList()
   const snap = data.snap
   const rows = useMemo(() => (snap ? withoutPlayers(snap.rows, playerList.players) : undefined), [snap, playerList.players])

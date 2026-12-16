@@ -2,6 +2,7 @@
 // 2026-12-12). The button sits beside the wish list's on each card and next-best row; the chip in the
 // controls counts what is excluded and opens the list. The store is excludedItems.ts. `MarksChip` is that chip and
 // its list for any per-character set of items on the sheet: the Locked chip (BisLocked.tsx) is the other.
+// `MarksList` is the list alone, which the Gaps tab's marked players open from their count (gaps/MarkedPlayers.tsx).
 
 import { useMemo, useState, type JSX, type MouseEvent } from 'react'
 import { Button, Chip, IconButton, Link, Popover, Stack, Tooltip, Typography } from '@mui/material'
@@ -69,6 +70,45 @@ export interface MarksChipProps<Id extends string> {
   onOpenLoot?: (item: string) => void
 }
 
+export interface MarksListProps<Id extends string> extends Omit<MarksChipProps<Id>, 'word' | 'title'> {
+  /** the list's heading ("Excluded items", "Marked as players") */
+  heading: string
+  anchor: HTMLElement
+  onClose: () => void
+  /** an item's icon before its name; off for a list that is not of items (the Gaps tab's marked players) */
+  icons?: boolean
+}
+
+/** The list a marks chip opens, each row with its way back; also opened by a count's Show (the Gaps tab's marked players). */
+export function MarksList<Id extends string>({ heading, anchor, onClose, rows, action, all, testId, onOpenLoot, icons = true }: MarksListProps<Id>): JSX.Element {
+  return (
+    <Popover open anchorEl={anchor} onClose={onClose} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}>
+      <Stack spacing={0.5} sx={{ p: 1.5, width: 340, maxHeight: 420, overflow: 'auto' }} data-testid={`${testId}-list`}>
+        <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
+          <Typography variant="overline" sx={{ color: 'text.secondary' }}>{heading}</Typography>
+          {all !== undefined && (
+            <Button size="small" onClick={all.run} data-testid={`${testId}-all`}>{all.label}</Button>
+          )}
+        </Stack>
+        {rows.map((i) => (
+          <Stack key={i.id} direction="row" spacing={0.75} sx={{ alignItems: 'center' }} data-testid={`${testId}-row`}>
+            {icons && <ItemIcon name={i.name} />}
+            {onOpenLoot === undefined ? (
+              <Typography variant="body2" sx={{ flex: 1 }}>{i.name}</Typography>
+            ) : (
+              <Link component="button" variant="body2" underline="hover" onClick={() => onOpenLoot(i.name)} sx={{ flex: 1, textAlign: 'left' }}>
+                {i.name}
+              </Link>
+            )}
+            {i.note !== undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{i.note}</Typography>}
+            <Button size="small" onClick={() => action.run(i.id)} data-testid={`${testId}-back`}>{action.label}</Button>
+          </Stack>
+        ))}
+      </Stack>
+    </Popover>
+  )
+}
+
 /** "<word> (n)", drawn only while n > 0: opens the list, each item with its way back. */
 export function MarksChip<Id extends string>({ word, title, rows, action, all, testId, onOpenLoot }: MarksChipProps<Id>): JSX.Element | null {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
@@ -77,26 +117,7 @@ export function MarksChip<Id extends string>({ word, title, rows, action, all, t
     <>
       <Chip size="small" variant="outlined" label={`${word} (${String(rows.length)})`} title={title} data-testid={testId} onClick={(e) => setAnchor(e.currentTarget)} />
       {anchor !== null && (
-        <Popover open anchorEl={anchor} onClose={() => setAnchor(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}>
-          <Stack spacing={0.5} sx={{ p: 1.5, width: 340, maxHeight: 420, overflow: 'auto' }} data-testid={`${testId}-list`}>
-            <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
-              <Typography variant="overline" sx={{ color: 'text.secondary' }}>{`${word} items`}</Typography>
-              {all !== undefined && (
-                <Button size="small" onClick={all.run} data-testid={`${testId}-all`}>{all.label}</Button>
-              )}
-            </Stack>
-            {rows.map((i) => (
-              <Stack key={i.id} direction="row" spacing={0.75} sx={{ alignItems: 'center' }} data-testid={`${testId}-row`}>
-                <ItemIcon name={i.name} />
-                <Link component="button" variant="body2" underline="hover" onClick={() => onOpenLoot?.(i.name)} sx={{ flex: 1, textAlign: 'left' }}>
-                  {i.name}
-                </Link>
-                {i.note !== undefined && <Typography variant="caption" sx={{ color: 'text.secondary' }}>{i.note}</Typography>}
-                <Button size="small" onClick={() => action.run(i.id)} data-testid={`${testId}-back`}>{action.label}</Button>
-              </Stack>
-            ))}
-          </Stack>
-        </Popover>
+        <MarksList heading={`${word} items`} anchor={anchor} onClose={() => setAnchor(null)} rows={rows} action={action} all={all} testId={testId} onOpenLoot={onOpenLoot} />
       )}
     </>
   )

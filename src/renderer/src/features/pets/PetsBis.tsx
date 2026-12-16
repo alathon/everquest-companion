@@ -10,10 +10,11 @@
 
 import { memo, useContext, useDeferredValue, useMemo, type JSX } from 'react'
 import { Box, CircularProgress, Paper, Stack, Typography } from '@mui/material'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { petSlotCount } from '@shared/pets/petFacts'
 import { petNotes, petUse } from '@shared/pets/petPlan'
 import type { ItemUpgradeState } from '@shared/itemUpgrade'
-import type { PetSheetCard, PetSheetItem, PetSheetWorn } from '@shared/pets/petSheet'
+import type { PetSheet, PetSheetCard, PetSheetItem, PetSheetWorn } from '@shared/pets/petSheet'
 import type { PetMode } from '@shared/pets/petScore'
 import { isLoreRow } from '@shared/planner/bisSheet'
 import { sourceMob, sourceText } from '@shared/planner/sourceText'
@@ -216,8 +217,28 @@ function PetCard({ card, at, open, onToggle }: { card: PetSheetCard; at: CardCon
   )
 }
 
+/** The ways back to what the sheet leaves out (owner, 2026-12-15: nothing is hidden without one), each switch's count. */
+interface SheetShows {
+  /** the Era chip's Current era off: it lists what is not out yet */
+  era: () => void
+}
+
+/**
+ * What each rule alone keeps off the sheet; the Era menu's ticks have no single switch, so its count names the chip.
+ * Replaced items are removed data with no count (owner, 2026-12-15: "we never want to see replaced items").
+ */
+function SheetHidden({ sheet, show }: { sheet: PetSheet; show: SheetShows }): JSX.Element | null {
+  if (sheet.hiddenEra + sheet.hiddenReleases === 0) return null
+  return (
+    <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', rowGap: 0.5 }}>
+      <HiddenByFiltersNote count={sheet.hiddenEra} reason="not out yet or undated" onShow={show.era} title="The Era chip's 'Also show what is not out yet' lists them." testId="pets-bis-not-out-hidden" />
+      <HiddenByFiltersNote count={sheet.hiddenReleases} reason="left out by the Era chip" title="Tick their release on the Era chip to list them." testId="pets-bis-releases-hidden" />
+    </Stack>
+  )
+}
+
 /** The cards, worked out from the deferred data: the controls above answer at once and these follow. */
-const Sheet = memo(function Sheet({ d, tier, era, excluded, wishes, onOpenLoot }: { d: PetsData; tier: ItemUpgradeState; era: boolean } & ItemDoors): JSX.Element {
+const Sheet = memo(function Sheet({ d, tier, era, show, excluded, wishes, onOpenLoot }: { d: PetsData; tier: ItemUpgradeState; era: boolean; show: SheetShows } & ItemDoors): JSX.Element {
   const { rows } = useGearIndex()
   const state = useDeferredValue(tier)
   const eraOnly = useDeferredValue(era)
@@ -243,6 +264,7 @@ const Sheet = memo(function Sheet({ d, tier, era, excluded, wishes, onOpenLoot }
         <b>{`${word} ${String(Math.round(sheet.total))}`}</b>
         {` with this set${d.gear === null ? '' : `, ${String(Math.round(sheet.now))} with your pet's gear at the same tier`}`}
       </Typography>
+      <SheetHidden sheet={sheet} show={show} />
       <SheetGrid min={min} cards={sheet.cards} keyOf={(c) => String(c.order)} card={(card, open, onToggle) => <PetCard key={card.order} card={card} at={at} open={open} onToggle={onToggle} />} />
       {sheet.leftOut.length > 0 && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="pets-bis-left-out">{`On your pet now, not in this set: ${sheet.leftOut.join(', ')}.`}</Typography>
@@ -268,6 +290,7 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
   const index = useGearIndex()
   const upgrade = useUpgradeState()
   const [eraOnly, setEraOnly] = useBoolPref(PET_ERA_KEY, true)
+  const show = useMemo<SheetShows>(() => ({ era: () => setEraOnly(false) }), [setEraOnly])
   const wishes = useBisWishes()
   const excluded = usePetExcludedItems()
   const onOpenLoot = useContext(PetsNavContext).openLoot
@@ -292,7 +315,7 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
       {index.refused ? (
         <Typography color="text.secondary">The item data could not be read, so nothing can be ranked.</Typography>
       ) : later?.ready === true ? (
-        <Sheet d={later} tier={upgrade.state} era={eraOnly} excluded={excluded} wishes={wishes} onOpenLoot={onOpenLoot} />
+        <Sheet d={later} tier={upgrade.state} era={eraOnly} show={show} excluded={excluded} wishes={wishes} onOpenLoot={onOpenLoot} />
       ) : (
         <CircularProgress size={18} data-testid="pets-bis-loading" />
       )}

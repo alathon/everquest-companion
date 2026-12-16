@@ -38,8 +38,9 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { MapData, MapPackInfo, MapPackPrefs, ZoneShort } from '@shared/maps'
 import { zoneHiddenHere, type EraView } from '../../../../shared/eraView'
-import { useEraView } from '../../lib/useEraFilter'
-import { zoneLabel } from './zoneOptions'
+import { useEraShowAll, useEraView } from '../../lib/useEraFilter'
+import { hiddenZoneStems } from '../../../../shared/clientZones'
+import { eraHiddenZoneCount, zoneLabel } from './zoneOptions'
 
 /** Per-layer pack preference — `{geometry?, labels?}`, JSON. Absent/corrupt ⇒ `{}` (auto). */
 export const PACK_PREFS_KEY = 'eq.maps.packs'
@@ -368,6 +369,17 @@ export function useMapsEra(): EraView {
 export function useOfferedZones(zones: readonly ZoneShort[], zone: ZoneShort | null): readonly ZoneShort[] {
   const era = useMapsEra()
   return useMemo(() => (era.off.size === 0 ? zones : zones.filter((z) => z === zone || !zoneHiddenHere(zoneLabel(z), era))), [zones, zone, era])
+}
+
+/** The Zone picker's "N hidden: unticked releases · Show" (eraHiddenZoneCount); Show ticks every release on the tab. */
+export function useEraHiddenZones(zones: readonly ZoneShort[], offered: readonly ZoneShort[], clientZones: readonly string[] | null, showAll: boolean): { count: number; onShow: () => void } {
+  const onShow = useEraShowAll('maps')
+  const count = useMemo(() => {
+    if (offered.length >= zones.length) return 0
+    const missing = showAll ? new Set<string>() : hiddenZoneStems(zones, clientZones, [])
+    return eraHiddenZoneCount(zones, offered, (z) => !missing.has(z))
+  }, [zones, offered, clientZones, showAll])
+  return useMemo(() => ({ count, onShow }), [count, onShow])
 }
 
 /**

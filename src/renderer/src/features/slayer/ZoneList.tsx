@@ -28,6 +28,7 @@ import MapIcon from '@mui/icons-material/Map'
 import { killsFor, type KillMap } from '@shared/kills'
 import { estimateNote, type PlanMob, type PlanZone, type ZoneOrder } from '@shared/slayer/slayerPlan'
 import type { ZoneListBundle } from './useSlayerController'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 
 const CHIP_SX = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.75 } }
 
@@ -269,21 +270,70 @@ function PlanControls(props: ZoneListBundle): JSX.Element {
   )
 }
 
+/**
+ * NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15; AGENTS.md "UI conventions"): how many zones each rule
+ * alone keeps off the list (`slayerHidden`), Show switching it off. The Era chip's unticked releases have no one
+ * switch: their count names the chip instead.
+ */
+export function HiddenNotes(props: ZoneListBundle): JSX.Element | null {
+  const { hidden, maxLevel } = props
+  if (hidden.level + hidden.faction + hidden.notOut + hidden.releases === 0) return null
+  return (
+    <Stack direction="row" spacing={0.75} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', pb: 0.5 }} data-testid="slayer-hidden-notes">
+      <HiddenByFiltersNote
+        count={hidden.level}
+        reason={`zones above level ${String(maxLevel)}`}
+        onShow={() => {
+          props.onMaxLevel(null)
+        }}
+        testId="slayer-level-hidden"
+      />
+      <HiddenByFiltersNote
+        count={hidden.faction}
+        reason="zones of faction hits only"
+        onShow={() => {
+          props.onNoFactionHits(false)
+        }}
+        testId="slayer-faction-hidden"
+        dot={hidden.level > 0}
+      />
+      <HiddenByFiltersNote
+        count={hidden.notOut}
+        reason="zones not out yet"
+        onShow={() => {
+          props.onOutOfEra(true)
+        }}
+        testId="slayer-not-out-hidden"
+        dot={hidden.level + hidden.faction > 0}
+      />
+      <HiddenByFiltersNote
+        count={hidden.releases}
+        reason="zones of releases unticked in Era"
+        title="Tick their release in the Era menu to list them"
+        testId="slayer-era-hidden"
+        dot={hidden.level + hidden.faction + hidden.notOut > 0}
+      />
+    </Stack>
+  )
+}
+
 export default function ZoneList(props: ZoneListBundle): JSX.Element {
-  const { zones, picked } = props
+  const { zones, picked, hidden } = props
+  const anyHidden = hidden.level + hidden.faction + hidden.notOut + hidden.releases > 0
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: 0, height: '100%' }}>
       <Typography variant="subtitle2" data-testid="slayer-zones-title" sx={{ pb: 0.5 }}>
         {picked === 0 ? 'Where to go - every open counter' : `Where to go - ${String(picked)} picked`}
       </Typography>
       <PlanControls {...props} />
+      <HiddenNotes {...props} />
       <Box data-testid="slayer-zones" sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto' }}>
         {zones.map((zone) => (
           <ZoneRow key={zone.key} zone={zone} bundle={props} />
         ))}
         {zones.length === 0 && (
           <Typography variant="body2" sx={{ color: 'text.secondary', py: 3, textAlign: 'center' }}>
-            No known zone has these creatures at this level.
+            {anyHidden ? 'Every zone with these creatures is hidden by the rules above.' : 'No known zone has these creatures at this level.'}
           </Typography>
         )}
       </Box>

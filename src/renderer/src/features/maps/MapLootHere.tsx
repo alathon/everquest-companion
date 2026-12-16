@@ -12,7 +12,7 @@
 
 import { useMemo, useState, type JSX, type ReactNode } from 'react'
 import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
-import { upgradeText, upgradeTitle, type LootHereRow } from '@shared/lootHere'
+import { upgradeTitle, type LootHereRow } from '@shared/lootHere'
 import { goodBadVar } from '@shared/goodBad'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import OutputKindLine from '../../components/OutputKindLine'
@@ -48,7 +48,7 @@ function Reason({ row }: { row: LootHereRow }): JSX.Element | null {
   if (up !== undefined) {
     return (
       <Typography variant="caption" data-testid="maps-loot-gain" title={upgradeTitle(row.name, up)} sx={{ color: GOOD, flexShrink: 0, whiteSpace: 'nowrap' }}>
-        {`▲ ${upgradeText(up)}`}
+        {`▲ +${up.gain.toFixed(1)} over your ${up.slot}`}
       </Typography>
     )
   }
@@ -107,11 +107,11 @@ function LootRow({ row, byKey, onMob, onOpenLoot }: { row: LootHereRow; byKey: R
 function Section({ title, note, testId, rows, total, empty, children, ...row }: { title: string; note: string; testId: string; rows: readonly LootHereRow[]; total?: number; empty: ReactNode; children?: ReactNode; byKey: ReadonlyMap<string, MobPaneRow>; onMob: (row: MobPaneRow, el: Element) => void; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element {
   return (
     <Box data-testid={testId} sx={{ mb: 1 }}>
-      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'baseline', px: 1 }}>
-        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+      <Stack sx={{ px: 1 }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, whiteSpace: 'nowrap' }}>
           {`${title} (${String(total ?? rows.length)})`}
         </Typography>
-        <Typography variant="caption" sx={{ color: 'text.disabled' }} noWrap>
+        <Typography variant="caption" sx={{ color: 'text.disabled', lineHeight: 1.3 }}>
           {note}
         </Typography>
       </Stack>
@@ -150,7 +150,7 @@ export function MapLootHere({ query, mobs, onMob, onOpenLoot }: {
   if (!ready) return <Typography variant="caption" sx={{ color: 'text.disabled', px: 1 }} data-testid="maps-loot-reading">Reading this zone&apos;s loot&hellip;</Typography>
   return (
     <Box data-testid="maps-loot-here" sx={{ pt: 0.5 }}>
-      <Section title="Upgrades for you" note="Best in slot vs what you wear" testId="maps-loot-upgrades" rows={upgrades} {...row}
+      <Section title="Upgrades for you" note="better than what you wear now, scored on your Best in slot board" testId="maps-loot-upgrades" rows={upgrades} {...row}
         empty={hasDump ? 'Nothing here beats what you wear on your Best in slot board.' : <OutputKindLine kind="inventory" why="to compare drops with what you wear" quiet testId="maps-loot-dump-line" />} />
       <Section title="On your lists" note="wish list, quest plan" testId="maps-loot-lists" rows={onLists} empty="Nothing here is on your wish list or still needed by your quest plan." {...row} />
       <Section title="Notable drops" note="magic items of raid and named mobs" testId="maps-loot-notable" rows={shownNotable} total={notable.length} empty="No raid or named mob here drops a magic item." {...row}>

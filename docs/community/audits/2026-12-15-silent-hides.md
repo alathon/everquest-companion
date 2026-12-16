@@ -4,7 +4,7 @@ Owner, 2026-12-15, after the Gear tab hid Blessed Guardian and Champion Arrows f
 filter on screen: "we need to make sure nothing is ever hidden if we don't have a filter to bring it back". The law is
 in AGENTS.md "UI conventions" ("NOTHING IS HIDDEN WITHOUT A WAY BACK"); requirements/ui-consistency.md has the row.
 
-Built on branch `no-silent-hides-1215`. Shared pieces: `components/HiddenByFiltersNote.tsx` (`reason` + `onShow` give
+Round 1 built on branch `no-silent-hides-1215`, round 2 on `no-silent-hides-2-1215`. Shared pieces: `components/HiddenByFiltersNote.tsx` (`reason` + `onShow` give
 "N hidden: <reason> · Show"), `planner/bisHidden.ts`, `planner/planDeityHidden.ts`, `pets/usePetEra.ts`.
 
 Verdicts: VIOLATION = no control and no count; PARTIAL = a control but no count (or the reverse); OK = both;
@@ -27,33 +27,42 @@ switch, no count; one the player holds still shows where worn or held, tagged "r
 Checked and left: BiS "Lore placed once" is a rule of the set, not a hide; BiS era and Excluded already had chips
 ("Excluded (N)"); the Gear Era menu and Owned toggle already had chips and empty-list counts.
 
-## Still open (owner rule binds; fix each the same way)
+## Fixed in round 2 (branch `no-silent-hides-2-1215`, 2026-12-16): every list now has a control and a count
 
-| Screen | List | Rule (where) | Control | Count | Verdict |
-| --- | --- | --- | --- | --- | --- |
-| Mobs | zone roster (no search) | not out yet (`mobZone.rosterInZone`, `useEraView('mobs', false)`) | chip is `later laterByDefault`, no switch, reads "Era: all" | no | VIOLATION |
-| Maps | mob pane "Named mobs" | "a"/"an" commons (`mobPins.ts` `isCommonMob`) | heading says "Named mobs"; "Named only" chip is a different rule | no | VIOLATION (labelled scope; owner to rule) |
-| Tradeskills | Route steps | Recipes tab's Hide trivial (`RoutePanel.tsx`, `tradeskillRouteExplore.ts`) | only on the Recipes tab | basis line states the trivial floor | VIOLATION (leaning PARTIAL) |
-| Gaps | Mobs, own names | "Mark as player" (`gapPlayers.ts`, `useGapsList.ts`) | none, no unmark | no | VIOLATION (player's own mark) |
-| Buffs | message-overlay diagnostics | 'unknown' verdict, cap 200 (`BuffsView.tsx`) | none | no | VIOLATION (diagnostics panel) |
-| Quests | browse | out of era, unticked releases (`questBrowse.ts`, `QuestBrowse.tsx`) | chip `later={false}`, no switch | only while searching | PARTIAL |
-| Bazaar | items | Hide No Drop, on by default (`bazaarFacts.ts`) | switch | no | PARTIAL |
-| Bosses | board | mini bosses, off by default (`rosterFilter.ts`) | switch | only on a search | PARTIAL |
-| Bosses | era panels | unticked release | Era chip | no | PARTIAL |
-| Plan | route | unticked releases, unknown era, hidden-zone witnesses (`progressionPlan.ts`) | Era chip | no | PARTIAL |
-| Pets > Best in slot | sheet | Current era (`eraUnconfirmed`, unknown era too) | Era chip | no | PARTIAL |
-| Pets > Storage | table | items the pets cannot wear (`petPlan.ts`) | title, Pick pets | no | PARTIAL (low) |
-| Maps | mob pane, Voidlings table, zone picker | Era chip (`mobPins.ts`, `MapVoidlings.tsx`, `useMapData.ts`) | Era chip | no | PARTIAL |
-| Mobs | search | unticked releases | Era chip | only at zero hits | PARTIAL |
-| Exaltations (planner) | donor list | era, non-equippable, Usable by me (`plannerData.ts`) | chips, Clear filters | only when empty (class has its line) | PARTIAL |
-| Leveling | Guide | era, wishlist-only, exclude raids, floors (`levelingGuideZones.ts`) | switches, chips, fields | no | PARTIAL |
-| Collections | chapter rail | completed chapters (`collections/view.ts`) | Show completed (pages pane) | pages only | PARTIAL |
-| AA | sub-tabs | "Usable by these classes" (`aaBoard.ts`) | toggle | no | PARTIAL |
-| Achievements | Slayer plan | era, level, no faction hits (`slayerPlan.ts`) | chip, box, switch | no | PARTIAL |
-| Combat | meters | You / Group scope (`meterScope.ts`) | toggle | no | PARTIAL |
-| Gaps | all domains | Days back 60 (`gapsAllCharacters.ts`) | field | no | PARTIAL (low) |
-| Gaps | Spell vendor updates | done (`SpellVendorUpdates.tsx`) | Show done chip | no | PARTIAL (low) |
-| Leveling | Best spells catalogue | other classes | text toggle | no | PARTIAL (low) |
+| Screen | List | Rule | Control | Count (testid) |
+| --- | --- | --- | --- | --- |
+| Mobs | zone roster | not out yet | Era chip's "Also show what is not out yet" (`eq.mobs.rosterEra`, Clear filters) | `mobs-roster-not-out-hidden` |
+| Mobs | search | unticked releases | Era chip | `mobs-search-era-hidden` (always, not only at zero hits) |
+| Maps | mob pane "Named mobs" and pins | "a"/"an" commons (rule kept) | "Hide unnamed" chip (`maps-hide-unnamed`, `eq.maps.hideUnnamed`, on) | `maps-pane-unnamed-hidden` |
+| Maps | mob pane | not out yet, unticked releases | Era chip | `maps-pane-not-out-hidden`, `maps-pane-era-hidden` |
+| Maps | zone picker, Voidlings table | unticked releases | Era chip | `maps-zone-era-hidden`, `voidlings-era-hidden` |
+| Bosses | board | mini bosses; unticked releases | Show mini bosses (now in Clear filters); Era chip | `boss-minis-hidden`, `boss-era-hidden` |
+| Tradeskills | Route (Explore) | Hide trivial | the same stored switch on the Route (`tradeskill-route-hide-trivial`) | `tradeskill-route-trivial-hidden` |
+| Gaps | Mobs, own names | Mark as player | Unmark in the marked-names list (`gaps-players-list`) | `gaps-players-hidden` |
+| Gaps | all domains | Days back | field; Show widens it just enough | `gaps-days-hidden` (close count: no second derivation) |
+| Gaps | Spell vendor updates | done | "Show done (n)" chip | in the chip label |
+| Buffs | message-overlay diagnostics | unknown verdict; first 200 | "Hide unknown" switch (`eq.buffs.diagHideUnknown`) | `buff-messages-unknown-hidden`, `buff-messages-more` |
+| Bazaar | items | Hide No Drop (on) | switch | `bazaar-notrade-hidden` |
+| Combat | damage and heal meters (Combat tab) | You / Group scope | toggle; Show = Everyone | `meter-scope-hidden` |
+| Quests | browse | not out yet; unticked releases | Era chip's not-out-yet row (`QuestFilters.later`, Clear filters) | `quests-not-out-hidden`, `quests-releases-hidden` |
+| Plan | route | not out yet or undated; Era chip | Era chip (Current era) | `plan-era-not-out-hidden`, `plan-era-releases-hidden` |
+| Pets | Best in slot | Current era; Era menu | Era chip | `pets-bis-not-out-hidden`, `pets-bis-releases-hidden` |
+| Pets | Storage | items the pets cannot wear | `pets-storage-all` switch (`eq.pets.storageAll`), rows marked | `pets-storage-cannot-wear-hidden` |
+| Exaltations | donor list | not out yet, releases, non-equippable, Usable by me, class | chips (now in Clear filters) | `planner-era-not-out-hidden`, `planner-era-releases-hidden`, `planner-nonequip-hidden`, `planner-unusable-hidden`, `planner-class-hidden` |
+| Leveling | Guide | era, wishlist, raids, minimums, Best only | switches, fields, Era chip | `guide-*-hidden` in `guide-hidden-notes` |
+| Leveling | Best spells catalogue | other classes | toggle | `best-spells-catalogue-others-hidden` |
+| Collections | chapter rail; pages | completed | Show completed (now in Clear filters) | `collections-chapters-hidden`, `collections-completed-hidden` |
+| AA | sub-tabs, search | Usable by these classes | toggle; Show = All AAs | `aa-scope-hidden` |
+| Achievements | Slayer plan | level cap, No faction hits, not out yet, releases | box, switch, Era chip | `slayer-level-hidden`, `slayer-faction-hidden`, `slayer-not-out-hidden`, `slayer-era-hidden` |
+
+"Show" of an unticked-releases line ticks every release on that tab (`lib/useEraFilter.useEraShowAll`); where no single
+setter exists the line names the Era chip in its hover instead.
+
+Known limits (owner may rule): a row two rules refuse counts under neither; the Quests not-out-yet switch resets at
+launch like the tab's other filters (`lib/searchReset.ts`); the Leveling Guide has no Clear filters; Guide minimums
+count whole zones only; Plan counts are candidate-pool items; Spell vendor "Show done" is session state; the Combat
+count is on the Combat tab only (Overview card and overlays have no scope control); Exaltations' owned/missing chips
+and "No charges" were not audited.
 
 ## Data removals (allowed to stay out; said where made)
 

@@ -6,7 +6,7 @@
 // gate, a held copy passes), then the pets' class rule (`petUse`), and every item, the pet's own too,
 // is scored at one upgrade tier. The set is picked as a whole (petBestSet.ts), never item by item.
 
-import { bisAdmits, isLoreRow } from '../planner/bisSheet'
+import { bisAdmits, isLoreRow, type BisGate } from '../planner/bisSheet'
 import type { GearRow } from '../planner/gear'
 import { scaleGearRow } from '../planner/gearScale'
 import { PAIRED_SLOTS, type EquipSlot } from '../planner/types'
@@ -101,6 +101,10 @@ export interface PetSheet {
   now: number
   /** what the pet wears now that the set leaves out, by name */
   leftOut: string[]
+  /** items a pet could wear that the Current era gate alone keeps off (`admit`: not out yet, or undated) */
+  hiddenEra: number
+  /** items a pet could wear that the Era menu alone keeps off (`listed`: a release unticked there) */
+  hiddenReleases: number
 }
 
 /** One copy's id: the sheet knows items by key, a second copy of the same one by number. */
@@ -160,21 +164,43 @@ function copiesOf(row: GearRow, { onPet, stored }: Holdings): { cand: PetCandida
   })
 }
 
-interface Pool {
+/** What each switchable rule alone keeps off the sheet: the counts beside its control. */
+type Hidden = Pick<PetSheet, 'hiddenEra' | 'hiddenReleases'>
+
+interface Pool extends Hidden {
   cands: PetCandidate[]
   owned: ReadonlySet<string>
+}
+
+/**
+ * Nothing is hidden without a way back (owner, 2026-12-15): the wearable rows the gate refuses that it admits with one
+ * rule switched off. A row two rules refuse comes back by neither switch, so it is counted under neither (`bisHidden`).
+ * Replaced items are removed data, never counted (owner, 2026-12-15: "we never want to see replaced items").
+ */
+function hiddenBy(wearable: readonly GearRow[], gate: BisGate): Hidden {
+  const era = gate.admit === undefined ? null : { ...gate, admit: undefined }
+  const menu = gate.listed === undefined ? null : { ...gate, listed: undefined }
+  let hiddenEra = 0
+  let hiddenReleases = 0
+  if (era !== null || menu !== null) {
+    for (const r of wearable) {
+      if (bisAdmits(r, gate)) continue
+      if (era !== null && bisAdmits(r, era)) hiddenEra++
+      if (menu !== null && bisAdmits(r, menu)) hiddenReleases++
+    }
+  }
+  return { hiddenEra, hiddenReleases }
 }
 
 /** Every item the sheet may use, at its tier: the pet's own first, then what you hold, so a tie goes to the copy at hand. */
 function sheetPool(input: PetSheetInput, worn: readonly PetWornRow[]): Pool {
   const at = holdingsOf(input.storage, worn)
   const gate = { classes: [], deity: null, admit: input.admit, listed: input.listed, held: at.held, excluded: input.excluded }
-  const copies = input.rows
-    .filter((r) => petUse(r, input.rule) !== null && petSlots(r).length > 0 && bisAdmits(r, gate))
-    .flatMap((r) => copiesOf(sheetRow(r, input.state), at))
+  const wearable = input.rows.filter((r) => petUse(r, input.rule) !== null && petSlots(r).length > 0)
+  const copies = wearable.filter((r) => bisAdmits(r, gate)).flatMap((r) => copiesOf(sheetRow(r, input.state), at))
   const rank = (c: { cand: PetCandidate; owned: boolean }): number => (c.cand.onPet ? 0 : c.owned ? 1 : 2)
   copies.sort((a, b) => rank(a) - rank(b))
-  return { cands: copies.map((c) => c.cand), owned: new Set(copies.filter((c) => c.owned).map((c) => c.cand.id)) }
+  return { cands: copies.map((c) => c.cand), owned: new Set(copies.filter((c) => c.owned).map((c) => c.cand.id)), ...hiddenBy(wearable, gate) }
 }
 
 const hasteOf = (picks: readonly PetPick[]): number => picks.reduce((h, p) => Math.max(h, p.cand.row.stats.HASTE ?? 0), 0)
@@ -260,7 +286,7 @@ function wornIn({ pick, score, vsNow, was }: PlanRow, worn: readonly PetWornRow[
 export function petSheet(input: PetSheetInput): PetSheet {
   const { slots, mode, ctx, rule } = input
   const worn = wornAtTier(input)
-  const { cands, owned } = sheetPool(input, worn)
+  const { cands, owned, ...hidden } = sheetPool(input, worn)
   const ask = { slots, mode, ctx }
   const ranked = rankSlots(cands, ask, slots + RUNNERS_REACH)
   const picks = bestPetSet(cands, ranked, ask)
@@ -278,5 +304,5 @@ export function petSheet(input: PetSheetInput): PetSheet {
     }
   })
   for (let order = cards.length + 1; order <= slots; order++) cards.push({ order, next: [] })
-  return { cards, total: planValue(picks, mode, ctx), now: planValue(current, mode, ctx), leftOut: takeOuts(picks, worn).map((w) => w.label) }
+  return { cards, total: planValue(picks, mode, ctx), now: planValue(current, mode, ctx), leftOut: takeOuts(picks, worn).map((w) => w.label), ...hidden }
 }

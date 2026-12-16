@@ -19,6 +19,8 @@ import { MOB_CATALOG } from '../mobs/mobSearch'
 import { useVoidlingSpots } from './useVoidlings'
 import { useMapsEra } from './useMapData'
 import { listedHere } from '@shared/eraView'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
+import { useEraShowAll } from '../../lib/useEraFilter'
 
 const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
 
@@ -116,13 +118,16 @@ export default function MapVoidlings({ onPick }: { onPick: (zone: string) => voi
   const spots = useVoidlingSpots()
   const sort = useColumnSort(TABLE_SORT_KEYS.mapsVoidlings, SORT)
   const era = useMapsEra()
-  // The table for the wiki below keeps every spot.
-  const rows = sortByColumn(listedHere(spots, era), sort.sort, value, (s) => s.zone)
+  const showAllEras = useEraShowAll('maps')
+  // The table for the wiki below keeps every spot; this one says how many the Era chip leaves out.
+  const listed = listedHere(spots, era)
+  const rows = sortByColumn(listed, sort.sort, value, (s) => s.zone)
   return (
     <Box sx={{ display: 'grid', gap: 1.5, overflow: 'auto', minHeight: 0 }} data-testid="maps-voidlings">
       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
         Where a voidling stands: zones where your own log met one (hail it, or hear it speak), the spots the app&apos;s maintainer found in his own log, and what the wiki&apos;s pages say. Your log comes first, then the wiki, then the maintainer&apos;s spots. Type /loc beside a voidling and the spot is kept too.
       </Typography>
+      <HiddenByFiltersNote count={spots.length - listed.length} reason="unticked releases" onShow={showAllEras} testId="voidlings-era-hidden" title="Show ticks every release in the Era chip" />
       <Table size="small" stickyHeader>
         <TableHead>
           <TableRow>

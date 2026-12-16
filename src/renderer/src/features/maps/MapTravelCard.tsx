@@ -22,6 +22,15 @@
 // rows are ranked for the character (what he takes alone first) and marked with what they need.
 // The row is `TravelRoutes.RouteRow`, shared with the Quests tab's zone hover card.
 //
+// ── EVERY ROUTE AS SHORT AS THE CLOSEST, QUICKEST FIRST ───────────────────────────────────────
+//
+// Owner, 2026-12-16, on Chardok showing only "Port to The Dreadlands → walk to The Burning Wood → walk to Chardok":
+// *"why didn't this say Skyfire Mountains > The Burning Woods > Chardok also?"*, then *"much faster, The Dreadlands
+// is a HUGE zone and the port is at the OPPOSITE side of the zone"*. Every route as few zones away as the closest, or
+// one more, is listed; each row starts with its time measured on the zone maps (`shared/routeTime.ts`, "~3:44 run",
+// or at the player's measured speed), and the rows run quickest first. Past `LONG` such routes the list folds to the
+// quickest and "N more routes". The body's height stays fixed (`BODY_H`, below): more rows scroll inside it.
+//
 // ── A LINK HAS TO LOOK LIKE ONE ───────────────────────────────────────────────────────────────
 //
 // The first cut drew the zone links in the sentence's own colour, and the owner asked the only
@@ -57,7 +66,7 @@
 // states no levels draws NO card at all rather than a row of blanks (as a row: the space, hidden).
 
 import { useState, type JSX } from 'react'
-import { Box, Chip, IconButton, Paper, Stack, Typography } from '@mui/material'
+import { Box, Chip, IconButton, Link, Paper, Stack, Typography } from '@mui/material'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import { MAX_HOPS } from '@shared/zoneTravel'
@@ -66,7 +75,8 @@ import type { ZoneTravel } from './useZoneTravel'
 import { loadTravelOpen, saveTravelOpen } from './useMapData'
 // The row itself (the route chain, its levels, items and need) is shared with the Quests tab's zone
 // hover card (owner, 2026-12-08), so both read the same.
-import { RouteRow, TINY, ZoneLink, useRankedLandings, type OpenItem } from './TravelRoutes'
+import { RouteRow, TINY, ZoneLink, useRankedLandings, useRouteSpeed, type OpenItem } from './TravelRoutes'
+import { routeChoices, type RankedLanding } from '@shared/travelRoute'
 import { zoneKeyFor } from '@shared/zoneKeys'
 import { ZoneKeyLine } from './ZoneKeyLine'
 import { ZoneSwapLine } from './ZoneSwapLine'
@@ -98,6 +108,21 @@ function LevelLine({ band }: { band: ZoneLevelBand | null }): JSX.Element | null
 
 /** The closest zones you can port into - the owner's "top 2-3". */
 const SHOWN = 3
+/** Past this many equally short routes the list folds to the quickest and "N more routes" (owner, 2026-12-16). */
+const LONG = 4
+
+/**
+ * Which routes the body lists. Every route as few zones away as the closest or one more is listed, fastest first
+ * (`travelRoute.routeChoices`; owner, 2026-12-16, of Chardok listing the Dreadlands and not Skyfire); past `LONG` of
+ * them only the quickest shows until "N more routes" is pressed. With fewer, the first `SHOWN` of all, as before.
+ */
+function shownRoutes(ranked: readonly RankedLanding[], more: boolean): { shown: RankedLanding[]; folds: number; rest: number } {
+  const { near, rest } = routeChoices(ranked)
+  const all = [...near, ...rest]
+  if (near.length > LONG) return { shown: more ? near : near.slice(0, 1), folds: near.length - 1, rest: rest.length }
+  const shown = all.slice(0, Math.max(SHOWN, near.length))
+  return { shown, folds: 0, rest: all.length - shown.length }
+}
 
 /** Everything under the "Closest port" head: the crossings, the landings, and the honest empties. */
 function TravelBody({
@@ -113,11 +138,16 @@ function TravelBody({
 }): JSX.Element {
   const { rides, landings, ready } = travel
   // Best first for this character (owner, 2026-12-08): what he takes alone, then what needs a caster,
-  // then items he does not hold; nearest first within each (`shared/travelRoute.rankLandings`).
+  // then items he does not hold; quickest first within each (`shared/travelRoute.rankLandings`).
   const ranked = useRankedLandings(landings)
+  const speed = useRouteSpeed()
+  const timed = ranked.some((r) => r.landing.estimate != null)
+  // "N more routes" opens per zone: a new zone starts folded.
+  const [moreFor, setMoreFor] = useState<string | null>(null)
+  const more = moreFor !== null && moreFor === (zone ?? '')
   // Until the port table has crossed from main, drawing "no ports" would be a claim about the
   // corpus rather than about the wait (law 1).
-  const shown = ready ? ranked.slice(0, SHOWN) : []
+  const { shown, folds, rest } = ready ? shownRoutes(ranked, more) : { shown: [], folds: 0, rest: 0 }
   return (
     <Stack spacing={0.5} data-testid="map-travel-body">
       {/* The key the zone needs to enter, first: no port or walk gets you in without it (owner, 2026-12-08). */}
@@ -136,16 +166,29 @@ function TravelBody({
         </Stack>
       ))}
       {shown.map((r) => (
-        <RouteRow key={r.landing.zone} ranked={r} onPick={onPick} onOpenItem={onOpenItem} />
+        <RouteRow key={r.landing.zone} ranked={r} onPick={onPick} onOpenItem={onOpenItem} speed={speed} timed={timed} />
       ))}
       {ready && landings.length === 0 && (
         <Typography variant="caption" sx={{ color: 'text.disabled' }}>
           {`No port lands within ${String(MAX_HOPS)} zones of here, by the seams the maps label.`}
         </Typography>
       )}
-      {landings.length > SHOWN && (
+      {folds > 0 && (
+        <Link
+          component="button"
+          variant="caption"
+          data-testid="map-travel-more"
+          onClick={() => {
+            setMoreFor(more ? null : (zone ?? ''))
+          }}
+          sx={{ alignSelf: 'flex-start' }}
+        >
+          {more ? 'Show only the quickest' : `${String(folds)} more ${folds === 1 ? 'route' : 'routes'}`}
+        </Link>
+      )}
+      {rest > 0 && (
         <Typography variant="caption" sx={{ color: 'text.disabled' }}>
-          {`and ${String(landings.length - SHOWN)} more zones`}
+          {`and ${String(rest)} more zones`}
         </Typography>
       )}
     </Stack>

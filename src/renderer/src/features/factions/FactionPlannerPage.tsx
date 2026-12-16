@@ -226,7 +226,10 @@ function MobPlanner({ target, rows, raise, doors }: BodyProps): JSX.Element {
         kills={kills}
         {...(doors.onOpenLoot === undefined ? {} : { onOpenLoot: doors.onOpenLoot })}
         {...(doors.onOpenMapZone === undefined ? {} : { onOpenMapZone: doors.onOpenMapZone })}
+        {...mapAt(doors)}
         {...(doors.onOpenMob === undefined ? {} : { onOpenMob: doors.onOpenMob })}
+        // the Kill planner card above draws this mob's minimap already
+        miniMap={false}
       />
     </>
   )

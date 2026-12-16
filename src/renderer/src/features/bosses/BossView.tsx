@@ -30,6 +30,7 @@ import { BossBoard } from './BossBoard'
 import type { PanelProps } from './BossDetailPanel'
 import { BOSS_DENSITIES, BOSS_DENSITY_KEY, BOSS_LAYOUT_KEY, LIST_COLUMN, SHOW_MINIS_LABEL, minisSearchNote, parseBossDensity, parseBossLayout, rosterOfMinis, zoneSections, type BossDensity, type BossLayout } from './raidBoard'
 import { useShowMinis } from './useShowMinis'
+import { BoardHiddenNotes } from './BoardHiddenNotes'
 import { untilReset, hasCreditedAmbiguousKill, type LockoutWindow, type TierLock } from './lockout'
 import { useLockoutWeek } from './useLockoutWeek'
 import { useWeekClears, type WeekClearsApi } from './useWeekClears'
@@ -243,6 +244,8 @@ function BossToolbar({
     showMinis: boolean
     onShowMinisChange: (v: boolean) => void
     minisNote: string | null
+    /** "N hidden: mini bosses · Show" and "N hidden: unticked releases · Show" (BoardHiddenNotes). */
+    notes: ReactNode
     /** How many targets are hidden (issue #32). Zero ⇒ the switch is not drawn at all. */
     hiddenCount: number
     showHidden: boolean
@@ -310,6 +313,7 @@ function BossToolbar({
           {filters.minisNote}
         </Typography>
       )}
+      {filters.notes}
       {/* THE HIDE FLAG'S PEEK (issue #32): drawn only while something IS hidden, so the toolbar
           pays nothing until the feature is used, and labelled with the count because the number
           is the whole reason to flip it — "what am I not seeing". While on, hidden cards render
@@ -520,6 +524,7 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
           showMinis,
           onShowMinisChange: setShowMinis,
           minisNote: minisSearchNote(filtered, showMinis),
+          notes: <BoardHiddenNotes statuses={statuses} filter={{ query: asked, defeatedOnly, defeated, hidden: hidden.keys, showHidden, showMinis }} panels={eraPanels} onShowMinis={() => setShowMinis(true)} />,
           hiddenCount: hidden.size,
           showHidden,
           onShowHiddenChange: setShowHidden

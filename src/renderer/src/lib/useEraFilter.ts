@@ -33,3 +33,9 @@ export function useEraView(tab: EraTab, later: boolean): EraView {
   const [off] = useEraOff(tab)
   return eraView(later, off)
 }
+
+/** Ticks every release (and Unknown era) on this tab: the "Show" of a list's "N hidden: unticked releases" line. */
+export function useEraShowAll(tab: EraTab): () => void {
+  const [, setRaw] = useRawPref(offKey(tab))
+  return useCallback(() => setRaw(null), [setRaw])
+}

@@ -466,16 +466,43 @@ export function petTableRows(pool: readonly PetCandidate[], rule: PetWearRule, c
   }))
 }
 
+/** What the storage table is asked for: the tab's slot and search, the pet's worn switch, and the table's own. */
+export interface PetTableAsk {
+  slot: EquipSlot | 'ALL'
+  query: string
+  includeWorn: boolean
+  /** list what the pets cannot wear too (the "N hidden: your pets cannot wear · Show" switch) */
+  all?: boolean
+}
+
+/** Can the pets wear it in this slot (any of theirs for 'ALL'): a class fits (`petUse`), and it is not Range or Ammo only. */
+export function petTableWears(r: PetTableRow, slot: EquipSlot | 'ALL'): boolean {
+  const slots = petSlots(r.cand.row)
+  return r.use !== null && (slot === 'ALL' ? slots.length > 0 : slots.includes(slot))
+}
+
+/**
+ * The table's rows: in the slot, matching every word typed, and wearable by the pets unless `all`. Nothing is hidden
+ * without a way back (owner, 2026-12-15): `cannotWear` is how many of the rows the other filters list the pets cannot
+ * wear, kept off unless `all` and marked when listed.
+ */
+export function petTableView(rows: readonly PetTableRow[], ask: PetTableAsk): { rows: PetTableRow[]; cannotWear: number } {
+  const { slot, includeWorn, all = false } = ask
+  const words = ask.query.toLowerCase().split(/\s+/).filter(Boolean)
+  const out: PetTableRow[] = []
+  let cannotWear = 0
+  for (const r of rows) {
+    if ((!includeWorn && r.cand.worn) || (slot !== 'ALL' && !r.cand.row.slots.includes(slot)) || !words.every((w) => r.hay.includes(w))) continue
+    const wears = petTableWears(r, slot)
+    if (!wears) cannotWear++
+    if (wears || all) out.push(r)
+  }
+  return { rows: out, cannotWear }
+}
+
 /** The table's filter: wearable by the pets, in the slot, matching every word typed. */
 export function filterPetTable(rows: readonly PetTableRow[], slot: EquipSlot | 'ALL', query: string, includeWorn: boolean): PetTableRow[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  return rows.filter(
-    (r) =>
-      r.use !== null &&
-      (includeWorn || !r.cand.worn) &&
-      (slot === 'ALL' ? petSlots(r.cand.row).length > 0 : petSlots(r.cand.row).includes(slot)) &&
-      words.every((w) => r.hay.includes(w))
-  )
+  return petTableView(rows, { slot, query, includeWorn }).rows
 }
 
 /** The plan's pool: the pet's gear and the storage copies the pets can wear. */

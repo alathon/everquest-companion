@@ -6,7 +6,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { GearRow } from '../src/shared/planner/gear'
 import { damageValue, itemValue, PET_WEIGHTS, tankValue } from '../src/shared/pets/petScore'
-import { currentPicks, petPlan, petUse, placeText, unusedText, petNotes, procLine, filterPetTable, petTableRows, type PetCandidate, type PetWornRow } from '../src/shared/pets/petPlan'
+import { currentPicks, petPlan, petUse, placeText, unusedText, petNotes, procLine, filterPetTable, petTableRows, petTableView, petTableWears, type PetCandidate, type PetWornRow } from '../src/shared/pets/petPlan'
 import { ownedProcGems, procOfCopy, procSwapsFor, socketedProcGems } from '../src/shared/pets/petProcs'
 import { procWorthOf } from '../src/shared/pets/petProcWorth'
 import { PROC_SPELLS, SCALE_46 } from './petProcSpells.mts'
@@ -379,4 +379,24 @@ test("WATER PETS BACKSTAB WITH THE WEAPON'S BACKSTAB: only a Rogue pet, only abo
   assert.equal(offOnly, damageValue([{ slot: 'PRIMARY', row: NO_BACKSTAB }, { slot: 'SECONDARY', row: NO_BACKSTAB }], water))
   const both = petSetup(['magWater', 'magEarth'], ['MAG'] as never[], 10, () => 0).ctx
   assert.deepEqual(both.backstab, { perSwing: PET_BACKSTAB_PER_SWING / 2, fist: 9 })
+})
+
+// NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): the storage table counts what the pets cannot wear, and Show lists it.
+test('the storage table: "N hidden: your pets cannot wear", and with Show those rows are listed and marked', () => {
+  const ROBE = row('Wizard Robe', ['CHEST'], ['WIZ'], { INT: 20 })
+  const BOW = row('Bow of the Underfoot', ['RANGE'], ['WAR'], { DEX: 25, DMG: 30, DELAY: 40 })
+  const rows = petTableRows([cand(FANGOL), cand(BELT), cand(ROBE), cand(BOW)], rule, ctx)
+  const shown = (v: { rows: { cand: PetCandidate }[] }): string[] => v.rows.map((r) => r.cand.row.name)
+  const hiding = petTableView(rows, { slot: 'ALL', query: '', includeWorn: true })
+  assert.deepEqual(shown(hiding), ['Fangol', 'Belt of the Four Winds'])
+  assert.equal(hiding.cannotWear, 2, 'the robe (no class fits) and the bow (pets do not shoot)')
+  const all = petTableView(rows, { slot: 'ALL', query: '', includeWorn: true, all: true })
+  assert.deepEqual(shown(all), ['Fangol', 'Belt of the Four Winds', 'Wizard Robe', 'Bow of the Underfoot'])
+  assert.equal(all.cannotWear, 2)
+  assert.deepEqual(all.rows.filter((r) => !petTableWears(r, 'ALL')).map((r) => r.cand.row.name), ['Wizard Robe', 'Bow of the Underfoot'], 'the marked rows')
+  // The other filters still apply first: only what they would list is counted.
+  assert.equal(petTableView(rows, { slot: 'RANGE', query: '', includeWorn: true }).cannotWear, 1)
+  assert.deepEqual(shown(petTableView(rows, { slot: 'RANGE', query: '', includeWorn: true, all: true })), ['Bow of the Underfoot'])
+  assert.equal(petTableView(rows, { slot: 'ALL', query: 'int', includeWorn: true }).cannotWear, 1)
+  assert.equal(petTableView(rows, { slot: 'WAIST', query: '', includeWorn: true }).cannotWear, 0)
 })

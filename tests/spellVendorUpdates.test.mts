@@ -64,6 +64,16 @@ test('a Done entry is left out unless Show done; its key is the spell and the me
   assert.equal(spellVendorUpdateKey('Alter Plane: Sky', 'Defector Jabitzu'), spellVendorUpdateKey('alter plane: sky', 'defector jabitzu'))
 })
 
+test('Show done counts the Done entries it brings back, and switching it on brings exactly those back', () => {
+  const done = new Set([spellVendorUpdateKey('Alter Plane: Sky', 'Defector Jabitzu')])
+  const off = spellVendorUpdates(SPELLS, SEEN, { done })
+  const on = spellVendorUpdates(SPELLS, SEEN, { done, showDone: true })
+  assert.equal(off.done, 1, 'the chip reads "Show done (1)"')
+  assert.equal(on.done, 1, 'shown or not, as its sibling Show seen-once')
+  assert.equal(on.total - off.total, off.done)
+  assert.equal(spellVendorUpdates(SPELLS, SEEN).done, 0, 'nothing marked, nothing counted')
+})
+
 test("an entry's level is the scroll's stated level, not the one the player's own rank lowered it to", () => {
   const lowered = [{ name: 'Ice Spear of Solist', at: [{ cls: 'WIZ', level: 55, baseLevel: 60 }], eraTag: 'Kunark', obtain: { drop: true } }] as UnlockSpell[]
   assert.equal(spellVendorUpdates(lowered, SEEN).groups[0].updates[0].level, 60)

@@ -281,3 +281,14 @@ test('a chapter every page of which is complete leaves the list until Show compl
   const partly = collectionsSummary(cat, withCollected(cat, new Map(), new Map([[1, true]])), new Map())
   assert.equal(partly.chapters[0].complete, false, 'one page left: not complete')
 })
+
+test('the chapter rail says how many complete chapters it hides; Show completed brings them back (owner, 2026-12-15)', async () => {
+  const { collectionsSummary, visibleBooks, hiddenChapters, withCollected } = await import('../src/shared/collections/view.ts')
+  const summary = collectionsSummary(cat, withCollected(cat, new Map(), new Map([[1, true], [2, true]])), new Map())
+  assert.equal(hiddenChapters(summary.books, false), 1, 'the complete Armor Chapter (and its emptied book)')
+  assert.equal(hiddenChapters(summary.books, true), 0, 'Show completed: nothing hidden')
+  assert.equal(visibleBooks(summary.books, true).flatMap((b) => b.chapters).length, 2, 'and the chapter is back')
+  assert.equal(hiddenChapters(summary.books, false, 1), 0, 'the chapter a search pick opened is listed, not counted')
+  const none = collectionsSummary(cat, withCollected(cat, new Map(), new Map()), new Map())
+  assert.equal(hiddenChapters(none.books, false), 0, 'nothing complete, nothing hidden')
+})

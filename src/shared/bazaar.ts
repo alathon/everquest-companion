@@ -382,7 +382,7 @@ function compare(sort: BazaarSort): (a: BazaarItem, b: BazaarItem) => number {
 /** Offers an entry has in a direction: a direction filter keeps entries with any. */
 const DIR_OFFERS: Record<BazaarDir, (x: BazaarItem) => number> = { sell: (x) => x.sellOffers, buy: (x) => x.buyOffers, trade: (x) => x.trades }
 
-function matches(x: BazaarItem, q: BazaarQuery, text: string): boolean {
+function matches(x: BazaarItem, q: Pick<BazaarQuery, 'keep' | 'dir'>, text: string): boolean {
   if (text !== '' && !x.item.toLowerCase().includes(text)) return false
   const keep = q.keep
   const tiers = x.combined === undefined ? [x.tier] : x.combined.tiers.map((t) => t.tier)
@@ -432,6 +432,15 @@ export function summarizeBazaarItems(snap: BazaarSnap | null, s: BazaarShape): B
 export function selectBazaarItems(all: BazaarItems, q: BazaarQuery): BazaarSummary {
   const text = q.text.trim().toLowerCase()
   return { ...all, items: all.items.filter((x) => matches(x, q, text) && pricedEnough(x, q.minPrice)).sort(compare(q.sort)) }
+}
+
+/**
+ * How many entries the query lists that `also` picks out, in no order: what one filter alone keeps off the list,
+ * counted with that filter left out of `q` (Hide No Drop's count, owner 2026-12-15: nothing is hidden without a way back).
+ */
+export function countBazaarItems(all: BazaarItems, q: Omit<BazaarQuery, 'sort'>, also: (x: BazaarItem) => boolean): number {
+  const text = q.text.trim().toLowerCase()
+  return all.items.filter((x) => also(x) && matches(x, q, text) && pricedEnough(x, q.minPrice)).length
 }
 
 /** The tab: one entry per item and tier that matches, in the asked order, with the log's totals. Both halves at once. */

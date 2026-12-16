@@ -11,7 +11,10 @@
 // across visits by useModule), the four shape switches as primitives, and the character epoch.
 
 import { useDeferredValue, useMemo } from 'react'
-import { selectBazaarItems, summarizeBazaarItems, type BazaarQuery, type BazaarSnap, type BazaarSort, type BazaarSummary } from '@shared/bazaar'
+import { countBazaarItems, selectBazaarItems, summarizeBazaarItems, type BazaarQuery, type BazaarSnap, type BazaarSort, type BazaarSummary } from '@shared/bazaar'
+import type { FactsFilter } from '@shared/bazaarFacts'
+import { keepOf, type BazaarKeep } from './bazaarKeep'
+import type { ItemFacts } from './useItemFacts'
 import type { BazaarControlState } from './BazaarControls'
 import type { BazaarSearchFields } from '@shared/bazaarSavedSearch'
 import { kept, type Kept } from '../../lib/kept'
@@ -34,4 +37,23 @@ export function useBazaarSummary(snap: BazaarSnap | null, ctl: BazaarControlStat
   const text = useDeferredValue(ctl.text)
   const all = keptBazaarItems(snap, ctl)
   return useMemo(() => selectBazaarItems(all, { text, dir: ctl.dir, sort, keep, minPrice: ctl.minPrice }), [all, text, ctl.dir, ctl.minPrice, sort, keep])
+}
+
+/**
+ * How many entries Hide No Drop alone keeps off the list: what every other filter lists whose item the wiki marks
+ * No Drop (owner, 2026-12-15: nothing is hidden without a way back). 0 with the switch off.
+ */
+export function useNoDropHidden(
+  snap: BazaarSnap | null,
+  ctl: BazaarControlState,
+  by: { show: BazaarKeep; facts: FactsFilter; factsOf: (name: string) => ItemFacts | undefined }
+): number {
+  const { show, facts, factsOf } = by
+  const text = useDeferredValue(ctl.text)
+  const all = keptBazaarItems(snap, ctl)
+  return useMemo(() => {
+    if (!facts.hideNoTrade) return 0
+    const keep = keepOf(show, { ...facts, hideNoTrade: false }, factsOf)
+    return countBazaarItems(all, { text, dir: ctl.dir, keep, minPrice: ctl.minPrice }, (x) => factsOf(x.item)?.noTrade === true)
+  }, [all, text, ctl.dir, ctl.minPrice, show, facts, factsOf])
 }

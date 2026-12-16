@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { withGranted } from '../src/shared/aaGranted'
 import { rankAas, rankAasFrom, type AaPicks, type AaRanked } from '../src/shared/aaRanks'
-import { AA_WIKI_ORDER, aaBoard, aaComboMax, aaFit, aaJumpView, aaLeft, aaPlanDelta, aaSearchGroups, aaSortGroups, aaSpent, aaStartLevel, aaTabCount, aaTabGroups, aaWithinLevel, type AaBoardRow, type AaCombo } from '../src/shared/aaBoard'
+import { AA_WIKI_ORDER, aaBoard, aaComboMax, aaFit, aaJumpView, aaLeft, aaPlanDelta, aaScopeHidden, aaSearchGroups, aaSortGroups, aaSpent, aaStartLevel, aaTabCount, aaTabGroups, aaWithinLevel, type AaBoardRow, type AaCombo } from '../src/shared/aaBoard'
 import { aaNotForPoints, aaRecFit, aaRecommend } from '../src/shared/aaRecommend'
 import { aaSigned, aaStatTotals } from '../src/shared/aaStats'
 import { aaActivation, aaLinks } from '../src/shared/aaLinks'
@@ -145,6 +145,23 @@ test("KUNARK'S NEW CLASS AAS (2026-12-08) are unsplit Warrior/Monk/Shaman rows: 
   const raised = aaBoard(ranked({ 'Burst of Power': 3, 'Innate Eminence': 5 }), own)
   assert.deepEqual([find(raised, 'Burst of Power').max, find(raised, 'Burst of Power').buyable, find(raised, 'Burst of Power').cost?.next], [12, true, 11])
   assert.deepEqual([find(raised, 'Innate Eminence').max, find(raised, 'Innate Eminence').cost?.next], [15, 3])
+})
+
+test('SCOPE HIDDEN: "Usable by these classes" says how many rows it keeps off a sub-tab and a search; All AAs brings them back', () => {
+  const board = aaBoard(ranked(), own)
+  const rows = (section: 'archetype' | 'class', scope: 'usable' | 'all', query = ''): number => aaTabGroups(board, section, OWN, { scope, query }).reduce((n, g) => n + g.rows.length, 0)
+  for (const section of ['archetype', 'class'] as const) {
+    const hidden = aaScopeHidden(board, OWN, { scope: 'usable', query: '' }, section)
+    assert.ok(hidden > 0, section)
+    assert.equal(rows(section, 'usable') + hidden, rows(section, 'all'), `${section}: All AAs lists exactly the hidden rows`)
+    assert.equal(aaScopeHidden(board, OWN, { scope: 'all', query: '' }, section), 0, `${section}: nothing hidden with All`)
+  }
+  // Only what the search and the level filter would list: a search for Exodus hides that one row.
+  assert.equal(aaScopeHidden(board, OWN, { scope: 'usable', query: 'exodus' }, 'archetype'), 1)
+  assert.equal(aaScopeHidden(board, OWN, { scope: 'usable', query: 'pottery' }, 'general'), 0, 'General is for everyone')
+  // The search across every tab (no section).
+  assert.equal(aaScopeHidden(board, OWN, { scope: 'usable', query: 'group evac' }), aaSearchGroups(board, 'all', 'group evac').reduce((n, g) => n + g.rows.length, 0))
+  assert.equal(aaScopeHidden(board, OWN, { scope: 'usable', query: 'pottery' }), 0)
 })
 
 test('LEVEL FILTER: rank 1 by the wiki; a row whose level the text does not state clearly stays in', () => {

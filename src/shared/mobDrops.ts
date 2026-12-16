@@ -24,6 +24,7 @@
 //
 // Pure: no React, no Electron, no node. Unit-tested by tests/mobDrops.test.mts.
 
+import { foldItemSpelling } from './itemNameSpelling'
 import { itemBaseName, itemTier } from './itemTierName'
 import type { MobDrop, MobSeenDrop } from './mobTypes'
 
@@ -52,8 +53,8 @@ export interface MobDropsSplit {
   extraSeen: MobSeenTierDrop[]
 }
 
-/** The join key of an item and all its tiers. */
-export const tierFoldKey = (item: string): string => itemBaseName(item).toLowerCase()
+/** The join key of an item and all its tiers; `Spell:X` and `Spell: X` are one item (itemNameSpelling.ts). */
+export const tierFoldKey = (item: string): string => foldItemSpelling(itemBaseName(item)).toLowerCase()
 
 /**
  * Your loot of one mob, each item once with every tier folded in (file header), most looted first (ties keep the order the

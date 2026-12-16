@@ -24,6 +24,7 @@
 import type { ItemDropSource } from './types'
 import type { MobEntry } from './mobTypes'
 import { itemBaseName } from './itemStats'
+import { foldItemSpelling } from './itemNameSpelling'
 import { mobOutOfEra } from './mobEra'
 import { mobKey } from './mobKey'
 
@@ -58,7 +59,7 @@ export type SourceIndex = ReadonlyMap<string, ItemSource[]>
  * which is what the ~1,900 catalog drop names carrying an upgrade suffix need to land.
  */
 export function sourceItemKey(name: string): string {
-  return itemBaseName(name).toLowerCase()
+  return foldItemSpelling(itemBaseName(name)).toLowerCase()
 }
 
 /**
