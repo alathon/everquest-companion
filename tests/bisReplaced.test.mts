@@ -147,6 +147,14 @@ test('the Pet Den tags as Gear does: Lore before owned, the "$" on cards and Nex
   assert.match(read('gear/BisCells.tsx'), /'Lore'[^\n]*\n[^\n]*\n\s*if \(!worn && held\)/, "Gear's own order, the one the Pet Den follows")
 })
 
+// 2026-12-16 review: at 1280 px the deity note wrapped onto its own line led by a stray "·".
+test('the Best in slot count line never leads a line with "·": each piece draws its dot, clipped where a line starts', () => {
+  const view = readFileSync(join(import.meta.dirname, '../src/renderer/src/features/gear/BisView.tsx'), 'utf8')
+  assert.doesNotMatch(view, /testId="bis-deity-hidden" dot/, 'the note carries no leading dot of its own')
+  assert.match(view, /<DotLine>\s*<Typography[^>]*data-testid="bis-summary"/, 'the summary and the notes share one dot line')
+  assert.match(view, /overflow: 'hidden'[\s\S]{0,200}ml: `-\$\{String\(DOT_PX\)\}px`/, 'the row stands one dot left of its clipping box')
+})
+
 test('the item hover and Details say "Replaced by X", once, after the summary', async () => {
   const { itemFlavor } = await import('../src/shared/itemFlavor')
   assert.equal(itemFlavor({ summary: 'Replaces Pearly Sarnak Bangle.' }), 'Replaces Pearly Sarnak Bangle.')
