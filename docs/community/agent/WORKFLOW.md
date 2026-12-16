@@ -303,6 +303,29 @@ disagree, RULES.md wins; fix this file.
   `src/renderer/src/data/eqlegends/{bosses,mobs,posky,quests,questReads}.json`), `protocol/` and
   `tests/fixtures/` (read by the cargo tests). `tests/engineStamp.test.mts` fails when an
   `include_str!` names a file the list misses. Do not guess from the file names: run the script.
+- **Generator stamps** (2026-12-15, `scripts/sources/genStamp.ts`, CLI `scripts/gen-stamped.mts`; owner: "if we
+  can reduce build waste do it", no check dropped): an offline data generator is skipped while every file its last
+  run read, listed, checked or wrote, and every file of its import graph, still hold the bytes that run left.
+  - The proof is traced, not declared: `scripts/sources/genStampTrace.mjs` (loaded with `--import`, and through
+    `NODE_OPTIONS` into every node the script starts) records every fs path; esbuild's metafile gives the import
+    graph; the stamp keeps each path's sha256 (a listed folder: its names; `-` absent) plus `package-lock.json`, the
+    node version and the arguments. A run that made a network call, started anything but node, used a worker or
+    failed is not stamped and runs every time. Stamps: `node_modules/.cache/eqc-gen-stamps/` (shared through the
+    worktree junction; paths root-relative). `EQC_GEN_STAMPS=off` runs everything; `gen-stamped.mts --force` one.
+  - Stamped: in `deltaFollow.ts` the follow-ups with `stamped: true` (mob factions and races,
+    `scrape-wiki-files --offline`, the spell overlay, the quest pack, the byte ledger); in `wiki-delta.sh` both pack
+    imports, the quest pack, spell numeral names, zone keys, recommended levels, the level table, the byte ledger.
+    Never the scripts that read the wiki (classes, posky, bosses, drop groups, page era, images).
+  - Exact bytes, no line-end folding: a fresh checkout's CRLF copy of a file the generator wrote as LF is a change,
+    so across delta worktrees most generators run (their inputs move every delta anyway: `mobs.json`'s stamp, the
+    item cache); the skips land on re-runs in one tree and on duplicate runs. `eoz-import` and
+    `scrape-wiki-files --offline` both rewrite `mobs.json` (each puts its fields last), so after one the other runs.
+  - Measured 2026-12-15 on the committed data, the offline tail of a delta (pack import, the offline follow-ups,
+    import again, quest pack, the four tables, ledger): before 33.2 s (the quest pack built twice, 12.7 + 12.6 s);
+    after 25.7 s with no stamps (the pack once; the trace and hashing cost ~0.3-1.5 s a script), 4.4 s on a re-run.
+    All 11,598 tracked files byte-identical between the old flow, the new one and its re-run (the ledger's timing
+    columns aside: a skipped ledger keeps its last numbers, WORKFLOW "dataWeight regens are timing noise").
+    `tests/genStamp.test.mts` pins the skip and every reason to run.
 - **Engine binary reuse** (2026-11-27, `scripts/engineStamp.mts`): `tests/e2e/build.mts`
   `buildEngineIfStale` keeps this tree's release `engined.exe` when its stamp proves it fresh, else
   COPIES a donor's when that one's stamp proves the same inputs, else runs cargo. Donors, in order:
