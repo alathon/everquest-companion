@@ -150,8 +150,13 @@ The outline, each step pointing at the skill:
    release bump's lockfile change still finds the newest seeded cache; npm ci and cargo fetch only
    what changed. Run it by hand (`gh workflow run community-cache-seed.yml --repo
    kaltinril/everquest-companion --ref main_community`) only after a big dependency or toolchain change.
-6. **Try it before anyone gets it** on a test install, never the owner's own: skill section 4. The
-   feed still serves the previous release until step 7.
+6. **Try it before anyone gets it** on a test install, never the owner's own, WHEN the release
+   changes the installer or update path (`electron-builder.yml`, `build/installer.nsh` or another
+   installer script, the updater code in `src/main`, the `electron` / `electron-builder` /
+   `electron-updater` versions): skill section 4 has the check. Otherwise the test install is skipped
+   and the release report says so; the CI job "Verify the published release" checks every file the
+   updater reads (`test.yml` sha512 and size against the installer, `SHA256SUMS.txt`, the five
+   assets). The feed still serves the previous release until step 7.
 7. **Promote, on the owner's word:** skill section 4. This is the step that reaches players, within
    hours, and it has no undo: `allowDowngrade` is off, so from here a fault is fixed by the next
    version. The owner is never asked to promote; his own words say when.

@@ -196,9 +196,26 @@ read that job's log (`gh run view <id> --log-failed`); the release exists but no
 
 ## 4. Try it, then promote on the owner's word
 
-On a test install (never the owner's own), point `resources\app-update.yml`'s `url` at
+The test install is CONDITIONAL (owner-approved, 2026-12-15): required only when the release
+changes the installer or update path since the previous release. Check:
+
+```
+prev=$(git describe --tags --abbrev=0 --match 'community-*' "community-$v^")
+git diff --name-only "$prev" "community-$v" -- electron-builder.yml build/ \
+  $(git grep -l -e electron-updater -e autoUpdater -- src/main)
+git diff "$prev" "community-$v" -- package.json | grep -E '^[-+] *"electron(-builder|-updater)?":'
+```
+
+Anything printed (`electron-builder.yml` and its `publish` / app-update config, `build/installer.nsh`
+or any NSIS/installer script, the updater code in `src/main`, the `electron`, `electron-builder` or
+`electron-updater` version): on a test install (never the owner's own), point
+`resources\app-update.yml`'s `url` at
 `https://github.com/kaltinril/everquest-companion/releases/download/community-$v/` and let the real
-updater take it. Tell the owner the result. Promote only on his own word to promote, and never ask
+updater take it, and tell the owner the result. Nothing printed: skip the test install and say so in
+the release report ("installer and update path unchanged since <prev>; the test install was
+skipped"): the CI job "Verify the published release" (section 3) already checks every file the
+updater reads (`test.yml`'s sha512 and size against the installer, `SHA256SUMS.txt`, the five
+assets). Promote only on his own word to promote, and never ask
 for it ("promote now?" is the same unprompted question as "release now?", step 0.1): a request that
 says so ("... and mark it latest") is the word, given up front or later; a bare release request is
 not, so the release then waits, staged, until he says it. On that word:
