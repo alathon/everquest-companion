@@ -8,6 +8,7 @@ import { Chip, Typography } from '@mui/material'
 import LockIcon from '@mui/icons-material/Lock'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
 import { ownershipKey } from '@shared/planner/ownership'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import type { SocketAdvice } from './SlotGrid'
 import type { SeatChange } from './socketDiff'
@@ -75,7 +76,12 @@ function ChangeChip({
       extra={<Typography component="div" sx={{ fontSize: 11, mt: 0.5 }}>{hover}</Typography>}
     >
       <Chip
-        label={label}
+        label={
+          <>
+            <ItemIcon name={gem} size={14} inline hold={false} sx={{ mr: 0.5 }} />
+            {label}
+          </>
+        }
         size="small"
         variant="outlined"
         color={added ? 'success' : 'error'}

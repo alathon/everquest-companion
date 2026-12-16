@@ -9,6 +9,7 @@ import type { LevelHere, WishHere } from '@shared/worldMap/layers'
 import { levelLine } from '@shared/worldMap/layers'
 import type { FurtherRow, NeighbourRow, StopRow } from '@shared/worldMap/panel'
 import type { WorldStep } from '@shared/worldMap/steps'
+import { ItemIcon } from '../../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../../lib/KnownItemTooltip'
 
 /** The plan's quest colours (the Quests tab's plan dots). */
@@ -127,6 +128,7 @@ export function WishList({ wishes, onOpenItem }: { wishes: readonly WishHere[]; 
       <Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }} data-testid="world-wishes">
         {wishes.map((w) => (
           <Box component="li" key={w.itemKey} sx={{ py: 0.4, fontSize: 13 }}>
+            <ItemIcon name={w.item} size={16} inline sx={{ mr: 0.5 }} />
             <KnownItemTooltip name={w.item} clickThrough>
               <Link component="button" type="button" color="secondary" onClick={() => onOpenItem(w.item)} data-testid="world-wish-item">
                 {w.item}

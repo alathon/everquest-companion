@@ -14,6 +14,7 @@ import { QUEST_ITEM_TAG_LABEL, questItemTags, type QuestItemTag } from '@shared/
 import { wikiPageUrl } from '@shared/wiki'
 import { viewOnWikiLabel } from '@shared/quests/questWikiPage'
 import { CellLink } from '../../lib/CellLink'
+import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { QuestItemCard } from './QuestItemText'
 import { ZoneRoutesTooltip } from '../maps/TravelRoutes'
 
@@ -188,6 +189,7 @@ function ItemButton({ name, count, info, fromThisQuest = false, onOpen, hide }: 
       data-testid="quests-item"
       sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5, mr: 0.75, my: 0.25, textAlign: 'left', justifyContent: 'flex-start', borderRadius: 0.5, '&:hover .qname': { textDecoration: 'underline' } }}
     >
+      <ItemIcon name={questItemCardName(name, info)} size={ITEM_ICON_DENSE_PX} />
       <QuestItemCard item={name} info={info}>
         <Typography component="span" variant="body2" className="qname">
           {itemDisplayName(questItemShownName(name, info), count)}

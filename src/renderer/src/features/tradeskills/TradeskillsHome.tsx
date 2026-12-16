@@ -42,6 +42,7 @@ import { HomePickUp, type HomeFacts, type OpenRecipe } from './HomePickUp'
 import { HomeWished, type OpenPlan } from './HomeWished'
 import { BarOf, CapNote, SkillBar } from './SkillBar'
 import { useBookScrapedAt, useCrafting, useGuides, useHeld, useSkillLevels } from './tradeskillData'
+import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { ItemLink } from './tradeskillLinks'
 import { RecipeWishStar } from './RecipeWish'
 import { useHiddenTiles } from './tradeskillMemory'
@@ -76,6 +77,7 @@ function TileNext({ tile, onOpenRecipe }: { tile: TradeskillTile; onOpenRecipe: 
         Next:
       </Typography>
       <Typography variant="body2" component="span" sx={{ minWidth: 0, display: 'flex' }}>
+        <ItemIcon name={next.item} size={ITEM_ICON_DENSE_PX} sx={{ mr: 0.5, alignSelf: 'center' }} />
         <ItemLink
           name={next.item}
           act={() => {

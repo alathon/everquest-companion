@@ -29,6 +29,7 @@ import CloseIcon from '@mui/icons-material/Close'
 import { Tooltip } from '../../lib/Tooltip'
 import { CellLink } from '../../lib/CellLink'
 import { MadeByLink } from '../../lib/tradeskillLink'
+import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { DonorName, EraChip, MismatchChip, NoSlotChip, StateChip } from '../planner/PlannerChips'
 import { classesMismatch } from '../planner/plannerClasses'
 import type { MobPlaces } from '@shared/mobPlace'
@@ -166,6 +167,7 @@ function Row({ row, classes, imported, onRemove, onOpenLoot, onOpenMob, onOpenMa
       data-item={row.itemKey}
       sx={{ alignItems: 'center', flexWrap: 'nowrap', py: 0.5, px: 1, borderBottom: 1, borderColor: 'divider' }}
     >
+      <ItemIcon name={row.name} />
       <Box sx={{ minWidth: 0, flexShrink: 1, width: 260 }}>
         <Typography variant="body2" component="div" noWrap sx={{ minWidth: 0 }}>
           <DonorName name={row.name} bold onOpen={onOpenLoot} card />
@@ -387,6 +389,7 @@ export function DoneStrip({ rows, onClear, onOpenLoot }: DoneStripProps): JSX.El
           data-item={row.itemKey}
           sx={{ alignItems: 'center', flexWrap: 'nowrap', py: 0.5, px: 1, borderBottom: 1, borderColor: 'divider' }}
         >
+          <ItemIcon name={row.name} size={ITEM_ICON_DENSE_PX} />
           <Typography variant="body2" component="div" noWrap sx={{ minWidth: 0, flexShrink: 1 }}>
             <DonorName name={row.name} onOpen={onOpenLoot} card />
           </Typography>

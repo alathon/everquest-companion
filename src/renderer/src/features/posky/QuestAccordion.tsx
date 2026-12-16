@@ -59,6 +59,7 @@ import { ItemNameLink, QuestItemsTable } from './QuestItemsTable'
 import type { SetItemCount } from './ItemOverrides'
 import { KillTargetCaption } from './DropperCell'
 import { questKillTargets, type KillTarget } from './poskyDroppers'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { SkyItemCard } from './SkyItemCard'
 import type { MobTarget } from '../mobs/mobTarget'
 import { sharingQuestLabel, type SharedItem, type SharingQuest } from './sharedItems'
@@ -153,6 +154,7 @@ function SharedItemsSection({
       <Stack spacing={0.5}>
         {shared.map((si) => (
           <Stack key={si.key} direction="row" spacing={0.75} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
+            <ItemIcon name={si.name} size={16} />
             <SkyItemCard name={si.name}>
               <Typography variant="caption" sx={{ fontWeight: 600, minWidth: 150 }}>
                 {itemDisplayName(si.name)}
@@ -298,7 +300,12 @@ function QuestItemChips({
                   e.stopPropagation()
                   toggleFavorite(it.name)
                 }}
-                label={it.need > 1 ? `${itemDisplayName(it.name, it.need)} ${it.have}/${it.need}` : itemDisplayName(it.name)}
+                label={
+                  <>
+                    <ItemIcon name={it.name} size={14} inline hold={false} sx={{ mr: 0.5 }} />
+                    {it.need > 1 ? `${itemDisplayName(it.name, it.need)} ${it.have}/${it.need}` : itemDisplayName(it.name)}
+                  </>
+                }
                 sx={{ opacity: done && !fav ? 0.65 : 1 }}
               />
             </SkyItemCard>

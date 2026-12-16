@@ -29,6 +29,7 @@ import { Box, Chip, Paper, Stack, Typography } from '@mui/material'
 import type { ConsiderRow, ConsiderSnap } from '@shared/types'
 import { CONSIDER_FACTION_LABEL } from '@shared/logEvents'
 import { mobDropNames, splitMobDrops } from '@shared/mobDrops'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { formatAge, formatDateTime } from '../../lib/formatDate'
 import type { MobTarget } from './mobTarget'
@@ -98,6 +99,7 @@ function DropsLine({ drops }: { drops: RowDrops }): JSX.Element | null {
         return (
           <Box component="span" key={item}>
             {i > 0 && ', '}
+            <ItemIcon name={item} size={14} inline hold={false} sx={{ mr: 0.25 }} />
             {/* The SAME item card the loot table and the posky tooltip use — hover explains. */}
             <KnownItemTooltip name={item}>
               <Box component="span" sx={{ color: 'text.primary' }}>

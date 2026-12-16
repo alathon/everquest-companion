@@ -35,6 +35,7 @@ import { useViewPart } from '../../lib/useViewHistory'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { EraChip } from '../planner/PlannerChips'
 import { NoticeMark } from './RecipeYou'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { ItemLabel, ItemLink } from './tradeskillLinks'
 import { RecipeWishStar } from './RecipeWish'
 import { WikiPageLink } from './WikiGap'
@@ -132,6 +133,7 @@ function Material({ ingredient, first }: { ingredient: BookIngredient; first: bo
     <>
       {!first && ', '}
       {qtyPrefix(ingredient)}
+      <ItemIcon name={ingredient.name} size={14} inline hold={false} sx={{ mr: 0.25 }} />
       <ItemLink name={ingredient.name} recipe={{ key: ingredient.key }} />
     </>
   )

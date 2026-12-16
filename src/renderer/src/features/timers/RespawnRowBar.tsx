@@ -107,6 +107,7 @@ import { DifficultyChip } from '../../lib/DifficultyChip'
 import { MOB_CARD_SLOT_PROPS, MobCard } from '../../lib/hoverCards'
 import { fmtDuration } from '../buffs/format'
 import { mainMobLookup } from './mobLookup'
+import { MAIN_CARD_DROPS } from '../../lib/mainCardDrops'
 import { RespawnEditDialog } from './RespawnEditDialog'
 import { MobNameLink, ZoneLink, type TimerLinks } from './timerLinks'
 import { UnwatchButton } from './UnwatchButton'
@@ -446,7 +447,7 @@ export function RespawnRowBar({
           editing ? (
             ''
           ) : (
-            <MobCard mob={row.display} note={respawnCardNote(row, fmtDuration)} lookup={mainMobLookup} />
+            <MobCard mob={row.display} note={respawnCardNote(row, fmtDuration)} lookup={mainMobLookup} drops={MAIN_CARD_DROPS} />
           )
         }
         slotProps={MOB_CARD_SLOT_PROPS}

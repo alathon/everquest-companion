@@ -19,6 +19,7 @@ import { questCountKey } from '@shared/quests/questEvidence'
 import type { ProgressionSnap } from '@shared/types'
 import { blockedWhy, castTitle, needLabel, rankLandings, routeLine, seamWord, type RankedLanding, type RouteReach } from '@shared/travelRoute'
 import { SpellTooltip } from '../../lib/SpellCard'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { CARD_TIP_SX, Tooltip } from '../../lib/Tooltip'
 import { CLICK_THROUGH_POPPER, useCloseOnPointerDown } from '../../lib/clickThroughHover'
@@ -75,30 +76,30 @@ export type OpenItem = (name: string) => void
  */
 function ItemName({ name, onOpenItem, plain }: { name: string; onOpenItem?: OpenItem; plain?: boolean }): JSX.Element {
   if (plain === true) return <Box component="span" sx={{ ml: 0.5 }}>{name}</Box>
-  if (onOpenItem === undefined) {
-    return (
-      <KnownItemTooltip name={name} clickThrough>
-        <Box component="span" sx={{ ml: 0.5, textDecoration: 'underline dotted', textUnderlineOffset: 2 }}>
-          {name}
-        </Box>
-      </KnownItemTooltip>
-    )
-  }
   return (
-    <KnownItemTooltip name={name} clickThrough>
-      <Link
-        component="button"
-        variant="caption"
-        underline="none"
-        data-testid="map-travel-item"
-        onClick={() => {
-          onOpenItem(name)
-        }}
-        sx={{ ...LINK_SX, ml: 0.5 }}
-      >
-        {name}
-      </Link>
-    </KnownItemTooltip>
+    <>
+      <ItemIcon name={name} size={14} inline hold={false} sx={{ ml: 0.5 }} />
+      <KnownItemTooltip name={name} clickThrough>
+        {onOpenItem === undefined ? (
+          <Box component="span" sx={{ ml: 0.5, textDecoration: 'underline dotted', textUnderlineOffset: 2 }}>
+            {name}
+          </Box>
+        ) : (
+          <Link
+            component="button"
+            variant="caption"
+            underline="none"
+            data-testid="map-travel-item"
+            onClick={() => {
+              onOpenItem(name)
+            }}
+            sx={{ ...LINK_SX, ml: 0.5 }}
+          >
+            {name}
+          </Link>
+        )}
+      </KnownItemTooltip>
+    </>
   )
 }
 

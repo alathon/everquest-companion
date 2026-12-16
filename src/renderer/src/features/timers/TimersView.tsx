@@ -121,6 +121,7 @@ import type { MobTarget } from '../mobs/mobTarget'
 import Tooltip from '../../lib/Tooltip'
 import { MOB_CARD_SLOT_PROPS, MobCard } from '../../lib/hoverCards'
 import { mainMobLookup } from './mobLookup'
+import { MAIN_CARD_DROPS } from '../../lib/mainCardDrops'
 import { RespawnRowBar } from './RespawnRowBar'
 import { RESPAWN_TOGGLE_SX, UnwatchButton } from './UnwatchButton'
 import { ClearAllClocks } from './ClearAllClocks'
@@ -182,7 +183,7 @@ const CandidateRow = memo(function CandidateRow({
       // ROUND 7: the same card the clock rows draw — the mob's drop table with your own loot counts
       // riding it — because "is this worth watching" is the same question as "is it worth waiting
       // for", asked one decision earlier. The note is the shorter one: a candidate has no rung.
-      title={<MobCard mob={cand.display} note={respawnCandidateNote(cand)} lookup={mainMobLookup} />}
+      title={<MobCard mob={cand.display} note={respawnCandidateNote(cand)} lookup={mainMobLookup} drops={MAIN_CARD_DROPS} />}
       slotProps={MOB_CARD_SLOT_PROPS}
       disableInteractive
       placement="top-start"

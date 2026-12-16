@@ -37,6 +37,7 @@ import { itemDisplayName } from '@shared/itemDisplayName'
 import { skillModsTitle, splitSkillModFlags } from '@shared/planner/skillMod'
 import { tierReading } from './itemTierReading'
 import { Tooltip } from './Tooltip'
+import { itemIconUrl } from './itemIconBox'
 
 /** Item-window palette. All foregrounds ≥ 7:1 on `bg` (AA at any size, AAA for body). */
 export const EQ_ITEM_COLORS = {
@@ -54,20 +55,8 @@ export const EQ_ITEM_COLORS = {
 
 const MONO = '"Consolas","Courier New",monospace'
 
-/**
- * Item icons come from the app's PERMANENT image cache, never straight off the network.
- *
- * `eqimg://item/<id>` is served by the main process (src/main/imageCache.ts): a disk hit in
- * `<userData>/image-cache/` when we've seen the icon before, otherwise ONE polite fetch of
- * the eqlwiki redirect (`…Special:Redirect/file/Item_<id>.png`) that is then stored forever.
- * Every consumer — hover tooltip, loot dialog, overlay windows — goes through this one
- * function, so they all share the same cache and no window can re-download an icon another
- * one already has. A miss that fails to fetch responds 404 and the `<img onError>` below
- * hides the icon, exactly as a dead https URL used to.
- */
-export function itemIconUrl(iconId: number): string {
-  return `eqimg://item/${iconId}`
-}
+/** The icon URL: the app's permanent image cache (itemIconBox.ts says why it is the one entry point). */
+export { itemIconUrl }
 
 function Row({
   label,

@@ -10,6 +10,7 @@ import type { ZoneShort } from '@shared/maps'
 import type { EquipSlot } from '@shared/planner/types'
 import type { View } from '../../appViews'
 import type { MobTarget } from '../mobs/mobTarget'
+import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { Tooltip } from '../../lib/Tooltip'
 import { copyText } from '../../lib/clipboard'
@@ -44,6 +45,7 @@ export function ItemName({ label }: { label: string }): JSX.Element {
         onClick={open ? () => open(label) : undefined}
         sx={{ background: 'none', border: 0, p: 0, font: 'inherit', color: '#c9b6ff', cursor: open ? 'pointer' : 'default', textAlign: 'left', textDecoration: 'underline dotted', textUnderlineOffset: '3px' }}
       >
+        <ItemIcon name={label} size={16} inline hold={false} sx={{ mr: 0.5 }} />
         {label}
       </Box>
     </KnownItemTooltip>
