@@ -68,6 +68,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | gear-tab-improvements.md | Gear tab columns, filters and sockets | `gear` |
 | healing-meter.md | Healing on the meter | `combat` |
 | installer-size.md | Installer and download size | - (build) |
+| inventory.md | What the character holds and what each item is for (asked in fork #34; today "Everything you carry" on the Character tab) | `character`, `loot` |
 | install-help.md | Player guide to the browser and Windows warnings at install (`docs/INSTALL.md`, the README step, the release body) | - (documentation) |
 | item-hover-cards.md | Item hover cards | `loot` (shared item card) |
 | item-icons-pack.md | Item icons pack | - (shared, main) |
@@ -110,6 +111,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | sky-rune-count.md | Sky item count sources | `posky` |
 | sky-rune-names.md | How a wind rune is named on screen | `posky`, `loot`, `overview`, `mobs`, `quests`, `overlays` |
 | slayer-tab.md | Slayer tab | `slayer` |
+| spell-copytext.md | Sharing carried spell scrolls: the copied list, app codes and alerts (PR #35) | `spells` |
 | spell-sets.md | Spells > Spell sets (includes the old Loadout) | `spells` |
 | spell-upgrades.md | Upgrades, Spellbook, New at this level | `spells` |
 | test-hygiene.md | Test census floors | - (tests) |
