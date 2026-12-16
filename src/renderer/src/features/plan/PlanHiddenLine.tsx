@@ -1,7 +1,7 @@
 // plan/PlanHiddenLine.tsx — WHAT THE PLAN LEAVES OUT, SAID UNDER ITS BLURB (owner, 2026-12-15: "we need to make sure
 // nothing is ever hidden if we don't have a filter to bring it back"; AGENTS.md "UI conventions"). The Deity chip and
 // what it keeps out, then what the Era chip keeps out: "N hidden: not out yet or undated · Show" (its "Also show what
-// is not out yet" row) and "N hidden: left out by the Era chip" (the menu's ticks, which have no single switch back).
+// is not out yet" row) and "N hidden: left out by the Era chip · Show" (Show ticks every release, review 2026-12-16).
 // Drawn on a row of its own, where the header's one `nowrap` row has no room.
 // Relative imports, no hooks: the unit tests draw it (`tests/planEraHidden.test.mts`). The chip's state is `planData.ts usePlanDeity`.
 
@@ -45,10 +45,12 @@ export interface PlanHiddenLineProps {
   era: PlanEraHidden
   /** the Era chip's Current era switch: false lists what is not out yet */
   setEraOnly: (on: boolean) => void
+  /** ticks every release on the Era chip (useEraShowAll('plan')) */
+  onShowReleases: () => void
 }
 
 /** The Deity chip and the counts; nothing at all while the deity is unknown and nothing is hidden. */
-export function PlanHiddenLine({ god, deityHidden, era, setEraOnly }: PlanHiddenLineProps): JSX.Element | null {
+export function PlanHiddenLine({ god, deityHidden, era, setEraOnly, onShowReleases }: PlanHiddenLineProps): JSX.Element | null {
   if (god.known === null && era.notOut === 0 && era.releases === 0) return null
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'baseline', flexWrap: 'wrap', rowGap: 0.5, mb: 1, px: 0.5, flexShrink: 0 }} data-testid="plan-hidden-line">
@@ -60,7 +62,7 @@ export function PlanHiddenLine({ god, deityHidden, era, setEraOnly }: PlanHidden
         title="The Era chip's 'Also show what is not out yet' lists them."
         testId="plan-era-not-out-hidden"
       />
-      <HiddenByFiltersNote count={era.releases} reason="left out by the Era chip" title="Tick their release on the Era chip to list them." testId="plan-era-releases-hidden" />
+      <HiddenByFiltersNote count={era.releases} reason="left out by the Era chip" onShow={onShowReleases} title="Show ticks every release in the Era chip" testId="plan-era-releases-hidden" />
     </Stack>
   )
 }

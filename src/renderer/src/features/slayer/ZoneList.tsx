@@ -272,8 +272,8 @@ function PlanControls(props: ZoneListBundle): JSX.Element {
 
 /**
  * NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15; AGENTS.md "UI conventions"): how many zones each rule
- * alone keeps off the list (`slayerHidden`), Show switching it off. The Era chip's unticked releases have no one
- * switch: their count names the chip instead.
+ * alone keeps off the list (`slayerHidden`), Show switching it off; the Era chip's unticked releases' Show ticks
+ * every release (review 2026-12-16).
  */
 export function HiddenNotes(props: ZoneListBundle): JSX.Element | null {
   const { hidden, maxLevel } = props
@@ -309,7 +309,8 @@ export function HiddenNotes(props: ZoneListBundle): JSX.Element | null {
       <HiddenByFiltersNote
         count={hidden.releases}
         reason="zones of releases unticked in Era"
-        title="Tick their release in the Era menu to list them"
+        onShow={props.onShowReleases}
+        title="Show ticks every release in the Era chip"
         testId="slayer-era-hidden"
         dot={hidden.level + hidden.faction + hidden.notOut > 0}
       />

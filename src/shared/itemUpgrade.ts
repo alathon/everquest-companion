@@ -161,7 +161,7 @@
 // A partial tier (fraction > 0) takes the log curve in doubles as before.
 
 import type { ItemStat, ItemStatBlock } from './itemStats'
-import { ITEM_MERGE_MAX_TIER } from './itemStats'
+import { ITEM_MERGE_MAX_TIER, statLabel } from './itemStats'
 import { itemMaxTierNow } from './eraScope'
 
 /** Is this state +11 (past the merge cap, `ITEM_MERGE_MAX_TIER`), where the Amplification slot exists? */
@@ -655,9 +655,11 @@ export function amplifiedParts(stat: ItemStat): { value: string; apart?: string 
 const signed = (n: number): string => (n > 0 ? `+${String(n)}` : String(n))
 
 /**
- * What the Amplification Exaltation adds to this BASE block at `state`, in plain words for the item window
- * (`Amplified: +3 DMG, +2 SV Void`); undefined when the state is not amplified. A growing penalty's part reads
- * negative (`-40 INT`): pass the block with its penalty rule (`withPenaltyRule`).
+ * What the Amplification Exaltation adds to this BASE block at `state` that its rows do not already draw apart, in
+ * the rows' own labels for the item window (`Amplified: +3 Base Dmg, +2 SV Void`); undefined when the state is not
+ * amplified. An attribute's part is on its row in yellow (`16 +1`, `amplifiedParts`), so it is not said again here
+ * (review 2026-12-16: "+1 STR, -40 INT" repeated the rows, under raw keys like "MANA" and "SV MAGIC"). A growing
+ * penalty's part reads negative (`-100 Mana`): pass the block with its penalty rule (`withPenaltyRule`).
  */
 export function amplificationText(block: ItemStatBlock, state: ItemUpgradeState): string | undefined {
   if (!isAmplified(state) || block.notUpgradeable === true) return undefined
@@ -669,10 +671,11 @@ export function amplificationText(block: ItemStatBlock, state: ItemUpgradeState)
     const amp = amplification(key, base ?? 0, statState, grow)
     if (amp !== 0) parts.push(`${signed(amp)} ${label}`)
   }
-  add('DMG', 'DMG', block.dmg)
-  add('Backstab', 'BACKSTAB', block.backstab)
+  // The item window's own row labels (ItemWindow.tsx `combatRows`, `statLabel`).
   add('AC', 'AC', block.ac)
-  for (const st of [...block.stats, ...block.saves]) add(st.key, st.key, statNumber(st.value))
+  add('Base Dmg', 'DMG', block.dmg)
+  add('Backstab', 'BACKSTAB', block.backstab)
+  for (const st of [...block.stats, ...block.saves]) if (!amplifiedApart(st.key)) add(statLabel(st.key), st.key, statNumber(st.value))
   if (!block.saves.some((sv) => normalizeStatKey(sv.key) === 'SV_VOID')) parts.push(`+${String(AMPLIFIED_VOID_SAVE)} SV Void`)
   return `Amplified: ${parts.join(', ')}`
 }

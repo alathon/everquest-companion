@@ -85,18 +85,18 @@ test('a rule that is off, or a minimum at "any", counts nothing', () => {
   assert.deepEqual(hiddenOf(off, any), { era: 0, wish: 0, raid: 0, minutes: 0, levels: 0, drops: 0, bestOnly: 0 })
 })
 
-test('the line says each count with its reason, Show on every switchable rule, the Era count naming the chip', (t) => {
+test('the line says each count with its reason, Show on every rule, the Era count ticking every release', (t) => {
   withReactGlobal(t)
   const data = filterGuideData(source, FILTER)
   const table = buildGuide(data, OPTIONS)
   const html = renderToStaticMarkup(
-    createElement(GuideHiddenLine, { source, data, filter: FILTER, options: OPTIONS, table, runHours: undefined, prefs: { ...DEFAULT_GUIDE_PREFS, excludeRaid: true }, set: () => undefined })
+    createElement(GuideHiddenLine, { source, data, filter: FILTER, options: OPTIONS, table, runHours: undefined, prefs: { ...DEFAULT_GUIDE_PREFS, excludeRaid: true }, set: () => undefined, onShowEra: () => undefined })
   )
   assert.match(html, /1 hidden: zones under 5 min in zone/)
   assert.match(html, /1 hidden: zones under 0.5 levels gained/)
   assert.match(html, /1 hidden: raid instances/)
   assert.match(html, /1 hidden: zones of releases unticked in Era/)
-  for (const id of ['min-minutes', 'min-levels', 'raid']) assert.match(html, new RegExp(`data-testid="guide-${id}-hidden-show"`))
-  assert.doesNotMatch(html, /guide-era-hidden-show/)
-  assert.match(html, /title="Tick their release in the Era menu to list them"/)
+  // The Era menu's Show ticks every release (review 2026-12-16).
+  for (const id of ['min-minutes', 'min-levels', 'raid', 'era']) assert.match(html, new RegExp(`data-testid="guide-${id}-hidden-show"`))
+  assert.match(html, /title="Show ticks every release in the Era menu"/)
 })

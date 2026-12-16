@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import type { GapRow } from '../src/shared/gaps'
+import { doneKey, type GapRow } from '../src/shared/gaps'
 import { markedPlayerNames, markedPlayerRows, playerNames, unmarkedPlayers, withoutPlayers } from '../src/shared/gapPlayers'
-import { markedHiddenCount } from '../src/shared/gapPlayersHidden'
+import { gapLaterRules, markedHiddenCount } from '../src/shared/gapPlayersHidden'
 import { HiddenByFiltersNote } from '../src/renderer/src/components/HiddenByFiltersNote'
 import { withReactGlobal } from './reactGlobal.mts'
 
@@ -62,4 +62,14 @@ test('the Shown line says "N hidden: marked as player · Show" for the domain on
   // The line is the one MarkedPlayers.tsx draws.
   const src = readFileSync(join(import.meta.dirname, '../src/renderer/src/features/gaps/MarkedPlayers.tsx'), 'utf8')
   assert.ok(src.includes('reason="marked as player"') && src.includes('testId="gaps-players-hidden"') && src.includes("label: 'Unmark'"))
+})
+
+test('the marked count leaves out a row the list\'s later rules hide anyway: Done, Show (review 2026-12-16)', () => {
+  const players = playerNames(['kamas', 'bobbo'], [])
+  const view = { domain: 'mob' as const, query: '', zone: null }
+  const rules = { show: 'all' as const, ctx: {}, held: null, hideUncertain: false }
+  const kamas = ROWS[0]!
+  const done = { ...view, later: (r: readonly GapRow[]) => gapLaterRules(r, { ...rules, done: new Set([doneKey(kamas)]) }) }
+  assert.equal(markedHiddenCount(ROWS, players, done), 1, 'Kamas is done: Unmark would not bring it back')
+  assert.equal(markedHiddenCount(ROWS, players, { ...view, later: (r: readonly GapRow[]) => gapLaterRules(r, { ...rules, done: null }) }), 2, 'Show done on')
 })

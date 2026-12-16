@@ -6,9 +6,9 @@
 
 import { useMemo, useRef, useState, type JSX } from 'react'
 import { Box } from '@mui/material'
-import type { GapDomain, GapRow } from '@shared/gaps'
+import type { GapRow } from '@shared/gaps'
 import { markedPlayerNames } from '@shared/gapPlayers'
-import { markedHiddenCount } from '@shared/gapPlayersHidden'
+import { markedHiddenCount, type GapView } from '@shared/gapPlayersHidden'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { MarksList } from '../gear/BisExcluded'
 import type { PlayerList } from './useDoneMarks'
@@ -17,15 +17,15 @@ export interface MarkedPlayersProps {
   /** Every row the data holds, before the marks are taken off. */
   all: readonly GapRow[]
   players: PlayerList
-  domain: GapDomain
-  query: string
-  zone: string | null
+  /** the list on screen: domain, search, zone and its later rules (Show, I have it, Hide uncertain, Done) */
+  view: GapView
 }
 
-export function MarkedPlayers({ all, players, domain, query, zone }: MarkedPlayersProps): JSX.Element | null {
+export function MarkedPlayers({ all, players, view }: MarkedPlayersProps): JSX.Element | null {
   const at = useRef<HTMLSpanElement>(null)
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
-  const count = useMemo(() => markedHiddenCount(all, players.players, { domain, query, zone }), [all, players.players, domain, query, zone])
+  const { domain, query, zone, later } = view
+  const count = useMemo(() => markedHiddenCount(all, players.players, { domain, query, zone, later }), [all, players.players, domain, query, zone, later])
   const names = useMemo(() => markedPlayerNames(players.players, all), [players.players, all])
   // Kept while the list is open, so the last Unmark does not pull it from under the pointer.
   if (count === 0 && anchor === null) return null

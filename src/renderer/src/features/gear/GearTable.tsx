@@ -82,7 +82,7 @@ import {
   gearColumnIds,
   type GearColumn
 } from './gearColumns'
-import { gearFitColumns, GEAR_FIT_METRICS } from './gearFit'
+import { gearFitColumns, gearWholeColumns, GEAR_FIT_METRICS, spreadSpareRoom } from './gearFit'
 import { useColumnFit } from '../../lib/useColumnFit'
 import type { GearColumnWidths } from './gearPrefs'
 import { statedColumnPx } from './gearHeaders'
@@ -211,6 +211,8 @@ export interface GearTableProps {
    * (memoized by the host on `useGearPrefs.hidden`), so `GearLine`'s memo compares one identity.
    */
   hidden: ReadonlySet<string>
+  /** The list box's inner width (`useElementWidth`), 0 until measured: the room the fitted columns may spread into. */
+  paneWidth: number
   /**
    * The item keys already on the wish list — the added state, and since JOS-343 the reason a second
    * click on the same row REMOVES rather than doing nothing. Keys are `itemKey(name)`, which IS
@@ -498,7 +500,8 @@ export default function GearTable({
   onWidths,
   derived,
   showDrops,
-  hidden
+  hidden,
+  paneWidth
 }: GearTableProps): JSX.Element {
   const hasOwned = ownership !== null
   // The roster in draw order (gearColumnIds — the one statement of it): the header's cells, the
@@ -510,7 +513,11 @@ export default function GearTable({
   // every row the filters leave, up to its kind's max. Worked out once per change of the rows or the
   // roster, never on a scroll tick.
   const fitCols = useMemo(() => gearFitColumns(allIds, ownership, derived), [allIds, ownership, derived])
-  const fit = useColumnFit(fitCols, rows, GEAR_FIT_METRICS).widths
+  const typical = useColumnFit(fitCols, rows, GEAR_FIT_METRICS).widths
+  // The pane's spare room goes to a cut side column (Slot's "SECONDARY") before the Item name (review 2026-12-16).
+  const wholeCols = useMemo(() => gearWholeColumns(allIds, ownership, derived), [allIds, ownership, derived])
+  const whole = useColumnFit(wholeCols, rows, GEAR_FIT_METRICS).widths
+  const fit = useMemo(() => spreadSpareRoom(typical, whole, paneWidth), [typical, whole, paneWidth])
   // THE USER'S DRAGGED WIDTHS WIN WHOLE (fork decision, kaltinril 2026-08-15): any stored map puts the entire
   // table in stated pixels — a dragged column beside fitted ones would reflow on every pane
   // resize, which is the opposite of "stick". A column the map has no entry for (a numeric column
