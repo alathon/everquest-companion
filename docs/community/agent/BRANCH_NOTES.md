@@ -4929,6 +4929,23 @@ Traps
     `parity <copy named eqlog_<char>_<server>.x.txt> --part factionLog/lines` for the engine's part
     and its cost.
 
+## Nothing is hidden without a way back (owner rule, 2026-12-15, standing; requirements/ui-consistency.md)
+
+Law: AGENTS.md "UI conventions". Audit of every list and the open ones: audits/2026-12-15-silent-hides.md.
+
+- One line for every count: `HiddenByFiltersNote` with `reason` ("not for your deity (Tunare)") and `onShow` (the
+  switch off). The old "N items hidden by filters" form (no `reason`) stays for the Era menu's own-items counts.
+- A count is "what this rule ALONE keeps off": the rows every other filter would list (`gearFilter.hiddenByDeity`,
+  `planner/bisHidden.ts`, `planner/planDeityHidden.ts`, `petWish.petWishHidden`). A row two rules refuse counts under
+  neither: switching one off would not bring it back.
+- Deity: the chip/switch is drawn only while the log states a deity (`useDeity` non-null); unknown already gates
+  nothing. Gear keeps the switch in the remembered form (`deityOn`, Clear filters resets it to on); BiS in its prefs;
+  Plan in `eq.plan.deityOn`. On Gear the chip ignores the Controls picker: a hidden control must not narrow.
+- Trap: Gear's FILTERED kept slot keyed only on the filters and two verdicts, so a deity arriving after the first
+  paint did not refilter; `deps.deity` is in the key now.
+- The Pet Den has ONE Current era switch, `eq.pets.bisEra` (`pets/usePetEra.ts`): Best in slot, the Pet wishlist and
+  Proc Exaltations to go get all read it.
+
 ## Popups stay inside the window (owner rule, 2026-12-03, standing; requirements/item-hover-cards.md)
 
 Owner, 2026-12-03: "popup's should not be allowed to go off the screen, they should go up or at least

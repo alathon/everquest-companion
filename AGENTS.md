@@ -1099,6 +1099,25 @@ the full per-lane evidence lives in docs/agents-archive.md.
   `no amount`: one plain phrase, single-sourced from `UNSTATED_AMOUNT`
   (healRows.ts) so the panel/overlay/hover cannot drift, said ONCE per row;
   the long form stays in the hover title, never a caption.
+- **NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15, standing).** His
+  words: "we need to make sure nothing is ever hidden if we don't have a filter
+  to bring it back" (the Gear tab dropped Blessed Guardian and Champion Arrows
+  for his Cazic Thule character by a deity rule with nothing on screen). Any
+  rule that takes rows, items or cards off a list the player sees (deity,
+  class, era, replaced, junk, owned, done, collected, trivial, a removal flag)
+  needs, together: (1) a VISIBLE CONTROL that shows the rule is on and its
+  value ("Deity: Cazic Thule", "Hide replaced items") and switches it off,
+  stored like the tab's other filters; (2) the list SAYING HOW MANY IT HIDES,
+  "N hidden: <reason> · Show", through the one shared line
+  (`components/HiddenByFiltersNote.tsx`, `reason` + `onShow`; nothing at 0),
+  and the empty-list sentence naming it when it is why the list is empty;
+  (3) the tab's "Clear filters" (`lib/ClearFilters.tsx`) putting it back to
+  its default with the rest. A default may be ON, never invisible. Not
+  covered: what the player typed or picked and can see (search, a chip with
+  its value), dedup and data hygiene, and data the owner ruled out of the
+  game (spells "not available to players", removed voidlings); say so where
+  such a removal is made. The audit of every list and what is still open:
+  `docs/community/audits/2026-12-15-silent-hides.md`.
 - **State, never process**: no methodology captions, no script references,
   no how-it-works panels. Chips convey state (db/observed, permanent,
   inferred, casting…, ~ambiguous).
