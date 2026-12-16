@@ -52,14 +52,12 @@ pub(super) fn land(
     }
     // The fold checkpoint, before the first beat: the fold of exactly the bytes up to the mark, the
     // state a full read reaches (plan 2026-12-05, A7 and E5).
-    resume.land(
-        &*sink,
-        at.file,
-        landed.checkpoint,
-        at.seq,
-        serving,
-        &world.held_defines(),
-    );
+    resume.land(&*sink, at.file, landed.checkpoint, at.seq, serving);
+    // …then the defines the app pushed during the read, applied now that the history is folded.
+    serving.reading = false;
+    if resume.catch_up(sink, &world.held_defines()) {
+        serving.kept.forget();
+    }
 
     // The fold lands. The handoff is `ScanResult.endOffset` → `TailStart::At`: the tail picks up at
     // the end of the last complete line the scan folded, so bytes appended during the scan are read
