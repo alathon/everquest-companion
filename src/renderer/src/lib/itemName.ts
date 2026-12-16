@@ -1,3 +1,4 @@
+import { foldItemSpelling } from '../../../shared/itemNameSpelling'
 import { parseItemName } from '../../../shared/outputs/inventory'
 
 /**
@@ -33,7 +34,8 @@ const KEY_MEMO = new Map<string, string>()
 const KEY_MEMO_MAX = 50_000
 
 /**
- * Lowercased, `+N`-stripped counting key for an item name. Memoised by name (perf review, 2026-12-06): the held
+ * Lowercased, `+N`-stripped counting key for an item name, its colon spelling folded (`Spell:X` is `Spell: X`,
+ * shared/itemNameSpelling.ts: the wiki drop table and the log disagree, owner 2026-12-16). Memoised by name (perf review, 2026-12-06): the held
  * counts walk the whole loot ledger several times per pickup, and the regex plus lowercase on every row was most of
  * it (one 45k-row pass 7.7 ms, memoised 2.8 ms).
  */
@@ -41,7 +43,7 @@ export function itemCountKey(name: string): string {
   let key = KEY_MEMO.get(name)
   if (key === undefined) {
     if (KEY_MEMO.size >= KEY_MEMO_MAX) KEY_MEMO.clear()
-    key = normalizeItemName(name).toLowerCase()
+    key = foldItemSpelling(normalizeItemName(name)).toLowerCase()
     KEY_MEMO.set(name, key)
   }
   return key

@@ -306,7 +306,7 @@ function ViewContent({
           // openLoot contract every other item name in the app already deep-links through —
           // and the page's own zone line out to the Maps tab, the drop trio's other door.
           // One line with nav on purpose: App.tsx sits at its 400-code-line ceiling.
-          nav={routing.nav} onOpenLoot={routing.openLoot} onOpenMapZone={routing.openMapZone}
+          nav={routing.nav} onOpenLoot={routing.openLoot} onOpenMapZone={routing.openMapZone} onOpenMapAt={routing.openMapAt}
         />
       )}
       {view === 'bosses' && <BossView key={viewKey} onOpenMob={routing.openMob} onOpenMapZone={routing.openMapZone} />}

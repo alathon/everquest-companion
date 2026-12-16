@@ -35,6 +35,8 @@
 // ---- types --------------------------------------------------------------------
 
 /** Which exaltation/effect socket an effect line belongs to (see itemLookupParse.ts). */
+import { foldItemSpelling } from './itemNameSpelling'
+
 export type ItemEffectKind = 'combat' | 'focus' | 'click' | 'worn' | 'proc' | 'effect'
 
 export interface ItemEffect {
@@ -637,7 +639,7 @@ export function itemBaseName(name: string): string {
   return name.replace(/ \+\d+$/, '').trim()
 }
 
-/** Lowercased, `+N`-stripped key for per-item tier state. Mirrors `itemCountKey`. */
+/** Lowercased, `+N`-stripped key for per-item tier state, its colon spelling folded (itemNameSpelling.ts). Mirrors `itemCountKey`. */
 export function itemTierKey(name: string): string {
-  return itemBaseName(name).toLowerCase()
+  return foldItemSpelling(itemBaseName(name)).toLowerCase()
 }
