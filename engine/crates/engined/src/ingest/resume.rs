@@ -81,6 +81,9 @@ pub(super) struct Resume {
     resumed: Option<Header>,
     /// The stitched scan's priors, at the landing of a full read of several logs.
     folded: Option<Folded>,
+    /// The defines this fold was built with, and since the landing what it has been told: what a
+    /// define held by the world is compared against ([`Resume::catch_up`]).
+    applied: Vec<(String, serde_json::Value)>,
     /// What the dev verifier's second fold is built from, kept only when it is on.
     verify: Option<verify::Job>,
     generation: u64,
@@ -119,6 +122,7 @@ impl Resume {
             resumed: None,
             folded: None,
             verify: verify::Job::when_on(at),
+            applied: at.defines.clone(),
             generation: at.generation,
         }
     }
@@ -185,7 +189,6 @@ impl Resume {
         b: u64,
         events: i64,
         serving: &mut Serving,
-        defines_now: &[(String, serde_json::Value)],
     ) {
         let Some(path) = self.path.clone() else {
             return;
@@ -196,7 +199,6 @@ impl Resume {
             b,
             events,
             wrote_during_read: serving.wrote,
-            defines_now,
         };
         let (header, body) = match self.prepare(&at, &path, &mut serving.cost) {
             Ok(ready) => ready,
@@ -209,6 +211,34 @@ impl Resume {
             verify::spawn(job.at(b, body.clone()), &serving.resume_check);
         }
         let _writer = checkpoint::write_off_thread(path, header, body);
+    }
+
+    /// At the landing, after the checkpoint: every define the world holds that differs from what
+    /// this fold was built with (a push during the read, or one that came between the attach's read
+    /// of the held set and the opening of the write door) is applied now, in family order. True when
+    /// anything was.
+    pub(super) fn catch_up(
+        &mut self,
+        sink: &mut dyn EventSink,
+        held: &[(String, serde_json::Value)],
+    ) -> bool {
+        let mut moved = false;
+        for (family, payload) in held {
+            let same = self
+                .applied
+                .iter()
+                .any(|(f, p)| f == family && p == payload);
+            if !same {
+                sink.define(family, payload);
+                self.applied.retain(|(f, _)| f != family);
+                self.applied.push((family.clone(), payload.clone()));
+                moved = true;
+            }
+        }
+        if moved {
+            eprintln!("{DIAGNOSTIC_PREFIX} ingest: the settings pushed during the read applied at the landing");
+        }
+        moved
     }
 
     /// The world went live (the go-live beat ran and the first rows were served): a resume that got
@@ -227,10 +257,7 @@ impl Resume {
     ) -> Result<(Header, Vec<u8>), String> {
         let key = self.key.clone().ok_or("no key")?;
         if at.wrote_during_read {
-            return Err("a setting or a confirmation reached the fold during the read".to_owned());
-        }
-        if checkpoint::defines_hash(at.defines_now) != key.defines {
-            return Err("the settings moved since the read began".to_owned());
+            return Err("a confirmed sighting reached the fold during the read".to_owned());
         }
         if at.b == 0 {
             return Err("no complete line".to_owned());
@@ -301,7 +328,6 @@ struct Landing<'a> {
     b: u64,
     events: i64,
     wrote_during_read: bool,
-    defines_now: &'a [(String, serde_json::Value)],
 }
 
 /// Validate and restore. `Err((why, touched))`: `touched` when the sink may be half-restored.
@@ -385,3 +411,7 @@ fn ms_since(started: Instant) -> u64 {
 #[cfg(test)]
 #[path = "resume_tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "resume_push_tests.rs"]
+mod push_tests;

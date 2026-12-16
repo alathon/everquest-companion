@@ -1059,9 +1059,9 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
             return Ok(Ended::Preempted);
         }
         answer_asks(&answers, None, &*sink, &mut serving);
-        // A define mid-scan is taken mid-scan and the fold does not restart for it. That is the
-        // honest reading of a full-set replace: it is a fact about the world from here on, and the
-        // events already folded were folded under what the user had said at the time.
+        // A define mid-scan is answered here and applied at the landing (`answer_writes`): the
+        // history is folded under the set held at the attach, so the fold does not depend on the
+        // instant a push arrived, and a checkpoint of it is what a full read reaches.
         answer_writes(&writes, &mut *sink, &mut serving);
     }
 
@@ -1234,9 +1234,14 @@ struct Serving {
     /// The asks and writes answered in the stretch being timed: emptied by [`Serving::begin_turn`],
     /// so a scan's asks never land on the first live stretch.
     asked: Asked,
-    /// Has any write (a define, a mark, a confirmation) reached the fold? Read at the landing: a
-    /// read the user wrote into is not checkpointed (`ingest/resume.rs`).
+    /// Has a write that moved the fold (a mark it took, a confirmation that re-based a clock)
+    /// reached it during the read? Read at the landing: such a read is not checkpointed
+    /// (`ingest/resume.rs`).
     wrote: bool,
+    /// The historical read is running: a define that arrives now is held by the world and applied
+    /// at the landing, after the checkpoint (`Resume::catch_up`), never in the middle of the
+    /// history. Cleared at the landing.
+    reading: bool,
     /// The dev verifier's word, filled in from its thread (`ingest/verify.rs`).
     resume_check: verify::Verdict,
 }
@@ -1262,6 +1267,7 @@ impl Serving {
             turns: Turns::default(),
             asked: Asked::default(),
             wrote: false,
+            reading: true,
             resume_check: verify::Verdict::default(),
         }
     }
@@ -1414,8 +1420,17 @@ fn answer_writes(writes: &Receiver<Write>, sink: &mut dyn EventSink, serving: &m
         let began = Instant::now();
         // Whatever this write moves, no kept answer is trusted past it (`ingest/kept.rs`).
         serving.kept.forget();
-        serving.wrote = true;
         let name = match write {
+            // DURING THE READ A DEFINE WAITS FOR THE LANDING (2026-12-15). The history is folded
+            // under the set held at the attach, whatever instant a push arrives at, so a full read
+            // and a resumed one are the same fold of the same inputs: the app pushes `buffTrust`
+            // again when the client spell table lands, seconds into the read, and taking it
+            // mid-history made every launch's fold depend on that timing and blocked every
+            // checkpoint. The world already holds the push; the landing applies what moved.
+            Write::Define(ask) if serving.reading => {
+                let _dropped = ask.answer.send(true);
+                AskName::Of("define (at the landing)", ask.family)
+            }
             Write::Define(ask) => {
                 let took = sink.define(&ask.family, &ask.payload);
                 let _dropped = ask.answer.send(took);
@@ -1426,6 +1441,7 @@ fn answer_writes(writes: &Receiver<Write>, sink: &mut dyn EventSink, serving: &m
             // world's status gate reads and the one that actually owns the model.
             Write::Mark(ask) => {
                 let took = sink.session_mark(ask.at);
+                serving.wrote |= took;
                 let _dropped = ask.answer.send(took);
                 AskName::Op("session.mark")
             }
@@ -1434,6 +1450,7 @@ fn answer_writes(writes: &Receiver<Write>, sink: &mut dyn EventSink, serving: &m
             // not a question that could bear on it.
             Write::Confirm(ask) => {
                 let moved = sink.confirm_sighting(&ask.row_id);
+                serving.wrote |= moved;
                 let _dropped = ask.answer.send(moved);
                 AskName::Op("respawn.confirmSighting")
             }

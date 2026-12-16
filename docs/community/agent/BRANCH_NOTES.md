@@ -9857,8 +9857,13 @@ end of the launch, never at quit; A8 dev builds verify every resume; A9 the perf
   - A counter moved by seeding (the overlay's `revision`, its announce cursor) is rebased in
     `OverlayMining::adopt_seeds` (`base`, `fed`); a new one needs the same or the restore test
     (`a_restore_takes_every_other_source_from_the_files_as_they_are_now`) goes red.
-  - The landing is the only save point: never after a tick, a session mark, a confirmed sighting or
-    a define (`Serving.wrote`); `save_checkpoint` refuses queued derived events in every build.
+  - The landing is the only save point: never after a tick, a session mark or a confirmed sighting
+    (`Serving.wrote`); `save_checkpoint` refuses queued derived events in every build.
+  - A define during the read is NOT applied mid-history (2026-12-15, branch `checkpoint-write-1215`):
+    `answer_writes` answers it while `Serving.reading` and the landing applies every held define that
+    differs from the fold's (`Resume::catch_up`), after the save. The app re-pushes `buffTrust` when
+    the client spell table lands, seconds into every launch read; applied mid-read it made the fold
+    depend on that timing and blocked every checkpoint. Do not move the catch-up before the save.
   - The marker (`<file>.resuming`) holds the process token (pid plus start instant: Windows reuses
     pids) and the generation: only ANOTHER process's marker means a resume died. Do not make a
     same-process marker a refusal: a re-attach mid-resume would then throw the file away every

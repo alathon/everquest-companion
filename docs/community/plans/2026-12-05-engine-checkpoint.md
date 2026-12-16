@@ -422,9 +422,13 @@ deep-cloned three times per restore (a cost only).
   are settled again after the restore (E6b, `StateDir::seeded`).
 - Landing (A7, E5, E7): after the last progress frame, before the go-live beat, serialized on the
   ingest thread, written off it (temp + fsync + rename, one write at a time; an attach's read waits
-  for the write in flight), then a sweep of files whose log is gone or unused 30 days. Not written
-  when any write reached the fold during the read (a define, a confirmed sighting; a session mark
-  is refused while hydrating), when the held defines moved since they were applied, when the path
+  for the write in flight), then a sweep of files whose log is gone or unused 30 days. A define
+  pushed during the read is held by the world and applied at the landing, after the checkpoint
+  (`Resume::catch_up`): the history is folded under the set held at the attach, whenever a push
+  arrives (2026-12-15: the real app pushes `buffTrust` again seconds into every read, when the
+  client spell table lands, and the first wiring refused every checkpoint for it;
+  `ingest/resume_push_tests.rs` replays those sends). Not written when a confirmed sighting moved a
+  clock during the read (a session mark is refused while hydrating), when the path
   no longer names the file read (an archive under the read), when nothing came since the checkpoint
   it resumed from, or, for several logs, when a prior log grew during the read, did not open, or
   holds a line stamped at or after the live log's last (then a full read later would fold new live

@@ -118,8 +118,9 @@ fn defines_for(probe: &fold::Fold) -> Vec<(&'static str, Value)> {
 
 /// The two persisted files: another character's bucket, and a stale one of each log's own, which
 /// the attach discards and the fold states again.
-fn seeded_profile() -> PathBuf {
-    let dir = super::scratch("checkpoint");
+/// `tag` names the folder: the tests run in parallel and must not share one.
+fn seeded_profile(tag: &str) -> PathBuf {
+    let dir = super::scratch(tag);
     let ledger = super::ledger_of(&[
         ("other_freeport", "a mob"),
         ("primitive_freeport", "a stale mob"),
@@ -247,7 +248,7 @@ fn item_rows(want: &Value) -> Vec<String> {
 
 #[test]
 fn a_production_sink_resumes_exactly_with_knowledge_defines_and_seeds() {
-    let profile = seeded_profile();
+    let profile = seeded_profile("checkpoint");
     let mut failures = Vec::new();
     for log in LOGS {
         let want = law(log, &profile, &mut failures);
@@ -278,7 +279,7 @@ fn a_production_sink_resumes_exactly_with_knowledge_defines_and_seeds() {
 #[test]
 fn a_restore_takes_every_other_source_from_the_files_as_they_are_now() {
     use crate::ingest::EventSink;
-    let then = seeded_profile();
+    let then = seeded_profile("checkpoint-then");
     let now = super::scratch("checkpoint-now");
     let ledger = super::ledger_of(&[("third_freeport", "a mob"), ("other_freeport", "an orc")]);
     std::fs::write(now.join("resist-ledger.json"), ledger).expect("the ledger is written");

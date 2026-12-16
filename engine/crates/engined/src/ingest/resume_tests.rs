@@ -39,7 +39,7 @@ fn bombs() -> SinkFactory {
     std::sync::Arc::new(|inputs: &SinkInputs<'_>| Box::new(Bomb(FoldSink::new(inputs))))
 }
 
-fn wait(what: &str, mut ready: impl FnMut() -> bool) {
+pub(super) fn wait(what: &str, mut ready: impl FnMut() -> bool) {
     let deadline = Instant::now() + Duration::from_secs(120);
     while !ready() {
         assert!(Instant::now() < deadline, "timed out waiting for {what}");
@@ -48,8 +48,12 @@ fn wait(what: &str, mut ready: impl FnMut() -> bool) {
 }
 
 /// Attach `log` in a new world folding into `sinks`; wait until it is live or idle.
-fn attach(sinks: SinkFactory, log: &Path, profile: &Path) -> World {
-    let world = World::with_ingest(starter(sinks));
+fn attach_new(sinks: SinkFactory, log: &Path, profile: &Path) -> World {
+    attach(World::with_ingest(starter(sinks)), log, profile)
+}
+
+/// Attach `log` in `world`; wait until it is live or idle.
+pub(super) fn attach(world: World, log: &Path, profile: &Path) -> World {
     let _ = world.attach(
         &log.to_string_lossy(),
         Some(&profile.to_string_lossy()),
@@ -89,7 +93,7 @@ fn a_resumed_world_that_panics_going_live_leaves_no_checkpoint_and_the_next_atta
         .join("primitive_freeport.json");
 
     // A healthy launch writes the checkpoint.
-    let first = attach(crate::foldsink::folding_sinks(), &log, &profile);
+    let first = attach_new(crate::foldsink::folding_sinks(), &log, &profile);
     assert!(matches!(first.health().status, HealthResultStatus::Live));
     wait("the checkpoint", || file.exists());
     drop(first);
@@ -97,7 +101,7 @@ fn a_resumed_world_that_panics_going_live_leaves_no_checkpoint_and_the_next_atta
     // The game writes on; the next launch resumes, hands its own checkpoint to the writer at the
     // landing, then panics at the go-live beat.
     std::fs::write(&log, text.as_bytes()).expect("the log grew");
-    let bombed = attach(bombs(), &log, &profile);
+    let bombed = attach_new(bombs(), &log, &profile);
     assert!(matches!(bombed.health().status, HealthResultStatus::Idle));
     // The failure waited for the write in flight or stopped it before its rename: nothing lands
     // after the delete.
@@ -110,7 +114,7 @@ fn a_resumed_world_that_panics_going_live_leaves_no_checkpoint_and_the_next_atta
     drop(bombed);
 
     // …so the next attach reads in full rather than resuming into the same failure.
-    let next = attach(crate::foldsink::folding_sinks(), &log, &profile);
+    let next = attach_new(crate::foldsink::folding_sinks(), &log, &profile);
     assert!(matches!(next.health().status, HealthResultStatus::Live));
     assert_eq!(full_read(&next).as_deref(), Some("no checkpoint"));
     drop(next);
