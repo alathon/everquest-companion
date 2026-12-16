@@ -46,12 +46,27 @@ export function lootRowPlace(row: { place?: string; stay?: number }, crawls: Rea
   return row.place
 }
 
+/** A `- Group` / `- Solo` tail: the raid instance's zone line (`Karnor's Castle - Group 2 (Adaptive)`). */
+const RAID_TAIL = /\s-\s*((?:Group|Solo)\b.*)$/i
+
+/**
+ * THE ONE RAID RULE on the app's side (the engine's is `loot_place.rs is_raid_line`): a `- Group` / `- Solo` zone line is
+ * the RAID instance, in every zone. MEASURED.md "Places of a zone" (2026-12-15, every log of the owner's, Aug 12 to Dec
+ * 15): 189 such stays in 12 zones, the six classic raid zones and Karnor's Castle, Veeshan's Peak, Chardok, The Ruins of
+ * Sebilis, The Skyfire Mountains and Lake of Ill Omen; none printed `You have completed the Dungeon Crawl`, and all 121
+ * completions came in a plain zone line. Read by the loot chips (`raidTier`) and the drop upload (`dropObs/events.ts
+ * instanceOf`), so the two never disagree.
+ */
+export function isRaidZoneLine(zoneLine: string | undefined): boolean {
+  return RAID_TAIL.test(zoneLine?.trim() ?? '')
+}
+
 /**
  * The raid instance's tier as the zone line printed it: `Karnor's Castle - Group 2 (Adaptive)` -> `Group 2 (Adaptive)`,
  * `The Plane of Fear - Solo 4 (Refined)` -> `Solo 4 (Refined)`. Undefined for a line with no `- Group` / `- Solo`.
  */
 export function raidTier(zoneLine: string | undefined): string | undefined {
-  const m = /\s-\s*((?:Group|Solo)\b.*)$/i.exec(zoneLine?.trim() ?? '')
+  const m = RAID_TAIL.exec(zoneLine?.trim() ?? '')
   return m?.[1]?.trim()
 }
 

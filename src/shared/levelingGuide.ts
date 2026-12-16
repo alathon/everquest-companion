@@ -89,7 +89,7 @@ export function parseGuideData(raw: unknown): GuideData {
 
 /** The game's printed names: "Befallen 4 (Refined)" is difficulty 4; no suffix is D0. */
 export const TIER_SUFFIX = / (\d) \((?:Refined|Fused|Adaptive|Awakened)\)$/
-/** "The Plane of Hate - Group", "The Plane of Fear - Solo 4 (Refined)": a Dungeon Crawl. */
+/** "The Plane of Hate - Group", "The Plane of Fear - Solo 4 (Refined)": an instance-selection line, kind `DC` here for history. It is the RAID instance, not a Dungeon Crawl (MEASURED.md "Places of a zone": 189 stays, none printed a crawl completion; crawls print the plain name); `isRaidZoneLine` in lootPlace.ts is the place rule. */
 const CRAWL_NAME = / - (?:Solo|Group)\b/
 
 export type ZoneKind = 'D0' | 'D1' | 'D2' | 'D3' | 'D4' | 'DC'
