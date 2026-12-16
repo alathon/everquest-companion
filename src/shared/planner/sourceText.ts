@@ -61,10 +61,12 @@ function otherRoad(row: SourceFields): string | undefined {
 /**
  * NOTHING SAYS WHERE TO GET IT (owner, 2026-12-15: *"if we do not know where to get an item, put a ?"*): no mob drops
  * it (either witness), no quest rewards it, no recipe makes it, no merchant sells it, nobody forages it. The same test
- * that makes `sourceText` say `SOURCE_NOT_STATED`; the Best in slot sheets mark such an item "?".
+ * that makes `sourceText` say `SOURCE_NOT_STATED`; the Best in slot sheets mark such an item "?". `looted`: the
+ * character's own loot names where it dropped (`droppedBy.lootedPlaces`), which says where to get it too (owner,
+ * 2026-12-16: Bracer of the Witless, looted, showed "?"). Owned but never looted (bought, a reward, a trade) is not that.
  */
-export function sourceUnknown(row: SourceFields): boolean {
-  return (row.dropMobs?.length ?? 0) === 0 && (row.wikiSources?.length ?? 0) === 0 && sourceText(row) === SOURCE_NOT_STATED
+export function sourceUnknown(row: SourceFields, looted = false): boolean {
+  return !looted && (row.dropMobs?.length ?? 0) === 0 && (row.wikiSources?.length ?? 0) === 0 && sourceText(row) === SOURCE_NOT_STATED
 }
 
 /** How many sources of one kind the list names before "and N more". */

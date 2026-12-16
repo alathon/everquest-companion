@@ -130,10 +130,10 @@ test('a replaced item is off the sheet and its Next best lists unless held, and 
 test('the cards tag "?" beside "$" and "replaced by X"; Next best rows carry both marks; the Pet Den the same', () => {
   const read = (rel: string): string => readFileSync(join(import.meta.dirname, '../src/renderer/src/features', rel), 'utf8')
   assert.match(read('gear/BisTags.tsx'), /Where to get it is not known/)
-  assert.match(read('gear/BisTags.tsx'), /\[tradeTag\(row\), unknownSourceTag\(row\), replacedTag\(row\)\]/)
-  assert.match(read('gear/BisCells.tsx'), /badges=\{nameBadges\(r\.row\)\}/)
-  assert.match(read('gear/BisCells.tsx'), /tags.push\(...marksOf\(row\)\)/)
-  assert.match(read('pets/PetsBis.tsx'), /unknownSourceTag\(cand\.row\), replacedTag\(cand\.row\)/)
+  assert.match(read('gear/BisTags.tsx'), /\[tradeTag\(row\), unknownSourceTag\(row, looted\), replacedTag\(row\)\]/)
+  assert.match(read('gear/BisCells.tsx'), /badges=\{nameBadges\(r\.row, looted\)\}/)
+  assert.match(read('gear/BisCells.tsx'), /tags.push\(...marksOf\(row, looted\)\)/)
+  assert.match(read('pets/PetsBis.tsx'), /unknownSourceTag\(cand\.row, looted\), replacedTag\(cand\.row\)/)
 })
 
 test('the item hover and Details say "Replaced by X", once, after the summary', async () => {
@@ -168,4 +168,23 @@ test('the Deity switch ships on and an older store reads it on', () => {
   assert.equal(sanitizeBisPrefs({}).deityOn, true)
   assert.equal(sanitizeBisPrefs({ deityOn: false }).deityOn, false)
   assert.equal('replaced' in sanitizeBisPrefs({ replaced: false }), false, 'an older store\'s replaced switch is dropped')
+})
+
+// THE "?" AND THE PLAYER'S OWN LOOT (owner, 2026-12-16: WRIST 1 "Bracer of the Witless" showed Lore · owned · ? though he
+// had looted it): the loot names where it dropped, so the item is not source-unknown and the hover says where.
+test('a looted item with no data source is not "?", and the hover names where it was looted', async () => {
+  const { lootedPlaces, lootedWhereText } = await import('../src/shared/droppedBy')
+  const bracer = row('Bracer of the Witless', { slots: ['WRIST'] })
+  assert.equal(sourceUnknown(bracer), true, 'no data source: "?"')
+  const looted = lootedPlaces([
+    { ts: 1, item: 'Bracer of the Witless', source: 'Enraged Pawbuster', zone: "Karnor's Castle" },
+    { ts: 2, item: 'Bracer of the Witless', source: 'Enraged Pawbuster', zone: "Karnor's Castle" }
+  ])
+  assert.equal(sourceUnknown(bracer, looted.length > 0), false, 'looted: not "?"')
+  assert.equal(lootedWhereText(looted), "Karnor's Castle · Enraged Pawbuster")
+  assert.equal(lootedWhereText(lootedPlaces([])), undefined, 'owned but never looted (bought, a reward, a trade): no loot line, "?" stands')
+  const read = (rel: string): string => readFileSync(join(import.meta.dirname, '../src/renderer/src/features', rel), 'utf8')
+  assert.match(read('gear/BisTags.tsx'), /sourceUnknown\(row, looted\(row\.name\)\)/)
+  assert.match(read('gear/BisParts.tsx'), /`\$\{yours\} \(your loot\)`/)
+  assert.match(read('pets/PetsBis.tsx'), /badgesOf\(n, at\.looted\)/)
 })

@@ -15,7 +15,7 @@ import { goodBadTint } from '@shared/goodBad'
 import type { GearRow } from '@shared/planner/gear'
 import { SOURCE_NOT_STATED } from '@shared/planner/sourceText'
 import { ItemIcon } from '../../lib/ItemIcon'
-import { LootedByYou, useLootedPlaces } from '../../lib/lootedByYou'
+import { LootedByYou, useLootedWhere } from '../../lib/lootedByYou'
 import { ItemPlaceChip, MobPlaceChips, useItemPlaceOf } from '../../lib/mobPlaces'
 import { AlignedGrid } from '../../lib/AlignedGrid'
 import { useMeasure } from '../../lib/useColumnFit'
@@ -537,18 +537,20 @@ export function CompareTable({ rows, head, against = 'Worn' }: { rows: readonly 
   )
 }
 
-/** Where the item comes from, under the hover's table, and where you looted it; with no stated source, your loot alone. */
+/**
+ * Where the item comes from, under the hover's table, and where you looted it. With no stated source, where you looted it
+ * most is where to get it (owner, 2026-12-16: "Where to get it: Karnor's Castle · Enraged Pawbuster (your loot)").
+ */
 export function SourceLine({ text, item, mob }: { text: string; item: string; mob?: string }): JSX.Element {
-  const looted = useLootedPlaces(item).length > 0
+  const yours = useLootedWhere(item)
+  const fromLoot = text === SOURCE_NOT_STATED && yours !== undefined
   return (
     <Box sx={{ borderTop: 1, borderColor: 'divider', pt: 0.25 }}>
-      {(text !== SOURCE_NOT_STATED || !looted) && (
-        <Typography variant="caption" component="div" data-testid="bis-source-line">
-          <Box component="span" sx={{ color: 'text.secondary' }}>Where to get it: </Box>
-          {text}
-          {mob !== undefined && <MobPlaceChips mob={mob} />}
-        </Typography>
-      )}
+      <Typography variant="caption" component="div" data-testid="bis-source-line">
+        <Box component="span" sx={{ color: 'text.secondary' }}>Where to get it: </Box>
+        {fromLoot ? `${yours} (your loot)` : text}
+        {!fromLoot && mob !== undefined && <MobPlaceChips mob={mob} />}
+      </Typography>
       <LootedByYou item={item} fontSize={12} />
     </Box>
   )

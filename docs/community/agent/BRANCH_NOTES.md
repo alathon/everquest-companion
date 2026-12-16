@@ -577,6 +577,9 @@ where one exists.
     ("In Classic, replaced the [[Ornate Dagger]]", Dragoon Dirk), read as the page states them. Tests:
     `bisReplaced.test.mts`, `bisLock.test.mts` (a locked Lore or replaced earring is never the other ear's pick or Next
     best).
+    THE "?" YIELDS TO THE PLAYER'S LOOT (owner, 2026-12-16, Bracer of the Witless): `sourceUnknown(row, looted)` is false when
+    `droppedBy.lootedPlaces` names where the character looted it (`useLootedItem`), and the hover's "Where to get it" then
+    reads `<zone> · <mob> (your loot)`. Owned but never looted keeps "?" when nothing else is known.
   - Unobtainable items (owner, 2026-11-25: "we simply need to just ignore items that are impossible
     to get before we even start our calculation"): main `itemsResearch.isUnobtainable` = the page's
     `{{:Does Not Exist}}` banner (`items.json doesNotExist`), `isUnfarmable` (GM event / GM only), or

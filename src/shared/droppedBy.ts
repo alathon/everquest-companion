@@ -61,6 +61,12 @@ export function lootedPlaces(events: readonly LootEvent[], crawls: ReadonlySet<n
   return [...places.values()].sort((a, b) => b.count - a.count || b.lastTs - a.lastTs)
 }
 
+/** Where the character looted it most, `Karnor's Castle · Enraged Pawbuster`, for the hover's "Where to get it" when no data source says; undefined when never looted. */
+export function lootedWhereText(places: readonly LootedPlace[]): string | undefined {
+  const top = places[0]
+  return top === undefined ? undefined : [top.zone, top.source ?? ''].filter((p) => p !== '').join(' · ')
+}
+
 /** One loot into its place's line: a corpse in a zone at one place (open world, crawl, instance, raid). */
 function addLooted(places: Map<string, LootedPlace>, e: LootEvent, at: { zone: string; source: string | undefined; place: DropPlace | undefined }): void {
   const key = `${at.zone.toLowerCase()}|${(at.source ?? '').toLowerCase()}|${at.place ?? ''}`

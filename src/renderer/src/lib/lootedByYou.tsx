@@ -12,7 +12,7 @@
 // crawl runs (shared/lootPlace.ts). A place split by it is two lines: the same corpse in a crawl and in the open world.
 
 import { useMemo, type JSX } from 'react'
-import { lootedPlaceText, lootedPlaces } from '@shared/droppedBy'
+import { lootedPlaceText, lootedPlaces, lootedWhereText } from '@shared/droppedBy'
 import { CRAWL_KILLS_MODULE, asCrawlKillsSnap } from '@shared/crawlKills'
 import { crawlStays, placeTitle, type DropPlace } from '@shared/lootPlace'
 import { perObject } from '@shared/gapMemo'
@@ -46,6 +46,21 @@ const dayText = (ts: number): string => formatDate(ts, { month: 'short', day: 'n
 
 /** How many places the line names before "and N more". */
 const SHOWN = 3
+
+/**
+ * HAS THIS CHARACTER LOOTED IT, from a corpse or in a zone the rows name (`lootedPlaces`' own rule, the hover's "You looted
+ * it")? For the Best in slot "?" (owner, 2026-12-16: Bracer of the Witless showed "?" though he had looted it): the
+ * player's own loot says where to get an item when no data source does.
+ */
+export function useLootedItem(): (item: string) => boolean {
+  const history = useLootHistory()
+  return useMemo(() => (item: string) => lootedPlaces(lootOf(history, item)).length > 0, [history])
+}
+
+/** Where this character looted the item most often, `Karnor's Castle · Enraged Pawbuster`; undefined when never. */
+export function useLootedWhere(item: string): string | undefined {
+  return lootedWhereText(lootedPlaces(lootOf(useLootHistory(), item)))
+}
 
 /** The starts of the completed Dungeon Crawls, for a loot row's `stay` (shared/lootPlace.ts). */
 export function useCrawlStays(): ReadonlySet<number> {
