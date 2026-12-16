@@ -128,7 +128,8 @@ test('ROD OF ANNIHILATION +11 AMPLIFIED (THE OWNER\'S, 2026-12-15): DMG 138, RAT
   assert.deepEqual(amplifiedParts(stat(s, 'INT')!), { value: '-420', apart: '-40' })
   assert.deepEqual(amplifiedParts(stat(s, 'MANA')!), { value: '-1150' })
   assert.deepEqual(amplifiedParts(stat(s, 'SV MAGIC')!), { value: '+23' })
-  assert.equal(amplificationText(ROD_OF_ANNIHILATION, AMPLIFIED), 'Amplified: +12 DMG, -40 INT, -100 MANA, +2 SV MAGIC, +2 SV Void')
+  // The INT part is on its row ("-420 -40"), so the note says only what no row draws apart, in the rows' labels.
+  assert.equal(amplificationText(ROD_OF_ANNIHILATION, AMPLIFIED), 'Amplified: +12 Base Dmg, -100 Mana, +2 SV Magic, +2 SV Void')
   // The Gear tab, Best in slot and the Pet Den read the same numbers off the row's vector.
   assert.deepEqual(scaleGearStats({ DMG: 60, DELAY: 40, INT: -200, MP: -500, SV_MAGIC: 10, WEIGHT: 5 }, AMPLIFIED, false, true), {
     DMG: 138, DELAY: 40, INT: -460, MP: -1150, SV_MAGIC: 23, SV_VOID: 2, WEIGHT: 0.1
@@ -194,15 +195,16 @@ test('A WORN ITEM: upgradeStateForTier READS THE DUMP AMPLIFIED ONLY AT +11 WITH
   assert.equal(upgradeStateForTier(undefined, true).amplified, undefined)
 })
 
-test('THE ITEM WINDOW DRAWS AN ATTRIBUTE "16 +1" AND SAYS WHAT THE AMPLIFICATION ADDS, IN WORDS', () => {
+test('THE ITEM WINDOW DRAWS AN ATTRIBUTE "16 +1" AND SAYS IN WORDS ONLY WHAT NO ROW DRAWS APART, IN THE ROW LABELS', () => {
   const s = scaleStatBlock(ENGINEERS_RING, AMPLIFIED)
   assert.deepEqual(amplifiedParts(stat(s, 'STR')!), { value: '+16', apart: '+1' })
   assert.deepEqual(amplifiedParts(stat(s, 'HP')!), { value: '+17' }, 'HP reads whole, as the game draws it')
   assert.deepEqual(amplifiedParts(stat(scaleStatBlock(ENGINEERS_RING, EMPTY), 'STR')!), { value: '+16' })
   assert.equal(
     amplificationText(ENGINEERS_RING, AMPLIFIED),
-    'Amplified: +4 AC, +1 STR, +1 STA, +1 INT, +1 WIS, +1 AGI, +1 DEX, +1 CHA, +1 HP, +4 MANA, +4 END, +2 SV Void'
+    'Amplified: +4 AC, +1 HP, +4 Mana, +4 Endurance, +2 SV Void',
+    "the attributes' +1 is on their rows in yellow: never said twice (review 2026-12-16)"
   )
-  assert.equal(amplificationText(WUS_FIST, AMPLIFIED), 'Amplified: +3 DMG, +2 SV Void')
+  assert.equal(amplificationText(WUS_FIST, AMPLIFIED), 'Amplified: +3 Base Dmg, +2 SV Void')
   assert.equal(amplificationText(WUS_FIST, EMPTY), undefined)
 })
