@@ -20,7 +20,10 @@ disagree, RULES.md wins; fix this file.
   "$APPDATA/everquest-companion-dev/Cache" "$APPDATA/everquest-companion-dev/Code Cache"`. A stale
   vite pre-bundle once made title-bar clicks, overlay checkboxes and the character picker
   silently do nothing with identical code (2026-08-25). If clicks do nothing and the renderer
-  logs no error, suspect this first.
+  logs no error, suspect this first. `scripts/start_companion.ps1` clears them since 2026-12-15 only when the
+  lock file, npm's installed-tree record (`node_modules/.package-lock.json`), a vite or electron-vite config or the
+  Electron version changed since its last clear (key in `node_modules/.cache/eqc-dev-caches.stamp`,
+  `scripts/community/devCaches.ps1`, pinned by `tests/devCaches.test.mts`); `-ClearCaches` clears them anyway.
 - **cargo** lives at `$USERPROFILE/.cargo/bin`.
 - **Lean debug info (since 2026-11-27):** `engine/Cargo.toml` `[profile.dev] debug =
   "line-tables-only"`. Panics and backtraces keep file and line; a debugger loses variable views.
