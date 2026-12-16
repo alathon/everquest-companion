@@ -164,12 +164,14 @@ import { localDayOfIso, unbrokenDays } from '@shared/localDay'
 import { useEraView } from '../../lib/useEraFilter'
 import { useDeity } from '../character/useDeity'
 import type { GearRow } from '@shared/planner/gear'
+import { deityLabel } from '@shared/planner/deity'
 import {
   DEFAULT_GEAR_FILTERS,
   derivedOpts,
   filterGearRows,
   gearSearchFix,
   ownedHiddenByEra,
+  hiddenByDeity,
   queryOf,
   readsDerivedOpts,
   scaleAll,
@@ -222,6 +224,8 @@ interface TableState {
   hiddenByClasses: number
   /** your own (owned or looted) rows the Era menu alone keeps off the list, table empty or not (`ownedHiddenByEra`) */
   yoursHidden: number
+  /** rows the deity rule alone keeps off the list, table empty or not (`hiddenByDeity`) */
+  deityHidden: number
   /** the typed text and the corrected one the rows match, when the typed text matched nothing (`gearSearchFix`) */
   searchedInstead: { typed: string; text: string } | null
   /** how many rows the pipeline answered — `rows.length` once `settled`, the count line's number before */
@@ -282,7 +286,7 @@ function useTableRows(
   // the owned join arrives after the first paint, and a filter that never asked it must not re-run.
   const filtered = kept(
     FILTERED,
-    [scaled, JSON.stringify(filters), filters.eraOnly ? deps.eraHidden : null, deps.leftOut, filters.ownedOnly ? deps.ownedOrLooted : null],
+    [scaled, JSON.stringify(filters), filters.eraOnly ? deps.eraHidden : null, deps.leftOut, filters.ownedOnly ? deps.ownedOrLooted : null, deps.deity],
     () => filterGearRows(scaled, filters, deps)
   )
   // THE TYPO-FORGIVING SEARCH (owner, 2026-12-08): only when the typed text matched nothing, the
@@ -319,6 +323,8 @@ function useTableRows(
   // YOUR OWN ITEMS ARE NEVER HIDDEN WITHOUT A WORD (owner, 2026-12-14: "just say N items hidden by filters or
   // something"): an unticked release hides a held or looted copy too, so the count line says how many.
   const yoursHidden = useMemo(() => ownedHiddenByEra(scaled, filters, deps), [scaled, filters, deps])
+  // NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): the deity rule says how many it takes off, always.
+  const deityHidden = useMemo(() => hiddenByDeity(scaled, filters, deps), [scaled, filters, deps])
   // The screenful mounts after the shell has painted (`TableState.settled`): a transition, so React
   // slices the row render between tasks and the commit is the rows alone. Mount-only — after it,
   // a keystroke's rows pass straight through, deferred once already by the text.
@@ -327,7 +333,7 @@ function useTableRows(
     startTransition(() => setSettled(true))
   }, [])
   const searchedInstead = fix === null ? null : { typed: fix.typed, text: fix.text }
-  return { rows: settled ? sorted : NO_ROWS, columns, sort: inForce, count: sorted.length, settled, searchedInstead, yoursHidden, ...hidden }
+  return { rows: settled ? sorted : NO_ROWS, columns, sort: inForce, count: sorted.length, settled, searchedInstead, yoursHidden, deityHidden, ...hidden }
 }
 
 /**
@@ -340,7 +346,7 @@ function useTableRows(
  * did not do while a toggle they DID flip sits unmentioned. Same voice as the other two: the count
  * that would come back, and the control that is holding it.
  */
-function emptyText(ready: boolean, refused: boolean, table: TableState): string {
+function emptyText(ready: boolean, refused: boolean, table: TableState, deity: string | null): string {
   if (refused) return 'This build cannot read the gear index it was served - it states a newer version.'
   if (!ready) return 'Reading the item database…'
   if (table.hiddenByOwned > 0) {
@@ -351,6 +357,9 @@ function emptyText(ready: boolean, refused: boolean, table: TableState): string 
   }
   if (table.hiddenByClasses > 0) {
     return `No gear matches these filters - but ${String(table.hiddenByClasses)} items match once the Classes picker is cleared. An item whose page states no class list is never hidden by it.`
+  }
+  if (table.deityHidden > 0 && deity !== null) {
+    return `No gear matches these filters - but ${String(table.deityHidden)} items are hidden as not for your deity (${deityLabel(deity)}). Click the Deity chip above to show them.`
   }
   return 'No gear matches these filters.'
 }
@@ -387,6 +396,7 @@ function useOwnedHint(ownership: GearOwnershipState): string {
  */
 function CountLine({
   counts,
+  deityNote,
   scrapedAt,
   ownership,
   prefs,
@@ -395,6 +405,8 @@ function CountLine({
   scrollRef
 }: {
   counts: { shown: number; total: number; yoursHidden: number }
+  /** the deity rule's count and its way back (`hiddenByDeity`); null while the deity is unknown */
+  deityNote: { count: number; deity: string; show: () => void } | null
   scrapedAt: string | null
   ownership: { readAt: number | null }
   prefs: GearPrefs
@@ -419,6 +431,16 @@ function CountLine({
         testId="gear-yours-hidden"
         dot
       />
+      {deityNote !== null && (
+        <HiddenByFiltersNote
+          count={deityNote.count}
+          reason={`not for your deity (${deityLabel(deityNote.deity)})`}
+          onShow={deityNote.show}
+          title="Items whose page names other deities. The Deity chip above turns this off."
+          testId="gear-deity-hidden"
+          dot
+        />
+      )}
       {searchedInstead !== null && (
         <Typography variant="caption" sx={{ color: 'warning.main' }} data-testid="gear-searched-instead">
           · No match for "{searchedInstead.typed}"; showing results for "{searchedInstead.text}" instead
@@ -512,6 +534,26 @@ function useOwnedHaste(entries: readonly OwnershipEntry[], byKey: ReadonlyMap<st
   return useMemo(() => equippedHaste(entries, byKey), [entries, byKey])
 }
 
+/**
+ * The verdicts the pure filter cannot answer for itself (`GearFilterDeps`): era, the Era menu, ownership, the worn haste,
+ * the BEST board and the deity. A hook of its own for GearView's function-length ceiling.
+ */
+function useFilterDeps(
+  filters: GearFilters,
+  visible: ReadonlySet<GearControl>,
+  ownership: GearOwnershipState,
+  { byKey, tier }: { byKey: ReadonlyMap<string, GearRow>; tier: GearFilterDeps['tier'] }
+): GearFilterDeps & { deity: string | null } {
+  const era = useEraHidden()
+  // A hidden Era control filters nothing (`inertFilters`).
+  const eraTab = useEraView('gear', !filters.eraOnly)
+  const leftOut = useLeftOut(visible.has('era') ? eraTab : EVERY_RELEASE)
+  const owned = useOwnedOrLooted(ownership.map)
+  const ownedHaste = useOwnedHaste(ownership.payload.entries, byKey)
+  const deity = useDeity()
+  return useMemo(() => ({ ...era, leftOut, ...owned, ownedHaste, tier, deity }), [era, leftOut, owned, ownedHaste, tier, deity])
+}
+
 export interface GearViewProps {
   /**
    * Deep-link an item name into the Loot tab's drill-down (App's `openLoot`) — where the ItemWindow
@@ -548,8 +590,8 @@ function useOwnFilters(
   // to the stored value before anything is written (`keepHiddenFilters`).
   const setOwn = useCallback(
     (bar: GearFilters) => {
-      const { slots, weaponTypes, zones, effect, eraOnly, ownedOnly, ignoreHaste } = keepHiddenFilters(bar, own, visible)
-      setForm({ slots, weaponTypes, zones, effect, eraOnly, ownedOnly, ignoreHaste })
+      const { slots, weaponTypes, zones, effect, eraOnly, ownedOnly, ignoreHaste, deityOn } = keepHiddenFilters(bar, own, visible)
+      setForm({ slots, weaponTypes, zones, effect, eraOnly, ownedOnly, ignoreHaste, deityOn })
     },
     [setForm, own, visible]
   )
@@ -633,14 +675,8 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   // character WEARS (the scores credit an item's haste only above it - `useOwnedHaste`), merged
   // into one stable object so `filterGearRows`' memo re-runs when any MOVES and never merely
   // because it rendered.
-  const era = useEraHidden()
-  // A hidden Era control filters nothing (`inertFilters`).
-  const eraTab = useEraView('gear', !filters.eraOnly)
-  const leftOut = useLeftOut(visible.has('era') ? eraTab : EVERY_RELEASE)
-  const owned = useOwnedOrLooted(ownership.map)
-  const ownedHaste = useOwnedHaste(ownership.payload.entries, compare.byKey)
-  const deity = useDeity()
-  const deps = useMemo(() => ({ ...era, leftOut, ...owned, ownedHaste, tier, deity }), [era, leftOut, owned, ownedHaste, tier, deity])
+  const deps = useFilterDeps(filters, visible, ownership, { byKey: compare.byKey, tier })
+  const deity = deps.deity
   const marks = useSortMarks(wishes.wished, ownership.map)
   const shape = { chosen: prefs.columns, showDrops: prefs.dropCols, hidden: prefs.hiddenSet }
   const table = useTableRows(rows, state, filters, { sort, deps, ...shape, marks })
@@ -667,10 +703,12 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
         upgrade={upgrade}
         visible={visible}
         hasteRelevant={readsDerivedScores(table.columns, deferredText)}
+        deity={deity}
       />
 
       <CountLine
         counts={{ shown: table.count, total: rows.length, yoursHidden: table.yoursHidden }}
+        deityNote={deity === null ? null : { count: table.deityHidden, deity, show: () => setOwn({ ...own, deityOn: false }) }}
         scrapedAt={scrapedAt}
         ownership={ownership}
         prefs={prefs}
@@ -735,7 +773,7 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
         />
         {table.settled && table.rows.length === 0 && (
           <Typography variant="body2" data-testid="gear-empty" sx={{ color: 'text.secondary', p: 2 }}>
-            {emptyText(ready, refused, table)}
+            {emptyText(ready, refused, table, deity)}
           </Typography>
         )}
       </Box>

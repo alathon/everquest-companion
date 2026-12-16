@@ -8,6 +8,7 @@
 import { useDeferredValue, useMemo } from 'react'
 import type { ClassAbbr } from '@shared/classCombo'
 import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
+import { bisHidden } from '@shared/planner/bisHidden'
 import { alignPairsToWorn, defaultChipCaps, itemHasteCap, planBisSheet, readBisSheet, wornBySheet, type BisOptions, type BisPlan, type BisSheet } from '@shared/planner/bisSheet'
 import { arrangementApplies, placementOf, type BisArrangement } from '@shared/planner/bisArrange'
 import type { GearRow } from '@shared/planner/gear'
@@ -68,8 +69,10 @@ export function useBisInputs(prefs: BisPrefs) {
   // What fills those caps before gear: race, classes, Innate Eminence and the trio's suggested buffs (owner, 2026-12-12).
   const outside = useOutsideStats(classes.classes, prefs.level, prefs.countBuffs)
   // The character's deity gates the rows like the class picks (`bisAdmits`); null until `/outputfile achievements` states it.
-  const deity = useDeity()
-  return { rows, ready, refused, classes, upgrade, plus, ambi, model, statCap, statCaps, outside, deity }
+  // `knownDeity` is what the log states, for the Deity switch; `deity` is what gates, null while the switch is off.
+  const knownDeity = useDeity()
+  const deity = prefs.deityOn ? knownDeity : null
+  return { rows, ready, refused, classes, upgrade, plus, ambi, model, statCap, statCaps, outside, deity, knownDeity }
 }
 
 /**
@@ -107,9 +110,11 @@ export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes
   const aiming = aims !== null
   const ranked = useMemo(() => (aiming ? { ...setup, caps: {} } : setup), [aiming, setup])
   const base = useMemo<BisOptions>(
-    () => ({ rows: scaled, setup: ranked, model, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, locked, hasteRoom, statCaps, outside: outside.total }),
-    [scaled, ranked, model, classes, deity, admit, listed, owned, prefs.owned, excluded, locked, hasteRoom, statCaps, outside]
+    () => ({ rows: scaled, setup: ranked, model, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, locked, hasteRoom, statCaps, outside: outside.total, keepReplaced: !prefs.replaced }),
+    [scaled, ranked, model, classes, deity, admit, listed, owned, prefs.owned, excluded, locked, hasteRoom, statCaps, outside, prefs.replaced]
   )
+  // NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): what the replaced and deity rules each keep off the sheet.
+  const hidden = useMemo(() => bisHidden(rows, base), [rows, base])
   const plan = useMemo(() => planBisSheet(aims === null ? base : { ...base, aims }), [base, aims])
   const built = useMemo(() => readBisSheet(plan), [plan])
   const most = useMostPossible(base, aims, built.aim)
@@ -121,7 +126,7 @@ export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes
     return totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, hasteCap), setup, { defaults: defaultChipCaps(statCaps), outside, buffs: loadoutTotals([{ stats: outside.buffStats }], model, setup.split), over: statCaps.STR?.over })
   }, [sheet, worn, model, setup, hasteCap, statCaps, outside, aims, most])
   const summary = aims === null ? null : aimSummary(sheet.aim, setup, aims.targets, most)
-  return { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach, scaled, options: base, hasDump: compare.hasDump }
+  return { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach, scaled, options: base, hasDump: compare.hasDump, hidden }
 }
 
 /**

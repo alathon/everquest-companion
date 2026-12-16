@@ -267,7 +267,7 @@ function sanitizeSlot(raw: unknown, fallback: EquipSlot | null): EquipSlot | nul
  */
 export type GearFormMemory = Pick<
   GearFilters,
-  'slots' | 'weaponTypes' | 'zones' | 'effect' | 'eraOnly' | 'ownedOnly' | 'ignoreHaste'
+  'slots' | 'weaponTypes' | 'zones' | 'effect' | 'eraOnly' | 'ownedOnly' | 'ignoreHaste' | 'deityOn'
 >
 
 /** What the bar opens on when nothing is stored — the shipped defaults, projected. */
@@ -278,7 +278,8 @@ export const DEFAULT_GEAR_FORM: GearFormMemory = {
   effect: DEFAULT_GEAR_FILTERS.effect,
   eraOnly: DEFAULT_GEAR_FILTERS.eraOnly,
   ownedOnly: DEFAULT_GEAR_FILTERS.ownedOnly,
-  ignoreHaste: DEFAULT_GEAR_FILTERS.ignoreHaste
+  ignoreHaste: DEFAULT_GEAR_FILTERS.ignoreHaste,
+  deityOn: DEFAULT_GEAR_FILTERS.deityOn
 }
 
 const EFFECT_FILTERS: readonly EffectFilter[] = ['any', 'has', 'proc', 'worn', 'focus', 'click']
@@ -303,7 +304,9 @@ export function sanitizeGearForm(raw: unknown): GearFormMemory {
     // bare `=== true`, which would silently turn the default filter off for a corrupted store.
     eraOnly: sanitizeFlag(o.eraOnly, DEFAULT_GEAR_FORM.eraOnly),
     ownedOnly: sanitizeFlag(o.ownedOnly, DEFAULT_GEAR_FORM.ownedOnly),
-    ignoreHaste: sanitizeFlag(o.ignoreHaste, DEFAULT_GEAR_FORM.ignoreHaste)
+    ignoreHaste: sanitizeFlag(o.ignoreHaste, DEFAULT_GEAR_FORM.ignoreHaste),
+    // Ships ON, so an unreadable value comes back ON, as Era does.
+    deityOn: sanitizeFlag(o.deityOn, DEFAULT_GEAR_FORM.deityOn)
   }
 }
 

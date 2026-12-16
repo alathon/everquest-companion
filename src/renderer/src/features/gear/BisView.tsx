@@ -12,6 +12,9 @@ import { Box, Button, Chip, FormControlLabel, Stack, Switch, Typography } from '
 import { CLASS_ABBRS, type ClassAbbr } from '@shared/classCombo'
 import { isAmplified } from '@shared/itemUpgrade'
 import { bisAdmits, type BisSheet } from '@shared/planner/bisSheet'
+import type { BisHidden } from '@shared/planner/bisHidden'
+import { deityLabel } from '@shared/planner/deity'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { withSwap } from '@shared/planner/bisArrange'
 import type { GearRow } from '@shared/planner/gear'
 import { skillModWorth } from '@shared/planner/skillModWorth'
@@ -78,6 +81,43 @@ function AmbidexterityBox({ prefs, setPrefs, ambi }: { prefs: BisPrefs; setPrefs
       title={ambi.fromAas ? AMBI_FROM_AAS : AMBI_TITLE}
       sx={{ mr: 0 }}
     />
+  )
+}
+
+/**
+ * THE SHEET'S SWITCHABLE HIDES (owner, 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a filter
+ * to bring it back"): "Hide replaced items" always, and the Deity switch while the log states a deity. Both on by default.
+ */
+function HideSwitches({ prefs, setPrefs, deity }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; deity: string | null }): JSX.Element {
+  return (
+    <>
+      <FormControlLabel
+        control={<Switch checked={prefs.replaced} onChange={(e) => setPrefs({ ...prefs, replaced: e.target.checked })} data-testid="bis-hide-replaced" />}
+        label="Hide replaced items"
+        title="Leave out items a newer one replaced, unless you hold a copy."
+        sx={{ mr: 0 }}
+      />
+      {deity !== null && (
+        <FormControlLabel
+          control={<Switch checked={prefs.deityOn} onChange={(e) => setPrefs({ ...prefs, deityOn: e.target.checked })} data-testid="bis-deity" />}
+          label={`Deity: ${deityLabel(deity)}`}
+          title="Leave out items for other deities."
+          sx={{ mr: 0 }}
+        />
+      )}
+    </>
+  )
+}
+
+/** "N hidden: replaced by a newer item · Show" and the deity's line: each count with the switch's way back. */
+function HiddenNotes({ hidden, deity, prefs, setPrefs }: { hidden: BisHidden; deity: string | null; prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element {
+  return (
+    <>
+      <HiddenByFiltersNote count={hidden.replaced} reason="replaced by a newer item" onShow={() => setPrefs({ ...prefs, replaced: false })} testId="bis-replaced-hidden" dot />
+      {deity !== null && (
+        <HiddenByFiltersNote count={hidden.deity} reason={`not for your deity (${deityLabel(deity)})`} onShow={() => setPrefs({ ...prefs, deityOn: false })} testId="bis-deity-hidden" dot />
+      )}
+    </>
   )
 }
 
@@ -276,7 +316,7 @@ function summaryText(sheet: BisSheet, setup: TierSetup): string {
 export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element {
   const [prefs, setPrefs] = useBisPrefs()
   // The item rows, classes, slider, model, caps, outside stats and deity: one read, shared with the Zone page (useBisSheet.ts).
-  const { rows, ready, refused, classes, upgrade, plus, ambi, model, statCap, statCaps, outside, deity } = useBisInputs(prefs)
+  const { rows, ready, refused, classes, upgrade, plus, ambi, model, statCap, statCaps, outside, deity, knownDeity } = useBisInputs(prefs)
   const wishes = useBisWishes()
   const excludedItems = useExcludedItems()
   // A lock and an exclusion undo each other (`useLocks`): the cards' buttons go through it.
@@ -284,7 +324,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   // The sheet follows a click on Exclude or a lock (it is searched again whole); the buttons and the Excluded chip answer at once.
   const excludedKeys = useDeferredValue(excluded.keys)
   const lockedKeys = useDeferredValue(locks.locks)
-  const { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote, reach } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys, locked: lockedKeys })
+  const { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote, reach, hidden } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys, locked: lockedKeys })
   const stated = useStated(rows, model, classes.classes, { admit, listed, held: owned, deity, excluded: excludedKeys })
   const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
@@ -308,6 +348,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
         ambi={ambi}
         upgrade={<UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" compact note={LIKE_FOR_LIKE} />}
       >
+        <HideSwitches prefs={prefs} setPrefs={setPrefs} deity={knownDeity} />
         <ExcludedChip rows={rows} excluded={excludedItems} onOpenLoot={onOpenLoot} />
         <LockedChip rows={rows} locked={locked} onOpenLoot={onOpenLoot} />
       </Controls>
@@ -338,6 +379,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
             <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
               {summaryText(sheet, setup)}
             </Typography>
+            <HiddenNotes hidden={hidden} deity={knownDeity} prefs={prefs} setPrefs={setPrefs} />
             {applied !== null && (
               <Button size="small" variant="outlined" title="Put every item back in the slot the sheet chose for it" data-testid="bis-arrange-reset" onClick={() => setPrefs({ ...prefs, arrangement: null })}>
                 Reset arrangement

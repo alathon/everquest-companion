@@ -5,16 +5,16 @@
 
 import { useContext, useMemo, type JSX } from 'react'
 import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
-import { petWishRows, filterPetWish, type PetWishRow } from '@shared/pets/petWish'
+import { petWishHidden, petWishRows, filterPetWish, type PetWishRow } from '@shared/pets/petWish'
 import { wornCandidates } from '@shared/pets/petPlan'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { CellLink } from '../../lib/CellLink'
-import { useEraHidden, useGearIndex, useLeftOut } from '../gear/gearData'
-import { useEraView } from '../../lib/useEraFilter'
+import { useGearIndex } from '../gear/gearData'
 import { EraFilterChip } from '../../components/EraFilterChip'
-import type { GearRow } from '@shared/planner/gear'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
+import { usePetEra } from './usePetEra'
 import { dropMobTarget, dropZoneTarget } from '../gear/dropLinks'
 import { useWishlist } from '../wishlist/useWishlist'
 import WishToggle from '../wishlist/WishToggle'
@@ -64,16 +64,19 @@ function DropCells({ r }: { r: PetWishRow }): JSX.Element {
 
 export function PetsWish({ d, filter }: { d: PetsData; filter: PetsFilter }): JSX.Element {
   const index = useGearIndex()
-  const { eraHidden: currentEra } = useEraHidden()
-  // The Pet Den's Era menu (its chip on Best in slot and on this card) leaves out the unticked releases here too (owner, 2026-12-14).
-  const leftOut = useLeftOut(useEraView('pets', false))
-  const eraHidden = useMemo(() => (leftOut === undefined ? currentEra : (row: GearRow): boolean => currentEra(row) || leftOut(row)), [currentEra, leftOut])
+  // The Pet Den's one Era choice (its chip on Best in slot and on this card, `usePetEra`).
+  const era = usePetEra()
   const wishes = useWishlist()
   const wished = useMemo(() => new Set(wishes.list.entries.map((e) => e.itemKey)), [wishes.list])
   const owned = useMemo(() => [...d.storage, ...wornCandidates(d.worn)], [d.storage, d.worn])
   const all = useMemo(
-    () => petWishRows({ index: index.rows, owned, rule: d.setup.rule, ctx: d.setup.ctx, mode: d.mode, hidden: eraHidden }),
-    [index.rows, owned, d.setup, d.mode, eraHidden]
+    () => petWishRows({ index: index.rows, owned, rule: d.setup.rule, ctx: d.setup.ctx, mode: d.mode, hidden: era.hidden }),
+    [index.rows, owned, d.setup, d.mode, era.hidden]
+  )
+  // Nothing is hidden without a way back (owner, 2026-12-15): how many Current era alone keeps off this list.
+  const notOut = useMemo(
+    () => (era.eraOnly ? petWishHidden({ index: index.rows, owned, rule: d.setup.rule, ctx: d.setup.ctx, mode: d.mode, hidden: era.hidden }, era.releasesOnly) : 0),
+    [era, index.rows, owned, d.setup, d.mode]
   )
   const sort = useColumnSort(TABLE_SORT_KEYS.petsWish, SORT)
   const rows = useMemo(() => {
@@ -89,10 +92,10 @@ export function PetsWish({ d, filter }: { d: PetsData; filter: PetsFilter }): JS
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-wish">
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap', mb: 1 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Pet wishlist</Typography>
-        {/* The Pet Den's one Era choice, the same chip as on Best in slot (owner, 2026-12-14). This list always
-            leaves out what is not out yet, so its menu has no such row. */}
-        <EraFilterChip tab="pets" later={false} place="wish" />
+        {/* The Pet Den's one Era choice, the same chip as on Best in slot (owner, 2026-12-14), its "not out yet" row too. */}
+        <EraFilterChip tab="pets" later={!era.eraOnly} onLater={(later) => era.setEraOnly(!later)} place="wish" />
         <Typography variant="caption" color="text.secondary">{`Go get these: better for the pet than anything you own for that slot (${d.mode === 'tank' ? 'Tank' : 'Damage'}), ${String(rows.length)} shown`}</Typography>
+        <HiddenByFiltersNote count={notOut} reason="not out yet" onShow={() => era.setEraOnly(false)} testId="pets-wish-not-out-hidden" />
       </Stack>
       <Box sx={{ overflow: 'auto', maxHeight: 480 }}>
         <Table size="small" stickyHeader data-testid="pets-wish-table" sx={fitTableSx(fit)}>

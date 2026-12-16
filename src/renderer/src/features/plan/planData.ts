@@ -77,6 +77,7 @@ import {
   type QuestSource
 } from '@shared/planner/progressionPlan'
 import { ownershipKey } from '@shared/planner/ownership'
+import { planDeityHidden } from '@shared/planner/planDeityHidden'
 import { eraCached } from '@shared/planner/eraCache'
 import { mobLevelIndex, zoneLevelProfile, type ZoneLevels } from '@shared/planner/zoneLevels'
 import questsJson from '../../data/eqlegends/quests.json'
@@ -87,7 +88,6 @@ import { useLeftOut } from '../gear/gearData'
 import type { EraView } from '@shared/eraView'
 import type { GearOwnershipMap } from '../gear/gearOwnership'
 import { useWishlist } from '../wishlist/useWishlist'
-import { useDeity } from '../character/useDeity'
 import { wishFromGear } from '../wishlist/wishSearch'
 import { ownedKeysOf, ownedSide, ownedUpgrades, type OwnedKeys, type OwnedUpgrade } from './planOwned'
 
@@ -244,6 +244,11 @@ export interface PlanPicks {
   era: EraView
   /** the dps focuses' defense dial (`RoleContext.survivability`), 0.5 when the slider is home */
   survivability: number
+  /**
+   * The deity that gates the pool (`wearable`): the log's, or null while it is unknown or the Deity chip is off (owner,
+   * 2026-12-15: nothing is hidden without a control to bring it back). Null gates nothing.
+   */
+  deity: string | null
 }
 
 /** What is owned, as a slot key: the join is a new object per mount, its content is not. */
@@ -337,17 +342,22 @@ export function usePlanCorpora(
 export function useOwnedUpgrades(
   rows: readonly GearRow[],
   ownership: GearOwnershipMap | null,
-  picks: Pick<PlanPicks, 'role' | 'classes' | 'survivability'>
+  picks: Pick<PlanPicks, 'role' | 'classes' | 'survivability' | 'deity'>
 ): OwnedUpgrade[] {
-  const { role, classes, survivability } = picks
-  // The deity gates what may be advised (`wearable`, the Exaltations screen's rule); null until `/outputfile achievements` states it.
-  const deity = useDeity()
+  // The deity gates what may be advised (`wearable`, the Exaltations screen's rule); null while unknown or switched off.
+  const { role, classes, survivability, deity } = picks
   const keys = useMemo(() => ownedKeysOf(ownership), [ownership])
   const byKey = useMemo(() => new Map(rows.map((row) => [row.key, row])), [rows])
   return useMemo(() => {
     const scope = { role, classes, survivability, deity }
     return ownedUpgrades(keys, byKey, ownedSide(keys, byKey, scope), scope)
   }, [keys, byKey, role, classes, survivability, deity])
+}
+
+/** What the Deity chip keeps out of the plan (`planner/planDeityHidden.ts`), on the pool's own inputs. */
+export function usePlanDeityHidden(picks: PlanPicks, corpora: PlanCorpora): number {
+  const { classes, role, era: eraOnly, survivability, deity } = picks
+  return useMemo(() => planDeityHidden({ classes, role, eraOnly, survivability, deity }, corpora), [classes, role, eraOnly, survivability, deity, corpora])
 }
 
 /**
@@ -367,9 +377,8 @@ export function usePlanRoute(
   corpora: PlanCorpora,
   list: WishList
 ): PlanBracket[] {
-  const { classes, role, reach, era: eraOnly, survivability } = picks
-  // The pool's deity gate (`wearable`); null (unknown) gates nothing.
-  const deity = useDeity()
+  // The pool's deity gate (`wearable`); null (unknown, or the Deity chip off) gates nothing.
+  const { classes, role, reach, era: eraOnly, survivability, deity } = picks
   const entries = list.entries
   // A wish to WEAR is the statement rule 9 honours. A donor wish wants the item for an effect to
   // melt into an exaltation (owner report, 2026-10-03: Drakescale Belt, wished for Extended

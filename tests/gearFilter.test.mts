@@ -179,8 +179,9 @@ test('the STRUCTURED filters are set memberships; the numbers ride the search bo
   // about — toolbar real estate. So the shape pinned here is: every structured field is still a
   // set membership or a flag (`ignoreHaste` is the 2026-08-15 addition — a knob on the DERIVED
   // scores, not a row filter), and the one place a number can filter is `text`.
+  // `deityOn` (2026-12-15) is a flag: the deity rule's off switch, drawn as the Deity chip.
   const keys = Object.keys(DEFAULT_GEAR_FILTERS).sort()
-  assert.deepEqual(keys, ['classes', 'effect', 'eraOnly', 'ignoreHaste', 'ownedOnly', 'slots', 'text', 'weaponTypes', 'zones'])
+  assert.deepEqual(keys, ['classes', 'deityOn', 'effect', 'eraOnly', 'ignoreHaste', 'ownedOnly', 'slots', 'text', 'weaponTypes', 'zones'])
   // …and "absent is not zero" holds in the SORT and in a THRESHOLD alike (its own tests below).
   assert.equal(sortValue(THELVORN, 'HASTE'), undefined, 'no HASTE line is not 0% haste')
   assert.equal(sortValue(CLUB, 'HASTE'), 10)

@@ -65,6 +65,7 @@ import type { GearControl } from './gearPrefs'
 import type { GearClasses } from './gearData'
 import { EraFilterChip } from '../../components/EraFilterChip'
 import { ClearFilters } from '../../lib/ClearFilters'
+import { deityLabel } from '@shared/planner/deity'
 
 /** The effect select's options, in the donor vocabulary plus the two a socket cannot express. */
 const EFFECT_OPTIONS: { value: EffectFilter; label: string }[] = [
@@ -124,6 +125,12 @@ export interface GearFilterBarProps {
    * (the JOS-297 law — which also keeps this an honest hide: irrelevant means WITHOUT EFFECT).
    */
   hasteRelevant: boolean
+  /**
+   * The character's folded deity key (`useDeity`), or null when nothing has stated one. While known, the "Deity: X"
+   * chip is ALWAYS drawn (owner, 2026-12-15: nothing is hidden without a control to bring it back), whatever the
+   * Controls picker hides, because it narrows the list; a click turns the rule off and on.
+   */
+  deity: string | null
 }
 
 /** The three closed-list narrowings of WHO a row is: its slots, its weapon kind, its effect kind. */
@@ -187,7 +194,7 @@ function SelectRow({ filters, setFilters, visible }: Pick<GearFilterBarProps, 'f
 }
 
 /** WHICH ITEMS: name, slot, classes, effect kind, era. Search is always drawn — see the header. */
-function IdentityRow({ filters, setFilters, text, setText, classes, visible, hasteRelevant }: Omit<GearFilterBarProps, 'upgrade' | 'zoneOptions'>): JSX.Element {
+function IdentityRow({ filters, setFilters, text, setText, classes, visible, hasteRelevant, deity }: Omit<GearFilterBarProps, 'upgrade' | 'zoneOptions'>): JSX.Element {
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}>
       <TextField
@@ -268,6 +275,16 @@ function IdentityRow({ filters, setFilters, text, setText, classes, visible, has
           sx={{ flexShrink: 0 }}
         />
       )}
+
+      {deity !== null && (
+        <ToggleChip
+          label={`Deity: ${deityLabel(deity)}`}
+          testId="gear-deity-toggle"
+          on={filters.deityOn}
+          onToggle={() => setFilters({ ...filters, deityOn: !filters.deityOn })}
+          hint={filters.deityOn ? 'Hiding items your deity cannot use. Click to show them.' : 'Click to hide items your deity cannot use.'}
+        />
+      )}
     </Stack>
   )
 }
@@ -284,7 +301,7 @@ function IdentityRow({ filters, setFilters, text, setText, classes, visible, has
  *  comes and goes. The fourth multi-select, and the same control again: the picks UNION, an empty
  *  pick is no filter, and the options are ZONES, never the wiki's spellings of them — three
  *  spellings of Unrest are one pick (gearZones.ts holds the measurement). */
-function NumbersRow({ filters, setFilters, zoneOptions, upgrade, visible }: Omit<GearFilterBarProps, 'text' | 'setText' | 'classes' | 'hasteRelevant'>): JSX.Element {
+function NumbersRow({ filters, setFilters, zoneOptions, upgrade, visible }: Omit<GearFilterBarProps, 'text' | 'setText' | 'classes' | 'hasteRelevant' | 'deity'>): JSX.Element {
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1, minWidth: 0 }}>
       {visible.has('zone') && (
@@ -311,7 +328,7 @@ function NumbersRow({ filters, setFilters, zoneOptions, upgrade, visible }: Omit
 const NUMBERS_CONTROLS: readonly GearControl[] = ['zone', 'upgrade']
 
 export default function GearFilterBar(props: GearFilterBarProps): JSX.Element {
-  const { filters, setFilters, text, setText, classes, zoneOptions, upgrade, visible, hasteRelevant } = props
+  const { filters, setFilters, text, setText, classes, zoneOptions, upgrade, visible, hasteRelevant, deity } = props
   return (
     <Stack spacing={1} sx={{ mb: 1, flexShrink: 0 }}>
       <IdentityRow
@@ -322,6 +339,7 @@ export default function GearFilterBar(props: GearFilterBarProps): JSX.Element {
         classes={classes}
         visible={visible}
         hasteRelevant={hasteRelevant}
+        deity={deity}
       />
       {NUMBERS_CONTROLS.some((c) => visible.has(c)) && (
         <NumbersRow filters={filters} setFilters={setFilters} zoneOptions={zoneOptions} upgrade={upgrade} visible={visible} />

@@ -17,7 +17,7 @@ const ANY_ERA = (): boolean => true
 const GATE = memoLast<(row: GearRow) => boolean>()
 
 /** The sheet for these inputs; `eraOnly` is the Gear sheet's Current era rule (only a positive in-era, or a copy you hold). */
-export function usePetSheet(d: PetsData, rows: readonly GearRow[], ask: { state: ItemUpgradeState; eraOnly: boolean; excluded: ReadonlySet<string> }): PetSheet {
+export function usePetSheet(d: PetsData, rows: readonly GearRow[], ask: { state: ItemUpgradeState; eraOnly: boolean; excluded: ReadonlySet<string>; hideReplaced: boolean }): PetSheet {
   const { eraUnconfirmed } = useEraHidden()
   const leftOut = useLeftOut(useEraView('pets', !ask.eraOnly))
   const { ctx, rule } = d.setup
@@ -28,6 +28,6 @@ export function usePetSheet(d: PetsData, rows: readonly GearRow[], ask: { state:
   const admit = eraOnly ? gate : ANY_ERA
   // The Era menu's releases bind every row, a held or worn copy too (`bisAdmits`' `listed`; owner, 2026-12-14).
   const listed = useMemo(() => (leftOut === undefined ? undefined : (row: GearRow): boolean => !leftOut(row)), [leftOut])
-  const input = { rows, state, worn, storage, rule, slots, mode, ctx, admit, listed, excluded }
+  const input = { rows, state, worn, storage, rule, slots, mode, ctx, admit, listed, excluded, keepReplaced: !ask.hideReplaced }
   return LAST(petSheetKey(input), () => petSheet(input))
 }

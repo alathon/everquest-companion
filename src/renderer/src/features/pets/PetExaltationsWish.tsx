@@ -17,6 +17,8 @@ import { wishFromGear } from '../wishlist/wishSearch'
 import { CopyButton } from '../combat/CopyButton'
 import { ItemName, PetsNavContext } from './petsBits'
 import { EraFilterChip } from '../../components/EraFilterChip'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
+import type { PetExaltData } from './PetExaltationsData'
 
 type Col = 'item' | 'proc' | 'does' | 'needs' | 'fits' | 'mob' | 'zone' | 'wish'
 // `does` sorts by the list's own order (best for the pet first), so it goes up like a name.
@@ -58,7 +60,7 @@ function Drops({ r }: { r: ProcWishRow }): JSX.Element {
   )
 }
 
-export function PetExaltationsWish({ wish, petLevel }: { wish: ProcWish; petLevel: number | null }): JSX.Element {
+export function PetExaltationsWish({ wish, era, petLevel }: { wish: ProcWish; era: PetExaltData['wishEra']; petLevel: number | null }): JSX.Element {
   const wishes = useWishlist()
   const wished = useMemo(() => new Set(wishes.list.entries.map((e) => e.itemKey)), [wishes.list])
   const sort = useColumnSort(TABLE_SORT_KEYS.petsExaltWish, SORT)
@@ -75,9 +77,9 @@ export function PetExaltationsWish({ wish, petLevel }: { wish: ProcWish; petLeve
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-exalt-wish">
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'baseline', flexWrap: 'wrap', mb: 1 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Proc Exaltations to go get</Typography>
-        {/* The Pet Den's one Era choice, the same chip as on Best in slot (owner, 2026-12-14); no "not out yet" row:
-            this list always leaves that out. */}
-        <EraFilterChip tab="pets" later={false} place="exalt" />
+        {/* The Pet Den's one Era choice, the same chip as on Best in slot (owner, 2026-12-14), its "not out yet" row too. */}
+        <EraFilterChip tab="pets" later={!era.eraOnly} onLater={(later) => era.setEraOnly(!later)} place="exalt" />
+        <HiddenByFiltersNote count={era.notOut} reason="not out yet" onShow={() => era.setEraOnly(false)} testId="pets-exalt-wish-not-out-hidden" />
         <Typography variant="caption" color="text.secondary">{`${petLevel === null ? "Procs of any level (the pet's level is not known)" : `Procs the pet fires at level ${String(petLevel)}`} that fit its weapons and you do not own, doing at least as much as the best you own, best for the pet first. ${owned}`}</Typography>
       </Stack>
       {rows.length === 0 ? (

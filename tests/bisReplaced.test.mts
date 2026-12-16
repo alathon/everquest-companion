@@ -3,6 +3,7 @@
 // keeps its meaning, tradeable; an item can carry both) and "also it looks like it was replaced?" (the Bauble's page:
 // "Replaces [[Pearly Sarnak Bangle]]."). The parse (main/itemReplacedParse.ts), both ends joined (main/itemReplaced.ts),
 // the gear row's field, the sheets' gate (bisSheet.bisAdmits) and the "?" rule (planner/sourceText.sourceUnknown).
+// Since 2026-12-15 (no silent hides) the gate is a switch with a count: `BisOptions.keepReplaced`, `bisHidden`.
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -15,6 +16,8 @@ import { parseItemWikitext } from '../src/main/itemLookupParse'
 import type { ItemDbEntry, ItemDbFile } from '../src/main/itemsDb'
 import { buildGearIndex } from '../src/main/planner/gearIndex'
 import { bisAdmits, buildBisSheet, isReplaced } from '../src/shared/planner/bisSheet'
+import { bisHidden } from '../src/shared/planner/bisHidden'
+import { defaultBisPrefs, sanitizeBisPrefs } from '../src/renderer/src/features/gear/bisPrefs'
 import type { GearRow } from '../src/shared/planner/gear'
 import { SOURCE_NOT_STATED, sourceText, sourceUnknown } from '../src/shared/planner/sourceText'
 import { playerMarket } from '../src/shared/itemTrade'
@@ -142,3 +145,33 @@ test('the item hover and Details say "Replaced by X", once, after the summary', 
   const read = (rel: string): string => readFileSync(join(import.meta.dirname, '../src/renderer/src', rel), 'utf8')
   for (const f of ['lib/KnownItemTooltip.tsx', 'features/loot/ItemDetailDialog.tsx', 'overlay/feedHoverCards.tsx']) assert.match(read(f), /flavor=\{itemFlavor\(/, f)
 })
+
+// NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): "Hide replaced items" and the Deity switch, each with its count.
+test('"Hide replaced items" counts what it keeps off, and switched off it brings the replaced item back', () => {
+  const bangle = row('Pearly Sarnak Bangle', { flags: ['Magic Item', 'No Drop'], stats: { STR: 20 }, replacedBy: ['Pearly Sarnak Bauble'] })
+  const bauble = row('Pearly Sarnak Bauble', { flags: ['Magic Item', 'Lore Item'], stats: { STR: 10 } })
+  const veil = row('Veil of Bertox', { stats: { STR: 30 }, deities: ['BERTOXXULOUS'] })
+  const both = row('Old Veil', { stats: { STR: 40 }, deities: ['BERTOXXULOUS'], replacedBy: ['Veil of Bertox'] })
+  const rows = [bangle, bauble, veil, both]
+  const gate = { classes: [], deity: 'CAZIC THULE' }
+  assert.deepEqual(bisHidden(rows, gate), { replaced: 1, deity: 1 }, 'a row both rules refuse is counted under neither')
+  assert.deepEqual(bisHidden(rows, { ...gate, keepReplaced: true, deity: null }), { replaced: 0, deity: 0 }, 'both off: nothing hidden')
+  assert.deepEqual(bisHidden(rows, { ...gate, held: new Map([['pearly sarnak bangle', 1]]) }), { replaced: 0, deity: 1 }, 'a held copy is not hidden')
+  assert.equal(bisAdmits(bangle, { ...gate, keepReplaced: true }), true)
+  const board = { board: { ...uniformBoard('Off'), STR: 'S' as const }, step: 4, split: false, caps: {} }
+  const ears = (keepReplaced: boolean): string[] =>
+    buildBisSheet({ rows: [bangle, bauble], setup: board, model: flatModel(), classes: [], keepReplaced })
+      .cells.filter((c) => c.cell === 'EAR' || c.cell === 'EAR2')
+      .flatMap((c) => [c.pick?.row.name, ...c.runnersUp.map((r) => r.row.name)])
+  assert.ok(!ears(false).includes('Pearly Sarnak Bangle'))
+  assert.ok(ears(true).includes('Pearly Sarnak Bangle'), 'switched off, the replaced item is offered again')
+})
+
+test('the sheet switches ship on and an older store reads them on', () => {
+  assert.equal(defaultBisPrefs().replaced, true)
+  assert.equal(defaultBisPrefs().deityOn, true)
+  assert.equal(sanitizeBisPrefs({}).replaced, true)
+  assert.equal(sanitizeBisPrefs({ replaced: false, deityOn: false }).replaced, false)
+  assert.equal(sanitizeBisPrefs({ replaced: false, deityOn: false }).deityOn, false)
+})
+

@@ -8,8 +8,9 @@
 // section has drawn (the deferred value starts empty), and while another section shows it keeps the
 // data it had: a Damage / Tank click on the Gear section does not pay for a sheet nobody sees.
 
-import { memo, useContext, useDeferredValue, useMemo, type JSX } from 'react'
-import { Box, CircularProgress, Paper, Stack, Typography } from '@mui/material'
+import { memo, useCallback, useContext, useDeferredValue, useMemo, type JSX } from 'react'
+import { Box, CircularProgress, FormControlLabel, Paper, Stack, Switch, Typography } from '@mui/material'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { petSlotCount } from '@shared/pets/petFacts'
 import { petNotes, petUse } from '@shared/pets/petPlan'
 import type { ItemUpgradeState } from '@shared/itemUpgrade'
@@ -34,6 +35,7 @@ import { petStatPairs, petStats, petStatText } from './petBisText'
 import { NOTE_COLOR, PetCheck, PetModeToggle, PetsNavContext, SCORE_TIP } from './petsBits'
 import { useWhileShown } from './useWhileShown'
 import { usePetSheet } from './usePetSheet'
+import { PET_ERA_KEY } from './usePetEra'
 import type { PetsData } from './usePets'
 
 /** What a card reads beside its own item. */
@@ -216,12 +218,12 @@ function PetCard({ card, at, open, onToggle }: { card: PetSheetCard; at: CardCon
 }
 
 /** The cards, worked out from the deferred data: the controls above answer at once and these follow. */
-const Sheet = memo(function Sheet({ d, tier, era, excluded, wishes, onOpenLoot }: { d: PetsData; tier: ItemUpgradeState; era: boolean } & ItemDoors): JSX.Element {
+const Sheet = memo(function Sheet({ d, tier, era, hideReplaced, onShowReplaced, excluded, wishes, onOpenLoot }: { d: PetsData; tier: ItemUpgradeState; era: boolean; hideReplaced: boolean; onShowReplaced: () => void } & ItemDoors): JSX.Element {
   const { rows } = useGearIndex()
   const state = useDeferredValue(tier)
   const eraOnly = useDeferredValue(era)
   const keys = useDeferredValue(excluded.keys)
-  const sheet = usePetSheet(d, rows, { state, eraOnly, excluded: keys })
+  const sheet = usePetSheet(d, rows, { state, eraOnly, excluded: keys, hideReplaced })
   const at: CardContext = { d, plus: state.full, doors: { wishes, excluded, onOpenLoot } }
   const word = d.mode === 'tank' ? 'Tank' : 'Damage'
   const placeOf = useItemPlaceOf()
@@ -242,6 +244,7 @@ const Sheet = memo(function Sheet({ d, tier, era, excluded, wishes, onOpenLoot }
         <b>{`${word} ${String(Math.round(sheet.total))}`}</b>
         {` with this set${d.gear === null ? '' : `, ${String(Math.round(sheet.now))} with your pet's gear at the same tier`}`}
       </Typography>
+      <HiddenByFiltersNote count={sheet.hiddenReplaced} reason="replaced by a newer item" onShow={onShowReplaced} testId="pets-bis-replaced-hidden" />
       <SheetGrid min={min} cards={sheet.cards} keyOf={(c) => String(c.order)} card={(card, open, onToggle) => <PetCard key={card.order} card={card} at={at} open={open} onToggle={onToggle} />} />
       {sheet.leftOut.length > 0 && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="pets-bis-left-out">{`On your pet now, not in this set: ${sheet.leftOut.join(', ')}.`}</Typography>
@@ -266,7 +269,10 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
   const later = useDeferredValue<PetsData | null>(d, null)
   const index = useGearIndex()
   const upgrade = useUpgradeState()
-  const [eraOnly, setEraOnly] = useBoolPref('eq.pets.bisEra', true)
+  const [eraOnly, setEraOnly] = useBoolPref(PET_ERA_KEY, true)
+  // "Hide replaced items" (owner, 2026-12-15: nothing is hidden without a control to bring it back), on by default.
+  const [hideReplaced, setHideReplaced] = useBoolPref('eq.pets.bisHideReplaced', true)
+  const showReplaced = useCallback(() => setHideReplaced(false), [setHideReplaced])
   const wishes = useBisWishes()
   const excluded = usePetExcludedItems()
   const onOpenLoot = useContext(PetsNavContext).openLoot
@@ -279,6 +285,12 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
       <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap', my: 1 }} data-testid="pets-bis-controls">
         <PetModeToggle mode={d.mode} onMode={d.setMode} testId="pets-bis-mode" />
         <EraFilterChip tab="pets" later={!eraOnly} onLater={(later) => setEraOnly(!later)} />
+        <FormControlLabel
+          control={<Switch size="small" checked={hideReplaced} onChange={(e) => setHideReplaced(e.target.checked)} data-testid="pets-bis-hide-replaced" />}
+          label={<Typography variant="body2">Hide replaced items</Typography>}
+          title="Leave out items a newer one replaced, unless you hold a copy."
+          sx={{ mr: 0 }}
+        />
         <ExcludedChip rows={index.rows} excluded={excluded} onOpenLoot={onOpenLoot} />
         <UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="pets-bis" />
         <Typography variant="caption" color="text.secondary">Every item, your pet&apos;s too, is scored at this tier.</Typography>
@@ -291,7 +303,7 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
       {index.refused ? (
         <Typography color="text.secondary">The item data could not be read, so nothing can be ranked.</Typography>
       ) : later?.ready === true ? (
-        <Sheet d={later} tier={upgrade.state} era={eraOnly} excluded={excluded} wishes={wishes} onOpenLoot={onOpenLoot} />
+        <Sheet d={later} tier={upgrade.state} era={eraOnly} hideReplaced={hideReplaced} onShowReplaced={showReplaced} excluded={excluded} wishes={wishes} onOpenLoot={onOpenLoot} />
       ) : (
         <CircularProgress size={18} data-testid="pets-bis-loading" />
       )}

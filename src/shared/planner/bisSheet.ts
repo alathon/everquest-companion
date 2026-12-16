@@ -50,6 +50,8 @@ export interface BisOptions {
   classes: readonly ClassAbbr[]
   /** the character's FOLDED deity key (`useDeity`); null or absent = unknown, which admits every row (law 1) */
   deity?: string | null
+  /** keep items a newer one replaced (the "Hide replaced items" switch off; owner, 2026-12-15; counted by `bisHidden.ts`) */
+  keepReplaced?: boolean
   /** the caller's other gates (Current era): absent admits every row */
   admit?: (row: GearRow) => boolean
   /**
@@ -286,7 +288,7 @@ function scoreCell(cell: PlanSlotId, rows: readonly GearRow[], opts: BisOptions)
     const stats = round3(terms.reduce((sum, t) => sum + t.points, 0))
     const haste = cell === 'AMMO' ? 0 : underCap(statsWithWorn(row).HASTE ?? 0, cap)
     const prio = damageFirst(row, cell, opts)
-    out.push({ key: row.key, row, terms, base: stats + prio * DAMAGE_FIRST, prio, haste, copies: copiesOf(row, opts.owned ?? (isObtainable(row) && !isReplaced(row) ? undefined : opts.held)), twoHand: gearHandedness(row.skill) === '2h', bow: isBow(row), attrs: cell === 'AMMO' ? {} : statsWithWorn(row), display: round3(stats + Math.max(0, haste) * rate), ...(cell === 'AMMO' ? {} : wornPart(row, ctx)) })
+    out.push({ key: row.key, row, terms, base: stats + prio * DAMAGE_FIRST, prio, haste, copies: copiesOf(row, opts.owned ?? (isObtainable(row) && !hidesReplaced(row, opts) ? undefined : opts.held)), twoHand: gearHandedness(row.skill) === '2h', bow: isBow(row), attrs: cell === 'AMMO' ? {} : statsWithWorn(row), display: round3(stats + Math.max(0, haste) * rate), ...(cell === 'AMMO' ? {} : wornPart(row, ctx)) })
   }
   return out.sort((a, b) => b.prio - a.prio || b.display - a.display || a.row.name.localeCompare(b.row.name))
 }
@@ -319,17 +321,24 @@ function neverPlaced(row: GearRow, gate: Pick<BisOptions, 'excluded' | 'listed'>
  *     character ACTUALLY OWNS an item, sure it should be considered"*; BRANCH_NOTES: an owned item is owned).
  * Exported so the tab's other walk over the rows (`BisView.useStated`) asks the same question.
  */
-export function bisAdmits(row: GearRow, gate: Pick<BisOptions, 'classes' | 'deity' | 'admit' | 'owned' | 'held' | 'excluded' | 'listed'>): boolean {
+export type BisGate = Pick<BisOptions, 'classes' | 'deity' | 'admit' | 'owned' | 'held' | 'excluded' | 'listed' | 'keepReplaced'>
+
+export function bisAdmits(row: GearRow, gate: BisGate): boolean {
   if (neverPlaced(row, gate)) return false
   if (gate.owned !== undefined && (gate.owned.get(row.key) ?? 0) <= 0) return false
   if (!usableBy(row, gate.classes, gate.deity)) return false
   const holds = ((gate.owned ?? gate.held)?.get(row.key) ?? 0) > 0
-  return holds || (isObtainable(row) && !isReplaced(row) && (gate.admit === undefined || gate.admit(row)))
+  return holds || (isObtainable(row) && !hidesReplaced(row, gate) && (gate.admit === undefined || gate.admit(row)))
 }
 
 /** A newer item replaced it (`GearRow.replacedBy`): never recommended unless held. */
 export function isReplaced(row: Pick<GearRow, 'replacedBy'>): boolean {
   return (row.replacedBy?.length ?? 0) > 0
+}
+
+/** Replaced, and the sheet's "Hide replaced items" switch is on (`BisOptions.keepReplaced` absent or false). */
+function hidesReplaced(row: Pick<GearRow, 'replacedBy'>, gate: Pick<BisOptions, 'keepReplaced'>): boolean {
+  return gate.keepReplaced !== true && isReplaced(row)
 }
 
 /** The rows the sheet may use at all, dropped before any scoring. */

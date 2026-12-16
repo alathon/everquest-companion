@@ -592,6 +592,8 @@ through a version that requires a reread"). A version change alone no longer re-
   `aria-label` the same words) or the control's own hover, not a caption.
   A tab bar = `SectionTabs` (`components/SectionTabs.tsx`), a page title = `AreaTitle`; a toolbar is MUI `small`, an
   action an outlined button, a lone on/off filter a `Switch`, a row of flags or presets chips (BRANCH_NOTES, "One look").
+  A rule that takes rows off a list = a visible control with its value + "N hidden: <reason> · Show"
+  (`HiddenByFiltersNote`) + Clear filters resets it (owner 2026-12-15; AGENTS.md "UI conventions", "NOTHING IS HIDDEN").
 
 - **Words never break mid-word** (owner, 2026-12-12, after Best in slot's Next best names broke letter by letter in a
   narrow card: "we need to make sure this type of thing NEVER happens again!"). Names and words wrap at spaces. A text
