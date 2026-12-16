@@ -188,7 +188,7 @@ function PetCardBody({ item, slot, at }: { item: PetSheetItem; slot: EquipSlot; 
   return (
     <>
       <ItemLine row={item.cand.row} doors={at.doors} />
-      <CardTags {...tagsOf(item, at)} dropMobs={item.cand.row.dropMobs} />
+      <CardTags {...tagsOf(item, at)} item={item.cand.row} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{petStats(item.cand.row, slot, mode, setup.ctx).map((s) => `${s.label} ${petStatText(s)}`).join('  ·  ')}</Typography>
       {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{haste}</Typography>}
     </>
@@ -259,7 +259,7 @@ const Sheet = memo(function Sheet({ d, tier, era, show, excluded, wishes, onOpen
     () =>
       sheet.cards.map((c) => {
         const wornKey = c.worn?.item?.cand.row.key
-        const rows = c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, badge: badgesOf(n, looted).map((t) => t.label).join(' ') || undefined, place: placeLabel(placeOf(n.cand.row.dropMobs)), score: n.score.toFixed(1) }))
+        const rows = c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, badge: badgesOf(n, looted).map((t) => t.label).join(' ') || undefined, place: placeLabel(placeOf(n.cand.row)), score: n.score.toFixed(1) }))
         return { head: c.pick === undefined ? [] : [c.pick.cand.row.name], rows }
       }),
     [sheet.cards, placeOf, looted]

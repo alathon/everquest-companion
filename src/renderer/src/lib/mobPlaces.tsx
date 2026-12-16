@@ -1,9 +1,11 @@
 // lib/mobPlaces.ts — the place chips' lookup for a dropper: open world, Dungeon Crawl, raid (shared/mobPlace.ts says
 // how). Built for an open hover: the player's loot history folded by corpse once per snapshot (and crawl runs), the
-// raid roster and the catalog once per window. The card face's item chip (`ItemPlaceChip`) is the same lookup over
-// every dropper of the item (shared/mobPlace.ts `itemPlace`).
+// raid roster and the catalog once per window. The card face's item chip (`ItemPlaceChip`) is the player's own loot of the
+// item when it names a place (the hover's "You looted it"), else the same lookup over every dropper of the item
+// (shared/mobPlace.ts `itemPlace`).
 
 import { useMemo, type JSX } from 'react'
+import { lootedPlaces } from '@shared/droppedBy'
 import { perObject } from '@shared/gapMemo'
 import { PLACE_LABEL } from '@shared/lootPlace'
 import { itemPlace, mobPlaces, seenPlacesByMob, type ItemPlace, type MobPlaces } from '@shared/mobPlace'
@@ -12,7 +14,7 @@ import type { LootEvent } from '@shared/types'
 import { getBossData } from '../data'
 import { useLootHistory } from '../features/loot/useLootHistory'
 import { catalogMob } from './itemSources'
-import { useCrawlStays } from './lootedByYou'
+import { lootOf, useCrawlStays } from './lootedByYou'
 import { PlaceChips } from './PlaceChips'
 import { useQuietHandlers } from './quietHover'
 
@@ -41,10 +43,18 @@ export function MobPlaceChips({ mob }: { mob: string }): JSX.Element | null {
 /** The place chip's word, for the card width (gear/sheetCardWidth.ts); undefined with no chip. */
 export const placeLabel = (at: ItemPlace | null): string | undefined => (at === null ? undefined : PLACE_LABEL[at.place])
 
-/** `(dropMobs) => the item's place` (shared/mobPlace.ts `itemPlace`): Raid or Dungeon Crawl loot, else null. */
-export function useItemPlaceOf(): (dropMobs: readonly string[] | undefined) => ItemPlace | null {
+/** The item a place chip is for: its name (the player's own loot of it) and its droppers. */
+export interface PlacedItem {
+  name: string
+  dropMobs?: readonly string[]
+}
+
+/** `(item) => its place` (shared/mobPlace.ts `itemPlace`): Raid or Dungeon Crawl loot, by your own loot of it first, else null. */
+export function useItemPlaceOf(): (item: PlacedItem) => ItemPlace | null {
+  const history = useLootHistory()
+  const crawls = useCrawlStays()
   const placesOf = useMobPlaces()
-  return useMemo(() => (dropMobs: readonly string[] | undefined) => itemPlace(dropMobs, placesOf), [placesOf])
+  return useMemo(() => (item: PlacedItem) => itemPlace(item.dropMobs, placesOf, lootedPlaces(lootOf(history, item.name), crawls)), [placesOf, history, crawls])
 }
 
 /**

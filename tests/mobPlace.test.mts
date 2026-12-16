@@ -3,6 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { itemPlace, mobPlaces, NO_PLACES, seenPlacesByMob, type MobPlaces } from '../src/shared/mobPlace'
+import { lootedPlaces } from '../src/shared/droppedBy'
 import { mobKey } from '../src/shared/planner/itemSupply'
 import type { LootEvent } from '../src/shared/types'
 
@@ -111,4 +112,24 @@ test('the hover lists four droppers, then how many more', () => {
 test('a real raid target placed by mobPlaces: Raid loot from the roster', () => {
   const at = itemPlace(['Knight of Sathir'], (m) => mobPlaces(m, { mob: undefined, roster, seen: undefined }))
   assert.equal(at?.place, 'raid')
+})
+
+// 2026-12-16 review: War-Hardened Legplates, looted from a "Chest" in a Karnor's Castle raid, had no chip on its card face
+// while its hover said "You looted it: Karnor's Castle · Chest (Dec 15) Raid". A dropper named "Chest" drops in every place,
+// so its droppers placed nothing; the face now reads the item's own loot lines first, the hover's own.
+test("a Chest-dropped raid item the player looted: the face chip is the item's own loot, not the Chest's mixed places", () => {
+  const chest = (): MobPlaces => ({ places: ['open', 'crawl', 'raid'], titles: {} })
+  const rows: LootEvent[] = [{ ts: 5, item: 'War-Hardened Legplates', source: 'Chest', zone: "Karnor's Castle - Group 2 (Adaptive)", place: 'raid', stay: 4 }]
+  assert.equal(itemPlace(['Chest'], chest), null, 'by the dropper alone: mixed, no chip (the bug)')
+  assert.deepEqual(itemPlace(['Chest'], chest, lootedPlaces(rows)), { place: 'raid', title: "Raid loot: you looted it in a raid instance (Group 2 (Adaptive)): Karnor's Castle · Chest" })
+  const crawl: LootEvent[] = [{ ts: 7, item: 'Cobalt Boots', source: 'Chest', zone: "Karnor's Castle", place: 'instance', stay: 6 }]
+  assert.equal(itemPlace(['Chest'], chest, lootedPlaces(crawl, new Set([6])))?.place, 'crawl', 'looted only in a completed crawl: Dungeon Crawl')
+  const open: LootEvent[] = [...rows, { ts: 9, item: 'War-Hardened Legplates', source: 'Chest', zone: "Karnor's Castle", place: 'open', stay: 8 }]
+  assert.equal(itemPlace(['Knight of Sathir'], () => ({ places: ['raid'], titles: {} }), lootedPlaces(open)), null, 'looted in a raid and the open world: no chip, whatever the droppers say')
+})
+
+test("own loot with no place stamped says nothing: the droppers decide, as before", () => {
+  const unstamped: LootEvent[] = [{ ts: 1, item: 'Crown of Rile', source: 'Phara Dar', zone: 'The Skyfire Mountains' }]
+  assert.deepEqual(itemPlace(['Phara Dar'], placesOf, lootedPlaces(unstamped)), { place: 'raid', title: 'Raid loot: dropped by Phara Dar' })
+  assert.deepEqual(itemPlace(['Phara Dar'], placesOf, []), { place: 'raid', title: 'Raid loot: dropped by Phara Dar' })
 })
