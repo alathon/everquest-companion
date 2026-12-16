@@ -36,6 +36,7 @@ import {
   isUnfarmable,
   isUnobtainable,
   knowledgeWithResearch,
+  withResearchedClasses,
   type InstrumentFamily
 } from '../src/main/itemsResearch'
 import { buildPlannerIndex } from '../src/main/planner/effectIndex'
@@ -431,5 +432,24 @@ test('NO LIVE SOURCE (2026-12-12): the Necklace of Superiority is unobtainable, 
     if (e.noLiveSource !== true) continue
     assert.ok(e.note !== undefined && e.note.length > 0, `${key}: a no-live-source claim with no note`)
     assert.equal(isUnobtainable({ research: e }), true, key)
+  }
+})
+
+test("CLASSES (owner's window, 2026-12-15): the Rod of Annihilation reads Class: MAG wherever its stats are served", () => {
+  // The page states NEC WIZ MAG ENC; the owner's own +11 windows, amplified and not, read MAG. The curated line
+  // replaces the scraped one (as `slots` does) and the scrape is left as it is.
+  const entry = pages.get('rod of annihilation')
+  assert.ok(entry, 'the Rod of Annihilation page is missing from the corpus')
+  assert.deepEqual(entry.stats?.classes, ['NEC', 'WIZ', 'MAG', 'ENC'], 'the scrape is not edited by hand')
+  assert.deepEqual(knowledgeWithResearch(entry).stats?.classes, ['MAG'], 'the gear and donor indexes read MAG')
+  assert.deepEqual(withResearchedClasses(knowledgeFromDb(entry)).stats?.classes, ['MAG'], 'the item window reads MAG')
+  // Nothing else in the block moves, and an item with no class entry is the same record.
+  assert.equal(knowledgeWithResearch(entry).stats?.dmg, 60)
+  const other = knowledgeFromDb(pages.get('golem metal wand')!)
+  assert.equal(withResearchedClasses(other), other)
+  for (const [key, r] of Object.entries(ITEMS_RESEARCH)) {
+    if (r.classes === undefined) continue
+    assert.ok(r.classes.length > 0, `${key}: an empty class line`)
+    assert.ok(/window/i.test(r.source), `${key}: a class line names the window it was read off`)
   }
 })

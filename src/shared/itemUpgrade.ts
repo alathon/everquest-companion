@@ -66,15 +66,20 @@
 //     So AC, Mana and End take the same 20% (20 -> 4, 5 -> 1).
 //   Wu's Fist of Mastery (the owner's, 2026-12-12; page DMG 16, Delay 22, no stats): +11 empty DMG 33, Ratio 1.5,
 //     Accuracy 27.5%, NO Void line; amplified DMG 36 (16 -> 3.2, floored 3), Ratio 1.636, Accuracy 27.5%, Void 2.
+//   Rod of Annihilation (the owner's, 2026-12-15; page DMG 60, Delay 40, INT -200, Mana -500, SV Magic +10; its
+//     penalties grow): +11 empty DMG 126, Ratio 3.15, INT -420, Mana -1050, SV Magic 21, no Void line; amplified DMG
+//     138 (+12), Ratio 3.45, INT "-420 -40" (the -40 drawn apart, as an attribute's part), Mana -1150 (-100), SV Magic
+//     23 (+2), SV Void 2. So the five resists take the same 20% (10 -> 2), and a GROWING penalty takes it too, sign
+//     kept (-200 -> -40, -500 -> -100; its size floored, as the grow rule rounds toward zero).
 // Readings these refute: "level 13 on each key's rule" (Backstab 19, attributes 18, Accuracy 32.5%, Range 330),
-// "10% of the +11 value" (Void +1, Backstab +1), "the exaltation's own item stats again" (+50 HP).
+// "10% of the +11 value" (Void +1, Backstab +1, Mana -105), "the exaltation's own item stats again" (+50 HP).
 // STILL OPEN, kept here and off the screen (owner, 2026-12-12: "stop saying that +10 confusing"): whether the 20% is of the HOST or of the slotted
 // exaltation's donor item (every window so far holds the item's own exaltation, so the host's +0 is used); floor or
-// round (no fraction above .4 seen yet: 2.4, 3.2, 8.4 all floor and round alike); the resists, the regens, Haste and
-// a STATED SV Void (none amplified seen; they get nothing here), and a penalty (nothing). `amplified` is a fact about
+// round (no fraction above .4 seen yet: 2.4, 3.2, 8.4 all floor and round alike); the regens, Haste and a STATED SV
+// Void (none amplified seen; they get nothing here), and a SHRINKING penalty (nothing). `amplified` is a fact about
 // one item: the slider's "Amplified" box at Tier 11 says it for every candidate, and a worn item's dump row says it
 // for that item (`-Slot11` holding an exaltation: inventorySlots.ts `amplificationOf`, `upgradeStateForTier`).
-// `tests/itemUpgradeAmplified.test.mts` pins the five windows.
+// `tests/itemUpgradeAmplified.test.mts` pins the six windows.
 //
 // ALL OF +11 RUNS AT LEVEL 11 (owner, 2026-12-12, on "Some +11 stats shown at +10": "so if known, fix it, and stop
 // saying that +10 confusing right?", answered yes). The stats once held at +10 take their own +1..+10 rule one step on,
@@ -538,8 +543,14 @@ export function voidSaveAt(synth: boolean, state: ItemUpgradeState): number | un
   return v > 0 ? v : undefined
 }
 
-/** The keys an Amplification Exaltation adds to (+11 header): weapon DMG, Backstab, AC, HP, Mana, End, the seven attributes. */
-const AMPLIFIED_KEYS = new Set(['DMG', 'BACKSTAB', 'AC', 'HP', 'MP', 'END', 'STR', 'STA', 'AGI', 'DEX', 'WIS', 'INT', 'CHA'])
+/**
+ * The keys an Amplification Exaltation adds to (+11 header): weapon DMG, Backstab, AC, HP, Mana, End, the seven
+ * attributes and the five resists (Rod of Annihilation, 2026-12-15: SV Magic 21 -> 23). Not a stated SV Void.
+ */
+const AMPLIFIED_KEYS = new Set([
+  'DMG', 'BACKSTAB', 'AC', 'HP', 'MP', 'END', 'STR', 'STA', 'AGI', 'DEX', 'WIS', 'INT', 'CHA',
+  'SV_FIRE', 'SV_COLD', 'SV_POISON', 'SV_MAGIC', 'SV_DISEASE'
+])
 /** The seven attributes: the item window draws their amplified part apart, in yellow (`ItemStat.amplified`). */
 const ATTRIBUTE_KEYS = new Set(['STR', 'STA', 'AGI', 'DEX', 'WIS', 'INT', 'CHA'])
 /** The share of the +0 value the amplification adds, in percent (+11 header: 20%, floored). */
@@ -548,11 +559,14 @@ const AMPLIFIED_PERCENT = 20
 /**
  * What the Amplification Exaltation adds to `key` (a RAW key) whose +0 value is `base`, at `state`: floor(20% of
  * `base`) for the keys above on an amplified +11, else 0. The +0 value is the HOST's (every window so far holds the
- * item's own exaltation; donor or host is open), floored (round agrees on every window; open). Nothing on a penalty,
- * a resist, a regen, Haste, Accuracy, Range or Weight (+11 header: not known, or not moved).
+ * item's own exaltation; donor or host is open), floored (round agrees on every window; open). A penalty on an item
+ * whose penalties grow (`penaltiesGrow`) takes the same share, sign kept, its size floored (Rod of Annihilation:
+ * INT -200 -> -40, Mana -500 -> -100); a shrinking penalty, a regen, Haste, Accuracy, Range and Weight take nothing
+ * (+11 header: not known, or not moved).
  */
-export function amplification(key: string, base: number, state: ItemUpgradeState): number {
-  if (base <= 0 || !isAmplified(state) || !AMPLIFIED_KEYS.has(normalizeStatKey(key))) return 0
+export function amplification(key: string, base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
+  if (base === 0 || !isAmplified(state) || !AMPLIFIED_KEYS.has(normalizeStatKey(key))) return 0
+  if (base < 0) return penaltiesGrow ? -Math.floor((-base * AMPLIFIED_PERCENT) / 100) : 0
   return Math.floor((base * AMPLIFIED_PERCENT) / 100)
 }
 
@@ -596,37 +610,43 @@ function scaleStat(stat: ItemStat, state: ItemUpgradeState, penaltiesGrow: boole
   if (base === undefined) return stat
   const scaled = cls === 'primary' ? scalePrimary(base, state, penaltiesGrow) : scaleFlat(base, state)
   // `value` is the whole number (every sum reads it); `amplified` says how much of it the Amplification gave.
-  const amp = amplification(stat.key, base, state)
-  if (amp > 0) return { key: stat.key, value: renderStatValue(stat.value, scaled + amp), amplified: amp }
+  const amp = amplification(stat.key, base, state, penaltiesGrow)
+  if (amp !== 0) return { key: stat.key, value: renderStatValue(stat.value, scaled + amp), amplified: amp }
   return scaled === base ? stat : { key: stat.key, value: renderStatValue(stat.value, scaled) }
 }
 
 /**
  * A stat as the item window draws it: an amplified attribute's +11 number, and its amplified part apart (`+1`, the
- * game's yellow; `amplifiedApart`). Every other stat is its value whole.
+ * game's yellow; a growing penalty's `-40`, Rod of Annihilation's INT "-420 -40"; `amplifiedApart`). Every other stat
+ * is its value whole.
  */
 export function amplifiedParts(stat: ItemStat): { value: string; apart?: string } {
   const amp = stat.amplified ?? 0
   const n = statNumber(stat.value)
-  if (amp <= 0 || n === undefined || !amplifiedApart(stat.key)) return { value: stat.value }
-  return { value: renderStatValue(stat.value, n - amp), apart: `+${String(amp)}` }
+  if (amp === 0 || n === undefined || !amplifiedApart(stat.key)) return { value: stat.value }
+  return { value: renderStatValue(stat.value, n - amp), apart: signed(amp) }
 }
+
+/** `+4`, `-40`: a part with its sign. */
+const signed = (n: number): string => (n > 0 ? `+${String(n)}` : String(n))
 
 /**
  * What the Amplification Exaltation adds to this BASE block at `state`, in plain words for the item window
- * (`Amplified: +3 DMG, +2 SV Void`); undefined when the state is not amplified.
+ * (`Amplified: +3 DMG, +2 SV Void`); undefined when the state is not amplified. A growing penalty's part reads
+ * negative (`-40 INT`): pass the block with its penalty rule (`withPenaltyRule`).
  */
 export function amplificationText(block: ItemStatBlock, state: ItemUpgradeState): string | undefined {
-  if (!isAmplified(state)) return undefined
+  if (!isAmplified(state) || block.notUpgradeable === true) return undefined
+  const grow = block.penaltiesGrow === true
   const parts: string[] = []
   const add = (label: string, key: string, base: number | undefined): void => {
-    const amp = amplification(key, base ?? 0, state)
-    if (amp > 0) parts.push(`+${String(amp)} ${label}`)
+    const amp = amplification(key, base ?? 0, state, grow)
+    if (amp !== 0) parts.push(`${signed(amp)} ${label}`)
   }
   add('DMG', 'DMG', block.dmg)
   add('Backstab', 'BACKSTAB', block.backstab)
   add('AC', 'AC', block.ac)
-  for (const st of block.stats) add(st.key, st.key, statNumber(st.value))
+  for (const st of [...block.stats, ...block.saves]) add(st.key, st.key, statNumber(st.value))
   if (!block.saves.some((sv) => normalizeStatKey(sv.key) === 'SV_VOID')) parts.push(`+${String(AMPLIFIED_VOID_SAVE)} SV Void`)
   return `Amplified: ${parts.join(', ')}`
 }
@@ -689,7 +709,7 @@ export function scaleStatBlock(block: ItemStatBlock, state: ItemUpgradeState): I
   const voidSave = statesVoid ? undefined : voidSaveAt(synthesizesVoidSave(block, s), s)
   if (voidSave !== undefined) saves.push({ key: 'SV VOID', value: `+${String(voidSave)}` })
   // An amplified +11 adds its share on top of each rule (`amplification`, +11 header); 0 everywhere else.
-  const amp = (key: string, base: number): number => amplification(key, base, s)
+  const amp = (key: string, base: number): number => amplification(key, base, s, grow)
 
   return {
     ...block,

@@ -70,7 +70,7 @@ const GROWING_PRIMARY: Rule = (base, s) => scalePrimary(base, s, true)
 function ruleFor(key: string, penaltiesGrow: boolean): Rule | undefined {
   const cls = upgradeStatClass(key)
   const rule = cls === 'primary' && penaltiesGrow ? GROWING_PRIMARY : RULES[cls]
-  return rule === undefined ? undefined : (b, s) => rule(b, s) + amplification(key, b, s)
+  return rule === undefined ? undefined : (b, s) => rule(b, s) + amplification(key, b, s, penaltiesGrow)
 }
 
 /** The states the window can be in: the read fraction, else every one the tier allows (none from +10, the merge cap). */
@@ -124,13 +124,16 @@ function earnsVoid(lines: readonly string[]): boolean {
 
 const ACCURACY = /(^|\s+)Accuracy: \+?([\d.]+)%/
 
-/** `STR: +16 +1`: an attribute with its amplified part drawn apart, in yellow (itemUpgrade.ts `amplifiedParts`). */
-const APART = /(?<![A-Za-z])(STR|STA|AGI|DEX|WIS|INT|CHA):\s*([+-]?)(\d+)\s+\+(\d+)(?=\s|$)/g
-/** A line with each attribute's part drawn apart joined to its number: `STR: +16 +1` is `STR: +17`. */
+/**
+ * `STR: +16 +1`: an attribute with its amplified part drawn apart, in yellow (itemUpgrade.ts `amplifiedParts`); a
+ * growing penalty's part is negative (Rod of Annihilation, 2026-12-15: `INT: -420 -40`).
+ */
+const APART = /(?<![A-Za-z])(STR|STA|AGI|DEX|WIS|INT|CHA):\s*([+-]?)(\d+)\s+([+-])(\d+)(?=\s|$)/g
+/** A line with each attribute's part drawn apart joined to its number: `STR: +16 +1` is `STR: +17`, `INT: -420 -40` is `INT: -460`. */
 function joinedApart(line: string): string {
   return line.replace(APART, (...m: string[]) => {
-    const [key, sign, a, b] = m.slice(1, 5)
-    const n = sign === '-' ? Number(b) - Number(a) : Number(a) + Number(b)
+    const [key, sign, a, partSign, b] = m.slice(1, 6)
+    const n = (sign === '-' ? -Number(a) : Number(a)) + (partSign === '-' ? -Number(b) : Number(b))
     return `${key}: ${n < 0 ? '-' : '+'}${String(Math.abs(n))}`
   })
 }

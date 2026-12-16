@@ -245,6 +245,12 @@
     "source": "eqlwiki.com/Raw Bamboo — stats block: \"Wind Instrument\"",
     "checkedAt": "2026-08-06"
   },
+  "rod of annihilation": {
+    "classes": ["MAG"],
+    "note": "the owner's own +11 windows (amplified and not) read Class: MAG where the page states NEC WIZ MAG ENC; the game's copy grows its penalties, so it was likely remade after the page was written",
+    "source": "owner's item windows, Rod of Annihilation +11 (Augmented), 2026-12-15: \"Class: MAG\" (page: \"Class: NEC WIZ MAG ENC\")",
+    "checkedAt": "2026-12-15"
+  },
   "scorpion pincer": {
     "instrument": "wind",
     "source": "eqlwiki.com/Scorpion Pincer — stats block: \"Wind Resonance: 10\"",

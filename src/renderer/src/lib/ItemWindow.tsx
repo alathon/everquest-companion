@@ -510,7 +510,8 @@ export function ItemWindow({
     // The item's penalty rule (itemUpgrade.ts PENALTIES), whichever road the block took.
     if (!base || !upgrade) return { block: base, amplified: undefined }
     // An amplified +11 says what its Amplification Exaltation adds, off the base block (itemUpgrade.ts "+11").
-    return { block: scaleStatBlock(withPenaltyRule(base, penaltiesGrow), upgrade), amplified: amplificationText(base, upgrade) }
+    const ruled = withPenaltyRule(base, penaltiesGrow)
+    return { block: scaleStatBlock(ruled, upgrade), amplified: amplificationText(ruled, upgrade) }
   }, [stats, rawStats, upgrade, penaltiesGrow])
   const meter = tierReading(simulated ? upgrade : undefined, itemTierFromName(name), observedTier)
 

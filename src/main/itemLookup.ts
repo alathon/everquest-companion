@@ -46,6 +46,7 @@ import { normalizeItemName, parseItemWikitext } from './itemLookupParse'
 import { buildQuestItemIndex } from './questItemIndex'
 import { buildItemDbIndex, itemKey, knowledgeFromDb, type ItemDbEntry, type ItemDbFile } from './itemsDb'
 import { replacedByIndex, replacedByOf, type ReplacedByIndex } from './itemReplaced'
+import { withResearchedClasses } from './itemsResearch'
 import { buildItemTextIndex, findItemSpans, type ItemSpan, type ItemTextIndex } from '../shared/itemTextMatch'
 import { heldClickySpells as clickySpells, heldProcSpells as procSpells } from './itemClickies'
 import type { HeldCounts, ItemKnowledge, ItemQuestUse, PoskyData, QuestData } from '../shared/types'
@@ -217,7 +218,8 @@ function dbKnowledge(key: string, display: string): Omit<ItemKnowledge, 'cached'
   if (!entry) return null
   // What replaced it, from either page's words (itemReplaced.ts): the hover and Details say "Replaced by X".
   const replacedBy = replacedByOf(replacedIndex(), entry)
-  return { ...knowledgeFromDb(entry), name: display, ...(replacedBy.length === 0 ? {} : { replacedBy: [...replacedBy] }) }
+  // The curated class line (itemsResearch.ts `classes`, the owner's own window) over the page's, before the rename.
+  return { ...withResearchedClasses(knowledgeFromDb(entry)), name: display, ...(replacedBy.length === 0 ? {} : { replacedBy: [...replacedBy] }) }
 }
 
 let replacedIdx: ReplacedByIndex | null = null

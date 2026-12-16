@@ -568,10 +568,10 @@ export function nextTierNeedsRaidItem(tier: number, max: number): boolean {
 
 /**
  * What an amplified +11 reading says (itemUpgrade.ts "THE AMPLIFIED +11"): what the exaltation adds. What is still open
- * (host or donor base, resists, regens, Haste) stays in that file's comments, off the screen (owner, 2026-12-12).
+ * (host or donor base, regens, Haste) stays in that file's comments, off the screen (owner, 2026-12-12).
  */
 export const AMPLIFIED_STATS_NOTE =
-  'Amplified: +20% of the +0 DMG, HP, AC, Mana, End, Backstab and attributes (the yellow +N) and SV Void +2 from its Amplification Exaltation'
+  'Amplified: +20% of the +0 DMG, HP, AC, Mana, End, Backstab, attributes (the yellow +N) and resists, and SV Void +2 from its Amplification Exaltation'
 
 /**
  * The window's HEADLINE LABEL at a tier ("+30% stats"): 10% per tier, and nothing more.

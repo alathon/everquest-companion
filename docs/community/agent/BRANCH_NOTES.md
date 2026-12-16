@@ -173,8 +173,19 @@ where one exists.
   slider and the Gear hover, and the window reader's +11 note. Kept at +10: the headline percent only
   (`upgradePercent`, `tierBonusPct`, both clamped at `ITEM_MERGE_MAX_TIER`). "Past +10" checks (the Amplification
   slot, `isPlus11`, bisText, inventorySlots) read `ITEM_MERGE_MAX_TIER`. `AMPLIFIED_STATS_NOTE` says what the
-  exaltation adds and no "not known" tail; the open questions (host or donor base, resists, regens, Haste, a stated
-  Void amplified) live in `itemUpgrade.ts` comments only. Pinned: `tests/itemTierKunark.test.mts`.
+  exaltation adds and no "not known" tail; the open questions (host or donor base, regens, Haste, a shrinking penalty,
+  a stated Void amplified) live in `itemUpgrade.ts` comments only. Pinned: `tests/itemTierKunark.test.mts`.
+- **Amplified resists and growing penalties** (owner, 2026-12-15: "it's not showing the +11 augmentation stats for
+  resists"; branch `amplified-stats-1215`). `amplification(key, base, state, penaltiesGrow)` adds the 20% to the five
+  resists and, on an item whose penalties grow, to a penalty (sign kept, size floored); every caller passes the
+  item's penalty rule (`scaleStat`, `scaleStatBlock`'s AC, `gearScale.scaleGearStat`, `itemDelevel.ruleFor`), and
+  `amplificationText` reads the block's own `penaltiesGrow` (ItemWindow hands it the ruled block). An attribute's
+  negative part draws apart (`amplifiedParts`: INT "-420 -40"); the window reader's `APART` takes either sign.
+  Pinned: `tests/itemUpgradeAmplified.test.mts` (Rod of Annihilation), `tests/itemDelevel.test.mts`.
+- **Owner-observed class lines** (`itemsResearch.json` `classes`, 2026-12-15). Replaces the page's class list, like
+  `slots`; `withResearchedClasses` lays it in `knowledgeWithResearch` (gear and donor indexes), `itemLookup.dbKnowledge`
+  (item window) and `zoneLootPack` (Maps loot). First entry: Rod of Annihilation, MAG (page NEC WIZ MAG ENC). Pinned:
+  `tests/itemsResearchLayer.test.mts`.
 - **Skill mod column** (owner, 2026-11-20; `shared/planner/skillMod.ts`, tests in
   `tests/gearSkillMod.test.mts`). `parseSkillMods(flags)` reads `Skill Mod: <skill> <N>% (<cap> Max)`
   wherever it sits in a flag entry, for any skill name. Main's `gearIndex.pageRow` puts the answer

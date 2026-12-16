@@ -54,7 +54,7 @@ import { roleStatKeys, roleValue, type GearRole, type RoleContext } from './role
  */
 export function scaleGearStat(key: GearStatKey, base: number, state: ItemUpgradeState, penaltiesGrow = false): number {
   // An amplified +11 adds its share on top of the key's rule (itemUpgrade.ts `amplification`); 0 everywhere else.
-  return scaleByRule(key, base, state, penaltiesGrow) + amplification(key, base, state)
+  return scaleByRule(key, base, state, penaltiesGrow) + amplification(key, base, state, penaltiesGrow)
 }
 
 /** One base value at `state` by its key's rule alone, before any amplification. */
