@@ -3,7 +3,8 @@
 // keeps its meaning, tradeable; an item can carry both) and "also it looks like it was replaced?" (the Bauble's page:
 // "Replaces [[Pearly Sarnak Bangle]]."). The parse (main/itemReplacedParse.ts), both ends joined (main/itemReplaced.ts),
 // the gear row's field, the sheets' gate (bisSheet.bisAdmits) and the "?" rule (planner/sourceText.sourceUnknown).
-// Since 2026-12-15 (no silent hides) the gate is a switch with a count: `BisOptions.keepReplaced`, `bisHidden`.
+// Replaced items are removed data, with no switch and no count (owner, 2026-12-15: "we don't need a filter and we never
+// want to see replaced items"); the Deity switch keeps its count (`bisHidden`).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -146,32 +147,25 @@ test('the item hover and Details say "Replaced by X", once, after the summary', 
   for (const f of ['lib/KnownItemTooltip.tsx', 'features/loot/ItemDetailDialog.tsx', 'overlay/feedHoverCards.tsx']) assert.match(read(f), /flavor=\{itemFlavor\(/, f)
 })
 
-// NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): "Hide replaced items" and the Deity switch, each with its count.
-test('"Hide replaced items" counts what it keeps off, and switched off it brings the replaced item back', () => {
+// NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15), except removed data: the Deity switch has its count, replaced
+// items have neither switch nor count ("we don't need a filter and we never want to see replaced items").
+test('the deity count leaves replaced items out: they are removed, never counted or offered back', () => {
   const bangle = row('Pearly Sarnak Bangle', { flags: ['Magic Item', 'No Drop'], stats: { STR: 20 }, replacedBy: ['Pearly Sarnak Bauble'] })
   const bauble = row('Pearly Sarnak Bauble', { flags: ['Magic Item', 'Lore Item'], stats: { STR: 10 } })
   const veil = row('Veil of Bertox', { stats: { STR: 30 }, deities: ['BERTOXXULOUS'] })
   const both = row('Old Veil', { stats: { STR: 40 }, deities: ['BERTOXXULOUS'], replacedBy: ['Veil of Bertox'] })
   const rows = [bangle, bauble, veil, both]
   const gate = { classes: [], deity: 'CAZIC THULE' }
-  assert.deepEqual(bisHidden(rows, gate), { replaced: 1, deity: 1 }, 'a row both rules refuse is counted under neither')
-  assert.deepEqual(bisHidden(rows, { ...gate, keepReplaced: true, deity: null }), { replaced: 0, deity: 0 }, 'both off: nothing hidden')
-  assert.deepEqual(bisHidden(rows, { ...gate, held: new Map([['pearly sarnak bangle', 1]]) }), { replaced: 0, deity: 1 }, 'a held copy is not hidden')
-  assert.equal(bisAdmits(bangle, { ...gate, keepReplaced: true }), true)
-  const board = { board: { ...uniformBoard('Off'), STR: 'S' as const }, step: 4, split: false, caps: {} }
-  const ears = (keepReplaced: boolean): string[] =>
-    buildBisSheet({ rows: [bangle, bauble], setup: board, model: flatModel(), classes: [], keepReplaced })
-      .cells.filter((c) => c.cell === 'EAR' || c.cell === 'EAR2')
-      .flatMap((c) => [c.pick?.row.name, ...c.runnersUp.map((r) => r.row.name)])
-  assert.ok(!ears(false).includes('Pearly Sarnak Bangle'))
-  assert.ok(ears(true).includes('Pearly Sarnak Bangle'), 'switched off, the replaced item is offered again')
+  assert.deepEqual(bisHidden(rows, gate), { deity: 1 }, 'the replaced Old Veil is not counted: no switch would bring it back')
+  assert.deepEqual(bisHidden(rows, { ...gate, deity: null }), { deity: 0 }, 'switch off: nothing hidden by it')
+  assert.equal(bisAdmits(bangle, { ...gate, deity: null }), false, 'no gate option lets an unheld replaced item in')
+  const read = (rel: string): string => readFileSync(join(import.meta.dirname, '../src/renderer/src/features', rel), 'utf8')
+  for (const f of ['gear/BisView.tsx', 'pets/PetsBis.tsx']) assert.doesNotMatch(read(f), /Hide replaced items|replaced-hidden/, f)
 })
 
-test('the sheet switches ship on and an older store reads them on', () => {
-  assert.equal(defaultBisPrefs().replaced, true)
+test('the Deity switch ships on and an older store reads it on', () => {
   assert.equal(defaultBisPrefs().deityOn, true)
-  assert.equal(sanitizeBisPrefs({}).replaced, true)
-  assert.equal(sanitizeBisPrefs({ replaced: false, deityOn: false }).replaced, false)
-  assert.equal(sanitizeBisPrefs({ replaced: false, deityOn: false }).deityOn, false)
+  assert.equal(sanitizeBisPrefs({}).deityOn, true)
+  assert.equal(sanitizeBisPrefs({ deityOn: false }).deityOn, false)
+  assert.equal('replaced' in sanitizeBisPrefs({ replaced: false }), false, 'an older store\'s replaced switch is dropped')
 })
-

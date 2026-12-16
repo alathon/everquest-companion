@@ -86,40 +86,26 @@ function AmbidexterityBox({ prefs, setPrefs, ambi }: { prefs: BisPrefs; setPrefs
 }
 
 /**
- * THE SHEET'S SWITCHABLE HIDES (owner, 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a filter
- * to bring it back"): "Hide replaced items" always, and the Deity switch while the log states a deity. Both on by default.
+ * THE SHEET'S SWITCHABLE HIDE (owner, 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a filter
+ * to bring it back"): the Deity switch while the log states a deity, on by default. Replaced items have no switch: they
+ * are removed data (owner, 2026-12-15: "we don't need a filter and we never want to see replaced items").
  */
-function HideSwitches({ prefs, setPrefs, deity }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; deity: string | null }): JSX.Element {
+function DeitySwitch({ prefs, setPrefs, deity }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; deity: string | null }): JSX.Element | null {
+  if (deity === null) return null
   return (
-    <>
-      <FormControlLabel
-        control={<Switch checked={prefs.replaced} onChange={(e) => setPrefs({ ...prefs, replaced: e.target.checked })} data-testid="bis-hide-replaced" />}
-        label="Hide replaced items"
-        title="Leave out items a newer one replaced, unless you hold a copy."
-        sx={{ mr: 0 }}
-      />
-      {deity !== null && (
-        <FormControlLabel
-          control={<Switch checked={prefs.deityOn} onChange={(e) => setPrefs({ ...prefs, deityOn: e.target.checked })} data-testid="bis-deity" />}
-          label={`Deity: ${deityLabel(deity)}`}
-          title="Leave out items for other deities."
-          sx={{ mr: 0 }}
-        />
-      )}
-    </>
+    <FormControlLabel
+      control={<Switch checked={prefs.deityOn} onChange={(e) => setPrefs({ ...prefs, deityOn: e.target.checked })} data-testid="bis-deity" />}
+      label={`Deity: ${deityLabel(deity)}`}
+      title="Leave out items for other deities."
+      sx={{ mr: 0 }}
+    />
   )
 }
 
-/** "N hidden: replaced by a newer item · Show" and the deity's line: each count with the switch's way back. */
-function HiddenNotes({ hidden, deity, prefs, setPrefs }: { hidden: BisHidden; deity: string | null; prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element {
-  return (
-    <>
-      <HiddenByFiltersNote count={hidden.replaced} reason="replaced by a newer item" onShow={() => setPrefs({ ...prefs, replaced: false })} testId="bis-replaced-hidden" dot />
-      {deity !== null && (
-        <HiddenByFiltersNote count={hidden.deity} reason={`not for your deity (${deityLabel(deity)})`} onShow={() => setPrefs({ ...prefs, deityOn: false })} testId="bis-deity-hidden" dot />
-      )}
-    </>
-  )
+/** "N hidden: not for your deity (X) · Show": the count with the switch's way back. */
+function HiddenNotes({ hidden, deity, prefs, setPrefs }: { hidden: BisHidden; deity: string | null; prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element | null {
+  if (deity === null) return null
+  return <HiddenByFiltersNote count={hidden.deity} reason={`not for your deity (${deityLabel(deity)})`} onShow={() => setPrefs({ ...prefs, deityOn: false })} testId="bis-deity-hidden" dot />
 }
 
 export interface BisViewProps {
@@ -352,7 +338,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
         ambi={ambi}
         upgrade={<UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" compact note={LIKE_FOR_LIKE} />}
       >
-        <HideSwitches prefs={prefs} setPrefs={setPrefs} deity={knownDeity} />
+        <DeitySwitch prefs={prefs} setPrefs={setPrefs} deity={knownDeity} />
         <ExcludedChip rows={rows} excluded={excludedItems} onOpenLoot={onOpenLoot} />
         <LockedChip rows={rows} locked={locked} onOpenLoot={onOpenLoot} />
       </Controls>

@@ -4951,6 +4951,10 @@ Law: AGENTS.md "UI conventions". Audit of every list and the open ones: audits/2
   paint did not refilter; `deps.deity` is in the key now.
 - The Pet Den has ONE Current era switch, `eq.pets.bisEra` (`pets/usePetEra.ts`): Best in slot, the Pet wishlist and
   Proc Exaltations to go get all read it.
+- REPLACED ITEMS ARE REMOVED DATA, NOT A FILTER (owner, 2026-12-15, the same night: "we don't need a filter and we never want to see replaced items"). The "Hide replaced items" switches and their counts (Best in slot, the Pet Den's sheet) were taken out
+  on branch `bis-speed-1215`: `bisAdmits` refuses an unheld replaced row with no option to keep it, `bisHidden` counts
+  the deity rule only, the prefs `replaced` and `eq.pets.bisHideReplaced` are gone (an old store's value is dropped). A
+  held one still shows where it is worn or held, tagged "replaced by X".
 
 ## Popups stay inside the window (owner rule, 2026-12-03, standing; requirements/item-hover-cards.md)
 

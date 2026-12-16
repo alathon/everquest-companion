@@ -116,10 +116,10 @@ export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes
   // moved reads the last sheet instead of searching again (about 250 ms in a release build, twice that in dev).
   const base = kept(
     BASE,
-    [scaled, JSON.stringify(ranked), model, classes.join(' '), deity, admit, listed, owned, prefs.owned, excluded, JSON.stringify(locked), hasteRoom, JSON.stringify(statCaps), JSON.stringify(outside.total), prefs.replaced],
-    (): BisOptions => ({ rows: scaled, setup: ranked, model, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, locked, hasteRoom, statCaps, outside: outside.total, keepReplaced: !prefs.replaced })
+    [scaled, JSON.stringify(ranked), model, classes.join(' '), deity, admit, listed, owned, prefs.owned, excluded, JSON.stringify(locked), hasteRoom, JSON.stringify(statCaps), JSON.stringify(outside.total)],
+    (): BisOptions => ({ rows: scaled, setup: ranked, model, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, locked, hasteRoom, statCaps, outside: outside.total })
   )
-  // NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): what the replaced and deity rules each keep off the sheet.
+  // NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): what the deity rule keeps off the sheet.
   const hidden = kept(HIDDEN, [rows, base], () => bisHidden(rows, base))
   const plan = kept(PLAN, [base, aims === null ? null : JSON.stringify(aims)], () => timedPlan(aims === null ? base : { ...base, aims }))
   const built = kept(BUILT, [plan], () => readBisSheet(plan))
