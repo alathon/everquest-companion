@@ -15,26 +15,26 @@ const PLACE_COLOR: Readonly<Record<DropPlace, string>> = {
   raid: '#c9a0e8'
 }
 
-const pill = (color: string): React.CSSProperties => ({
+const pill = (color: string, gap: number): React.CSSProperties => ({
   color,
   border: `1px solid ${color}66`,
   borderRadius: 3,
   fontSize: 9,
   lineHeight: 1.4,
   padding: '0 3px',
-  marginLeft: 4,
+  marginLeft: gap,
   whiteSpace: 'nowrap',
   verticalAlign: 'middle'
 })
 
-/** One chip per place, in `PLACE_ORDER`; `titles` overrides a place's hover (a raid's tiers, the evidence). */
-export function PlaceChips({ places, titles = {} }: { places: readonly DropPlace[]; titles?: Partial<Record<DropPlace, string>> }): JSX.Element | null {
+/** One chip per place, in `PLACE_ORDER`; `titles` overrides a place's hover (a raid's tiers, the evidence). `gap`: px before each chip (0 in a row that spaces its own). */
+export function PlaceChips({ places, titles = {}, gap = 4 }: { places: readonly DropPlace[]; titles?: Partial<Record<DropPlace, string>>; gap?: number }): JSX.Element | null {
   const shown = PLACE_ORDER.filter((p) => places.includes(p))
   if (shown.length === 0) return null
   return (
     <>
       {shown.map((p) => (
-        <span key={p} data-testid="place-chip" data-place={p} title={titles[p] ?? placeTitle(p)} style={pill(PLACE_COLOR[p])}>
+        <span key={p} data-testid="place-chip" data-place={p} title={titles[p] ?? placeTitle(p)} style={pill(PLACE_COLOR[p], gap)}>
           {PLACE_LABEL[p]}
         </span>
       ))}

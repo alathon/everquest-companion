@@ -32,6 +32,7 @@ import { ownedNote } from '@shared/owned'
 import BisCompare, { type WornCell } from './BisCompare'
 import { ItemLine, NextBestList, NextBestRow, SheetCard, SheetGrid, SwapMenu, useSheetCardMin, type CardMove, type ItemDoors, type LockDoor } from './BisParts'
 import { CardTags, ownedTag, tradeTag, type CardTag } from './BisTags'
+import { placeLabel, useItemPlaceOf } from '../../lib/mobPlaces'
 import { swapTargets } from '@shared/planner/bisArrange'
 import { arrowText, cellLabel, hasteNote, skillModLabel, skillModNote, termText, weaponSkillText } from './bisText'
 import { skillModParts, withoutSkillMods } from '@shared/planner/bisSkillMods'
@@ -147,11 +148,13 @@ function Tags({ cell, owned, collected, worn, obtainNote }: { cell: BisCell; own
   if (!worn && held) tags.push(heldTag(collected, row.key))
   const trade = tradeTag(row)
   if (trade !== null) tags.push(trade)
+  // the place chip (Raid / Dungeon Crawl loot) next to owned, Lore and "$" (owner, 2026-12-15)
+  const placeAt = tags.length
   if (row.eraTag !== undefined && REVAMP_ERA_TAGS.has(row.eraTag)) tags.push({ label: 'Legends revamp', color: 'info' })
   if (row.classes.length === 0) tags.push({ label: 'classes not stated', color: 'warning' })
   if (kind !== null) tags.push({ label: KIND_LABEL[kind], color: 'default' })
   tags.push(...levelTags(row, { worn, held }, obtainNote))
-  return <CardTags tags={tags} />
+  return <CardTags tags={tags} dropMobs={row.dropMobs} placeAt={placeAt} />
 }
 
 /**
@@ -342,14 +345,16 @@ export default function BisCells(props: BisCellsProps): JSX.Element {
   const { sheet, worn } = props
   const moveOf = useMoves(sheet, props.onSwap)
   const buttons = props.locks === undefined ? 2 : 3
+  const placeOf = useItemPlaceOf()
   // What each card draws on a line of its own, for the cards' least width (BisParts.tsx `useSheetCardMin`).
   const lines = useMemo(
     () =>
       sheet.cells.map((c) => {
         const at = worn.get(c.cell)
-        return { head: c.pick === undefined ? [] : [c.pick.row.name], rows: c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, badge: tradeTag(r.row)?.label, score: r.score.toFixed(1) })), buttons }
+        const rows = c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, badge: tradeTag(r.row)?.label, place: placeLabel(placeOf(r.row.dropMobs)), score: r.score.toFixed(1) }))
+        return { head: c.pick === undefined ? [] : [c.pick.row.name], rows, buttons }
       }),
-    [sheet.cells, worn, buttons]
+    [sheet.cells, worn, buttons, placeOf]
   )
   const min = useSheetCardMin(lines)
   return <SheetGrid min={min} cards={props.sheet.cells} keyOf={(c) => c.cell} card={(cell, open, onToggle) => <Card key={cell.cell} cell={cell} props={props} open={open} onToggle={onToggle} move={moveOf(cell)} />} />

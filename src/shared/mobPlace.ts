@@ -112,3 +112,42 @@ export function mobPlaces(name: string, f: MobPlaceFacts): MobPlaces {
   for (const p of places) titles[p] = `${PLACE_LABEL[p]}: ${(why[p] ?? []).join('; ')}`
   return { places, titles }
 }
+
+/**
+ * AN ITEM'S PLACE ON THE CARD FACE (owner, 2026-12-15, on Crown of Rile's Best in slot card: "can we also put this raid
+ * icon to the main panel so it can be seen at a quick glance next to owned and lore and $"): `raid` when every dropper
+ * that is placed (`mobPlaces`) drops it only in a raid, `crawl` when every one drops it only in a Dungeon Crawl.
+ * Nothing for the open world, for droppers of mixed places, or when no dropper is placed (never a guess).
+ */
+export interface ItemPlace {
+  place: 'raid' | 'crawl'
+  /** the chip's hover: the droppers it stands on, and any not placed */
+  title: string
+}
+
+/** How many dropper names the hover lists before "and N more". */
+const NAMES_SHOWN = 4
+
+const nameList = (names: readonly string[]): string =>
+  names.length <= NAMES_SHOWN ? names.join(', ') : `${names.slice(0, NAMES_SHOWN).join(', ')} and ${String(names.length - NAMES_SHOWN)} more`
+
+const ITEM_PLACE_WORD: Readonly<Record<ItemPlace['place'], string>> = { raid: 'Raid loot', crawl: 'Dungeon Crawl loot' }
+
+/** The item's place by its droppers (`dropMobs`, `''` where none is stated), each placed by `placesOf`; null when none qualifies. */
+export function itemPlace(dropMobs: readonly string[] | undefined, placesOf: (mob: string) => MobPlaces): ItemPlace | null {
+  const mobs = new Map<string, string>()
+  for (const m of dropMobs ?? []) if (m.trim() !== '' && !mobs.has(mobKey(m))) mobs.set(mobKey(m), m.trim())
+  const placed: string[] = []
+  const unplaced: string[] = []
+  const all = new Set<DropPlace>()
+  for (const name of mobs.values()) {
+    const at = placesOf(name).places
+    if (at.length === 0) unplaced.push(name)
+    else placed.push(name)
+    for (const p of at) all.add(p)
+  }
+  const only = all.size === 1 ? [...all][0] : undefined
+  if (only !== 'raid' && only !== 'crawl') return null
+  const rest = unplaced.length === 0 ? '' : `; not placed: ${nameList(unplaced)}`
+  return { place: only, title: `${ITEM_PLACE_WORD[only]}: dropped by ${nameList(placed)}${rest}` }
+}

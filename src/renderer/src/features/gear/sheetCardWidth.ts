@@ -14,11 +14,14 @@ export const SHEET_CARD_FLOOR = 220
 /** px a name is counted up to; past this it wraps at spaces. */
 export const NAME_CAP = 260
 
-/** What one card draws on a line of its own: its item's name, and its Next best rows (name, the worn mark, the "$", score). */
+/** What one card draws on a line of its own: its item's name, and its Next best rows (name, the worn mark, the "$", the place chip, score). */
 export interface CardLines {
   head: readonly string[]
-  /** `badge`: the mark after the worn one, the "$" of an item other players can sell (shared/itemTrade.ts) */
-  rows: readonly { name: string; mark?: string; badge?: string; score: string }[]
+  /**
+   * `badge`: the mark after the worn one, the "$" of an item other players can sell (shared/itemTrade.ts); `place`: the
+   * item's place chip's word after it (`Raid`, `Dungeon Crawl`: lib/PlaceChips.tsx)
+   */
+  rows: readonly { name: string; mark?: string; badge?: string; place?: string; score: string }[]
   /** the icon buttons beside each name: 2 (wish list, exclude), 3 with the lock (the Gear tab's sheet) */
   buttons?: number
 }
@@ -37,6 +40,9 @@ const SLACK = 4
 const HEAD = { size: 14, weight: 600, ls: 0.01071 }
 const ROW = { size: 12, weight: 400, ls: 0.03333 }
 const MARK = { size: 12, weight: 700, ls: 0.03333 }
+/** The place chip (lib/PlaceChips.tsx): 9 px text with the caption's letter spacing, 3 px padding and a 1 px border a side, 4 px before it. */
+const PLACE = { size: 9, weight: 400, ls: 0.0444 }
+const PLACE_BOX = 2 * 3 + 2 * 1 + MARK_GAP
 
 const width = (measure: Measure, text: string, f: { size: number; weight: number; ls: number }): number => measure(text, f.size, f.weight) + text.length * f.size * f.ls
 
@@ -52,7 +58,8 @@ export function sheetCardMin(cards: readonly CardLines[], measure: Measure): num
     for (const r of c.rows) {
       const mark = r.mark === undefined ? 0 : MARK_GAP + width(measure, r.mark, MARK)
       const badge = r.badge === undefined ? 0 : MARK_GAP + width(measure, r.badge, MARK)
-      const text = Math.min(NAME_CAP, width(measure, r.name, ROW) + mark + badge)
+      const place = r.place === undefined ? 0 : PLACE_BOX + width(measure, r.place, PLACE)
+      const text = Math.min(NAME_CAP, width(measure, r.name, ROW) + mark + badge + place)
       need = Math.max(need, ICON + SPACE + text + SPACE + width(measure, r.score, ROW) + buttons)
     }
   }

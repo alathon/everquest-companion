@@ -1,10 +1,12 @@
 // lib/mobPlaces.ts — the place chips' lookup for a dropper: open world, Dungeon Crawl, raid (shared/mobPlace.ts says
 // how). Built for an open hover: the player's loot history folded by corpse once per snapshot (and crawl runs), the
-// raid roster and the catalog once per window.
+// raid roster and the catalog once per window. The card face's item chip (`ItemPlaceChip`) is the same lookup over
+// every dropper of the item (shared/mobPlace.ts `itemPlace`).
 
 import { useMemo, type JSX } from 'react'
 import { perObject } from '@shared/gapMemo'
-import { mobPlaces, seenPlacesByMob, type MobPlaces } from '@shared/mobPlace'
+import { PLACE_LABEL } from '@shared/lootPlace'
+import { itemPlace, mobPlaces, seenPlacesByMob, type ItemPlace, type MobPlaces } from '@shared/mobPlace'
 import { mobKey, raidFactsOf, type RaidFacts } from '@shared/planner/itemSupply'
 import type { LootEvent } from '@shared/types'
 import { getBossData } from '../data'
@@ -12,6 +14,7 @@ import { useLootHistory } from '../features/loot/useLootHistory'
 import { catalogMob } from './itemSources'
 import { useCrawlStays } from './lootedByYou'
 import { PlaceChips } from './PlaceChips'
+import { useQuietHandlers } from './quietHover'
 
 let ROSTER: RaidFacts | null = null
 const roster = (): RaidFacts => (ROSTER ??= raidFactsOf(getBossData().targets))
@@ -33,4 +36,28 @@ export function useMobPlaces(): (mob: string) => MobPlaces {
 export function MobPlaceChips({ mob }: { mob: string }): JSX.Element | null {
   const at = useMobPlaces()(mob)
   return <PlaceChips places={at.places} titles={at.titles} />
+}
+
+/** The place chip's word, for the card width (gear/sheetCardWidth.ts); undefined with no chip. */
+export const placeLabel = (at: ItemPlace | null): string | undefined => (at === null ? undefined : PLACE_LABEL[at.place])
+
+/** `(dropMobs) => the item's place` (shared/mobPlace.ts `itemPlace`): Raid or Dungeon Crawl loot, else null. */
+export function useItemPlaceOf(): (dropMobs: readonly string[] | undefined) => ItemPlace | null {
+  const placesOf = useMobPlaces()
+  return useMemo(() => (dropMobs: readonly string[] | undefined) => itemPlace(dropMobs, placesOf), [placesOf])
+}
+
+/**
+ * THE ITEM'S PLACE ON A CARD FACE (owner, 2026-12-15: "put this raid icon to the main panel ... you can leave the square
+ * [] so it stands out"): the hover's own place chip among a sheet card's tags and after a Next best name. Its hover
+ * keeps the card's (or the row's) compare shut while the pointer is on it.
+ */
+export function ItemPlaceChip({ at, gap }: { at: ItemPlace | null; gap?: number }): JSX.Element | null {
+  const quiet = useQuietHandlers()
+  if (at === null) return null
+  return (
+    <span data-testid="bis-item-place" data-place={at.place} style={{ display: 'inline-flex', alignItems: 'center' }} {...quiet}>
+      <PlaceChips places={[at.place]} titles={{ [at.place]: at.title }} gap={gap} />
+    </span>
+  )
 }

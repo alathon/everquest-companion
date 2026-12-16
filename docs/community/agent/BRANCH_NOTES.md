@@ -1082,6 +1082,13 @@ where one exists.
   place), "Where to get it" (`BisParts.SourceLine` `mob` = `sourceMob(row)`, BiS and Pet Den), the Gear Source card
   (`SourceGroup.mobs`, aligned with `lines`), the Loot drill-down's `SourceRow`, the wish list's camp line (looked up
   once per group, a line of its own under the clipped camp text). No place, no chip.
+- THE CARD FACE (owner, 2026-12-15, Crown of Rile, branch `raid-chip-card-1215`): `shared/mobPlace.ts itemPlace` over the
+  row's `dropMobs` (each placed by `mobPlaces`): `raid` when the union of every placed dropper's places is exactly Raid,
+  `crawl` when exactly Dungeon Crawl; open world, mixed or nothing placed draws nothing. Droppers nothing places are
+  ignored for the verdict and named in the hover (`; not placed: ...`). Drawn by `lib/mobPlaces.tsx ItemPlaceChip`
+  (the same `PlaceChips` pill, `gap` 0 in a spaced row, its hover quiets the card's) in `BisTags.CardTags` (`dropMobs`,
+  `placeAt`: Gear after the "$", Pet Den after Lore) and after each `NextBestRow` name; `sheetCardWidth` counts it on
+  Next best rows (`place`). The tag row wraps, so no card-width term there.
 
 ## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
 
