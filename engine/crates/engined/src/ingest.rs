@@ -891,7 +891,7 @@ pub fn start(world: &World, generation: u64, attach: Attach, sinks: SinkFactory)
                 run(&owner, generation, &attach, &sinks)
             }));
             match ending {
-                Ok(Ok(Ended::Preempted)) => {}
+                Ok(Ok(Ended::Preempted)) => resume::after_preempted(&attach, generation),
                 Ok(Err(e)) => {
                     eprintln!(
                         "{DIAGNOSTIC_PREFIX} the ingest of {} ended: {e}",
@@ -964,7 +964,8 @@ fn run(world: &World, generation: u64, attach: &Attach, sinks: &SinkFactory) -> 
     // parser's own clock rather than a second one built from the same zone, so a fold resolving a
     // local-time anchor cannot drift from the timestamps it will compare against. `attached_at_ms`
     // is read once, now, because now is when this world was constructed.
-    let at = resume::Attaching::new(attach, character.as_deref(), &db, resolved.zone, world);
+    let world_at = (world, generation);
+    let at = resume::Attaching::new(attach, character.as_deref(), &db, resolved.zone, world_at);
     let fresh = || build_sink(sinks, &at, parser.clock());
     let mut sink = fresh();
 

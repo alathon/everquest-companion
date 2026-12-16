@@ -148,12 +148,20 @@ fn a_marker_is_another_engines_only_when_another_process_left_it() {
     let dir = scratch("marker");
     let path = dir.join("a_b.json");
     assert!(!interrupted(&path));
-    fs::write(marker_of(&path), marker_text()).expect("ours");
+    fs::write(marker_of(&path), marker_text(3)).expect("ours");
     assert!(
         !interrupted(&path),
         "this process's own marker is a generation, not a death"
     );
-    fs::write(marker_of(&path), "1").expect("another's");
+    clear_marker(&path, 4);
+    assert!(
+        marker_of(&path).exists(),
+        "another generation's marker is left"
+    );
+    clear_marker(&path, 3);
+    assert!(!marker_of(&path).exists());
+    // Another process, even one Windows gave this pid again.
+    fs::write(marker_of(&path), format!("{} 3", std::process::id())).expect("another's");
     assert!(interrupted(&path));
     let _ = fs::remove_dir_all(&dir);
 }

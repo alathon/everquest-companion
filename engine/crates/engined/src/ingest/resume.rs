@@ -49,6 +49,7 @@ pub(super) struct Attaching<'a> {
     pub zone: eqlog::Zone,
     pub attached_at_ms: i64,
     pub defines: Vec<(String, serde_json::Value)>,
+    pub generation: u64,
 }
 
 impl<'a> Attaching<'a> {
@@ -57,9 +58,10 @@ impl<'a> Attaching<'a> {
         character: Option<&'a str>,
         db: &'a std::sync::Arc<eqlog::spelldb::SpellDb>,
         zone: eqlog::Zone,
-        world: &crate::world::World,
+        (world, generation): (&crate::world::World, u64),
     ) -> Self {
         Self {
+            generation,
             attach,
             character,
             db,
@@ -81,6 +83,7 @@ pub(super) struct Resume {
     folded: Option<Folded>,
     /// What the dev verifier's second fold is built from, kept only when it is on.
     verify: Option<verify::Job>,
+    generation: u64,
 }
 
 impl Resume {
@@ -116,6 +119,7 @@ impl Resume {
             resumed: None,
             folded: None,
             verify: verify::Job::when_on(at),
+            generation: at.generation,
         }
     }
 
@@ -135,7 +139,7 @@ impl Resume {
             return Ok(Start::default());
         };
         let started = Instant::now();
-        match restore(&path, &key, &self.log, &mut **sink) {
+        match restore(&path, &key, &self.log, &mut **sink, self.generation) {
             Ok(header) => {
                 let start = Start {
                     offset: header.live.len,
@@ -186,7 +190,6 @@ impl Resume {
         let Some(path) = self.path.clone() else {
             return;
         };
-        let _ = std::fs::remove_file(checkpoint::marker_of(&path));
         let at = Landing {
             sink,
             file,
@@ -206,6 +209,14 @@ impl Resume {
             verify::spawn(job.at(b, body.clone()), &serving.resume_check);
         }
         let _writer = checkpoint::write_off_thread(path, header, body);
+    }
+
+    /// The world went live (the go-live beat ran and the first rows were served): a resume that got
+    /// this far landed, and its marker goes (E3).
+    pub(super) fn went_live(&self) {
+        if let Some(path) = &self.path {
+            checkpoint::clear_marker(path, self.generation);
+        }
     }
 
     fn prepare(
@@ -299,6 +310,7 @@ fn restore(
     key: &Key,
     log: &Path,
     sink: &mut dyn EventSink,
+    generation: u64,
 ) -> Result<Header, (Refused, bool)> {
     if checkpoint::interrupted(path) {
         checkpoint::forget(path);
@@ -313,7 +325,10 @@ fn restore(
         checkpoint::check_print(Path::new(prior), print, false)
             .map_err(|_| (Refused::Prior, false))?;
     }
-    if let Err(e) = std::fs::write(checkpoint::marker_of(path), checkpoint::marker_text()) {
+    if let Err(e) = std::fs::write(
+        checkpoint::marker_of(path),
+        checkpoint::marker_text(generation),
+    ) {
         return Err((Refused::Unreadable(format!("no marker: {e}")), false));
     }
     let restored = sink.restore(&body).and_then(|()| {
@@ -347,10 +362,26 @@ pub(super) fn after_failure(attach: &Attach) {
                 path.display()
             );
         }
-        checkpoint::forget(&path);
+        checkpoint::fail(&path);
+    }
+}
+
+/// After a generation a newer attach took cleanly: its own resume marker goes, so the next launch
+/// does not take it for a death.
+pub(super) fn after_preempted(attach: &Attach, generation: u64) {
+    if let Some(path) = attach
+        .state_dir
+        .as_deref()
+        .and_then(|dir| checkpoint::path_for(dir, &attach.log))
+    {
+        checkpoint::clear_marker(&path, generation);
     }
 }
 
 fn ms_since(started: Instant) -> u64 {
     u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX)
 }
+
+#[cfg(test)]
+#[path = "resume_tests.rs"]
+mod tests;

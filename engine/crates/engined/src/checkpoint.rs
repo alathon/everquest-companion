@@ -15,6 +15,7 @@
 use std::fs::{self, File};
 use std::io::{self, BufRead, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, SystemTime};
 
@@ -140,25 +141,61 @@ pub fn path_for(state_dir: &Path, log: &Path) -> Option<PathBuf> {
     Some(state_dir.join(DIR).join(format!("{stem}.json")))
 }
 
-/// The marker a resume leaves until it lands, holding the engine's process id. Found at an attach
-/// by ANOTHER process, the resume did not finish (that engine died in it), so the checkpoint is
-/// deleted and the log read whole (plan E3). One left by this process is a generation a newer
-/// attach took, or one still running: never a reason by itself.
+/// The marker a resume leaves until its world has gone live (the go-live beat and the first
+/// served rows, the likeliest place for a bad restored state to panic), holding this process's
+/// token and the generation. Found at an attach by ANOTHER process, the resume did not finish
+/// (that engine died in it), so the checkpoint is deleted and the log read whole (plan E3). One
+/// left by this process is a generation a newer attach took, or one still running: never a reason
+/// by itself.
 #[must_use]
 pub fn marker_of(path: &Path) -> PathBuf {
     path.with_extension("json.resuming")
 }
 
-/// This process's marker text.
+/// This process's token: its pid and the instant it first asked, so a later process that Windows
+/// gave the same pid is still another process.
+fn process_token() -> &'static str {
+    static TOKEN: OnceLock<String> = OnceLock::new();
+    TOKEN.get_or_init(|| {
+        let at = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos());
+        format!("{}-{at}", std::process::id())
+    })
+}
+
+/// The marker text of one generation of this process.
 #[must_use]
-pub fn marker_text() -> String {
-    std::process::id().to_string()
+pub fn marker_text(generation: u64) -> String {
+    format!("{} {generation}", process_token())
 }
 
 /// Did an engine that is not this one leave a resume unfinished?
 #[must_use]
 pub fn interrupted(path: &Path) -> bool {
-    fs::read_to_string(marker_of(path)).is_ok_and(|pid| pid != marker_text())
+    fs::read_to_string(marker_of(path))
+        .is_ok_and(|text| text.split(' ').next() != Some(process_token()))
+}
+
+/// Take the marker away when it is this generation's own (it went live, or a newer attach took it
+/// cleanly). Another generation's marker is left as it is.
+pub fn clear_marker(path: &Path, generation: u64) {
+    let marker = marker_of(path);
+    if fs::read_to_string(&marker).is_ok_and(|text| text == marker_text(generation)) {
+        let _ = fs::remove_file(marker);
+    }
+}
+
+/// Generations that failed, ever, in this process: a write handed to the writer before a failure
+/// is dropped before its rename ([`fail`]).
+static FAILURES: AtomicU64 = AtomicU64::new(0);
+
+/// A generation failed (E3): no write handed over before now may land, and the file and marker go.
+/// Waits for a write in flight, so its rename cannot land after the delete.
+pub fn fail(path: &Path) {
+    FAILURES.fetch_add(1, Ordering::SeqCst);
+    let _one = WRITING.lock();
+    forget(path);
 }
 
 /// Delete a checkpoint and its marker, quietly: both may be absent.
@@ -349,16 +386,18 @@ pub fn write_off_thread(
     mut header: Header,
     body: Vec<u8>,
 ) -> Option<std::thread::JoinHandle<()>> {
+    let failures = FAILURES.load(Ordering::SeqCst);
     let spawned = std::thread::Builder::new()
         .name("engined-checkpoint".to_owned())
         .spawn(move || {
             let _one = WRITING.lock();
+            let failed = || FAILURES.load(Ordering::SeqCst) != failures;
             let started = std::time::Instant::now();
             header.body_len = u64::try_from(body.len()).unwrap_or(u64::MAX);
             header.body_sha256 = sha256_hex(&body);
             let written = serde_json::to_vec(&header)
                 .map_err(io::Error::other)
-                .and_then(|line| write_durable(&path, &[&line, b"\n", &body]));
+                .and_then(|line| write_durable(&path, &[&line, b"\n", &body], &failed));
             match written {
                 Ok(()) => eprintln!(
                     "{DIAGNOSTIC_PREFIX} checkpoint: written, {} bytes in {} ms",
@@ -380,7 +419,7 @@ pub fn write_off_thread(
 }
 
 /// Temp + fsync + rename (`state::write_durable`'s order, for bytes in parts).
-fn write_durable(path: &Path, parts: &[&[u8]]) -> io::Result<()> {
+fn write_durable(path: &Path, parts: &[&[u8]], failed: &dyn Fn() -> bool) -> io::Result<()> {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent)?;
     }
@@ -389,7 +428,11 @@ fn write_durable(path: &Path, parts: &[&[u8]]) -> io::Result<()> {
         for part in parts {
             file.write_all(part)?;
         }
-        file.sync_all()
+        file.sync_all()?;
+        if failed() {
+            return Err(io::Error::other("its generation failed"));
+        }
+        Ok(())
     });
     let done = filled.and_then(|()| fs::rename(&tmp, path));
     if done.is_err() {

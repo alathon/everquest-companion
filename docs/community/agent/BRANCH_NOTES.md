@@ -9823,9 +9823,14 @@ end of the launch, never at quit; A8 dev builds verify every resume; A9 the perf
     (`a_restore_takes_every_other_source_from_the_files_as_they_are_now`) goes red.
   - The landing is the only save point: never after a tick, a session mark, a confirmed sighting or
     a define (`Serving.wrote`); `save_checkpoint` refuses queued derived events in every build.
-  - The marker (`<file>.resuming`) holds the engine's pid: only ANOTHER process's marker means a
-    resume died. Do not make a same-process marker a refusal: a re-attach mid-resume would then throw
-    the file away every time.
+  - The marker (`<file>.resuming`) holds the process token (pid plus start instant: Windows reuses
+    pids) and the generation: only ANOTHER process's marker means a resume died. Do not make a
+    same-process marker a refusal: a re-attach mid-resume would then throw the file away every
+    time. It is cleared only once the world went live (`Resume::went_live`, after
+    `report_fold_landed`) or by its own generation's clean pre-emption.
+  - A failure deletes through `checkpoint::fail` (bumps the failure count the writer checks before
+    its rename, then waits on the write lock), never a bare `forget`: the landing's write is still
+    in flight when the go-live panics.
   - Every engine change is one full read (the stamp is the executable's SHA-256), the dev app's
     rebuilds included.
   - The archive's second engine has a temp `stateDir`, so it writes a checkpoint there too (removed

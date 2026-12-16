@@ -83,6 +83,8 @@ pub(super) fn land(
     ) {
         return None;
     }
+    // Live and served: a resume that got here landed (its crash marker was kept until now).
+    resume.went_live();
     // Read back through the one door: this diagnostic states the world's copy of the coordinate
     // rather than the ingest's local one, so a mark the world failed to record cannot print as if
     // it had.

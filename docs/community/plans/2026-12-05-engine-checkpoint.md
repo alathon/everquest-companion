@@ -409,8 +409,8 @@ deep-cloned three times per restore (a cost only).
   and 16 blocks of 4 KiB at offsets fixed by B (Q1's default; no file id: Rust's is not stable, and
   the head hash catches a new file that tunnelled the old creation time). A prior log must not have
   grown at all.
-- Attach order (E2): a marker another engine process left (`<file>.resuming`, holding its pid: it
-  died in a resume) deletes the file; then the key; the live log's print; each prior log's print;
+- Attach order (E2): a marker another engine process left (`<file>.resuming`, holding its token:
+  it died in a resume) deletes the file; then the key; the live log's print; each prior log's print;
   the body's length and digest; only then the restore. Any refusal is a full read; one after the
   restore began builds the sink again (E1) and deletes the file. The event count must come back as
   the header says. The read goes on from B with the seq from the count (E4).
@@ -429,8 +429,15 @@ deep-cloned three times per restore (a cost only).
   it resumed from, or, for several logs, when a prior log grew during the read, did not open, or
   holds a line stamped at or after the live log's last (then a full read later would fold new live
   lines before it). No write at quit.
-- Failure (E3): a generation that panics or errors deletes its log's checkpoint; a resume whose
-  process died leaves its marker, and the next attach reads in full.
+- Failure (E3): a generation that panics or errors deletes its log's checkpoint, after waiting for
+  a write in flight, and any write handed over before the failure is dropped before its rename
+  (`checkpoint::fail`): the landing's own checkpoint cannot land after the delete. The resume
+  marker (this process's token, pid plus start instant, and the generation) stays until the world
+  has gone live (the go-live beat and the first served rows, the likeliest panic point for a bad
+  restored state), so a process that dies there leaves it and the next attach reads in full. A
+  generation a newer attach takes cleanly clears its own marker (review 2026-12-15).
+  `ingest/resume_tests.rs` panics a resumed world at go-live: no checkpoint survives, the next
+  attach reads whole.
 - Several logs: the stitch reports what it read of each prior log; a resumed attach skips the stitch
   and reads the live log from B.
 - The performance panel (A9): `perf.snapshot`'s ingest has `resumedAt`, `restoreMs`, `fullRead`
