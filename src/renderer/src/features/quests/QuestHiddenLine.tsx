@@ -1,7 +1,7 @@
 // quests/QuestHiddenLine.tsx — the line under the count that says what the Era chip keeps off the list (owner,
 // 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a filter to bring it back"):
 // "N hidden: not out yet · Show" (Show = the chip's "Also show what is not out yet"), and the quests of a release
-// the chip unticks, counted with the chip named in the hover (a tick per release, no one switch). Said always,
+// the chip unticks, its Show ticking every release (review 2026-12-16). Said always,
 // not only while searching; a search's out-of-era epics keep their "Turn on Epic quests" link.
 
 import type { JSX } from 'react'
@@ -14,6 +14,8 @@ export interface QuestHiddenLineProps {
   /** quests of a release the Era chip unticks that the list would otherwise show (`questReleasesHidden`) */
   releases: number
   onShowLater: () => void
+  /** ticks every release on the Era chip (useEraShowAll('quests')) */
+  onShowReleases: () => void
   onShowEpics: () => void
 }
 
@@ -26,7 +28,7 @@ function EpicsLink({ epics, onShowEpics }: { epics: number; onShowEpics: () => v
   )
 }
 
-export function QuestHiddenLine({ result, releases, onShowLater, onShowEpics }: QuestHiddenLineProps): JSX.Element | null {
+export function QuestHiddenLine({ result, releases, onShowLater, onShowReleases, onShowEpics }: QuestHiddenLineProps): JSX.Element | null {
   const notOut = result.notOutYet ?? 0
   const epics = result.later?.epics ?? 0
   if (notOut === 0 && releases === 0 && epics === 0) return null
@@ -39,7 +41,7 @@ export function QuestHiddenLine({ result, releases, onShowLater, onShowEpics }: 
         title="Show ticks the Era chip's 'Also show what is not out yet'"
         testId="quests-not-out-hidden"
       />
-      <HiddenByFiltersNote count={releases} reason="expansion unticked in Era" title="Tick the expansion on the Era chip to list them" testId="quests-releases-hidden" />
+      <HiddenByFiltersNote count={releases} reason="expansion unticked in Era" onShow={onShowReleases} title="Show ticks every release in the Era chip" testId="quests-releases-hidden" />
       {epics > 0 && <EpicsLink epics={epics} onShowEpics={onShowEpics} />}
     </Stack>
   )

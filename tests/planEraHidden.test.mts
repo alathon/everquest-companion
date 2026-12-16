@@ -84,12 +84,12 @@ test('the Plan says the counts under its blurb, Current era with its Show; with 
   withReactGlobal(t)
   const god: PlanDeity = { known: null, on: true, setOn: () => undefined, deity: null }
   const draw = (notOut: number, releases: number): string =>
-    renderToStaticMarkup(createElement(PlanHiddenLine, { god, deityHidden: 0, era: { notOut, releases }, setEraOnly: () => undefined }))
+    renderToStaticMarkup(createElement(PlanHiddenLine, { god, deityHidden: 0, era: { notOut, releases }, setEraOnly: () => undefined, onShowReleases: () => undefined }))
   assert.equal(draw(0, 0), '', 'the deity unknown and nothing hidden: no row at all')
   const html = draw(2, 1)
   assert.match(html, /data-testid="plan-era-not-out-hidden"[^>]*>2 hidden: not out yet or undated/)
   assert.match(html, /data-testid="plan-era-not-out-hidden-show"/)
   assert.match(html, /data-testid="plan-era-releases-hidden"[^>]*>1 hidden: left out by the Era chip/)
-  assert.doesNotMatch(html, /plan-era-releases-hidden-show/, 'the menu has no single switch: its count names the chip instead')
+  assert.match(html, /data-testid="plan-era-releases-hidden-show"/, 'Show ticks every release (review 2026-12-16)')
   assert.doesNotMatch(html, /plan-deity-toggle/, 'no deity stated: no Deity chip')
 })

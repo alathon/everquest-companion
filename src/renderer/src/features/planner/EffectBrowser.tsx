@@ -116,7 +116,7 @@ import { ITEM_UPGRADE_BASE } from '@shared/itemUpgrade'
 import { useGearCompare, useGearIndex, useGearOwnership, type GearCompareData } from '../gear/gearData'
 // Owner, 2026-10-25 — the marks for what this character cannot use: the deity the Character tab's
 // socket advice already reads, and the generic per-viewer boolean pref for the show/hide choice.
-import { useEraView } from '../../lib/useEraFilter'
+import { useEraShowAll, useEraView } from '../../lib/useEraFilter'
 import { useDeity } from '../character/useDeity'
 import { useBoolPref } from '../combat/useCombatPrefs'
 
@@ -414,6 +414,7 @@ export default function EffectBrowser({
   const { donors, ready } = useDonors()
   const era = useEraOnly()
   const eraTab = useEraView('planner', !era[0])
+  const showAllEras = useEraShowAll('planner')
   const nonEquip = useNonEquip()
   // JOS-329. Four pieces of this browser's state used to be `useState` and were therefore destroyed
   // by every tab and module switch (the JOS-90/97/116 law, reported area-wide). Each is now on the
@@ -535,6 +536,7 @@ export default function EffectBrowser({
         nonEquip={nonEquip}
         usable={usableFilter.hide}
         onShowClasses={() => change({ ...filters, trioOnly: false })}
+        onShowReleases={showAllEras}
         focused={focus !== null}
       />
 

@@ -17,7 +17,7 @@
 // as new objects with the same content: each slot (lib/kept.ts) keys the counters by CONTENT (a
 // JSON string of a few dozen rows) and the options by their primitives.
 
-import { useEraView } from '../../lib/useEraFilter'
+import { useEraShowAll, useEraView } from '../../lib/useEraFilter'
 import { useCallback, useMemo, useState } from 'react'
 import type { CharacterSnap } from '@shared/characterTypes'
 import { killIndex, type KillMap } from '@shared/kills'
@@ -86,6 +86,8 @@ export interface ZoneListBundle {
   onMaxLevel: (level: number | null) => void
   onOutOfEra: (on: boolean) => void
   onNoFactionHits: (on: boolean) => void
+  /** ticks every release on the tab's Era chip: the Show of "N hidden: zones of releases unticked in Era" */
+  onShowReleases: () => void
   onOrder: (order: ZoneOrder) => void
   onOpenZone: (zone: ZoneShort) => void
   onOpenMob?: (t: MobTarget) => void
@@ -219,6 +221,7 @@ export function useSlayerController(
   const [order, setOrder] = useState(() => loadZoneOrder())
   const zones = useMemo(() => sortZones(pickedPlan(picked, all.zones, opts), order), [all.zones, picked, opts, order])
   const hidden = useSlayerHidden(picked, all.rows, opts)
+  const onShowReleases = useEraShowAll('slayer')
   const onOrder = useCallback((next: ZoneOrder) => {
     setOrder(next)
     savePref(ZONE_ORDER_KEY, next)
@@ -267,6 +270,7 @@ export function useSlayerController(
       onMaxLevel,
       onOutOfEra,
       onNoFactionHits,
+      onShowReleases,
       onOrder,
       onOpenZone,
       kills,
