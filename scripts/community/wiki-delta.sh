@@ -125,25 +125,32 @@ cleanup_tree() {
 }
 
 # --- 4. the pack import, the delta on top, the import again; 5. diff and validate (in the work tree)
+# Every offline generator below runs through gen-stamped.mts: skipped when every file it read and wrote still holds
+# the bytes its last run left (scripts/sources/genStamp.ts; WORKFLOW.md, "Generator stamps"). The quest pack and the
+# byte ledger are built once, at the end (the delta's --quest-pack-after): before 2026-12-15 the delta built the
+# pack, the second import re-measured the ledger, and the pack was built again after it.
 cd "$wt"
+stamped() { run npx tsx scripts/gen-stamped.mts "$@"; }
 say "pack import (before the delta)"
-run npx tsx scripts/eoz-import.mts || { cleanup_tree; die "the pack import failed; branch $branch kept for a look"; }
+stamped scripts/eoz-import.mts || { cleanup_tree; die "the pack import failed; branch $branch kept for a look"; }
 say "delta --titles-from-compare $allpages $extra"
-run npx tsx scripts/scrape-delta.mts --titles-from-compare $allpages $extra || { cleanup_tree; die "the delta failed; branch $branch kept for a look"; }
+run npx tsx scripts/scrape-delta.mts --titles-from-compare --quest-pack-after $allpages $extra || { cleanup_tree; die "the delta failed; branch $branch kept for a look"; }
 say "pack import (after the delta)"
-run npx tsx scripts/eoz-import.mts --data-weight || { cleanup_tree; die "the pack import after the delta failed; branch $branch kept for a look"; }
-# The delta's own follow-up built the quest pack before the second import put the pack's fields
-# (an NPC's class) back on mobs.json: build it once more, from the files as they now stand.
+stamped scripts/eoz-import.mts || { cleanup_tree; die "the pack import after the delta failed; branch $branch kept for a look"; }
+# The pack built from the files as they now stand: after the second import put the pack's fields (an NPC's class)
+# back on mobs.json.
 say "quest pack (questDetails / questItems / questNpcs .json, offline)"
-run npx tsx scripts/build-quest-pack.mts || die "the quest pack build failed"
+stamped scripts/build-quest-pack.mts || die "the quest pack build failed"
 say "spell numeral names (spellNumeralNames.json, offline)"
-run npx tsx scripts/gen-spell-numeral-names.mts || die "the spell numeral names failed"
+stamped scripts/gen-spell-numeral-names.mts || die "the spell numeral names failed"
 say "zone keys and their quests' pieces (src/shared/zoneKeys.json, offline)"
-run npx tsx scripts/gen-zone-keys.mts || die "the zone keys failed"
+stamped scripts/gen-zone-keys.mts || die "the zone keys failed"
 say "recommended levels and ZEM (src/shared/zoneRecommended.json, offline)"
-run npx tsx scripts/gen-zone-recommended.mts || die "the recommended levels failed"
+stamped scripts/gen-zone-recommended.mts || die "the recommended levels failed"
 say "where to level table (src/shared/zoneLevelTable.json, offline: the recommended levels, ZEM and mob bands baked)"
-run npx tsx scripts/gen-zone-level-table.mts || die "the where to level table failed"
+stamped scripts/gen-zone-level-table.mts || die "the where to level table failed"
+say "byte ledger (dataWeight.generated.json, offline: once, after every file it weighs is written)"
+stamped --node=--expose-gc scripts/gen-data-weight.mts || die "the byte ledger failed"
 say "data-diff"
 run npx tsx scripts/data-diff.mts || die "data-diff failed"
 say "validate-data"

@@ -28,13 +28,13 @@
 
 import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync, statSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { constants, homedir, setPriority } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { depInfoInputs, inputDigest, relativeInputs } from '../engineStamp.mjs'
 import { routeFromPieces, type FoldedPiece } from './devRouteLib.mjs'
 import { splitAndFold } from './devRouteSplit.mjs'
+import { engineFormula } from './parityFormula.mjs'
 
 /** The engine sources that turn a log line into the three folded states the route reads (progression,
  *  leveling, loot): the parser, the event plumbing, those modules, parity itself, the lock file and
@@ -53,7 +53,6 @@ const FORMULA = [
   'engine/crates/parity/',
   'src/main/data/messageOverlay.baseline.json'
 ]
-const PINS = ['engine/Cargo.lock', 'engine/rust-toolchain.toml']
 
 interface Args {
   parity: string
@@ -87,32 +86,11 @@ function args(argv: string[]): Args {
   return a
 }
 
-/** The engine's formula: its FORMULA inputs as cargo's dep-info for this binary names them, hashed
- *  by relative path, so the same sources give the same digest in any checkout. A binary older than
- *  one of them was not built from them: rebuild it first. */
-function engineFormula(parity: string): string {
-  const bin = resolve(parity)
-  const root = resolve(dirname(bin), '..', '..', '..')
-  const dep = join(dirname(bin), `${basename(bin, '.exe')}.d`)
-  const listed = relativeInputs(root, depInfoInputs(readFileSync(dep, 'utf8')))
-  const files = [...listed.filter((f) => FORMULA.some((p) => f.startsWith(p))), ...PINS]
-  const built = statSync(bin).mtimeMs
-  const newer = files.filter((f) => statSync(join(root, f), { throwIfNoEntry: false }) !== undefined && statSync(join(root, f)).mtimeMs > built)
-  if (newer.length > 0) throw new Error(`${parity} is older than ${newer[0] ?? ''}: cargo build --release -p parity first`)
-  return inputDigest(root, files, (p) => {
-    try {
-      return readFileSync(p)
-    } catch {
-      return null
-    }
-  })
-}
-
 /** What the kept pieces depend on; another value reads every log again. */
 function version(parity: string, who: string): string {
   const rules = readFileSync(fileURLToPath(new URL('./devRouteSplit.mts', import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone
-  return createHash('sha256').update(JSON.stringify({ rules, who, tz, engine: engineFormula(parity) })).digest('hex')
+  return createHash('sha256').update(JSON.stringify({ rules, who, tz, engine: engineFormula(parity, FORMULA) })).digest('hex')
 }
 
 /** One piece folded by the engine: the three states the route reads. */

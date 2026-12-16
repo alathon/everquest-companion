@@ -41,13 +41,13 @@ them; the by-hand commands stay here as the fallback.
    Since 2026-11-08: `bash scripts/community/wiki-delta.sh` from the main clone does all of this
    step, merged (the `wiki-delta` skill). By hand it is
    `npx tsx scripts/eoz-compare.mts`, then the delta with `--titles-from-compare` (it also reads the
-   pages the compare found our scrape never listed;
+   pages the compare found our scrape never listed; the first run after 2026-10-29 adds `--all-pages`;
    `docs/community/agent/DATA_REFRESH.md`; the
    data committed on a work branch off `main_community`, gated and merged), then `npx tsx scripts/eoz-compare.mts
    --release` (exits 1 while anything is behind). No pack age stands in for the delta.
-   **Fresh at release prep, not "once a day"** (owner ruling, 2026-12-09: "yes run it again"; why:
-   a skipped 13-hour-old delta, see
-   [history](../../../docs/community/history/RELEASING.md#skill-step-02-fresh-at-release-prep-2026-12-09)): look at the last `Delta scrape <date>` commit on `main_community`
+   **Fresh at release prep, not "once a day"** (owner ruling, 2026-12-09: a release prep that
+   skipped a delta 13 hours old on the Kunark launch day, the wiki busy with his own edits; his
+   word: "yes run it again"): look at the last `Delta scrape <date>` commit on `main_community`
    (`release-bump.sh --dry-run` prints its age and warns from 3 hours). When it is hours old, or the
    wiki has been busy, run the delta again as the FIRST prep step, then its quest review and the
    guides. The owner's 2026-11-29 "we don't need to scrape the wiki and all that twice in one day"
@@ -99,7 +99,7 @@ them; the by-hand commands stay here as the fallback.
    form). After a release-prep branch gated with `delta-gate.sh --final` and merged into an unmoved
    trunk (step 0.2), it finds that tree green and returns at once. It runs typecheck then lint, `known-reds.sh` then `cargo test --workspace` (only when an
    engine input changed since the previous `community-*` tag), and the whole e2e suite, all at
-   once: about the e2e wall, 8 to 10 minutes (602 s for 0.1.76, where the
+   once: about the e2e wall, 8 to 10 minutes (461 s warm on 2026-12-14; 602 s for 0.1.76, where the
    delta had made the engine stale so `cargo test` and the e2e engine build both ran, the usual case
    on a release day), stamped by tree. **Each red prints the moment its lane reports it** (`RED so
    far (<lane>): ...`): hand each one to a parallel helper on a work branch as it appears, without
@@ -121,8 +121,8 @@ them; the by-hand commands stay here as the fallback.
    without their `NEW IN` line or with the cumulative list, package files changing more than their
    version lines), prints the delta's age, unmerged branches and the gate's state, then:
    - a worktree `git worktree add -b release-0.1.N .claude/worktrees/release-0.1.N main_community`;
-   - `package.json` version to the next plain `0.1.N` (`--version` names another),
-     `package-lock.json`'s two version lines too, and nothing else in
+   - `package.json` version to the next plain `0.1.N` (0.1.55 followed 0.1.0-test.54;
+     `--version` names another), `package-lock.json`'s two version lines too, and nothing else in
      either file; one commit `Community build 0.1.<N>: <one line>` with the notes as its body (the
      publish script looks for the `package.json` version and takes the NEWEST notes commit for it,
      so a correction is a new empty commit, `--allow-empty`, never an amend of a pushed one);
@@ -184,7 +184,7 @@ gh release view "community-$v" --repo kaltinril/everquest-companion
 
 About 6 to 8 minutes since 2026-12-14: the checks (Typecheck and lint; Unit tests) are their own jobs
 beside the build, and the release job's "Wait for the checks" step publishes nothing unless both
-succeeded.
+succeeded (12 minutes on run 49392581885 when they ran first, in a row).
 The last job, "Verify the published release" (`scripts/community/verify-release.sh`), downloads the
 release as GitHub serves it and checks it: exactly the five assets (installer, `test.yml`, the
 installer's `.blockmap`, `SHA256SUMS.txt`, the previous release's `.blockmap` under its `-ce-` name),
@@ -196,26 +196,9 @@ read that job's log (`gh run view <id> --log-failed`); the release exists but no
 
 ## 4. Try it, then promote on the owner's word
 
-The test install is CONDITIONAL (owner-approved, 2026-12-15): required only when the release
-changes the installer or update path since the previous release. Check:
-
-```
-prev=$(git describe --tags --abbrev=0 --match 'community-*' "community-$v^")
-git diff --name-only "$prev" "community-$v" -- electron-builder.yml build/ \
-  $(git grep -l -e electron-updater -e autoUpdater -- src/main)
-git diff "$prev" "community-$v" -- package.json | grep -E '^[-+] *"electron(-builder|-updater)?":'
-```
-
-Anything printed (`electron-builder.yml` and its `publish` / app-update config, `build/installer.nsh`
-or any NSIS/installer script, the updater code in `src/main`, the `electron`, `electron-builder` or
-`electron-updater` version): on a test install (never the owner's own), point
-`resources\app-update.yml`'s `url` at
+On a test install (never the owner's own), point `resources\app-update.yml`'s `url` at
 `https://github.com/kaltinril/everquest-companion/releases/download/community-$v/` and let the real
-updater take it, and tell the owner the result. Nothing printed: skip the test install and say so in
-the release report ("installer and update path unchanged since <prev>; the test install was
-skipped"): the CI job "Verify the published release" (section 3) already checks every file the
-updater reads (`test.yml`'s sha512 and size against the installer, `SHA256SUMS.txt`, the five
-assets). Promote only on his own word to promote, and never ask
+updater take it. Tell the owner the result. Promote only on his own word to promote, and never ask
 for it ("promote now?" is the same unprompted question as "release now?", step 0.1): a request that
 says so ("... and mark it latest") is the word, given up front or later; a bare release request is
 not, so the release then waits, staged, until he says it. On that word:
@@ -243,12 +226,15 @@ Tell the owner the release URL (`https://github.com/kaltinril/everquest-companio
 once promoted) and the run URL. Update the release memory.
 
 **Clean up the build and test data** (owner, 2026-11-27: "delete only on a release ... that's when
-you clean up the test data"). Once the release is out, in the main clone:
+you clean up the test data"; 2026-12-15: keep the build data when it is used every day). Once the release is out, in
+the main clone:
 
-1. `cd engine && nice -n 10 cargo clean --profile dev`: the debug `cargo test` builds. The delta gate's persistent engine target, `.claude/worktrees/.gate-engine-target`,
-   gets the same: `CARGO_TARGET_DIR=<that folder> cargo clean --profile dev` (its release build stays,
-   so the next delta gate's engine build is incremental). The release `engined.exe` the dev app runs stays; the next `cargo test` rebuilds
-   debug in about 2.5 minutes of compile from the shared build cache (the optimised test profile, 2026-12-14; WORKFLOW.md Environment).
+1. `bash scripts/community/target-trim.sh`: the main clone's `engine/target` and the delta gate's
+   `.claude/worktrees/.gate-engine-target` are cleaned only when one is over 20 GB (its `debug` test builds first,
+   then its stale release builds if still over, the main clone's release engine built again). Under it they stay,
+   so the next gate's `cargo test` is warm instead of 2.5 to 4 minutes of compile. Report each target's size it
+   prints. Until 2026-12-15 this step was `cargo clean --profile dev` on both at every release; why 20 GB:
+   WORKFLOW.md, "Engine target size".
 2. Delete `tests/e2e/artifacts/*` older than the release's own gate run.
 3. List `.claude/worktrees/*` folders that `git worktree list` does not register, and any
    registered worktree whose branch is merged into `main_community`, with their sizes. Delete only

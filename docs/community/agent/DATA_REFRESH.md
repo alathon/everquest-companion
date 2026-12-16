@@ -32,17 +32,20 @@ nowhere, and closes with any wiki-derived file it left stale and the command tha
 | `posky.json` | always | `scrape-posky.ts` through the render cache: one revid request per 50 pages, only moved pages rendered again; `--refresh` (all ~209) when the template feed (ns10) shows a change |
 | `spell-overlay.json` | spells changed | `gen-engine-spell-overlay.mts` |
 | `resources/wiki-images` | always; a File: page changed | the bundled copy is dropped, then `fetch-wiki-images.mts` fetches what is missing |
-| `dataWeight.generated.json` | always | `gen-data-weight.mts` |
+| `dataWeight.generated.json` | always | `gen-data-weight.mts`; under `wiki-delta.sh` once, last (after the quest pack and the second pack import) |
 | `dropGroups.json` (Gaps) | a mob page or a cached group page changed | `scrape-drop-groups.ts --fresh <changed titles>`: only a page its cache lacks or the feed names |
 | `bosses.json` | always | `scrape-bosses.ts`: every portrait it has is kept; only a target with none is looked up, through the render cache; a changed boss page is also named |
 | `cache/files/files.json`, `mobs.json` `noImage` | always | `scrape-wiki-files.ts --fresh <changed File: titles>` (50 a request), else `--offline`; re-marks every mob whose page names no image or one the wiki lacks |
 | `cache/pages/`, `src/main/data/wikiPages.json` | always | every read page no DB takes is kept raw; the index is rebuilt from the caches, zero requests (next section) |
-| `questDetails.json`, `questItems.json`, `questNpcs.json` (Quests tab), `questReads.json` (engine input), `cache/quest-pack/item-where.json` | always | `build-quest-pack.mts`, zero requests ("The quest pack" below); `wiki-delta.sh` runs it once more after the second pack import |
+| `questDetails.json`, `questItems.json`, `questNpcs.json` (Quests tab), `questReads.json` (engine input), `cache/quest-pack/item-where.json` | always | `build-quest-pack.mts`, zero requests ("The quest pack" below); under `wiki-delta.sh` built once, after the second pack import (the delta's `--quest-pack-after` leaves it out of the follow-ups; until 2026-12-15 it was built in both places, ~13-19 s each) |
 | `src/shared/zoneKeys.json` (zones that need a key: the key, its quests or merchant, and the items its key quests link as its `pieces`) | always | `gen-zone-keys.mts` over the item cache (`--item-cache=<dir>` from a worktree), zero requests; run by `wiki-delta.sh` after the quest pack |
 | `src/shared/zoneRecommended.json` (the wiki's recommended hunting level range and per-level legend marks per zone, from `Recommended Levels and ZEM List`; the ZEM number each zone page states) | always | `gen-zone-recommended.mts` over the committed page cache (the list page, pageid 4) and the item cache's zone pages (`--item-cache=<dir>` from a worktree), zero requests; run by `wiki-delta.sh` after the zone keys. Without the item cache the committed ZEM rows are kept. `tests/zoneRecommended.test.mts` goes red while the committed levels are behind the cached page |
 | `src/shared/zoneLevelTable.json` (Maps > Where to level, baked: each zone's range, ZEM with its source, a dot per level step, the mob band without townsfolk, raid targets and odd levels, the raid version's bosses) | always | `gen-zone-level-table.mts` over `zoneRecommended.json`, `zemMeasured.json` and `mobs.json`, zero requests; run by `wiki-delta.sh` after the recommended levels (owner, 2026-12-09: computed at dev time, hard coded every release). `tests/zoneLevelTable.test.mts` goes red while the committed table is behind a rebuild |
 
-A script missing from the checkout it runs in is named stale.
+A script missing from the checkout it runs in is named stale. The offline generators (mob factions and races,
+`scrape-wiki-files --offline`, the spell overlay, the quest pack, the byte ledger, and in `wiki-delta.sh` the pack
+import and the zone and numeral tables) run through a content stamp and are skipped while every file they read and
+wrote holds the bytes their last run left (WORKFLOW.md, "Generator stamps"); the ones that read the wiki always run.
 
 ## Every page, whatever its template (since 2026-10-29)
 
@@ -169,7 +172,8 @@ full scrapers).
 3. `npx tsx scripts/eoz-import.mts` there (the pack's fields, previous section), then
    `npx tsx scripts/scrape-delta.mts --titles-from-compare` (`--spell-titles` the first
    time), then `npx tsx scripts/eoz-import.mts --data-weight` again. It folds, writes the caches back, runs the follow-ups above and re-measures the byte
-   ledger. `--titles-from-compare` reads the newest compare report's `toRead` titles by title, with
+   ledger. (`wiki-delta.sh` passes `--quest-pack-after`, imports without `--data-weight`, and builds the quest pack
+   and the ledger once at the end.) `--titles-from-compare` reads the newest compare report's `toRead` titles by title, with
    the feed's own title reads (50 a request, usually no extra request), and folds them like an edit;
    `=<report.json>` names a report, `--extra=<Title|Title>` names pages by hand. It closes with one
    line per such title: folded, no item or mob template (kept as a page; fix it on the wiki if it

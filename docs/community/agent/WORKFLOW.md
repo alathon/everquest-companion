@@ -20,12 +20,27 @@ disagree, RULES.md wins; fix this file.
   "$APPDATA/everquest-companion-dev/Cache" "$APPDATA/everquest-companion-dev/Code Cache"`. A stale
   vite pre-bundle once made title-bar clicks, overlay checkboxes and the character picker
   silently do nothing with identical code (2026-08-25). If clicks do nothing and the renderer
-  logs no error, suspect this first.
+  logs no error, suspect this first. `scripts/start_companion.ps1` clears them since 2026-12-15 only when the
+  lock file, npm's installed-tree record (`node_modules/.package-lock.json`), a vite or electron-vite config or the
+  Electron version changed since its last clear (key in `node_modules/.cache/eqc-dev-caches.stamp`,
+  `scripts/community/devCaches.ps1`, pinned by `tests/devCaches.test.mts`); `-ClearCaches` clears them anyway.
 - **cargo** lives at `$USERPROFILE/.cargo/bin`.
 - **Lean debug info (since 2026-11-27):** `engine/Cargo.toml` `[profile.dev] debug =
   "line-tables-only"`. Panics and backtraces keep file and line; a debugger loses variable views.
-  For one run with full info: `CARGO_PROFILE_DEV_DEBUG=true cargo test ...`. The debug builds in
-  the main clone are deleted at each release (the community-release skill, "After").
+  For one run with full info: `CARGO_PROFILE_DEV_DEBUG=true cargo test ...`. The debug builds are
+  deleted at a release only when the target is over 20 GB ("Engine target size", next).
+- **Engine target size (since 2026-12-15, `scripts/community/target-trim.sh`, the release skill section 6).** Owner:
+  keep the build data when it is used every day. Every release used to run `cargo clean --profile dev` on the main
+  clone's `engine/target` and the delta gate's `.gate-engine-target`, so the next gate compiled the tests cold (2.5
+  to 4 minutes). Now a target is cleaned only over 20 GB: `debug` first, then its release builds if still over.
+  - Why 20 GB, measured 2026-12-15: one full test build is ~4.5 GB of `debug` (lean debug info, 2026-11-27);
+    rebuilding the same crates overwrites their files, so a target grows only when a build gets new hashes (a
+    `Cargo.lock`, toolchain or profile change) and keeps the old ones. `engine/target/release`, never cleaned since
+    August, is 6.4 GB (a fresh release build 0.35-0.6 GB; 0.23 GB of it from August, 0.76 Sep, 1.55 Oct, 1.65 Nov,
+    2.82 Dec by file date, 1.4 GB of that on 12-06): about 1.5 GB a month. The 56 GB `debug` of 2026-11-27 was
+    months of 8 GB builds before lean debug info. 20 GB is about four full debug builds of stale variants beside a
+    live one: at that rate a clean every month or two instead of every release (several a week). The disk had
+    158 GB free that day.
 - **Optimised test builds (since 2026-12-14):** `engine/Cargo.toml` `[profile.test] opt-level = 1`
   (our crates) and `[profile.test.package."*"] opt-level = 2` (every dependency, proc-macros and
   build scripts too; sccache keeps them). `debug-assertions` and `overflow-checks` are stated on:
@@ -267,6 +282,29 @@ disagree, RULES.md wins; fix this file.
   `src/renderer/src/data/eqlegends/{bosses,mobs,posky,quests,questReads}.json`), `protocol/` and
   `tests/fixtures/` (read by the cargo tests). `tests/engineStamp.test.mts` fails when an
   `include_str!` names a file the list misses. Do not guess from the file names: run the script.
+- **Generator stamps** (2026-12-15, `scripts/sources/genStamp.ts`, CLI `scripts/gen-stamped.mts`; owner: "if we
+  can reduce build waste do it", no check dropped): an offline data generator is skipped while every file its last
+  run read, listed, checked or wrote, and every file of its import graph, still hold the bytes that run left.
+  - The proof is traced, not declared: `scripts/sources/genStampTrace.mjs` (loaded with `--import`, and through
+    `NODE_OPTIONS` into every node the script starts) records every fs path; esbuild's metafile gives the import
+    graph; the stamp keeps each path's sha256 (a listed folder: its names; `-` absent) plus `package-lock.json`, the
+    node version and the arguments. A run that made a network call, started anything but node, used a worker or
+    failed is not stamped and runs every time. Stamps: `node_modules/.cache/eqc-gen-stamps/` (shared through the
+    worktree junction; paths root-relative). `EQC_GEN_STAMPS=off` runs everything; `gen-stamped.mts --force` one.
+  - Stamped: in `deltaFollow.ts` the follow-ups with `stamped: true` (mob factions and races,
+    `scrape-wiki-files --offline`, the spell overlay, the quest pack, the byte ledger); in `wiki-delta.sh` both pack
+    imports, the quest pack, spell numeral names, zone keys, recommended levels, the level table, the byte ledger.
+    Never the scripts that read the wiki (classes, posky, bosses, drop groups, page era, images).
+  - Exact bytes, no line-end folding: a fresh checkout's CRLF copy of a file the generator wrote as LF is a change,
+    so across delta worktrees most generators run (their inputs move every delta anyway: `mobs.json`'s stamp, the
+    item cache); the skips land on re-runs in one tree and on duplicate runs. `eoz-import` and
+    `scrape-wiki-files --offline` both rewrite `mobs.json` (each puts its fields last), so after one the other runs.
+  - Measured 2026-12-15 on the committed data, the offline tail of a delta (pack import, the offline follow-ups,
+    import again, quest pack, the four tables, ledger): before 33.2 s (the quest pack built twice, 12.7 + 12.6 s);
+    after 25.7 s with no stamps (the pack once; the trace and hashing cost ~0.3-1.5 s a script), 4.4 s on a re-run.
+    All 11,598 tracked files byte-identical between the old flow, the new one and its re-run (the ledger's timing
+    columns aside: a skipped ledger keeps its last numbers, WORKFLOW "dataWeight regens are timing noise").
+    `tests/genStamp.test.mts` pins the skip and every reason to run.
 - **Engine binary reuse** (2026-11-27, `scripts/engineStamp.mts`): `tests/e2e/build.mts`
   `buildEngineIfStale` keeps this tree's release `engined.exe` when its stamp proves it fresh, else
   COPIES a donor's when that one's stamp proves the same inputs, else runs cargo. Donors, in order:
