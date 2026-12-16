@@ -26,6 +26,7 @@ import type { View } from '../../appViews'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import DraftNumberField from '../../components/DraftNumberField'
 import InfoTip from '../../lib/InfoTip'
+import { kept, type Kept } from '../../lib/kept'
 import OutputKindLine from '../../components/OutputKindLine'
 import BisCells, { type SheetLocks } from './BisCells'
 import { EraFilterChip } from '../../components/EraFilterChip'
@@ -127,7 +128,8 @@ export interface BisViewProps {
 
 /** The chips some item the player could wear states (the sheet's own row gate, `bisAdmits`): the rest are drawn faded. */
 function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly ClassAbbr[], gate: { admit: (r: GearRow) => boolean; listed: ((r: GearRow) => boolean) | undefined; held: ReadonlyMap<string, number>; deity: string | null; excluded: ReadonlySet<string> }): Set<TierChip> {
-  return useMemo(() => {
+  // Kept across remounts like the sheet (useBisSheet.ts): a walk over every row, for a tab re-opened with nothing moved.
+  return kept(STATED, [rows, model, classes.join(' '), gate.deity, gate.admit, gate.listed, gate.held, gate.excluded], () => {
     const out = new Set<TierChip>()
     for (const row of rows) {
       if (!bisAdmits(row, { classes, deity: gate.deity, admit: gate.admit, listed: gate.listed, held: gate.held, excluded: gate.excluded })) continue
@@ -135,8 +137,10 @@ function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly
       if (row.skillMods?.some((m) => skillModWorth(m) !== undefined) === true) out.add('SKILL_MOD')
     }
     return out
-  }, [rows, model, classes, gate.deity, gate.admit, gate.listed, gate.held, gate.excluded])
+  })
 }
+
+const STATED: Kept<Set<TierChip>> = { last: null }
 
 /** The Level box: what is typed shows as typed; each number typed is stored (clamped); an emptied box keeps the stored level and shows it again on leaving. */
 function LevelInput({ level, onSet }: { level: number; onSet: (level: number) => void }): JSX.Element {

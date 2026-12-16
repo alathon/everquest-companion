@@ -263,6 +263,12 @@ where one exists.
     `features/gear/BisView.tsx` (the tab, `BisTab` mount), `TierBoard.tsx`, `BisCells.tsx`,
     `bisPrefs.ts` (`eq.gear.tiers`, named lists `eq.gear.tierLists`), `bisText.ts`, `useBisData.ts`,
     `BisCompare.tsx` (the slot hover), `BisSavedLists.tsx`.
+  - KEPT ACROSS REMOUNTS (owner, 2026-12-15: "best in slot page loads REALLY slow"; audits/2026-12-15-bis-speed.md): the
+    sheet, its options, the tier model and the faded-chip walk sit in `lib/kept.ts` slots (`useBisSheet.ts`,
+    `useBisData.ts`, `BisView.useStated`). LAW: a new `BisOptions` field goes into the BASE slot's key too (by identity
+    when the window holds it stable, by value when a mount rebuilds it); `tests/bisSheetKept.test.mts` fails otherwise.
+    TRAP: a hook that starts empty on every mount and answers later (the spellbook, the stacking rows) reruns the whole
+    search on every visit; seed it from its last answer.
   - HASTE PER CARD (R1): the search counts the loadout's best haste once; every card, runner-up and the
     hover's worn score is `bisSheet.cellScore`: haste only above `BisCell.otherHaste` (the best haste
     of the picks in the other cells). The budget ranks nothing; it is shown only in the hover.

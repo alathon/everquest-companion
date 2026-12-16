@@ -17,6 +17,7 @@ import type { OutsideStats } from '@shared/planner/statOutside'
 import { attributeCaps, itemHasteRoom, type StatCaps } from '@shared/planner/statCaps'
 import type { TierModel } from '@shared/planner/tierWeights'
 import type { PlanSlotId } from '@shared/planner/types'
+import { kept, type Kept } from '../../lib/kept'
 import { useEraView } from '../../lib/useEraFilter'
 import { useReincarnationCap } from '../aa/useAaRanks'
 import { useDeity } from '../character/useDeity'
@@ -86,37 +87,42 @@ export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes
   const { eraUnconfirmed } = useEraHidden()
   // The Era menu's releases bind every row, held, looted and worn too (`BisOptions.listed`; owner, 2026-12-14).
   const leftOut = useLeftOut(useEraView('bis', !prefs.era))
-  const listed = useMemo(() => (leftOut === undefined ? undefined : (r: GearRow): boolean => !leftOut(r)), [leftOut])
+  const listed = kept(LISTED, [leftOut], () => (leftOut === undefined ? undefined : (r: GearRow): boolean => !leftOut(r)))
   const ownership = useGearOwnership()
   const compare = useGearCompare(rows, ITEM_UPGRADE_BASE)
   // Only what the board is made of: a choice beside it (a target, the Target column) does not run the sheet again.
   const { preset, board, step, split, caps } = prefs
   const setup = useMemo(() => activeSetup({ preset, board, step, split, caps }, classes), [preset, board, step, split, caps, classes])
-  const owned = useMemo(() => ownedCopies(ownership.map), [ownership.map])
-  const collected = useMemo(() => collectionOnlyKeys(ownership.map), [ownership.map])
+  const owned = kept(OWNED, [ownership.map], () => ownedCopies(ownership.map))
+  const collected = kept(COLLECTED, [ownership.map], () => collectionOnlyKeys(ownership.map))
   // Current era here is the Recommended tab's rule: only a positive in-era (`eraUnconfirmed`); a held copy passes anyway (`bisAdmits`).
   // Obtainable (owner, 2026-11-29): a source within reach (the Level box or the highest level ever, plus the margin), crafted, or no stated level at all (`planner/bisObtainable`).
   const obtain = useObtainableGate(rows, { on: prefs.obtainable, level: prefs.level, margin: prefs.obtainableMargin, eraOnly: prefs.era })
-  const admit = useMemo(() => {
+  const admit = kept(ADMIT, [prefs.era, eraUnconfirmed, obtain.admit], () => {
     const era = (r: GearRow): boolean => !(prefs.era && eraUnconfirmed(r))
     const reach = obtain.admit
     return reach === undefined ? era : (r: GearRow) => era(r) && reach(r)
-  }, [prefs.era, eraUnconfirmed, obtain.admit])
-  const scaled = useMemo(() => scaleAll(rows, state), [rows, state])
+  })
+  const scaled = kept(SCALED, [rows, state.full, state.fraction, state.amplified], () => scaleAll(rows, state))
   const worn = useWorn(compare, state)
   const hasteRoom = itemHasteRoom(prefs.level, prefs.spellHaste)
   const aims = useAims(prefs, outside, model)
   // Aiming for targets, the board's own caps step aside: the targets say how much of a stat is enough.
   const aiming = aims !== null
   const ranked = useMemo(() => (aiming ? { ...setup, caps: {} } : setup), [aiming, setup])
-  const base = useMemo<BisOptions>(
-    () => ({ rows: scaled, setup: ranked, model, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, locked, hasteRoom, statCaps, outside: outside.total, keepReplaced: !prefs.replaced }),
-    [scaled, ranked, model, classes, deity, admit, listed, owned, prefs.owned, excluded, locked, hasteRoom, statCaps, outside, prefs.replaced]
+  // THE SHEET IS KEPT ACROSS REMOUNTS (owner, 2026-12-15: "best in slot page loads REALLY slow"; lib/kept.ts): the
+  // options are keyed on what they are made of, by identity where the input is held stable for the window and by value
+  // where a mount rebuilds it (the board, the caps, the outside stats, the locks), so re-opening the tab with nothing
+  // moved reads the last sheet instead of searching again (about 250 ms in a release build, twice that in dev).
+  const base = kept(
+    BASE,
+    [scaled, JSON.stringify(ranked), model, classes.join(' '), deity, admit, listed, owned, prefs.owned, excluded, JSON.stringify(locked), hasteRoom, JSON.stringify(statCaps), JSON.stringify(outside.total), prefs.replaced],
+    (): BisOptions => ({ rows: scaled, setup: ranked, model, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, locked, hasteRoom, statCaps, outside: outside.total, keepReplaced: !prefs.replaced })
   )
   // NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): what the replaced and deity rules each keep off the sheet.
-  const hidden = useMemo(() => bisHidden(rows, base), [rows, base])
-  const plan = useMemo(() => planBisSheet(aims === null ? base : { ...base, aims }), [base, aims])
-  const built = useMemo(() => readBisSheet(plan), [plan])
+  const hidden = kept(HIDDEN, [rows, base], () => bisHidden(rows, base))
+  const plan = kept(PLAN, [base, aims === null ? null : JSON.stringify(aims)], () => timedPlan(aims === null ? base : { ...base, aims }))
+  const built = kept(BUILT, [plan], () => readBisSheet(plan))
   const most = useMostPossible(base, aims, built.aim)
   const chosen = useMemo(() => alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row, model), [built, worn, model])
   const { sheet, applied } = useArranged(plan, chosen, prefs.arrangement)
@@ -127,6 +133,25 @@ export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes
   }, [sheet, worn, model, setup, hasteCap, statCaps, outside, aims, most])
   const summary = aims === null ? null : aimSummary(sheet.aim, setup, aims.targets, most)
   return { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach, scaled, options: base, hasDump: compare.hasDump, hidden }
+}
+
+const LISTED: Kept<((r: GearRow) => boolean) | undefined> = { last: null }
+const OWNED: Kept<ReadonlyMap<string, number>> = { last: null }
+const COLLECTED: Kept<ReadonlySet<string>> = { last: null }
+const ADMIT: Kept<(r: GearRow) => boolean> = { last: null }
+const SCALED: Kept<GearRow[]> = { last: null }
+const BASE: Kept<BisOptions> = { last: null }
+const HIDDEN: Kept<ReturnType<typeof bisHidden>> = { last: null }
+const PLAN: Kept<BisPlan> = { last: null }
+const BUILT: Kept<BisSheet> = { last: null }
+
+/** The search, with a line in the dev console saying how long it took (a release build drops the line). */
+function timedPlan(opts: BisOptions): BisPlan {
+  const at = performance.now()
+  const plan = planBisSheet(opts)
+  // eslint-disable-next-line no-console -- the dev-only timing line the owner asked for (2026-12-15); a release build drops it
+  if (import.meta.env.DEV) console.info(`[bis] sheet searched in ${(performance.now() - at).toFixed(0)} ms (${String(opts.rows.length)} rows)`)
+  return plan
 }
 
 /**
