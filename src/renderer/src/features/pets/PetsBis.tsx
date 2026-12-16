@@ -19,6 +19,7 @@ import { isLoreRow } from '@shared/planner/bisSheet'
 import { sourceMob, sourceText } from '@shared/planner/sourceText'
 import type { EquipSlot } from '@shared/planner/types'
 import { CellLink } from '../../lib/CellLink'
+import { placeLabel, useItemPlaceOf } from '../../lib/mobPlaces'
 import { useBoolPref } from '../combat/useCombatPrefs'
 import { CardTags, CompareLine, CompareTable, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SourceLine, useSheetCardMin, type CardTag, type ItemDoors } from '../gear/BisParts'
 import { ExcludedChip } from '../gear/BisExcluded'
@@ -48,14 +49,18 @@ function hasteWords(item: PetSheetItem, mode: PetMode): string | undefined {
   return mode === 'tank' ? undefined : hasteNote(haste, Math.max(0, (haste ?? 0) - item.otherHaste), item.otherHaste)
 }
 
-/** On your pet, owned (with its place in the hover), Lore, and the pets' own notes: your class, deity, you wear it. */
-function tagsOf({ cand, owned }: PetSheetItem, d: PetsData): CardTag[] {
+/**
+ * On your pet, owned (with its place in the hover), Lore, and the pets' own notes: your class, deity, you wear it.
+ * `placeAt`: the item's place chip (Raid / Dungeon Crawl loot) stands after Lore, before the notes.
+ */
+function tagsOf({ cand, owned }: PetSheetItem, d: PetsData): { tags: CardTag[]; placeAt: number } {
   const tags: CardTag[] = []
   if (cand.onPet) tags.push({ label: 'on pet', color: 'success' })
   if (owned) tags.push(ownedTag(cand.note ?? null, cand.where))
   if (isLoreRow(cand.row)) tags.push({ label: 'Lore', color: 'warning' })
+  const placeAt = tags.length
   for (const n of petNotes(cand, petUse(cand.row, d.setup.rule))) tags.push({ label: n.text, color: NOTE_COLOR[n.kind], title: n.tip })
-  return tags
+  return { tags, placeAt }
 }
 
 /** What the pet wears there, in the hover. */
@@ -166,7 +171,7 @@ function PetCardBody({ item, slot, at }: { item: PetSheetItem; slot: EquipSlot; 
   return (
     <>
       <ItemLine row={item.cand.row} doors={at.doors} />
-      <CardTags tags={tagsOf(item, at.d)} />
+      <CardTags {...tagsOf(item, at.d)} dropMobs={item.cand.row.dropMobs} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>{petStats(item.cand.row, slot, mode, setup.ctx).map((s) => `${s.label} ${petStatText(s)}`).join('  ·  ')}</Typography>
       {haste !== undefined && <Typography variant="caption" sx={{ color: 'text.disabled' }}>{haste}</Typography>}
     </>
@@ -210,14 +215,16 @@ const Sheet = memo(function Sheet({ d, tier, era, excluded, wishes, onOpenLoot }
   const sheet = usePetSheet(d, rows, { state, eraOnly, excluded: keys })
   const at: CardContext = { d, plus: state.full, doors: { wishes, excluded, onOpenLoot } }
   const word = d.mode === 'tank' ? 'Tank' : 'Damage'
+  const placeOf = useItemPlaceOf()
   // What each card draws on a line of its own, for the cards' least width (BisParts.tsx `useSheetCardMin`).
   const lines = useMemo(
     () =>
       sheet.cards.map((c) => {
         const wornKey = c.worn?.item?.cand.row.key
-        return { head: c.pick === undefined ? [] : [c.pick.cand.row.name], rows: c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, badge: n.pair?.twin === true ? TWIN.label : undefined, score: n.score.toFixed(1) })) }
+        const rows = c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, badge: n.pair?.twin === true ? TWIN.label : undefined, place: placeLabel(placeOf(n.cand.row.dropMobs)), score: n.score.toFixed(1) }))
+        return { head: c.pick === undefined ? [] : [c.pick.cand.row.name], rows }
       }),
-    [sheet.cards]
+    [sheet.cards, placeOf]
   )
   const min = useSheetCardMin(lines)
   return (

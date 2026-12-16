@@ -2,7 +2,7 @@
 // 2026-12-15: "perhaps by the mob that they drop from"). Nothing states a place: nothing is drawn.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mobPlaces, seenPlacesByMob } from '../src/shared/mobPlace'
+import { itemPlace, mobPlaces, NO_PLACES, seenPlacesByMob, type MobPlaces } from '../src/shared/mobPlace'
 import { mobKey } from '../src/shared/planner/itemSupply'
 import type { LootEvent } from '../src/shared/types'
 
@@ -64,4 +64,45 @@ test('the corpse map: a chest, a destroy, an unstamped row and a non-crawl insta
   const seen = seenPlacesByMob(rows, new Set([9]))
   assert.deepEqual([...(seen.get(mobKey('Reward Chest'))?.places ?? [])], ['crawl'])
   assert.equal(seen.get(mobKey('a seahorse')), undefined)
+})
+
+// THE CARD FACE'S CHIP (owner, 2026-12-15, Crown of Rile: "put this raid icon to the main panel"): an item is Raid loot
+// when every placed dropper is Raid only, Dungeon Crawl loot when every one is a crawl's; else nothing.
+const placed: Record<string, MobPlaces> = {
+  'phara dar': { places: ['raid'], titles: {} },
+  'lord vyemm': { places: ['raid'], titles: {} },
+  'caller of sathir': { places: ['open', 'crawl'], titles: {} },
+  'a crawl boss': { places: ['crawl'], titles: {} },
+  'a sarnak': { places: ['open'], titles: {} }
+}
+const placesOf = (mob: string): MobPlaces => placed[mob.toLowerCase()] ?? NO_PLACES
+
+test('an item every placed dropper drops only in a raid is Raid loot; its hover names them, and any not placed', () => {
+  assert.deepEqual(itemPlace(['Phara Dar'], placesOf), { place: 'raid', title: 'Raid loot: dropped by Phara Dar' })
+  assert.deepEqual(itemPlace(['Phara Dar', '', 'Lord Vyemm', 'phara dar', 'a ghost'], placesOf), { place: 'raid', title: 'Raid loot: dropped by Phara Dar, Lord Vyemm; not placed: a ghost' })
+})
+
+test('an item only crawls drop is Dungeon Crawl loot', () => {
+  assert.deepEqual(itemPlace(['a crawl boss'], placesOf), { place: 'crawl', title: 'Dungeon Crawl loot: dropped by a crawl boss' })
+})
+
+test('open world, mixed places, and no placed dropper: no chip', () => {
+  assert.equal(itemPlace(['a sarnak'], placesOf), null)
+  assert.equal(itemPlace(['Phara Dar', 'a sarnak'], placesOf), null)
+  assert.equal(itemPlace(['Phara Dar', 'a crawl boss'], placesOf), null)
+  assert.equal(itemPlace(['caller of Sathir'], placesOf), null)
+  assert.equal(itemPlace(['a ghost', ''], placesOf), null)
+  assert.equal(itemPlace([], placesOf), null)
+  assert.equal(itemPlace(undefined, placesOf), null)
+})
+
+test('the hover lists four droppers, then how many more', () => {
+  const many = ['m1', 'm2', 'm3', 'm4', 'm5', 'm6']
+  const raid = (): MobPlaces => ({ places: ['raid'], titles: {} })
+  assert.equal(itemPlace(many, raid)?.title, 'Raid loot: dropped by m1, m2, m3, m4 and 2 more')
+})
+
+test('a real raid target placed by mobPlaces: Raid loot from the roster', () => {
+  const at = itemPlace(['Knight of Sathir'], (m) => mobPlaces(m, { mob: undefined, roster, seen: undefined }))
+  assert.equal(at?.place, 'raid')
 })

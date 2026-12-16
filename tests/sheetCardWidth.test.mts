@@ -43,3 +43,11 @@ test('a third button (the Gear sheet\'s lock, 2026-12-14) widens the line by one
   const three = sheetCardMin([{ head: [name], rows: [{ name, score: '12.5' }], buttons: 3 }], measure)
   assert.equal(three - two, 26)
 })
+
+test('the place chip after a Next best name (Raid / Dungeon Crawl loot, 2026-12-15) counts with the name: its word, padding, border and gap', () => {
+  const name = 'Enchanted Dwarven Plate Helm'
+  const plain = sheetCardMin([{ head: [], rows: [{ name, score: '12.5' }] }], measure)
+  const raid = sheetCardMin([{ head: [], rows: [{ name, place: 'Raid', score: '12.5' }] }], measure)
+  // 4 letters at 6 px + 4 x 9 x 0.0444 letter spacing, 2 x 3 padding, 2 x 1 border, 4 gap = 37.6
+  assert.equal(raid - plain, Math.ceil(290.8 + 22 + 37.6) - Math.ceil(290.8 + 22))
+})
