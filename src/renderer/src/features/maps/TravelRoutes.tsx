@@ -239,6 +239,13 @@ function TripChip({ ranked, speed, plain }: { ranked: RankedLanding; speed: Rout
   return <Tooltip title={tripWhy(landing, speed)}>{chip}</Tooltip>
 }
 
+/** The whole row in words, its hover: the route, what it needs, and every item that lands here. */
+function rowTitle(ranked: RankedLanding): string {
+  const need = needLabel(ranked)
+  const items = ranked.landing.items.map((p) => p.item ?? p.spell)
+  return [routeLine(ranked.landing), need, items.length === 0 ? null : `items: ${items.join(', ')}`].filter((t) => t !== null).join(' · ')
+}
+
 /**
  * One zone you can land in, read left to right as the trip: "Port to Toxxulia Forest (Wizard L19/28/37,
  * Druid L17/25/32) → walk to Erudin → translocator to Erud's Crossing", its need, then any items.
@@ -271,9 +278,10 @@ export function RouteRow({
       {/* The time first, so the list reads as a column of times, fastest at the top, and a long route line never
           pushes it off the card's edge (owner, 2026-12-16). */}
       {speed !== undefined && timed && <TripChip ranked={ranked} speed={speed} plain={plain} />}
-      {/* Where it lands comes before the items and never shrinks: twelve item names once pushed
-          "lands in Misty Thicket" off the card's right edge (owner, 2026-11-17). */}
-      <Typography variant="caption" component="span" noWrap={plain !== true} sx={{ color: 'text.secondary', flexShrink: 0 }} title={routeLine(landing)}>
+      {/* On the Maps row the zone chain is what gives way (an ellipsis, the whole row on its hover), so the need and
+          item chips after it are never cut (review 2026-12-16: "needs a Wizard o" at 1280). The item chip names two
+          items at most, so it cannot push the landing off as twelve names once did (owner, 2026-11-17). */}
+      <Typography variant="caption" component="span" noWrap={plain !== true} sx={{ color: 'text.secondary', flexShrink: plain === true ? 0 : 1, minWidth: plain === true ? undefined : 0 }} title={rowTitle(ranked)}>
         {landing.path.length === 0 ? 'Port straight here: ' : 'Port to '}
         <Box component="span" sx={{ color: 'text.primary' }}>
           <ZoneLink zone={landing.zone} name={landing.zoneName} onPick={onPick} />

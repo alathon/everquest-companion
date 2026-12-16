@@ -84,11 +84,13 @@ import { loadTravelOpen, saveTravelOpen } from './useMapData'
 // The row itself (the route chain, its levels, items and need) is shared with the Quests tab's zone
 // hover card (owner, 2026-12-08), so both read the same.
 import { RouteRow, TINY, ZoneLink, useRankedLandings, useRouteSpeed, type OpenItem } from './TravelRoutes'
-import { foldRoutes, type RankedLanding, type RouteFold } from '@shared/travelRoute'
+import { foldRoutes, type RouteFold } from '@shared/travelRoute'
 import { loadoutSwapAt } from '@shared/zoneLoadoutSwap'
 import { zoneKeyFor } from '@shared/zoneKeys'
 import { ZoneKeyLine } from './ZoneKeyLine'
 import { ZoneSwapLine } from './ZoneSwapLine'
+// "Can use" on the head, remembered; off by default so nothing is hidden until asked (owner, 2026-12-16).
+import { saveCanUse, useCanUse } from './travelCanUse'
 
 /** The row's head: one line, never wrapped, so its height is known before any fact is. */
 const HEAD_H = '1.5rem'
@@ -103,24 +105,6 @@ const BODY_H = `calc(${String(LINES)} * ${LINE_H} + ${String(LINES - 1)} * ${GAP
 /** A folded line: one line high, never wrapped, cut at the right edge. */
 const LINE_SX = { height: LINE_H, minWidth: 0, overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis', display: 'flex', alignItems: 'center', '& > *': { minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' } } as const
 const OPEN_LINE_SX = { minWidth: 0, overflow: 'hidden' } as const
-
-/** "Can use" on the head, remembered; off by default so nothing is hidden until asked (owner, 2026-12-16). */
-const CAN_USE_KEY = 'eq.maps.travel.canUse'
-function loadCanUse(): boolean {
-  try {
-    return localStorage.getItem(CAN_USE_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-function saveCanUse(on: boolean): void {
-  try {
-    if (on) localStorage.setItem(CAN_USE_KEY, '1')
-    else localStorage.removeItem(CAN_USE_KEY)
-  } catch {
-    // Storage refused: the chip still works for this session.
-  }
-}
 
 /** The level band, or nothing. `n` rides the hover — see the header. */
 function LevelLine({ band }: { band: ZoneLevelBand | null }): JSX.Element | null {
@@ -259,7 +243,7 @@ function HeadControls({ landings, canUse, onCanUse, more, showAll, onShowAll }: 
 /** The "Closest port" head: the fold, the name, "Can use" and "+N more routes" open, the nearest landing folded. */
 function TravelHead({
   travel,
-  ranked,
+  fold,
   keyName,
   open,
   onOpen,
@@ -270,7 +254,8 @@ function TravelHead({
   onShowAll
 }: {
   travel: ZoneTravel
-  ranked: readonly RankedLanding[]
+  /** what the body lists: folded, the head names its first route and counts the rest ("Can use" applied) */
+  fold: RouteFold
   /** the key this zone needs, shown on the head while the row is folded */
   keyName: string | null
   open: boolean
@@ -315,17 +300,27 @@ function TravelHead({
         <Chip size="small" variant="outlined" color="warning" label={`Key: ${keyName}`} data-testid="map-travel-key" sx={{ ...TINY, flexShrink: 0 }} />
       )}
       {!open && landings.length > 0 && (
-        <Typography variant="caption" noWrap sx={{ color: 'text.disabled', minWidth: 0 }}>
-          {`${ranked[0].landing.zoneName}${landings.length > 1 ? ` and ${String(landings.length - 1)} more` : ''}`}
+        <Typography variant="caption" noWrap sx={{ color: 'text.disabled', minWidth: 0 }} data-testid="map-travel-folded">
+          {foldedText(fold)}
         </Typography>
       )}
     </Stack>
   )
 }
 
+/** The folded head's words: the first route the body lists and how many more, with what "Can use" hid
+ *  (review 2026-12-16: it named routes "Can use" had taken off). */
+function foldedText(fold: RouteFold): string {
+  const [first, ...rest] = fold.listed
+  const hid = fold.hidden > 0 ? `${String(fold.hidden)} hidden by Can use` : ''
+  if (first === undefined) return hid
+  const head = `${first.landing.zoneName}${rest.length > 0 ? ` and ${String(rest.length)} more` : ''}`
+  return hid === '' ? head : `${head} · ${hid}`
+}
+
 /** The card's list state: the ranking, "Can use" (remembered), "+N more routes" (per zone), and the fold. */
-function useTravelFold(travel: ZoneTravel, zone: string | null | undefined): { ranked: RankedLanding[]; fold: RouteFold; canUse: boolean; pickCanUse: (next: boolean) => void; showAll: boolean; setShowAll: (next: boolean) => void } {
-  const [canUse, setCanUse] = useState(loadCanUse)
+function useTravelFold(travel: ZoneTravel, zone: string | null | undefined): { fold: RouteFold; canUse: boolean; pickCanUse: (next: boolean) => void; showAll: boolean; setShowAll: (next: boolean) => void } {
+  const canUse = useCanUse()
   // "+N more routes" opens per zone: a new zone starts folded.
   const [allFor, setAllFor] = useState<string | null>(null)
   const here = zone ?? ''
@@ -336,14 +331,10 @@ function useTravelFold(travel: ZoneTravel, zone: string | null | undefined): { r
   // Until the port table has crossed from main, drawing "no ports" would be a claim about the corpus rather than
   // about the wait (law 1).
   const fold = travel.ready ? foldRoutes(ranked, { canUse, room: LINES - leadLines(travel, zone), open: showAll }) : NO_FOLD
-  const pickCanUse = (next: boolean): void => {
-    setCanUse(next)
-    saveCanUse(next)
-  }
-  return { ranked, fold, canUse, pickCanUse, showAll, setShowAll: (next) => setAllFor(next ? here : null) }
+  return { fold, canUse, pickCanUse: saveCanUse, showAll, setShowAll: (next) => setAllFor(next ? here : null) }
 }
 
-const NO_FOLD: RouteFold = { routes: [], more: 0, hidden: 0 }
+const NO_FOLD: RouteFold = { routes: [], listed: [], more: 0, hidden: 0 }
 
 /** The key this zone needs, or null (`shared/zoneKeys`). */
 const keyOf = (zone: string | null | undefined): string | null => zoneKeyFor(zone)?.key ?? null
@@ -367,7 +358,7 @@ export default function MapTravelCard({
 }): JSX.Element | null {
   const { band, exits, landings } = travel
   const [open, setOpen] = useState(loadTravelOpen)
-  const { ranked, fold, canUse, pickCanUse, showAll, setShowAll } = useTravelFold(travel, zone)
+  const { fold, canUse, pickCanUse, showAll, setShowAll } = useTravelFold(travel, zone)
   const keyName = keyOf(zone)
   const empty = band === null && exits.length === 0 && landings.length === 0 && keyName === null
   if (empty && !fixed) return null
@@ -386,7 +377,7 @@ export default function MapTravelCard({
       <Stack spacing={0.5}>
         <TravelHead
           travel={travel}
-          ranked={ranked}
+          fold={fold}
           keyName={keyName}
           open={open}
           onOpen={(next) => {

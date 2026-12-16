@@ -64,8 +64,9 @@ import { AlsoLootedSection, DropsSection, dropSections, Quiet } from './MobDrops
 import { knowledgeFromEntry } from './mobSearch'
 import { MobSpawnLine } from './MobSpawnLine'
 // "Show on map ›" and the zone's minimap with the mob's spawns (owner, 2026-12-16); the map itself loads lazily.
-import { MobMapSlot, useMobMapDoor } from './MobMapDoor'
+import { MobMapSlot, useMobMapDoor, zoneLineShow } from './MobMapDoor'
 import type { MapFocus } from '../maps/mapFocus'
+import { zoneLabel } from '../maps/zoneOptions'
 // The wiki drop database's figures beside our own (requirements/drop-db-submit.md, 2026-11-29).
 import { useWikiDrops, WikiDropsCaption, WikiOnlySection } from './MobWikiDrops'
 // The Resists card (JOS-382). Its own feature directory, not this one, because the con-tooltip
@@ -273,13 +274,15 @@ function WikiLevelZone({
   // blank zone AND a blank level renders no line at all (what `zone || levelText` always meant).
   if (!zone && !levelText && onShowOnMap === undefined) return null
   const stem = zone ? dropZoneTarget(zone) : null
+  // The zone table's name, the one the minimap's "Where ·" says (review 2026-12-16: "Cazic Thule" here, "Cazic-Thule" there).
+  const named = stem === null ? zone : zoneLabel(stem)
   return (
     <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
-      {zone &&
+      {named &&
         (stem !== null && onOpenMapZone !== undefined ? (
-          <CellLink text={zone} onOpen={() => { onOpenMapZone(stem) }} />
+          <CellLink text={named} onOpen={() => { onOpenMapZone(stem) }} />
         ) : (
-          zone
+          named
         ))}
       {zone && levelText && ' · '}
       {levelText && `level ${levelText}`}
@@ -464,7 +467,7 @@ export function MobPage({
         con={con}
         kill={kill}
       />
-      <WikiLevelZone zone={data?.zone} levelText={data?.levelText} onOpenMapZone={onOpenMapZone} onShowOnMap={mapDoor.onShow} />
+      <WikiLevelZone zone={data?.zone} levelText={data?.levelText} onOpenMapZone={onOpenMapZone} onShowOnMap={zoneLineShow(mapDoor, miniMap !== false)} />
       <PageSpawnLine mob={mob} entry={entry} data={data} onOpenMob={onOpenMob} />
       <MobMapSlot door={mapDoor} shown={miniMap !== false} />
       <DropsSection

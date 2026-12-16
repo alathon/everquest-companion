@@ -2,7 +2,7 @@
 // 2026-12-15: nothing is hidden without a way back). The rules and the counts are paneHidden.ts; the counts reach
 // here through `ZonePlaceContext` (useMapPane.ts), the pane's other verdicts' road.
 
-import { useContext, type JSX } from 'react'
+import { useCallback, useContext, type JSX } from 'react'
 import { Chip, Stack } from '@mui/material'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { useEraShowAll } from '../../lib/useEraFilter'
@@ -26,6 +26,15 @@ export function HideUnnamedChip(): JSX.Element {
       }}
     />
   )
+}
+
+/** One Show for everything the Maps Era chip leaves out: every release ticked, and what is not out yet listed. */
+export function useMapsEraShowAll(): () => void {
+  const showAllEras = useEraShowAll('maps')
+  return useCallback(() => {
+    saveTravelEra(false)
+    showAllEras()
+  }, [showAllEras])
 }
 
 /** Under the mob list's heading: how many each rule keeps off, and the Show that lists them. */

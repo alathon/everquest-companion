@@ -29,6 +29,8 @@ export const CARD_TEXT = '#e9eaf2'
 export const CARD_LABEL = '#a8b0c6'
 export const CARD_ITEM = '#5fe08a'
 export const CARD_MONO = '"Consolas","Courier New",monospace'
+/** The mob card's ground; a line drawn under a card (the pinned card's help) takes it too, so it never mixes with the map. */
+export const CARD_BG = 'rgba(15,16,23,0.98)'
 /** Your own history corroborating a listed drop. */
 const CARD_MINE = '#7fd8a0'
 
@@ -164,8 +166,8 @@ export interface MobCardDrops {
    *  only the copies looted in that place, 2026-12-15). Absent: the lookup's, every place. */
   seen?: readonly MobSeenDrop[]
   /** Drops the surface leaves off both lists (the Maps tab's "Hide junk"), counted on a line of their own: `word` names
-   *  them ("junk"), `title` says the rule. */
-  hide?: { test: (item: string) => boolean; word: string; title: string }
+   *  them ("junk"), `title` says the rule, `onShow` (a card that takes the pointer) turns the rule off from a "Show". */
+  hide?: { test: (item: string) => boolean; word: string; title: string; onShow?: () => void }
   /** List the page's common loot (`dropsCommon`) in a section of its own, this many rows before "+N common loot"
    *  (the Maps tab, owner 2026-12-15). Absent: the card draws none, and splits its drops as it always did. */
   common?: number
@@ -222,15 +224,29 @@ function cardDrops(data: MobKnowledge | null, drops: MobCardDrops | undefined): 
   return hideMobDrops(split, drops?.hide?.test)
 }
 
-/** "+2 junk hidden" under the lists, its hover the rule; nothing when the surface hid nothing. */
+/** "2 hidden: junk · Show" under the lists, its hover the rule; nothing when the surface hid nothing. The Show is drawn
+ *  only when the surface gives one (nothing is hidden without a way back; a quick card takes no pointer, and its
+ *  surface's own switch is on screen beside it). */
 function HiddenDrops({ hidden, hide }: { hidden: number; hide: MobCardDrops['hide'] }): JSX.Element | null {
   if (hidden === 0 || hide === undefined) return null
+  const { onShow } = hide
   return (
     <div data-testid="mob-card-hidden" title={hide.title} style={{ ...LABEL_STYLE, marginTop: 4 }}>
-      {`+${String(hidden)} ${hide.word} hidden`}
+      {`${String(hidden)} hidden: ${hide.word}`}
+      {onShow !== undefined && (
+        <>
+          {' · '}
+          <button type="button" data-testid="mob-card-hidden-show" onClick={onShow} style={SHOW_STYLE}>
+            Show
+          </button>
+        </>
+      )}
     </div>
   )
 }
+
+/** The card's "Show": a link-looking button in the card's own type. */
+const SHOW_STYLE = { all: 'unset', cursor: 'pointer', color: CARD_TEXT, textDecoration: 'underline' } as const
 
 /** Evidence the page doesn't carry — secondary by construction. */
 function ExtraSeenDrops({ extraSeen, icon }: { extraSeen: readonly MobSeenTierDrop[]; icon?: MobCardDrops['icon'] }): JSX.Element | null {
@@ -386,7 +402,7 @@ export function MobCard({
       data-testid="mob-hover-card"
       data-mob={mob}
       style={{
-        background: 'rgba(15,16,23,0.98)',
+        background: CARD_BG,
         border: `1px solid ${factionColor}`,
         borderRadius: 6,
         padding: 8,

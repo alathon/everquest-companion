@@ -222,6 +222,8 @@ export function canTakeNow(r: RankedLanding): boolean {
 /** What the Closest port row lists: the routes, how many more a "+N more routes" opens, how many "Can use" hid. */
 export interface RouteFold {
   routes: RankedLanding[]
+  /** every route "Can use" keeps, in the body's order (the folded head names the first and counts the rest) */
+  listed: RankedLanding[]
   /** routes past the folded row's room (0: everything fits); still counted while open, for "show fewer" */
   more: number
   hidden: number
@@ -239,13 +241,15 @@ export function foldRoutes(ranked: readonly RankedLanding[], o: { canUse: boolea
   const all = [...near, ...rest]
   const room = Math.max(0, o.room - (hidden > 0 ? 1 : 0))
   const more = Math.max(0, all.length - room)
-  return { routes: o.open ? all : all.slice(0, room), more, hidden }
+  return { routes: o.open ? all : all.slice(0, room), listed: all, more, hidden }
 }
 
 /** The route's estimated time as the row shows it: "~3:44 run", "~2:16 at 64/s"; null without an estimate. */
 export function tripText(landing: Landing, speed: { ups: number; measured: boolean }): string | null {
   const e = landing.estimate
   if (e == null) return null
+  // A port straight into the zone walks nothing (review 2026-12-16: it read "~0:00 run").
+  if (e.legs.length === 0) return 'lands here'
   const clock = clockOf(e.units, speed.ups)
   return `~${clock} ${speed.measured ? `at ${String(Math.round(speed.ups))}/s` : 'run'}${e.landingGuessed ? ', landing spot unknown' : ''}`
 }
@@ -255,6 +259,7 @@ export function tripWhy(landing: Landing, speed: { ups: number; measured: boolea
   const e = landing.estimate
   const pace = speed.measured ? `your measured ${String(Math.round(speed.ups))} units a second` : `run speed (${String(speed.ups)} units a second; no measured speed yet)`
   if (e == null) return 'No time estimate: a zone line on this route is not placed on its map, so it is ranked by the zones walked.'
+  if (e.legs.length === 0) return 'The port lands in this zone: no walk.'
   const legs = e.legs.map((l) => `${resolveZone(l.zone)?.name ?? l.zone} ${clockOf(l.units, speed.ups)}`).join(' + ')
   const from = e.landingGuessed ? 'from the middle of the landing zone (the port states no landing spot)' : 'from where the port lands'
   return `Estimate at ${pace}, in straight lines on the zone maps ${from} to each zone line on the way: ${legs}. Walls, hills and water make the real trip longer.`

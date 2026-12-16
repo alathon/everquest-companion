@@ -53,6 +53,12 @@ function showDoor(spot: MobMapSpot | null, { onOpenMapAt, onOpenMapZone }: MobMa
   return () => onOpenMapZone(spot.zone)
 }
 
+/** The zone line's "Show on map ›": only when no minimap is drawn, whose own link says it (review 2026-12-16: the page
+ *  showed it twice). */
+export function zoneLineShow(door: MobMapDoor, shown: boolean): (() => void) | undefined {
+  return shown && door.spot !== null ? undefined : door.onShow
+}
+
 /** The minimap under the spawn line, loaded on first use; nothing while it loads or when there is no zone. */
 export function MobMapSlot({ door, shown }: { door: MobMapDoor; shown: boolean }): JSX.Element | null {
   if (!shown || door.spot === null) return null

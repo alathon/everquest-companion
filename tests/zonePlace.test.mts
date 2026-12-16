@@ -105,6 +105,28 @@ test('Loot here leaves out the mobs the view does not list, without counting the
   const raid = buildLootHere(mobs, () => true, look, (m) => m.name === 'Queen')
   assert.deepEqual(raid.lists.map((r) => r.name), ['Crown'])
   assert.equal(raid.hidden, 0)
+  // ...but counted on their own line (review 2026-12-16): "1 hidden: not in this view (Raid) · Show".
+  assert.equal(raid.viewHidden, 1)
+  assert.equal(all.viewHidden, 0)
+  // A drop another listed mob carries is on the list, so it is not hidden.
+  const shared = buildLootHere([...mobs, mob('cat', [{ name: 'Tail' }])], () => true, look, (m) => m.name !== 'rat')
+  assert.equal(shared.viewHidden, 0)
+})
+
+test('Drops by mob follows the mob list\'s own filters and counts each (Era chip, Hide unnamed, Named only)', () => {
+  const mobs = [
+    mob('Queen', [{ name: 'Crown' }], { section: 'raid' }),
+    mob('a rat', [{ name: 'Tail' }]),
+    mob('sarnak guard', [{ name: 'Spear' }]),
+    mob('Old Era King', [{ name: 'Scepter' }]),
+    mob('an empty rat', [])
+  ]
+  const filter = (m: ZoneLootMob): 'unnamed' | 'named' | undefined => (m.name.startsWith('a') ? 'unnamed' : m.name === 'sarnak guard' ? 'named' : undefined)
+  const out = zoneDropsByMob(mobs, 'all', { placesOf: () => [], seenOf: () => undefined, shown: (m) => m.name !== 'Old Era King', filter })
+  assert.deepEqual(out.groups.map((g) => g.name), ['Queen'])
+  // A mob with nothing to drop is not counted: nothing of it would be listed.
+  assert.deepEqual(out.filtered, { era: 1, unnamed: 1, named: 1 })
+  assert.deepEqual(zoneDropsByMob(mobs, 'all', { placesOf: () => [], seenOf: () => undefined }).filtered, { era: 0, unnamed: 0, named: 0 })
 })
 
 test('junk is plain merchant gear only: Fine Steel and Bronze go, quest items, Lore, recipe parts and stat items stay', () => {
