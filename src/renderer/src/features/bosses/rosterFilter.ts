@@ -105,3 +105,26 @@ export function filterRoster(list: TargetStatus[], f: RosterFilter): TargetStatu
   if (q) out = out.filter((s) => s.target.name.toLowerCase().includes(q))
   return out
 }
+
+/** What the board's two default-off rules keep off it, each counted alone: the "N hidden: <reason>" lines. */
+export interface BoardHidden {
+  /** mini bosses the "Show mini bosses" switch, off, leaves out (0 while a search names them: it finds them) */
+  minis: number
+  /** targets of an era panel the Era menu unticks */
+  eras: number
+}
+
+/**
+ * The board's hidden counts (owner, 2026-12-15: nothing is hidden without a way back). `shown` is the era panels the
+ * board draws; `inPlay` the eras of the game in play at all (an era out of Preferences is not this menu's). Each count
+ * is the rows every other filter would list: a hidden target, a search miss or a defeated-only miss is not counted.
+ */
+export function boardHidden(list: TargetStatus[], f: RosterFilter, era: { shown: (s: TargetStatus) => boolean; inPlay: (s: TargetStatus) => boolean }): BoardHidden {
+  const listed = filterRoster(list, f)
+  const withMinis = f.showMinis === false ? filterRoster(list, { ...f, showMinis: true }) : listed
+  const onPanels = (rows: TargetStatus[]): number => rows.filter(era.shown).length
+  return {
+    minis: onPanels(withMinis) - onPanels(listed),
+    eras: listed.filter((s) => era.inPlay(s) && !era.shown(s)).length
+  }
+}

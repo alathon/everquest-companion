@@ -3,15 +3,16 @@
 // remembered choices (the mode, List / Tile, the size). Off by default. What it hides is raidBoard.ts's rule.
 
 import { useState } from 'react'
+import { useResettable } from '../../lib/useViewHistory'
 import { BOSS_MINIS_KEY, parseShowMinis } from './raidBoard'
 
 export function useShowMinis(): [boolean, (on: boolean) => void] {
   const [on, setOn] = useState(() => parseShowMinis(localStorage.getItem(BOSS_MINIS_KEY)))
-  return [
-    on,
-    (next) => {
-      localStorage.setItem(BOSS_MINIS_KEY, next ? '1' : '0')
-      setOn(next)
-    }
-  ]
+  const set = (next: boolean): void => {
+    localStorage.setItem(BOSS_MINIS_KEY, next ? '1' : '0')
+    setOn(next)
+  }
+  // The tab's Clear filters puts it back to off with the rest (nothing is hidden without a way back, 2026-12-15).
+  useResettable('bosses', 'showMinis', { value: on, defaults: false, reset: () => set(false) })
+  return [on, set]
 }
