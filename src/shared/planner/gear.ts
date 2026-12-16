@@ -313,6 +313,17 @@ export interface GearRow {
    * unstated list, which `classes: []` also holds. Present only when true. Never recommended.
    */
   noClass?: true
+  /**
+   * A NEWER ITEM REPLACED IT (owner, 2026-12-15, Pearly Sarnak Bangle and Bauble: "also it looks like it was
+   * replaced?"): the names of the items that replaced it, from either page's words (main/itemReplaced.ts). Absent
+   * when no page says so. The Best in slot sheets leave it out unless it is held (`bisSheet.bisAdmits`); a held
+   * one is marked "replaced by X".
+   */
+  replacedBy?: string[]
+  /** a merchant sells it (the page's `|soldby`); present only when true. A road `sourceUnknown` counts. */
+  sold?: true
+  /** the page says it is foraged (`|foraged` or its category); present only when true. A road `sourceUnknown` counts. */
+  foraged?: true
 }
 
 /**

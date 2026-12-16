@@ -762,6 +762,13 @@ export interface ItemKnowledge {
   foragedNote?: string
   /** the merchants the page says sell it (`|soldby`), in page order */
   soldBy?: ItemSoldBy[]
+  /** the items this page says it replaces ("Replaces [[Pearly Sarnak Bangle]]."; main/itemReplacedParse.ts) */
+  replaces?: string[]
+  /**
+   * the items that replaced this one. Stored: what this page says ("Replaced by [[X]]"). Served by the lookup: that
+   * and every page that says it replaces this one (main/itemReplaced.ts), so the hover says it either way.
+   */
+  replacedBy?: string[]
   /** the page files itself under `[[Category:Foraged]]` */
   foragedCategory?: boolean
   /** the page files itself under `[[Category:Tradeskill Ingredient]]` */

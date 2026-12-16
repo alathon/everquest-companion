@@ -180,3 +180,29 @@ test('the Locked chip lists every lock once, in sheet order, and nothing when no
   ])
   assert.deepEqual(lockList({}), [], 'no lock: the chip is not drawn')
 })
+
+// Owner, 2026-12-15, the EAR cards: "i locked a lore item to 1 ear, it should check the best of my remaining ears, and
+// recommend a DIFFERENT earring for the other slot" (the item was Pearly Sarnak Bangle, which a newer earring replaced).
+const EARS: PlanSlotId[] = ['EAR', 'EAR2', 'ANY1', 'ANY2']
+const ear = (name: string, over: Partial<GearRow> = {}): GearRow => row(name, { slots: ['EAR'], ...over })
+
+test('a Lore earring locked in one ear is neither the pick nor a Next best in the other', () => {
+  const rows = [ear('Lore Earring', { flags: ['Lore Item'], stats: { STR: 20 } }), ear('Plain Earring', { stats: { STR: 5 } }), ear('Small Earring', { stats: { STR: 2 } })]
+  const s = sheet(rows, setup({ STR: 'S' }), { locked: { EAR: 'lore earring' } })
+  assert.equal(pickOf(s, 'EAR'), 'Lore Earring')
+  assert.equal(pickOf(s, 'EAR2'), 'Plain Earring')
+  assert.equal(EARS.filter((c) => pickOf(s, c) === 'Lore Earring').length, 1)
+  assert.ok(!(cellOf(s, 'EAR2')?.runnersUp ?? []).some((r) => r.row.name === 'Lore Earring'), 'the other ear never offers it')
+})
+
+test('a locked replaced earring stays in its ear; the other ear gets a different earring, held one copy or none', () => {
+  const bangle = ear('Pearly Sarnak Bangle', { flags: ['Magic Item', 'No Drop'], stats: { STR: 20 }, replacedBy: ['Pearly Sarnak Bauble'] })
+  const rows = [bangle, ear('Pearly Sarnak Bauble', { flags: ['Magic Item', 'Lore Item'], stats: { STR: 19 } }), ear('Plain Earring', { stats: { STR: 5 } })]
+  for (const held of [new Map([['pearly sarnak bangle', 1]]), new Map<string, number>()]) {
+    const s = sheet(rows, setup({ STR: 'S' }), { held, locked: { EAR: 'pearly sarnak bangle' } })
+    assert.equal(pickOf(s, 'EAR'), 'Pearly Sarnak Bangle', 'the lock is the player\'s word')
+    assert.equal(pickOf(s, 'EAR2'), 'Pearly Sarnak Bauble')
+    assert.equal(EARS.filter((c) => pickOf(s, c) === 'Pearly Sarnak Bangle').length, 1, 'no second copy of a replaced item')
+    assert.ok(!(cellOf(s, 'EAR2')?.runnersUp ?? []).some((r) => r.row.name === 'Pearly Sarnak Bangle'))
+  }
+})

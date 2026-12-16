@@ -286,7 +286,7 @@ function scoreCell(cell: PlanSlotId, rows: readonly GearRow[], opts: BisOptions)
     const stats = round3(terms.reduce((sum, t) => sum + t.points, 0))
     const haste = cell === 'AMMO' ? 0 : underCap(statsWithWorn(row).HASTE ?? 0, cap)
     const prio = damageFirst(row, cell, opts)
-    out.push({ key: row.key, row, terms, base: stats + prio * DAMAGE_FIRST, prio, haste, copies: copiesOf(row, opts.owned ?? (isObtainable(row) ? undefined : opts.held)), twoHand: gearHandedness(row.skill) === '2h', bow: isBow(row), attrs: cell === 'AMMO' ? {} : statsWithWorn(row), display: round3(stats + Math.max(0, haste) * rate), ...(cell === 'AMMO' ? {} : wornPart(row, ctx)) })
+    out.push({ key: row.key, row, terms, base: stats + prio * DAMAGE_FIRST, prio, haste, copies: copiesOf(row, opts.owned ?? (isObtainable(row) && !isReplaced(row) ? undefined : opts.held)), twoHand: gearHandedness(row.skill) === '2h', bow: isBow(row), attrs: cell === 'AMMO' ? {} : statsWithWorn(row), display: round3(stats + Math.max(0, haste) * rate), ...(cell === 'AMMO' ? {} : wornPart(row, ctx)) })
   }
   return out.sort((a, b) => b.prio - a.prio || b.display - a.display || a.row.name.localeCompare(b.row.name))
 }
@@ -312,7 +312,8 @@ function neverPlaced(row: GearRow, gate: Pick<BisOptions, 'excluded' | 'listed'>
  *   - a `Class: NONE` item, always (`GearRow.noClass`): no player wears it (a pet-illusion form);
  *   - owned-only mode: a row the character does not hold;
  *   - a class the picks do not include, or a deity the character does not follow (`usableBy`);
- *   - a row no player can obtain (`GearRow.unobtainable`), and a row the caller's gates refuse
+ *   - a row no player can obtain (`GearRow.unobtainable`), a row a newer item replaced (`GearRow.replacedBy`;
+ *     owner, 2026-12-15, Pearly Sarnak Bangle and Bauble), and a row the caller's gates refuse
  *     (Current era, which here admits only a POSITIVE in-era, the Recommended tab's rule), unless
  *     the character holds a copy: holding it proves it can be had (owner, 2026-11-25: *"If the
  *     character ACTUALLY OWNS an item, sure it should be considered"*; BRANCH_NOTES: an owned item is owned).
@@ -323,7 +324,12 @@ export function bisAdmits(row: GearRow, gate: Pick<BisOptions, 'classes' | 'deit
   if (gate.owned !== undefined && (gate.owned.get(row.key) ?? 0) <= 0) return false
   if (!usableBy(row, gate.classes, gate.deity)) return false
   const holds = ((gate.owned ?? gate.held)?.get(row.key) ?? 0) > 0
-  return holds || (isObtainable(row) && (gate.admit === undefined || gate.admit(row)))
+  return holds || (isObtainable(row) && !isReplaced(row) && (gate.admit === undefined || gate.admit(row)))
+}
+
+/** A newer item replaced it (`GearRow.replacedBy`): never recommended unless held. */
+export function isReplaced(row: Pick<GearRow, 'replacedBy'>): boolean {
+  return (row.replacedBy?.length ?? 0) > 0
 }
 
 /** The rows the sheet may use at all, dropped before any scoring. */

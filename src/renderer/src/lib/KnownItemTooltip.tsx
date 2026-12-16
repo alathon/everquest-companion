@@ -60,6 +60,7 @@ import { type JSX, type ReactNode, useEffect, useState, type ReactElement } from
 import { Box, CircularProgress, Stack, Typography } from '@mui/material'
 import type { ItemKnowledge, ItemQuestUse, ItemRecipeUse } from '@shared/types'
 import { tradeskillOf } from '@shared/tradeskills'
+import { itemFlavor } from '@shared/itemFlavor'
 import { questWikiUrl } from '@shared/wiki'
 import { CellLink } from './CellLink'
 import { EQ_ITEM_COLORS } from './ItemWindow'
@@ -392,7 +393,7 @@ function KnownItemCard({
         // a Sky quest's scraped stat text is one wiki table's copy of what the item DB states.
         rawStats={data?.statsBlock ?? stats}
         iconId={data?.iconId}
-        flavor={data?.summary}
+        flavor={itemFlavor(data)}
         // The lookup is the wiki's BASE block; a ` +N` name is drawn at its own tier, as the Loot
         // drill-down's card is (`nameUpgrade`), and its meter still reads the name.
         upgrade={nameUpgrade(name)}

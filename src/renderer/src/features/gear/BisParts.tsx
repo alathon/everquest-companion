@@ -151,11 +151,11 @@ export function NextBestList({ label = 'Next best', empty, onInner, children }: 
  * One next-best item; the one worn in this cell is highlighted (owner: *"it needs to indicate that row is
  * worn"*). Each row has its own hover comparing IT with what is worn (owner: *"when i hover over a next
  * best, can we compare that hovred next best item to what i'm wearing?"*). `mark` is the word a worn row
- * carries, `notes` the small words on the line under the name ("ratio 1.47", "untrained", "owned"). `badge`: a card
- * tag said after the name in the mark's place (the "$", `tradeTag`), then the item's place chip (Raid / Dungeon Crawl
- * loot, `ItemPlaceChip`); sheetCardWidth.ts counts both with the name.
+ * carries, `notes` the small words on the line under the name ("ratio 1.47", "untrained", "owned"). `badges`: card
+ * tags said after the name in the mark's place (the "$" and the "?", `BisTags.nameBadges`), then the item's place chip
+ * (Raid / Dungeon Crawl loot, `ItemPlaceChip`); sheetCardWidth.ts counts them with the name.
  */
-export function NextBestRow({ row, mark, badge, score, compare, notes, doors, lock }: { row: GearRow; mark?: string; badge?: CardTag; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
+export function NextBestRow({ row, mark, badges = [], score, compare, notes, doors, lock }: { row: GearRow; mark?: string; badges?: readonly CardTag[]; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
   const on = mark !== undefined
   const hover = useQuietHover()
   const place = useItemPlaceOf()(row.dropMobs)
@@ -179,7 +179,9 @@ export function NextBestRow({ row, mark, badge, score, compare, notes, doors, lo
             <Typography variant="caption" component="div">
               {row.name}
               {on && <Box component="span" sx={{ ml: 0.5, color: 'success.main', fontWeight: 700 }}>{mark}</Box>}
-              {badge !== undefined && <Box component="span" title={badge.title} data-testid={badge.testId} onMouseEnter={() => hover.quiet(true)} onMouseLeave={() => hover.quiet(false)} sx={{ ml: 0.5, color: 'text.secondary', fontWeight: 700 }}>{badge.label}</Box>}
+              {badges.map((badge) => (
+                <Box key={badge.label} component="span" title={badge.title} data-testid={badge.testId} onMouseEnter={() => hover.quiet(true)} onMouseLeave={() => hover.quiet(false)} sx={{ ml: 0.5, color: 'text.secondary', fontWeight: 700 }}>{badge.label}</Box>
+              ))}
               <ItemPlaceChip at={place} />
             </Typography>
             {notes ? <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap', lineHeight: 1.2 }} data-testid="bis-next-notes">{notes}</Stack> : null}

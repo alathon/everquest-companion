@@ -532,6 +532,28 @@ where one exists.
     The Pet Den's sheet gets the same (shared pieces). (2) app-wide, theme.ts `wordTipsOnTop` (below, "Popups stay
     inside the window"). Tests: `tooltipLayer.test.mts`; e2e `bisTipSteps.mts` from bis-sheet (pick and Next best row:
     the compare shuts, the lock's tooltip is what `elementFromPoint` hits at its centre, its layer above the compare's).
+  - THE "?" AND REPLACED ITEMS (owner, 2026-12-15, the EAR card: Pearly Sarnak Bangle, hover "Source not stated"; Next
+    best Pearly Sarnak Bauble "$": "if we do not know where to get an item, put a ? not a $" and "also it looks like it
+    was replaced?"; then "$" is right, tradeable, the Bauble is in the Bazaar: keep it as it is and add the "?"; branch
+    `bis-unknown-replaced-1215`). (1) THE "?": `planner/sourceText.sourceUnknown(row)`, the same test as the hover's
+    `SOURCE_NOT_STATED`: no drop mob (either witness), no reward quest, no recipe, no merchant (`GearRow.sold`, the
+    page's `|soldby`), no forage (`GearRow.foraged`). `sourceText` now also names a dropper with no zone, "Sold by a
+    merchant" and "Foraged" before giving up. UI `BisTags.unknownSourceTag` (`bis-source-unknown`, hover "Where to get it
+    is not known..."): its own chip after the "$" (`BisTags.marksOf`), and after a Next best name (`NextBestRow`'s
+    `badges`, a list now: `nameBadges` = "$" then "?"; the Pet Den: "×2" then "?"). 349 of 7,051 gear rows (2026-12-15).
+    (2) REPLACED: the wiki has no field; editors write "Replaces [[X]]" / "Replaced by|with [[X]]" / "Replaced the [[X]]"
+    / "{{Delete}} Replaced with X in EQL" in `|notes` or the page head. `main/itemReplacedParse.ts` reads them (a guess,
+    "may have replaced it", is not read) into items.json `replaces` / `replacedBy` (the page's own words);
+    `main/itemReplaced.ts replacedByIndex` joins both ends, so `GearRow.replacedBy` and the lookup's served
+    `ItemKnowledge.replacedBy` hold every page's word (Talisen replaces Adarra's bow, whose page is silent). 37 item pages
+    state one, 36 gear rows are replaced. `bisSheet.bisAdmits` leaves a replaced row out unless held, and a held one
+    counts only its held copies (like an unobtainable one), so a locked replaced earring never fills the other ear too;
+    the pick's tag and the Next best note say "replaced by X" (`BisTags.replacedTag`). The hovers and Details end their
+    flavor line with "Replaced by X." (`shared/itemFlavor.ts`, a leaf for the overlay). Taken into items.json with
+    `scripts/community/items-new-field.mts` (DATA_REFRESH.md "A new field"). TRAP: some statements are P99 history
+    ("In Classic, replaced the [[Ornate Dagger]]", Dragoon Dirk), read as the page states them. Tests:
+    `bisReplaced.test.mts`, `bisLock.test.mts` (a locked Lore or replaced earring is never the other ear's pick or Next
+    best).
   - Unobtainable items (owner, 2026-11-25: "we simply need to just ignore items that are impossible
     to get before we even start our calculation"): main `itemsResearch.isUnobtainable` = the page's
     `{{:Does Not Exist}}` banner (`items.json doesNotExist`), `isUnfarmable` (GM event / GM only), or

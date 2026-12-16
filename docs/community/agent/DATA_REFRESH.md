@@ -216,6 +216,11 @@ full scrapers).
   other parser fields exactly; a full `scrape:mobs` would drop `otherNames` until the redirect
   cache exists. The field is appended after the record's last parser field; from then on the delta
   folds it from the parser like every other field (the runs so far: [history](../history/DATA_REFRESH.md#delta-procedure-new-fields-and-parser-fixes-re-derived-2026-11-09-to-2026-12-07)).
+  For items.json it is one command since 2026-12-15 (zero requests):
+  `npx tsx scripts/community/items-new-field.mts --fields <a,b> --cache <main clone>/scripts/sources/cache/items`
+  (`--dry-run` counts only). It prints the pages matched, the records given the field, and the pages
+  that state it whose record the cache no longer reproduces (left for the next delta). First run:
+  `replaces` / `replacedBy` (37 records, 0 left), then `npm run gen:data-weight` and `scripts/data-diff.mts`.
 - A parser fix to an existing item field (2026-12-04, `|playercrafted`, BRANCH_NOTES "The item parser
   reads the recipes it dropped"): put the trunk's parser beside the new one for the run only (`git
   show origin/main_community:src/main/itemLookupParse.ts > src/main/__oldItemLookupParse.ts`, so its

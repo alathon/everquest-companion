@@ -23,6 +23,7 @@ import { placeLabel, useItemPlaceOf } from '../../lib/mobPlaces'
 import { useBoolPref } from '../combat/useCombatPrefs'
 import { CardTags, CompareLine, CompareTable, ItemLine, NextBestList, NextBestRow, ownedTag, SheetCard, SheetGrid, SourceLine, useSheetCardMin, type CardTag, type ItemDoors } from '../gear/BisParts'
 import { ExcludedChip } from '../gear/BisExcluded'
+import { replacedTag, unknownSourceTag } from '../gear/BisTags'
 import { hasteNote } from '../gear/bisText'
 import { usePetExcludedItems } from '../gear/excludedItems'
 import { useGearIndex, useUpgradeState } from '../gear/gearData'
@@ -58,6 +59,8 @@ function tagsOf({ cand, owned }: PetSheetItem, d: PetsData): { tags: CardTag[]; 
   if (cand.onPet) tags.push({ label: 'on pet', color: 'success' })
   if (owned) tags.push(ownedTag(cand.note ?? null, cand.where))
   if (isLoreRow(cand.row)) tags.push({ label: 'Lore', color: 'warning' })
+  // the Gear sheet's "?" (nothing says where to get it) and "replaced by X" (held, a newer item replaced it)
+  for (const t of [unknownSourceTag(cand.row), replacedTag(cand.row)]) if (t !== null) tags.push(t)
   const placeAt = tags.length
   for (const n of petNotes(cand, petUse(cand.row, d.setup.rule))) tags.push({ label: n.text, color: NOTE_COLOR[n.kind], title: n.tip })
   return { tags, placeAt }
@@ -123,12 +126,18 @@ function PetCompare({ item, slot, worn, label, at }: { item: PetSheetItem; slot:
 const TWIN: CardTag = { label: '×2', color: 'default', title: 'Two of it, one in each hand, in the two-hander’s place', testId: 'pets-bis-twin' }
 
 /** The words under a next best's name: owned, and for a pair its off hand and what leaves the set for it. */
+/** After a Next best name: "×2" for a twin pair, and the Gear sheet's "?" when nothing says where to get it. */
+function badgesOf(n: PetSheetItem): CardTag[] {
+  return [n.pair?.twin === true ? TWIN : null, unknownSourceTag(n.cand.row)].filter((t): t is CardTag => t !== null)
+}
+
 function nextNotes(n: PetSheetItem): JSX.Element | null {
   const { pair } = n
   const words = [
     ...(pair !== undefined && !pair.twin ? [{ text: `+ ${pair.off.cand.row.name}`, color: 'text.secondary' }] : []),
     ...(pair?.displaces === undefined ? [] : [{ text: `for ${pair.displaces.row.name}`, color: 'text.secondary' }]),
-    ...(n.owned ? [{ text: pair?.twin === true && !pair.off.owned ? '1 owned' : 'owned', color: 'success.main' }] : [])
+    ...(n.owned ? [{ text: pair?.twin === true && !pair.off.owned ? '1 owned' : 'owned', color: 'success.main' }] : []),
+    ...(n.cand.row.replacedBy === undefined ? [] : [{ text: replacedTag(n.cand.row)?.label ?? '', color: 'warning.main' }])
   ]
   if (words.length === 0) return null
   return (
@@ -152,7 +161,7 @@ function PetNextBest({ card, slot, at, onInner }: { card: PetSheetCard; slot: Eq
           key={n.cand.id}
           row={n.cand.row}
           mark={n.cand.row.key === wornKey ? 'on pet' : undefined}
-          badge={n.pair?.twin === true ? TWIN : undefined}
+          badges={badgesOf(n)}
           score={n.score}
           doors={at.doors}
           compare={<PetCompare item={n} slot={slot} worn={card.worn} label="Next best" at={at} />}
@@ -221,7 +230,7 @@ const Sheet = memo(function Sheet({ d, tier, era, excluded, wishes, onOpenLoot }
     () =>
       sheet.cards.map((c) => {
         const wornKey = c.worn?.item?.cand.row.key
-        const rows = c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, badge: n.pair?.twin === true ? TWIN.label : undefined, place: placeLabel(placeOf(n.cand.row.dropMobs)), score: n.score.toFixed(1) }))
+        const rows = c.next.map((n) => ({ name: n.cand.row.name, mark: n.cand.row.key === wornKey ? 'on pet' : undefined, badge: badgesOf(n).map((t) => t.label).join(' ') || undefined, place: placeLabel(placeOf(n.cand.row.dropMobs)), score: n.score.toFixed(1) }))
         return { head: c.pick === undefined ? [] : [c.pick.cand.row.name], rows }
       }),
     [sheet.cards, placeOf]

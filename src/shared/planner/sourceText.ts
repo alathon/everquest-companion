@@ -21,18 +21,50 @@ export const SOURCE_NOT_STATED = 'Source not stated'
 /** The dropper `sourceText` names (its place chips are that mob's: shared/mobPlace.ts); undefined when the line names none. */
 export function sourceMob(row: Pick<GearRow, 'dropZones' | 'dropMobs'>): string | undefined {
   const i = (row.dropZones ?? []).findIndex((z) => z !== '')
-  const mob = i < 0 ? undefined : row.dropMobs?.[i]
+  const mob = i < 0 ? row.dropMobs?.find((m) => m !== '') : row.dropMobs?.[i]
   return mob === undefined || mob === '' ? undefined : mob
 }
 
-/** Where it comes from, in one line: the first zone and mob, with the mob's level; else the quest that rewards it; else how it is made. */
-export function sourceText(row: Pick<GearRow, 'dropZones' | 'dropMobs' | 'dropLevels' | 'playerCrafted' | 'rewardedBy'>): string {
-  const zone = row.dropZones?.find((z) => z !== '')
-  const i = zone === undefined ? -1 : (row.dropZones ?? []).indexOf(zone)
-  if (zone !== undefined) return dropText(zone, row.dropMobs?.[i], row.dropLevels?.[i])
+const SOLD = 'Sold by a merchant'
+const FORAGED = 'Foraged'
+
+/** The fields that say where an item comes from. */
+export type SourceFields = Pick<GearRow, 'dropZones' | 'dropMobs' | 'dropLevels' | 'wikiSources' | 'playerCrafted' | 'rewardedBy' | 'sold' | 'foraged'>
+
+/**
+ * Where it comes from, in one line: the first zone and mob, with the mob's level; else the first mob with none; else
+ * the quest that rewards it; else how it is made, sold or foraged; else `SOURCE_NOT_STATED` (`sourceUnknown`).
+ */
+export function sourceText(row: SourceFields): string {
+  const drop = dropLine(row)
+  if (drop !== undefined) return drop
   const quest = row.rewardedBy?.[0]
   if (quest !== undefined) return `${ITEM_SOURCE_TITLE.questReward} ${quest}`
-  return row.playerCrafted ? PLAYER_CRAFTED : SOURCE_NOT_STATED
+  return otherRoad(row) ?? SOURCE_NOT_STATED
+}
+
+/** The first dropper with a zone; else the first with none. */
+function dropLine(row: SourceFields): string | undefined {
+  const mobs = row.dropMobs ?? []
+  const zone = row.dropZones?.find((z) => z !== '')
+  const i = zone === undefined ? mobs.findIndex((m) => m !== '') : (row.dropZones ?? []).indexOf(zone)
+  return i < 0 ? undefined : dropText(zone ?? '', mobs[i], row.dropLevels?.[i])
+}
+
+/** Made, sold or foraged, in that order. */
+function otherRoad(row: SourceFields): string | undefined {
+  if (row.playerCrafted) return PLAYER_CRAFTED
+  if (row.sold === true) return SOLD
+  return row.foraged === true ? FORAGED : undefined
+}
+
+/**
+ * NOTHING SAYS WHERE TO GET IT (owner, 2026-12-15: *"if we do not know where to get an item, put a ?"*): no mob drops
+ * it (either witness), no quest rewards it, no recipe makes it, no merchant sells it, nobody forages it. The same test
+ * that makes `sourceText` say `SOURCE_NOT_STATED`; the Best in slot sheets mark such an item "?".
+ */
+export function sourceUnknown(row: SourceFields): boolean {
+  return (row.dropMobs?.length ?? 0) === 0 && (row.wikiSources?.length ?? 0) === 0 && sourceText(row) === SOURCE_NOT_STATED
 }
 
 /** How many sources of one kind the list names before "and N more". */
