@@ -36,14 +36,8 @@ disagree, RULES.md wins; fix this file.
   with and without the change is the same file (cargo `Fresh`, same sha256). `cargo clean --profile
   dev` still removes the test builds (one `target/debug`). For one unoptimised run:
   `CARGO_PROFILE_TEST_OPT_LEVEL=0 cargo test ...` (our crates; dependencies stay at 2). A panic
-  keeps file and line; a backtrace can lose an inlined frame.
-  - Measured 2026-12-14, A/B interleaved on one PC state (16 cores, BelowNormal, mostly idle,
-    `cargo test --workspace --no-fail-fast` as `release-gate.sh` runs it; before -> after):
-    warm 169-180 s -> 49 s; after an mtime touch of `mobs.json` 212-220 s -> 77-79 s (compile 21 ->
-    18-20 s); empty target, warm sccache, 263-265 s -> 211 s (compile 65-72 -> 147 s; the very first
-    build, every dependency an sccache miss, 186 s). Summed test time 163-175 s -> 42-44 s: engined
-    99 -> 29 s, fold 55 -> 13 s; the longest binary is now `perf_snapshot` (11 s of real waits). The
-    same 104 binaries and 1,799 tests (1,784 ok, 15 ignored), by name and outcome, in all 13 runs.
+  keeps file and line; a backtrace can lose an inlined frame. Before/after measurements:
+  [history](../history/WORKFLOW.md#environment-optimised-test-builds-measured-2026-12-14).
 - **Shared build cache (sccache, since 2026-11-27).** `%USERPROFILE%\.cargo\config.toml` holds
   `[build] rustc-wrapper = "C:/Users/<user>/.cargo/bin/sccache.exe"`, so every cargo run on this
   PC, in the main clone and every worktree, already open shells included, goes through sccache.
@@ -55,20 +49,8 @@ disagree, RULES.md wins; fix this file.
   `sccache-v0.19.0-x86_64-pc-windows-msvc.zip` from mozilla/sccache's GitHub releases (sha256
   checked), `sccache.exe` copied to `%USERPROFILE%\.cargo\bin`; never `cargo install` it (a long
   compile). If `sccache.exe` is removed, delete the config line too, or every cargo build fails.
-  CI has neither and is unchanged. `sccache --show-stats` shows hits.
-  - What it saves, measured 2026-11-27 (fresh worktree, BelowNormal, 16 cores, toolchain 1.100.1):
-    debug `cargo test --workspace --no-run` 85 s cold, 69 to 75 s from a warm cache; release
-    `cargo build --release -p engined` 47 s cold, 37 s warm. About 77% of cacheable compiles hit
-    in a new tree (110 of 142); the misses are path-bound (crates.io crates whose build script
-    writes into the tree's `OUT_DIR`, and the release builds of our own crates). Not cacheable at
-    all: our crates in debug (incremental), build scripts (`bin`), proc-macros.
-  - Where the time really goes: our own crates are ~75% of a debug build's unit time (530 of 706
-    s; `fold`'s test target alone 37 s; ~60 test binaries each linked separately). The cache cannot
-    touch that.
-  - Disk, measured before the lean debug info: 8.1 GB per tree (debug 7.8, release 0.35); 4 GB of
-    debug was `.pdb` debuginfo of 84 exes, 1.9 GB incremental. `line-tables-only` gave debug
-    4.5 GB and 59 s, even with every dependency recompiled; adopted 2026-11-27 on the owner's word
-    (the "Lean debug info" bullet above).
+  CI has neither and is unchanged. `sccache --show-stats` shows hits. What it saves, where the
+  time goes, disk: [history](../history/WORKFLOW.md#environment-shared-build-cache-measured-2026-11-27).
   - TRAP: rustc runs under the sccache SERVER, not under cargo, at the priority the server was
     started with; it idles out after 10 minutes. A BelowNormal cargo that starts it makes a
     BelowNormal server (measured); a normal-priority cargo makes every later compile normal until
@@ -190,8 +172,9 @@ disagree, RULES.md wins; fix this file.
   commit together.
 - **`dataWeight.generated.json` regens are timing noise** unless data bytes changed; do not commit
   one alone.
-- **One copy of each file.** Before 2026-10-26 a file two branches needed was kept byte-identical
-  on both; on the trunk each file exists once, and nothing is kept in step by hand any more.
+- **One copy of each file.** On the trunk each file exists once, and nothing is kept in step by
+  hand any more (a "kept byte-identical on every branch" source comment is from the retired
+  branches: [history](../history/WORKFLOW.md#branch-work-one-copy-of-each-file-before-2026-10-26)).
 
 ## Gate
 
@@ -214,8 +197,7 @@ disagree, RULES.md wins; fix this file.
     check:rust-factoring`, which names each violation), added files or not: a file or function
     that only grew crosses the bar too (2026-12-05: five merged branches left it red with 16).
   - **No checks added at merge time** (owner, 2026-12-14: "we do not want to move problems up to
-    the merge time, we merge all the time"). A merge hook that ran eslint and the engine factoring
-    test on every merge was built and removed the same day. Problems a merge brings in are found by
+    the merge time, we merge all the time"). Problems a merge brings in are found by
     the release gate (`release-gate.sh`), which is fast enough to run in the background at any
     time; never propose a merge-time check, hook or per-screen e2e at merge again.
   - No `known-reds.sh`, no `cargo test --workspace`, no e2e for an ordinary merge. A merge whose
@@ -232,15 +214,12 @@ disagree, RULES.md wins; fix this file.
     79 to 119 s with other runs on the PC; a failing test runs again alone and passes as flaky
     under load, `--no-retry` skips that), `cargo test --workspace` when an engine input changed
     since the last release (since 2026-12-14 about 50 s warm, 80 s after a data file changed,
-    3.5 minutes from an empty target; it was 3 to 4.5 minutes on an idle PC, 4 to 6 in a gate:
-    Environment, "Optimised test builds"), and
+    3.5 minutes from an empty target; Environment, "Optimised test builds"), and
     e2e with the default runner (about 10 minutes since 2026-11-27, "Running e2e" below). One
     exception takes e2e before its merge: a branch that changes the engine connection, main's
     import order or a dialog a spec drives (Bug hunts, last bullet).
   - Known reds: none, unit or engine, since 2026-11-27 (BRANCHES.md). Any unit or cargo failure is
     a regression unless it is a flake listed below and passes alone.
-  - The older bullets below that quote earlier rulings are history; where they say "full gate",
-    read the scoped gate, except for a release.
 - **How `npm test` runs (since 2026-11-27, `scripts/unitTests.mts`).** No longer one process per
   file. Files with no shared-process hazard run POOLED: 6 processes (4 until 2026-12-14), each
   importing its share of the files one after another, the next file only once the last one's tests
@@ -251,10 +230,7 @@ disagree, RULES.md wins; fix this file.
   `node_modules/.cache/eqc-unit-times.json`: an isolated file's tests; a pooled file's import and
   tests, timed in its pool; a file never timed starts first). The runner lowers itself to
   BelowNormal; its test processes inherit it.
-  - Pooled times are true since 2026-12-14. Before, the wrapper imported the next files while a test
-    awaited, and their import time was charged to that test (`dataServerEngineLink` recorded 67.8 s
-    for 0.05 s of tests; `questPackData`'s two pack builds at import were charged elsewhere), so the
-    order and the pool cut ran on wrong numbers. Two root hooks in the wrapper count the running
+  - Pooled times are true since 2026-12-14. Two root hooks in the wrapper count the running
     tests (they add no test); a ref'd interval keeps the event loop up until the pool's last file:
     without it a test waiting only on an unref'd handle (the speech engine's worker) let the loop
     empty mid-pool, node ended the pool's root there and the files not yet imported were lost
@@ -265,7 +241,7 @@ disagree, RULES.md wins; fix this file.
     would wrap every file in the pool; `process.on`/`exit`/`exitCode`/`chdir`; a bare `mock.*` not on
     a test context), or is named in `scripts/unit-isolated.txt` with its reason (empty today).
     `node --import tsx scripts/unitTests.mts --list` prints the pools and each isolated file with
-    the rule that caught it (68 of 723 files, 2026-11-27; 111 of 1,187, 2026-12-14).
+    the rule that caught it (111 of 1,187, 2026-12-14).
     `tests/unitTestsRunner.test.mts` pins each rule.
   - A file that throws while loading becomes a failing test named after the file
     (`✖ tests\x.test.mts`), even after it registered tests. That is why `--test-isolation=none`
@@ -273,20 +249,8 @@ disagree, RULES.md wins; fix this file.
     on Node 24.19).
   - A pooled file that fails but passes alone is a leak between files: confirm with
     `EQC_UNIT_ISOLATE_ALL=1 npm test` (every file alone, the old way), then add a rule or a line
-    to `unit-isolated.txt`. Checked 2026-11-27: every pooled file in ONE process (reverse order),
-    in 3 pools and in 4: all green, the same counts as isolated.
-  - Measured 2026-11-27 (16 logical cores, BelowNormal, the owner using the PC, so noisy): at
-    10-wide 113/110/139 s before, 80/94/93 s after (`known-reds.sh`, 8 pools), 96 s with the
-    4 pools kept; at 4-wide 181 s before, 132 s after (4 pools). Counts identical: tests 7877,
-    pass 7873, fail 0, skipped 4.
-  - Measured 2026-12-14 (`known-reds.sh`, 10-wide, two other helpers' runs on the PC, CPU load
-    noted before/after each run): before 195.9 s (32%/94%) and 142.6 s (99%/74%); after 78.5 s
-    (15%/54%) and 118.6 s (8%/91%). The test list, every `✔`/`✖`/`﹣`/`▶` line by name, was
-    identical in all runs: tests 11730, suites 3, pass 11725, fail 0, skipped 5. What changed:
-    `pasteRoute` and `questPopup` read each picture once (`tests/popupLinesOnce.mts`): 104 to ~40 s
-    and 41 to ~19 s; `shotScreenshots` split in three (`shotIcons`, `shotNameplate`, the text):
-    103 s to ~48 + ~27 + ~26 s side by side; `gearEraKunarkLift` builds its 2 gear indexes once
-    (49 to ~9 s); `questReviewRun` loads the corpus once (27 to ~13 s, import included); 6 pools.
+    to `unit-isolated.txt`. Earlier checks and timings:
+    [history](../history/WORKFLOW.md#gate-how-npm-test-runs-timings-and-checks-2026-11-27-to-2026-12-14).
   - NO SINGLE FLOOR NOW (2026-12-14, true times): the pooled files are ~310 s of work, 6 pools of
     ~52 s; the isolated files ~365 s, longest `shotFontReader` ~61 s (it runs the same OCR pass
     twice per picture; the fix needs a product seam, audit 2026-12-14 Part C item 8), `shotIcons`
@@ -323,11 +287,8 @@ disagree, RULES.md wins; fix this file.
   e2e build stamp what they build, and write no stamp when an input changed after cargo started.
   Not in the proof, because one PC shares them: `%USERPROFILE%\.cargo\config.toml`, `RUSTFLAGS`.
   The main clone is a donor only once `npm run build:engine` (or `scripts/start_companion.ps1`'s rebuild)
-  has run there on this code; until then a worktree logs "no readable stamp" and builds. Measured
-  2026-11-27 (`engine-boots` alone, 16 cores, BelowNormal, warm sccache): a fresh tree that copies
-  37 s wall (the copy and checks 0.4 s; 28 MB of `engine/target`); a fresh tree that builds 75 s
-  (cargo 41 s; 322 MB); a `.rs` comment edit in the copying tree rebuilt (cargo 37 s), and after
-  the revert the next run copied again. The fresh check costs about 70 ms per spec.
+  has run there on this code; until then a worktree logs "no readable stamp" and builds. Timings:
+  [history](../history/WORKFLOW.md#gate-engine-binary-reuse-measured-2026-11-27).
 - **`npm run dev` / `npm start` check the engine first** (2026-12-10, `scripts/ensure-engine.mts`
   as `predev`/`prestart`; a contributor's stale `engined.exe` refused the log file). Fresh by the
   same stamp proof; a stat key (size + mtime of the stamp, binary and listed inputs) in
@@ -337,14 +298,11 @@ disagree, RULES.md wins; fix this file.
   `npm run build:engine` does; with no cargo it prints the rustup.rs hint and exits 1, so the app
   does not start. `EQC_SKIP_ENGINE_CHECK=1` skips it. e2e and CI never run these two scripts.
 - **Make all the changes, then gate once** (owner, 2026-10-21: "why run it on every change, make
-  all the changes, run it once"; 2026-10-23: "test at the end so we don't waste time waiting for
-  agents to test"; said a third time 2026-11-20: "don't waste time building and testing so often
-  ... find a way to do that less often, perhaps at the end of a feature or multiple features").
+  all the changes, run it once"; said again 2026-10-23 and 2026-11-20:
+  [history](../history/WORKFLOW.md#gate-make-all-the-changes-then-gate-once-2026-10-21-to-2026-11-20)).
   While fixing, run only the focused test files for what changed; the gate above runs once per work
   branch, at the end. Parallel agents share the machine, so repeated runs slow every one of them.
-  What went wrong on 2026-11-20: three helper briefs each told the helper to run the full gate, and
-  a trunk whose tree was identical to the gated branch tree was run through the full suite twice
-  more. Apply it this way:
+  Apply it this way:
   - A helper's brief says: focused test files only, one typecheck and one lint at the end, no full
     `npm test`, no `cargo test --workspace`, no e2e, no `git stash`. It names the tests it expects
     to be affected. The coordinating session runs the one gate and the app check over everything.
@@ -353,11 +311,6 @@ disagree, RULES.md wins; fix this file.
     compared with the gated tree (`git rev-parse <ref>^{tree}`). An identical tree is not gated
     again.
   - A passed check is not rerun unless code it covers changed.
-- **How the scoped gate began** (owner, 2026-11-20, for the feedback and analytics removal, with the
-  game running: "lets skip a full test suite ... specialized testing for areas that these changes
-  would actually affect ... sky quest calculations has nothing to do with removing analytics and
-  feedback"). Said then for that one change; it became the standing rule on 2026-11-26 (first
-  bullet of this section, RULES.md rule 11). `--test-concurrency=4` leaves cores for the game.
 - **The full unit suite, when it runs** (a release, or the owner's word): `npm run typecheck`, then
   restore tsbuildinfo; `rm -rf node_modules/.cache/eslint && npm run lint`;
   `bash scripts/community/known-reds.sh` (Node 24): `npm test`, where only names in
@@ -374,10 +327,9 @@ disagree, RULES.md wins; fix this file.
   runs on the merged tree before a release whose changes touched an engine input, or on the owner's
   word. Either runs in that tree's own `engine/target` (the shared build cache supplies the
   dependencies; a shared `CARGO_TARGET_DIR` is the trap under Environment). A hand-run cargo is
-  not lowered by itself: start it at BelowNormal (Agent tooling traps, `cmd start`). Why the
-  workspace run is kept for releases: 2026-10-13 it found two reds the npm gate had passed for
-  days, the module snapshot test (gaps-tab) and the pinned spell-category counts (catch_all x
-  local-data-refresh).
+  not lowered by itself: start it at BelowNormal (Agent tooling traps, `cmd start`). (why the
+  workspace run is kept for releases: it found two reds the npm gate had passed for days, see
+  [history](../history/WORKFLOW.md#gate-why-the-workspace-cargo-run-is-kept-for-releases-2026-10-13))
 - **A shared `engine/target` remembers another checkout's paths.** Protocol tests built by a session
   whose checkout was later removed fail with `<that scratchpad>/protocol/fixtures: cannot find the
   path`. `cargo clean -p protocol -p protocol-codegen`, then re-run (2026-10-13).
@@ -419,11 +371,8 @@ disagree, RULES.md wins; fix this file.
   Never run the full suite while the owner is playing unless they say so.
 - **Known engine flake:** `engined` `tests/combat.rs` live-meter tests (4 of 11) fail when `cargo test`
   runs alongside the unit suite (2026-10-28) and pass alone (`cargo test -p engined --test combat`);
-  run cargo test on its own before treating them as red. With the optimised test profile
-  (2026-12-14) `combat`, `budget`, `perf_snapshot` and `live_surfaces` passed 5 of 5 alone and 3 of 3
-  beside 16 BelowNormal busy loops (the old profile also 3 of 3 there); under that load each ran
-  faster than before (combat 6.6-8.4 -> 2.1-2.3 s, budget 14-15 -> 3.1 s, live_surfaces 6-7.5 ->
-  1.8-2.6 s, perf_snapshot 16 -> 12 s).
+  run cargo test on its own before treating them as red. Runs under the optimised test profile:
+  [history](../history/WORKFLOW.md#gate-known-engine-flake-under-the-optimised-profile-2026-12-14).
 - **What belongs in e2e, and what in a unit test** (owner, 2026-11-27: "we shouldn't be
   regression testing functions that produce values"). An e2e spec proves WIRING: a screen mounts,
   engine or log data reaches it, IPC and preferences round-trip, state survives a remount and a
@@ -439,8 +388,7 @@ disagree, RULES.md wins; fix this file.
   - Removing an e2e check: an L (value) check goes only when a named unit test pins the same
     property (write it first if none does); a D (duplicate) check goes only while the check it
     duplicates stays; the commit message lists every removal by spec, with the test that now pins
-    it or the check it duplicated. First pass 2026-11-27 (`e2e-trim`, 10 specs): BRANCH_NOTES.md,
-    "Test hygiene: what e2e checks".
+    it or the check it duplicated.
 - **Running e2e (since 2026-11-27): the default runner, never `--serial`.** When e2e is called
   for (a release, the owner's word, a change to the harness), run `npm run test:e2e` as it is (Node
   24, `ELECTRON_RUN_AS_NODE` unset). It runs 3 specs at a time (`EQ_E2E_CONCURRENCY` overrides),
@@ -457,12 +405,10 @@ disagree, RULES.md wins; fix this file.
 - **The hidden-window frame trap, fixed 2026-11-27 (`tests/e2e/appWindow.mts` FRAME_ARGS).** The e2e
   windows are `show:false`, and Chromium gave a window it never shows about ONE frame a second.
   Playwright's `mouse.move`, `hover` and `click` wait for the renderer's next frame, so each cost
-  1 to 3 s and the suite was bound by its pointer actions (input call sites per spec tracked wall
-  time at r=0.84, ~2.3 s each). The harness now launches with `--disable-frame-rate-limit`, a
-  launch argument, so the product is unchanged (under EQ_E2E too). Measured in the hidden main
-  window: rAF 3 frames in 2 s before, 116 after; 10 `mouse.move`s 10.0 s before, 25 ms after; a
-  `hover` 3.0 s before, 12 ms after; a `click` 2.0 s before, 45 ms after; key presses and
-  `evaluate` were always fast; idle CPU unchanged. Tried and NOT effective (each measured, no
+  1 to 3 s and the suite was bound by its pointer actions. The harness now launches with
+  `--disable-frame-rate-limit`, a launch argument, so the product is unchanged (under EQ_E2E too).
+  Measurements: [history](../history/WORKFLOW.md#gate-the-hidden-window-frame-trap-measured-2026-11-27).
+  Tried and NOT effective (each measured, no
   change): `backgroundThrottling: false`, `--disable-renderer-backgrounding`,
   `--disable-background-timer-throttling`, `--disable-backgrounding-occluded-windows`,
   `--disable-features=CalculateNativeWinOcclusion`, `--disable-gpu-vsync`; the page already
@@ -474,21 +420,7 @@ disagree, RULES.md wins; fix this file.
   no-`setZoomFactor`-after-load note in `windows.ts`. TRAP the speed exposed: a step that read the
   screen right after an action had been passing only because the action took a second. Wait on
   the condition (settle on the new reading, or on the list having narrowed), never on the action.
-  Fixed that day in `character-sheet` (accepted the previous search's count), `sky-targets`
-  (clicked another quest's Ignore before the search narrowed the list), `overlay-sync` (read a
-  rebuilt overlay once).
-- **e2e times, measured 2026-11-27** (73 specs, the frame fix, 3 at a time, longest first,
-  16 logical cores, BelowNormal, the owner using the PC): 581.6 s wall (9.7 min), against 59 min `--serial`
-  and about 14 min 4-wide before. Longest: gear 122.6 s (285.9 serial before), combat-dashboard
-  101.9 (264.6), planner 66.4 (129.9), sky-recent-sort 49.5, overlay-sync 45.5, character-switch-storm
-  43.1, tradeskills-log 41.1 (238.1), bis-sheet 40.8, text-size 37.8, character-switch 37.8,
-  spell-card 36.2, sky-filters 34.5, respawn-timers 29.5, sky-targets 29.5, voice-alerts 28.4;
-  leveling 25.9 (209.5). Times under load run up to 4x a spec's time alone (planner 14.9 s alone).
-  68/73 green first time; flaky under load: overlay-sync, sky-targets (both fixed after),
-  engine-boots (counts other specs' engines, below); red: sky-recent-sort (red on `main_community`
-  too), character-sheet (fixed after). No engine missed its port announce at 3-wide. After the
-  e2e trim the same day: 73 specs in 728.6 s with the game and the dev app open (BRANCH_NOTES.md,
-  "Test hygiene: what e2e checks").
+  Per-spec e2e times (2026-11-27): [history](../history/WORKFLOW.md#gate-e2e-times-2026-11-27).
 - **Reading an e2e run (since 2026-12-14, branch `e2e-speed-1214`, audit 2026-12-14-test-efficiency):**
   every `check` and note line carries `+Ns`, the seconds since the spec started, and a wait that runs
   out prints `wait +Ns settle gave up after Xs at <file:line> < <caller>`: grep a run's logs for
@@ -503,8 +435,7 @@ disagree, RULES.md wins; fix this file.
   Gear searches go through the one `typeAndSettle` (gearColumnSteps.mts), which waits for the count to
   move off its old reading. `tsc --noEmit` over `tests/e2e` finds 109 errors (76 possibly-null), so it
   is not wired into any script yet; one real bug was among them (`combatSteps`, options passed as
-  `min`). Product note, fixed 2026-12-14: Escape now closes the roster popover, and the e2e closes
-  it that way (BRANCH_NOTES, "Damage meters: whose scope").
+  `min`).
 - **Waits that could never succeed, fixed 2026-12-14 (branch `e2e-waits-1214`); the traps behind them:**
   - `window.outerWidth` on Windows counts a frameless window's invisible resize border (8 px left, right,
     bottom): bounds 900 x 600 read 916 x 608 outer. Resize the main window with `resizeMainWindow`
@@ -524,60 +455,27 @@ disagree, RULES.md wins; fix this file.
   no red: `sky-recent-sort` was a stale spec, fixed 2026-11-28 (MUI 9 draws a `TextField select`'s
   label as a `<div>`, so its `label:text-is("Sort")` selector found nothing; it now uses the
   `posky-sort` testid; green alone, app unchanged). Flaky under load and green alone:
-  `engine-boots`, `sky-cleanup`. Everything else in this bullet is the history of each spec.
-  `respawn-timers.e2e.mts` failed one step ("never claims the mob is standing there") on plain
-  upstream main from 2026-08-17; green in both 2026-11-27 runs. `maps.e2e`, `engine-boots`,
+  `engine-boots`, `sky-cleanup`. `maps.e2e`, `engine-boots`,
   `engine-absent`, `sky-achievements`, `sky-reward-inference` can flake under parallel load; the
-  runner retries them alone (above). History: `sky-recent-sort` was red on `main_community` and on the e2e-speed
-  branch alike (2026-11-27: "a fresh install opens the Sky tab sorted by most recently looted —
-  shown , stored null", a timeout); fixed 2026-11-28 (above). `maps` also failed about one run in three alone until 2026-11-23: the zone chip names
+  runner retries them alone (above). `maps` also failed about one run in three alone until 2026-11-23: the zone chip names
   the map asked for, so a step waiting only on the chip clicked the previous map's label as it
   vanished. After a zone change, wait on something the drawn map sets. `character-switch-storm`
   fails about 3 runs in 5 even alone ("ZERO module deltas reached the renderer ... 1 or 4 while
   folding"), measured 2026-11-23 at the same rate on the pushed trunk and on the new batch: a flake
   of the spec or a standing defect, not a regression; open. engined's `live_surfaces` "a melee round
   leaves the modules ... silent" fails inside the full parallel `cargo test --workspace` and passes
-  alone (3 of 3, 2026-11-23). The `feedback` and `telemetry` specs, the runner's skip list and the first-run notice
-  were removed 2026-11-20; the measurements below that name them are history.
-  Measured 2026-10-18 (full run on main_community, then serial, then the same specs on test.26):
-  58/68 green; the 10 reds were identical on test.26. By design on the TEST build: `feedback`,
-  `telemetry` (no analytics compiled in), `spells-gate` (the old gate forced open; since 2026-10-29
-  the spec is `spells-area`, a presence spec, and is not skipped). Fixed that night
-  (stale specs): `default-sound-pack`, `sky-recent-sort`, `plan`. Since 2026-10-18 the
-  TEST-build three are skipped by the TEST build's e2e runner with the reason, and `overview`,
-  `whats-new` (TEST build) and `voice-alerts` pass. `maps` was red until 2026-10-27: a real
-  layout shift (the travel card above the row arriving late), fixed in the app, not the spec. Baseline a red against the last release tag before calling it a regression.
-  Measured 2026-10-21 (main_community 4f9062d8 vs test.29, 4 in parallel): 61/65 green on both, no
-  new reds. `voice-alerts` is red again on both (the telemetry notice covers the "custom" menu item
-  in `customPhraseSteps.mts` `rewordFromTheRow`; the spec never dismisses it, as alert-dialog-focus
-  does). `alert-dialog-focus`, `engine-boots` and `engine-absent` flake in parallel and pass alone
-  (no `wmic` on this machine: `engineTable()` falls back to `tasklist`, and engines from specs
-  running alongside count as new). The engine embeds the data files, so a tree may run another
+  alone (3 of 3, 2026-11-23). Baseline a red against the last release tag before calling it a regression.
+  The engine embeds the data files, so a tree may run another
   tree's `engined.exe` only when every engine input is byte-identical: the harness copies the main
   clone's binary under exactly that proof and builds otherwise ("Engine binary reuse" above). When
   it builds, the crates.io dependencies come from the shared sccache cache (Environment).
-  Measured 2026-11-19 (main_community after the issue sweep, 4 in parallel; the reds again one at a
-  time; then the same specs on that morning's trunk in a detached worktree): 61/66 green and no new
-  red. `engine-boots` flaked in parallel and passed alone; `voice-alerts` is red as before.
-  `combat-dashboard`, `copy` and `default-sound-pack` were red on both trees, each diagnosed and
-  fixed the same day: four checks had gone stale after deliberate app changes (MUI 7 icons carry no
-  `data-testid` in a production build; a spoken alert needs no sound pack, stale since the Bazaar
-  alert; a pet's swings before its claim move to its row since 2026-10-28) and one was a real bug
-  (the Combat header's second row was cut off at 125% text size in a narrow window, since the scope
-  buttons of 2026-11-17). On a LOCKED workstation the OS clipboard reads back empty even for the
+  On a LOCKED workstation the OS clipboard reads back empty even for the
   spec's own write: `copy` now says so in a note and skips its two round-trip checks, so a green
   `copy` on a locked machine proves less; rerun it unlocked. A baseline needs a worktree of its own
   at the older commit with its own `engine/target` (release profile only: 0.6 GB, a few minutes
   cold), so this clone's engine is not overwritten.
-  Measured 2026-11-19, evening (the trunk with the whole-app hunt's fixes and Reading log R1, run in
-  the candidate branch's own worktree before the merge, 4 in parallel; the reds again one at a
-  time): 62/66 green and no new red. `alert-dialog-focus`, `engine-boots` and `engine-absent` failed
-  in parallel and passed alone (the two engine specs counted other specs' engines;
-  alert-dialog-focus measured 1 suggestion row at 1280 px in parallel and 200 alone, so its
-  "heaviest row" check read the wrong row). `voice-alerts` red as before. `copy` skipped its
-  clipboard round trip again (locked workstation). `voice-alerts` was then fixed the same evening,
-  in the spec: `customPhraseSteps.mts` answers the first-run notice before it opens the say picker
-  (green alone, 118 s). A red `voice-alerts` is a regression from here on.
+  A red `voice-alerts` is a regression (fixed 2026-11-19). Each spec's red/flake history:
+  [history](../history/WORKFLOW.md#gate-known-e2e-reds-and-flakes-spec-history-2026-08-17-to-2026-11-28).
 - **Screenshots of the hidden app** (2026-11-27, 8 prototypes, about 20 launches, byte-identical
   repeats): `page.screenshot` is never used. In the e2e harness (`launchOnFixture`, `EQ_E2E=1`,
   every window `show:false`), take the pixels in main through `electronApp.evaluate`:
@@ -784,8 +682,7 @@ through a version that requires a reread"). A version change alone no longer re-
 - **Scraper code and the data it produces** (owner, 2026-10-10): a parser fix and the re-derived
   data it produces may share a work branch, but are separate commits, so the data commit can cite
   its `data-diff`. The test pins a data change moves go in the same work branch.
-  `dataWeight.generated.json` is measured after the data lands and committed with it. (Until
-  2026-10-26 the code lived on `wiki-scraper-fixes` and the data on `local-data-refresh`.)
+  `dataWeight.generated.json` is measured after the data lands and committed with it.
 - **Diffs:** surgical. Smallest mergeable change; never reformat, rename or restructure beyond
   the feature. New code gets lean comments: a one-line note for a real constraint, not an essay,
   even where legacy files carry long headers.
@@ -905,15 +802,14 @@ through a version that requires a reread"). A version change alone no longer re-
 
 - **A scratch Playwright probe of the e2e app** (`tests/e2e/appWindow.mts` `mainWindow`,
   `logFixture.mts` `stageFixture` + `appendAt` + `launchOnFixture`) is the way to watch a tab
-  without a window on the owner's screen. The window is hidden. Until 2026-11-27 it drew about one
-  frame a second, so `requestAnimationFrame` barely fired and scroll events landed late; since then
+  without a window on the owner's screen. The window is hidden.
   `launchApp` (which `launchOnFixture` calls) passes `--disable-frame-rate-limit` and a probe gets
   full-rate frames (Gate, "The hidden-window frame trap"). `page.screenshot` still times out: take
   pixels with `capturePage` (Gate, "Screenshots of the hidden app"). Every tab (Gaps,
-  Factions included) is in every build. TRAP (2026-10-26, gone the same day): on a real log the app ran its own eqlwiki mob-lookup
-  searches (7 in one probe). Since the owner's ruling below, the app reads the wiki only on a Copy
+  Factions included) is in every build. The app reads the wiki only on a Copy
   click; still launch a probe with `NODE_USE_ENV_PROXY=1` and `HTTPS_PROXY=http://127.0.0.1:9`, so
-  a Copy clicked in a probe sends the wiki nothing either.
+  a Copy clicked in a probe sends the wiki nothing either (why: a probe once sent 7 wiki searches,
+  see [history](../history/WORKFLOW.md#agent-tooling-traps-the-scratch-playwright-probe-2026-10-26-and-2026-11-27)).
 
 - **`scripts/start_companion.ps1 -NoWatch` still hot-reloads the renderer.** It runs `npm start`, which is
   `electron-vite dev`: only main stops relaunching. A merge or checkout in the main clone while the
@@ -921,13 +817,11 @@ through a version that requires a reread"). A version change alone no longer re-
   merge into `main_community` only when the owner is not using the dev app, or after telling them.
   The other half (2026-12-04): main and preload are NOT rebuilt, so after a merge that touches `src/main`,
   `src/preload` or `src/shared` code main runs, the window shows the new screens talking to the OLD main.
-  The World map's new Consumables chip drew nothing for the owner: main (started 21:22, before the merge at
-  22:39) still served the old port table, with no potions and no `consumable` flag. Check
-  `out/main/index.js`'s time against the merge (or grep it for a new function name) before calling a bug,
-  Again 2026-12-08: an alias merge under `-NoWatch` hung the Quests overlay and crashed the Gaps overlay
-  publisher (new renderer, old main). While other sessions keep merging, the app the owner uses runs
-  with `-Prod`; the start skill and the script's help now say so.
-  and ask the owner before restarting the app.
+  Check `out/main/index.js`'s time against the merge (or grep it for a new function name) before calling a bug,
+  and ask the owner before restarting the app. While other sessions keep merging, the app the owner uses runs
+  with `-Prod`; the start skill and the script's help now say so. (why: a chip that drew nothing and a
+  crashed overlay publisher, see
+  [history](../history/WORKFLOW.md#agent-tooling-traps-nowatch-new-renderer-against-old-main-2026-12-04-and-2026-12-08))
 
 ## Bug hunts that worked
 
