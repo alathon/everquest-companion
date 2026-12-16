@@ -11,6 +11,7 @@ import { useItemMarks } from '../../lib/itemMarks'
 import { LootedByYou, useLootedPlaces } from '../../lib/lootedByYou'
 import { mergeItemSources } from '../../lib/itemSources'
 import { sourcesFor } from '../planner/sourceIndex'
+import { MobPlaceChips } from '../../lib/mobPlaces'
 
 /** A step up from the compare cards' 10px: this list is the only thing on screen to read. */
 const LINE_STYLE: React.CSSProperties = { ...TEXT_STYLE, fontSize: 12 }
@@ -24,9 +25,10 @@ export function GearSourceCard({ row, surface }: { row: GearRow; surface: React.
       {groups.length === 0 && !looted && <div style={LINE_STYLE}>{SOURCE_NOT_STATED}</div>}
       {groups.map((g) => (
         <CardSection key={g.kind} label={g.title}>
-          {g.lines.map((line) => (
+          {g.lines.map((line, i) => (
             <div key={line} style={LINE_STYLE}>
               {line}
+              {g.mobs?.[i] ? <MobPlaceChips mob={g.mobs[i]} /> : null}
             </div>
           ))}
           {g.more !== undefined && <div style={LABEL_STYLE}>{g.more}</div>}

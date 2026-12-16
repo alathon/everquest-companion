@@ -5,7 +5,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { SOURCES_SHOWN, sourceGroups, sourceText } from '../src/shared/planner/sourceText'
+import { SOURCES_SHOWN, sourceGroups, sourceMob, sourceText } from '../src/shared/planner/sourceText'
 
 const DROPS = [
   { mob: 'the froglok king', levelText: '47', zones: ['Lower Guk'] },
@@ -15,8 +15,16 @@ const DROPS = [
 
 test('a drop names each mob with its own zones and level, and leaves out what nobody stated', () => {
   assert.deepEqual(sourceGroups({ source: 'DROP', playerCrafted: false }, DROPS, undefined), [
-    { kind: 'dropped', title: 'Dropped by', lines: ['Lower Guk · the froglok king (lvl 47)', 'Lower Guk, Upper Guk · a frog', 'a wanderer'] }
+    { kind: 'dropped', title: 'Dropped by', lines: ['Lower Guk · the froglok king (lvl 47)', 'Lower Guk, Upper Guk · a frog', 'a wanderer'], mobs: ['the froglok king', 'a frog', 'a wanderer'] }
   ])
+})
+
+test("each dropped line keeps its mob, for the line's Open world / Dungeon Crawl / Raid chips (owner 2026-12-15)", () => {
+  const twice = [...DROPS, { mob: 'a frog', zones: ['Lower Guk', 'Upper Guk'] }]
+  assert.deepEqual(sourceGroups({ source: 'DROP', playerCrafted: false }, twice, undefined)[0]?.mobs, ['the froglok king', 'a frog', 'a wanderer'])
+  assert.equal(sourceMob({ dropZones: ['', "Karnor's Castle"], dropMobs: ['', 'caller of Sathir'] }), 'caller of Sathir')
+  assert.equal(sourceMob({ dropZones: [], dropMobs: [] }), undefined)
+  assert.equal(sourceMob({ dropZones: ['Lower Guk'], dropMobs: [''] }), undefined)
 })
 
 test('a crafted item names its tradeskill, and reads "Player crafted" until one is known', () => {

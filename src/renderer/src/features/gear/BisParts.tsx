@@ -16,6 +16,7 @@ import type { GearRow } from '@shared/planner/gear'
 import { SOURCE_NOT_STATED } from '@shared/planner/sourceText'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { LootedByYou, useLootedPlaces } from '../../lib/lootedByYou'
+import { MobPlaceChips } from '../../lib/mobPlaces'
 import { AlignedGrid } from '../../lib/AlignedGrid'
 import { useMeasure } from '../../lib/useColumnFit'
 import { CARD_TIP_SX } from '../../lib/Tooltip'
@@ -529,14 +530,15 @@ export function CompareTable({ rows, head, against = 'Worn' }: { rows: readonly 
 }
 
 /** Where the item comes from, under the hover's table, and where you looted it; with no stated source, your loot alone. */
-export function SourceLine({ text, item }: { text: string; item: string }): JSX.Element {
+export function SourceLine({ text, item, mob }: { text: string; item: string; mob?: string }): JSX.Element {
   const looted = useLootedPlaces(item).length > 0
   return (
     <Box sx={{ borderTop: 1, borderColor: 'divider', pt: 0.25 }}>
       {(text !== SOURCE_NOT_STATED || !looted) && (
-        <Typography variant="caption" component="div">
+        <Typography variant="caption" component="div" data-testid="bis-source-line">
           <Box component="span" sx={{ color: 'text.secondary' }}>Where to get it: </Box>
           {text}
+          {mob !== undefined && <MobPlaceChips mob={mob} />}
         </Typography>
       )}
       <LootedByYou item={item} fontSize={12} />

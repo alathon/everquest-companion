@@ -21,10 +21,13 @@
 //                  is a `collection` loot from the corpse with `created` (parse/world.rs `loot_merged`): an archive
 //                  folded before carries a `combined` loot from "<corpse> and merged it in your collections" and no
 //                  collectionLog row for the piece.
+//   4  2026-12-15  each loot row's `place` (open, instance, raid) and `stay` (loot_place.rs): an archive folded before
+//                  carries loot rows with neither, and the item hovers' "You looted it" line shows no Open world /
+//                  Dungeon Crawl / Raid chip for that history.
 
 import type { Segment } from './segment'
 
-export const ARCHIVE_REREAD_EPOCH = 3
+export const ARCHIVE_REREAD_EPOCH = 4
 
 /** The epoch an archive was folded at: 0 for one written before the epoch existed. */
 export function segmentEpoch(s: Pick<Segment, 'producedBy'>): number {

@@ -30,6 +30,7 @@ import type { MobEntry } from '@shared/types'
 // inside the vite build, and `tests/plannerSourceIndex.test.mts` reaches this module under the
 // node runner. Type-only imports are erased, so they keep the alias.
 import { buildSourceIndex, type ItemSource, type SourceIndex } from '../../../shared/itemSources'
+import { mobKey } from '../../../shared/planner/itemSupply'
 import mobsJson from '../data/eqlegends/mobs.json'
 
 export {
@@ -67,4 +68,21 @@ export function sourceIndex(): SourceIndex {
  */
 export function sourcesFor(key: string): readonly ItemSource[] {
   return sourceIndex().get(key) ?? []
+}
+
+/** The catalog row by the mob's name (`mobKey`: case, quotes and a leading article folded; its page and other names too). */
+let BY_MOB: Map<string, MobEntry> | null = null
+
+function byMob(): Map<string, MobEntry> {
+  const out = new Map<string, MobEntry>()
+  for (const m of catalog.mobs ?? []) {
+    const keys = [m.name, m.page ?? '', ...(m.otherNames ?? [])].map(mobKey).filter((k) => k !== '' && !out.has(k))
+    for (const k of keys) out.set(k, m)
+  }
+  return out
+}
+
+export function catalogMob(name: string): MobEntry | undefined {
+  BY_MOB ??= byMob()
+  return BY_MOB.get(mobKey(name))
 }

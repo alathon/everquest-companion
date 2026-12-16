@@ -38,6 +38,7 @@ import { CellLink } from '../../lib/CellLink'
 import { dropMobTarget, dropZoneTarget } from '../gear/dropLinks'
 import type { MobTarget } from '../mobs/mobTarget'
 import { mobOutOfEra } from '@shared/mobEra'
+import { MobPlaceChips } from '../../lib/mobPlaces'
 import { eraVerdict } from '@shared/planner/era'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { EraChip, MobEraChip } from '../planner/PlannerChips'
@@ -128,6 +129,7 @@ function SourceRow({
             <MobEraChip mob={mob} />
           </>
         )}
+        <MobPlaceChips mob={source.mob} />
       </Typography>
       {source.zones.length > 0 && (
         <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary' }}>

@@ -18,6 +18,13 @@ export function dropText(zone: string, mob: string | undefined, level: string | 
 const PLAYER_CRAFTED = 'Player crafted'
 export const SOURCE_NOT_STATED = 'Source not stated'
 
+/** The dropper `sourceText` names (its place chips are that mob's: shared/mobPlace.ts); undefined when the line names none. */
+export function sourceMob(row: Pick<GearRow, 'dropZones' | 'dropMobs'>): string | undefined {
+  const i = (row.dropZones ?? []).findIndex((z) => z !== '')
+  const mob = i < 0 ? undefined : row.dropMobs?.[i]
+  return mob === undefined || mob === '' ? undefined : mob
+}
+
 /** Where it comes from, in one line: the first zone and mob, with the mob's level; else the quest that rewards it; else how it is made. */
 export function sourceText(row: Pick<GearRow, 'dropZones' | 'dropMobs' | 'dropLevels' | 'playerCrafted' | 'rewardedBy'>): string {
   const zone = row.dropZones?.find((z) => z !== '')
@@ -36,6 +43,8 @@ export interface SourceGroup {
   /** `Dropped by`, `Quest reward from`, `Crafted`, `Sold by` */
   title: string
   lines: string[]
+  /** `Dropped by` only: each line's mob, in `lines`' order, for its place chips (shared/mobPlace.ts) */
+  mobs?: string[]
   /** `and 12 more`, absent when every source is listed */
   more?: string
 }
@@ -56,7 +65,12 @@ export function sourceGroups(
     const rest = lines.length - SOURCES_SHOWN
     return [{ kind, title: ITEM_SOURCE_TITLE[kind], lines: lines.slice(0, SOURCES_SHOWN), ...(rest > 0 ? { more: `and ${String(rest)} more` } : {}) }]
   }
-  const drops = group('dropped', sources.map((s) => dropText(s.zones.join(', '), s.mob, s.levelText)))
+  const dropLines = new Map<string, string>()
+  for (const s of sources) {
+    const line = dropText(s.zones.join(', '), s.mob, s.levelText)
+    if (!dropLines.has(line)) dropLines.set(line, s.mob)
+  }
+  const drops = group('dropped', [...dropLines.keys()]).map((g) => ({ ...g, mobs: g.lines.map((l) => dropLines.get(l) ?? '') }))
   const quests = group('questReward', row.rewardedBy ?? [])
   const crafted = group('crafted', marks?.madeBy ?? (row.playerCrafted ? [PLAYER_CRAFTED] : []))
   const sold = group('purchased', (marks?.soldBy ?? []).map((s) => (s.zone === undefined ? s.vendor : `${s.vendor} (${s.zone})`)))
