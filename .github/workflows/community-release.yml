@@ -1,8 +1,9 @@
 # Publish a COMMUNITY build to this fork's Releases page, on a `community-*` tag.
 #
-# The fork's own workflow, beside the creator's build.yml, which it never touches: build.yml runs on
-# pushes to `main` and on `v*` tags, and this one only on `community-*` tags, so neither can start
-# the other. The procedure it automates is docs/community/RELEASING.md; the human act is pushing the
+# The fork's own workflow and its only release path; it runs only on `community-*` tags. (The
+# original's build.yml and pages.yml, which ran on pushes to `main` and on `v*` tags, were removed
+# from main_community on 2026-12-15; build.yml is in git history at f2dc011d0.) The procedure it
+# automates is docs/community/RELEASING.md; the human act is pushing the
 # tag (`git tag community-<version> <main_community commit> && git push origin community-<version>`).
 #
 # WHAT IT DOES, in order, and any step failing stops the release:
@@ -27,8 +28,9 @@
 # cargo keys and paths here and there must stay identical.
 #
 # Least privilege: the only token with write is the release job's, and it is used only by `gh` in step 4.
-# The signing secrets reach one step, the installer build. Actions are pinned to the same commit SHAs
-# build.yml uses. The tag reaches scripts as the env var GITHUB_REF_NAME, never pasted into a `run:`
+# The signing secrets reach one step, the installer build. Actions are pinned to commit SHAs (a tag is
+# mutable; re-resolve with `gh api repos/<o>/<a>/git/ref/tags/<t> --jq .object.sha`). The tag
+# reaches scripts as the env var GITHUB_REF_NAME, never pasted into a `run:`
 # body.
 
 name: community-release

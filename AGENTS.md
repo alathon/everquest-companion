@@ -423,7 +423,8 @@ docs/agents-archive.md.
 
 ## Linting (ESLint 9 flat config + the ratchet)
 
-`npm run lint` gates CI in BOTH build.yml jobs, right after typecheck. Full
+`npm run lint` gates the release workflow (`community-release.yml`, its
+"Typecheck and lint" job), right after typecheck. Full
 rationale lives in the header of `eslint.config.mjs` — read it before touching a
 threshold. The short version:
 
@@ -1487,18 +1488,18 @@ the full per-lane evidence lives in docs/agents-archive.md.
 
 ## Shipping
 
-- CI (`.github/workflows/build.yml`) runs `npm test` — the FULL
-  golden-window suite (fixtures are committed; only full-log tests skip
-  there). **Publish on tags ONLY** (reworked 2026-08-03; the per-push
-  prerelease spam is gone): push to main → typecheck/test/build, installer
-  as CI artifact, nothing published; tag `v*` → the one publish path, with
-  the version STAMPED FROM THE TAG in CI (package.json never carries it).
-  Release process: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+- **Fork:** releases are built and published by
+  `.github/workflows/community-release.yml` on a `community-<version>` tag
+  (docs/community/RELEASING.md). The original's `.github/workflows/build.yml`
+  (push to main → typecheck/test/build, nothing published; tag `v*` → the
+  publish path, version stamped from the tag) was removed from the fork on
+  2026-12-15; it is in git history at f2dc011d0.
 - **A TAG MAY NOT SHIP WITHOUT RELEASE NOTES** (JOS-73).
   `src/shared/releaseNotes.ts` is committed source read by the What's-new
-  panel, so a missing entry is not a crash, it is SILENCE. The tag job runs
-  `scripts/check-release-notes.mjs`, which refuses a tag with no entry
-  (same shape check as `tests/releaseNotes.test.mts`). Write the entry
+  panel, so a missing entry is not a crash, it is SILENCE. The original's tag
+  job ran `scripts/check-release-notes.mjs`, which refuses a tag with no
+  entry (same shape check as `tests/releaseNotes.test.mts`); the fork's
+  release workflow does not run it. Write the entry
   BEFORE tagging. **WHO WRITES IT: THE INTEGRATOR, AT RELEASE CUT (owner
   rule 2026-08-10).** Notes are a release-driven activity; worker branches
   never touch `releaseNotes.ts` — the integrator drafts the whole entry from
@@ -1515,7 +1516,8 @@ the full per-lane evidence lives in docs/agents-archive.md.
   the next stable point is never far.
 - **main.yml BRIDGE (do not remove)**: every install to date polls the
   'main' channel feed, and a stable release natively writes only latest.yml,
-  so the tag job uploads a copy as main.yml on the same release — old
+  so the original's tag job (build.yml, removed from the fork) uploaded a
+  copy as main.yml on the same release — old
   main-channel installs step up to stables instead of stalling forever.
   Azure Trusted Signing wiring is inert until 6 `AZURE_*` repo secrets
   exist (account `jmoyers-eqtools`, deliberately not renamed).
@@ -1523,16 +1525,16 @@ the full per-lane evidence lives in docs/agents-archive.md.
   `ignore-scripts=true` (no dependency's install hook executes — the npm
   compromise vector), so after any `npm ci` / `npm install` you MUST run
   `npm run deps:electron` or dev/dist fails. Electron is the ONE package
-  needing its hook; both CI jobs run it as an explicit step. Explicit
+  needing its hook; the release workflow's unit and release jobs run it as
+  an explicit step. Explicit
   `npm run <x>` is unaffected; only lifecycle hooks are.
-- **build.yml is TWO JOBS and that is a security boundary**: `build` (non-tag
-  refs, `contents: read`) and `release` (tag refs, `contents: write`). Token
-  permissions are per-job and static, so one job covering both paths had to
-  hold write on every push to main. Keep the two preludes in sync; never
-  merge them back into one job. All `uses:` are pinned to commit SHAs (a
-  `@v4` tag is mutable) — re-resolve with
-  `gh api repos/<o>/<a>/git/ref/tags/<t> --jq .object.sha` when bumping.
-  Tagged releases also publish `SHA256SUMS.txt` alongside the installer.
+- **Least privilege in community-release.yml**: `permissions: {}` at the
+  top, and only the `release` job holds `contents: write` (used by `gh` to
+  publish); the check jobs and `verify` are read-only. Token permissions are
+  per-job and static, so never fold the checks into the release job. All
+  `uses:` are pinned to commit SHAs (a `@v4` tag is mutable) — re-resolve
+  with `gh api repos/<o>/<a>/git/ref/tags/<t> --jq .object.sha` when
+  bumping. Releases also publish `SHA256SUMS.txt` alongside the installer.
 - **Unsigned build ⇒ the GitHub account IS the trust root.** electron-updater
   verifies the sha512 from the feed (so a tampered *download* fails), but with
   no Authenticode publisher it cannot verify *who* built the release. Anyone

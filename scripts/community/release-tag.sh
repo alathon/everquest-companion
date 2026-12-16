@@ -19,7 +19,7 @@
 # or the owner is told why not).
 #
 # Then: git push origin main_community (never upstream); git tag community-<v> main_community; git
-# push origin community-<v> (never a v* tag: that starts the creator's release job in build.yml);
+# push origin community-<v> (never a v* tag: on an older commit it starts the creator's build.yml);
 # the run started by the tag is found and watched with `gh run watch --exit-status`. Its last job,
 # "Verify the published release" (verify-release.sh), is the check on the assets and on Latest
 # still being the previous release: exit 0 here means that job passed.
