@@ -220,15 +220,12 @@ test("the Pet Den's sheet is worked out again when only the Amplified box change
   }
 })
 
-// NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): "Hide replaced items" counts what it keeps off.
-test('"Hide replaced items": the count beside the switch, and switched off the replaced sword is offered again', () => {
+// Replaced items are removed data (owner, 2026-12-15: "we don't need a filter and we never want to see replaced items").
+test('a replaced sword is never offered on the Pet Den sheet', () => {
   const rows = [sword('Old Sword', 30, { replacedBy: ['New Sword'] }), sword('New Sword', 10)]
-  const hiding = petSheet(input(rows))
-  assert.equal(hiding.hiddenReplaced, 1)
-  assert.ok(!names(hiding).includes('Old Sword'))
-  const showing = petSheet(input(rows, { keepReplaced: true }))
-  assert.equal(showing.hiddenReplaced, 0)
-  assert.ok(names(showing).includes('Old Sword'))
+  const sheet = petSheet(input(rows))
+  assert.ok(!names(sheet).includes('Old Sword'))
+  assert.ok(names(sheet).includes('New Sword'))
 })
 
 test('the era rules: Current era and the Era menu each count what they alone keep off, and switched off it is offered', () => {

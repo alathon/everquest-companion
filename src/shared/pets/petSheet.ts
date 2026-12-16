@@ -7,7 +7,6 @@
 // is scored at one upgrade tier. The set is picked as a whole (petBestSet.ts), never item by item.
 
 import { bisAdmits, isLoreRow, type BisGate } from '../planner/bisSheet'
-import { bisHidden } from '../planner/bisHidden'
 import type { GearRow } from '../planner/gear'
 import { scaleGearRow } from '../planner/gearScale'
 import { PAIRED_SLOTS, type EquipSlot } from '../planner/types'
@@ -41,8 +40,6 @@ export interface PetSheetInput {
   listed?: (row: GearRow) => boolean
   /** item keys the player took off this sheet */
   excluded: ReadonlySet<string>
-  /** keep items a newer one replaced (`BisOptions.keepReplaced`): the "Hide replaced items" switch off */
-  keepReplaced?: boolean
 }
 
 /**
@@ -50,7 +47,7 @@ export interface PetSheetInput {
  * the three things that move a stat (an amplified +11 is not the plain +11, `isAmplified`).
  */
 export function petSheetKey(i: PetSheetInput): readonly unknown[] {
-  return [i.rows, i.state.full, i.state.fraction, isAmplified(i.state), i.worn, i.storage, i.rule, i.slots, i.mode, i.ctx, i.admit, i.listed, i.excluded, i.keepReplaced === true]
+  return [i.rows, i.state.full, i.state.fraction, isAmplified(i.state), i.worn, i.storage, i.rule, i.slots, i.mode, i.ctx, i.admit, i.listed, i.excluded]
 }
 
 /** An item in a card: what it adds to the set in that place. */
@@ -104,8 +101,6 @@ export interface PetSheet {
   now: number
   /** what the pet wears now that the set leaves out, by name */
   leftOut: string[]
-  /** items a pet could wear that "Hide replaced items" alone keeps off the sheet (the count beside the switch) */
-  hiddenReplaced: number
   /** items a pet could wear that the Current era gate alone keeps off (`admit`: not out yet, or undated) */
   hiddenEra: number
   /** items a pet could wear that the Era menu alone keeps off (`listed`: a release unticked there) */
@@ -170,7 +165,7 @@ function copiesOf(row: GearRow, { onPet, stored }: Holdings): { cand: PetCandida
 }
 
 /** What each switchable rule alone keeps off the sheet: the counts beside its control. */
-type Hidden = Pick<PetSheet, 'hiddenReplaced' | 'hiddenEra' | 'hiddenReleases'>
+type Hidden = Pick<PetSheet, 'hiddenEra' | 'hiddenReleases'>
 
 interface Pool extends Hidden {
   cands: PetCandidate[]
@@ -180,9 +175,9 @@ interface Pool extends Hidden {
 /**
  * Nothing is hidden without a way back (owner, 2026-12-15): the wearable rows the gate refuses that it admits with one
  * rule switched off. A row two rules refuse comes back by neither switch, so it is counted under neither (`bisHidden`).
+ * Replaced items are removed data, never counted (owner, 2026-12-15: "we never want to see replaced items").
  */
 function hiddenBy(wearable: readonly GearRow[], gate: BisGate): Hidden {
-  const { replaced: hiddenReplaced } = bisHidden(wearable, gate)
   const era = gate.admit === undefined ? null : { ...gate, admit: undefined }
   const menu = gate.listed === undefined ? null : { ...gate, listed: undefined }
   let hiddenEra = 0
@@ -194,13 +189,13 @@ function hiddenBy(wearable: readonly GearRow[], gate: BisGate): Hidden {
       if (menu !== null && bisAdmits(r, menu)) hiddenReleases++
     }
   }
-  return { hiddenReplaced, hiddenEra, hiddenReleases }
+  return { hiddenEra, hiddenReleases }
 }
 
 /** Every item the sheet may use, at its tier: the pet's own first, then what you hold, so a tie goes to the copy at hand. */
 function sheetPool(input: PetSheetInput, worn: readonly PetWornRow[]): Pool {
   const at = holdingsOf(input.storage, worn)
-  const gate = { classes: [], deity: null, admit: input.admit, listed: input.listed, held: at.held, excluded: input.excluded, keepReplaced: input.keepReplaced }
+  const gate = { classes: [], deity: null, admit: input.admit, listed: input.listed, held: at.held, excluded: input.excluded }
   const wearable = input.rows.filter((r) => petUse(r, input.rule) !== null && petSlots(r).length > 0)
   const copies = wearable.filter((r) => bisAdmits(r, gate)).flatMap((r) => copiesOf(sheetRow(r, input.state), at))
   const rank = (c: { cand: PetCandidate; owned: boolean }): number => (c.cand.onPet ? 0 : c.owned ? 1 : 2)

@@ -15,12 +15,14 @@ DATA-REMOVAL = out of the game by an owner ruling, allowed to stay out.
 | Screen | Rule | Control | Count |
 | --- | --- | --- | --- |
 | Gear | deity (`gearFilter.matchesIdentity`, `GearFilters.deityOn`) | "Deity: X" chip (`gear-deity-toggle`), stored in the form, reset by Clear filters | `gear-deity-hidden`, empty-list line |
-| Best in slot | replaced items (`BisOptions.keepReplaced`) | "Hide replaced items" switch (`bis-hide-replaced`, prefs `replaced`) | `bis-replaced-hidden` |
 | Best in slot | deity (`bisAdmits` -> `usableBy`) | "Deity: X" switch (`bis-deity`, prefs `deityOn`) | `bis-deity-hidden` |
-| Pets > Best in slot | replaced items | "Hide replaced items" switch (`pets-bis-hide-replaced`, `eq.pets.bisHideReplaced`) | `pets-bis-replaced-hidden` |
 | Plan | deity (`wearable`, route and equip advisory) | "Deity: X" chip (`plan-deity-toggle`, `eq.plan.deityOn`) | `plan-deity-hidden` |
 | Pets > Pet wishlist | not out yet (chip read "Era: all") | the chip's "Also show what is not out yet" row (`eq.pets.bisEra`, shared with Pets BiS) | `pets-wish-not-out-hidden` |
 | Pets > Proc Exaltations to go get | not out yet | same | `pets-exalt-wish-not-out-hidden` |
+
+Taken back out the same night: the "Hide replaced items" switches and counts on Best in slot and the Pet Den's sheet
+(owner, 2026-12-15: "we don't need a filter and we never want to see replaced items"). Replaced items are DATA-REMOVAL: never offered, no
+switch, no count; one the player holds still shows where worn or held, tagged "replaced by X" (branch `bis-speed-1215`).
 
 Checked and left: BiS "Lore placed once" is a rule of the set, not a hide; BiS era and Excluded already had chips
 ("Excluded (N)"); the Gear Era menu and Owned toggle already had chips and empty-list counts.

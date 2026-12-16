@@ -35,8 +35,9 @@ import type { PlanSlotId } from '@shared/planner/types'
 import { ownedNote } from '@shared/owned'
 import BisCompare, { type WornCell } from './BisCompare'
 import { ItemLine, NextBestList, NextBestRow, SheetCard, SheetGrid, SwapMenu, useSheetCardMin, type CardMove, type ItemDoors, type LockDoor } from './BisParts'
-import { CardTags, marksOf, nameBadges, ownedTag, replacedTag, type CardTag } from './BisTags'
+import { CardTags, marksOf, nameBadges, ownedTag, replacedTag, type CardTag, type LootedItem } from './BisTags'
 import { placeLabel, useItemPlaceOf } from '../../lib/mobPlaces'
+import { useLootedItem } from '../../lib/lootedByYou'
 import { swapTargets } from '@shared/planner/bisArrange'
 import { arrowText, cellLabel, hasteNote, skillModLabel, skillModNote, termText, weaponSkillText } from './bisText'
 import { skillModParts, withoutSkillMods } from '@shared/planner/bisSkillMods'
@@ -142,6 +143,7 @@ function levelTags(row: GearRow, kept: { worn: boolean; held: boolean }, obtainN
 }
 
 function Tags({ cell, owned, collected, worn, obtainNote }: { cell: BisCell; owned: ReadonlyMap<string, number>; collected?: ReadonlySet<string>; worn: boolean; obtainNote?: (row: GearRow) => ObtainNote | null }): JSX.Element | null {
+  const looted = useLootedItem()
   const row = cell.pick?.row
   if (row === undefined) return null
   const kind = weaponKindOf(row.skill)
@@ -150,7 +152,7 @@ function Tags({ cell, owned, collected, worn, obtainNote }: { cell: BisCell; own
   if (isLoreRow(row)) tags.push({ label: 'Lore', color: 'warning' })
   const held = (owned.get(row.key) ?? 0) > 0
   if (!worn && held) tags.push(heldTag(collected, row.key))
-  tags.push(...marksOf(row))
+  tags.push(...marksOf(row, looted))
   // the place chip (Raid / Dungeon Crawl loot) next to owned, Lore, "$" and "?" (owner, 2026-12-15)
   const placeAt = tags.length
   if (row.eraTag !== undefined && REVAMP_ERA_TAGS.has(row.eraTag)) tags.push({ label: 'Legends revamp', color: 'info' })
@@ -210,6 +212,7 @@ function UnmetLock({ cell, locks }: { cell: BisCell; locks: SheetLocks | undefin
 
 /** The next five, the worn one marked, each with its own hover against what is worn. */
 function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCell | undefined; props: BisCellsProps; onInner: (on: boolean) => void }): JSX.Element {
+  const looted = useLootedItem()
   return (
     <NextBestList empty={cell.runnersUp.length === 0} onInner={onInner}>
       {cell.runnersUp.map((r) => {
@@ -221,7 +224,7 @@ function NextBest({ cell, worn, props, onInner }: { cell: BisCell; worn: WornCel
             key={r.row.key}
             row={r.row}
             mark={isWorn(r.row, worn) ? 'worn' : undefined}
-            badges={nameBadges(r.row)}
+            badges={nameBadges(r.row, looted)}
             score={r.score}
             doors={props}
             lock={lockOf(cell.cell, r.row, props.locks)}
@@ -349,8 +352,8 @@ function useMoves(sheet: BisSheet, onSwap: BisCellsProps['onSwap']): (cell: BisC
 }
 
 /** The Next best marks as the width measure reads them ("$ ?"); undefined when there are none. */
-function badgeText(row: GearRow): string | undefined {
-  const text = nameBadges(row).map((t) => t.label).join(' ')
+function badgeText(row: GearRow, looted: LootedItem): string | undefined {
+  const text = nameBadges(row, looted).map((t) => t.label).join(' ')
   return text === '' ? undefined : text
 }
 
@@ -359,15 +362,16 @@ export default function BisCells(props: BisCellsProps): JSX.Element {
   const moveOf = useMoves(sheet, props.onSwap)
   const buttons = props.locks === undefined ? 2 : 3
   const placeOf = useItemPlaceOf()
+  const looted = useLootedItem()
   // What each card draws on a line of its own, for the cards' least width (BisParts.tsx `useSheetCardMin`).
   const lines = useMemo(
     () =>
       sheet.cells.map((c) => {
         const at = worn.get(c.cell)
-        const rows = c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, badge: badgeText(r.row), place: placeLabel(placeOf(r.row.dropMobs)), score: r.score.toFixed(1) }))
+        const rows = c.runnersUp.map((r) => ({ name: r.row.name, mark: isWorn(r.row, at) ? 'worn' : undefined, badge: badgeText(r.row, looted), place: placeLabel(placeOf(r.row.dropMobs)), score: r.score.toFixed(1) }))
         return { head: c.pick === undefined ? [] : [c.pick.row.name], rows, buttons }
       }),
-    [sheet.cells, worn, buttons, placeOf]
+    [sheet.cells, worn, buttons, placeOf, looted]
   )
   const min = useSheetCardMin(lines)
   return <SheetGrid min={min} cards={props.sheet.cells} keyOf={(c) => c.cell} card={(cell, open, onToggle) => <Card key={cell.cell} cell={cell} props={props} open={open} onToggle={onToggle} move={moveOf(cell)} />} />

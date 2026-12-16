@@ -8,6 +8,7 @@
 import { useMemo } from 'react'
 import type { GearRow } from '@shared/planner/gear'
 import { useEraView } from '../../lib/useEraFilter'
+import { useResettable } from '../../lib/useViewHistory'
 import { useBoolPref } from '../combat/useCombatPrefs'
 import { useEraHidden, useLeftOut } from '../gear/gearData'
 
@@ -26,8 +27,18 @@ export interface PetEra {
 
 const NONE = (): boolean => false
 
-export function usePetEra(): PetEra {
+/**
+ * The switch itself, on by default, put back by the Pet Den's Clear filters like its other filters (review, 2026-12-16:
+ * the go-get lists' era switch was not reset by it). Every reader of `eq.pets.bisEra` goes through here.
+ */
+export function usePetEraSwitch(): [boolean, (on: boolean) => void] {
   const [eraOnly, setEraOnly] = useBoolPref(PET_ERA_KEY, true)
+  useResettable('pets', 'bisEra', { value: eraOnly, defaults: true, reset: () => setEraOnly(true) })
+  return [eraOnly, setEraOnly]
+}
+
+export function usePetEra(): PetEra {
+  const [eraOnly, setEraOnly] = usePetEraSwitch()
   const { eraHidden: currentEra } = useEraHidden()
   // The Pet Den's Era menu leaves out the unticked releases here too (owner, 2026-12-14).
   const leftOut = useLeftOut(useEraView('pets', !eraOnly))

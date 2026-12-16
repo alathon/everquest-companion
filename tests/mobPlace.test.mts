@@ -9,13 +9,19 @@ import type { LootEvent } from '../src/shared/types'
 const roster = { mobs: new Set(['knight of sathir'].map(mobKey)) }
 const caller = { name: 'caller of Sathir', zones: ["Karnor's Castle"] }
 
-test('caller of Sathir: open world by the wiki, and a Dungeon Crawl by his Dec 13 loot (instance 2062)', () => {
+// Owner, 2026-12-15: "a mob seen only in Dungeon Crawls Dungeon Crawl". Looted only in his Dec 13 crawl (instance 2062), the
+// caller is crawl loot, not open world as well by the wiki's zone alone; looted outside too, it is both.
+test('caller of Sathir: looted only in a Dungeon Crawl, so a Dungeon Crawl, and the wiki zone alone does not add open world', () => {
   const rows: LootEvent[] = [{ ts: 2, item: 'Cobalt Boots', source: 'caller of Sathir', zone: "Karnor's Castle", place: 'instance', stay: 1 }]
   const seen = seenPlacesByMob(rows, new Set([1]))
   const at = mobPlaces('caller of Sathir', { mob: caller, roster, seen: seen.get(mobKey('caller of Sathir')) })
-  assert.deepEqual(at.places, ['open', 'crawl'])
+  assert.deepEqual(at.places, ['crawl'])
   assert.equal(at.titles.crawl, 'Dungeon Crawl: you looted it in a Dungeon Crawl')
-  assert.equal(at.titles.open, "Open world: the wiki lists it in Karnor's Castle and marks no raid target")
+  assert.deepEqual(itemPlace(['caller of Sathir'], () => at), { place: 'crawl', title: 'Dungeon Crawl loot: dropped by caller of Sathir' }, 'the card gets its Dungeon Crawl chip')
+  const both = seenPlacesByMob([...rows, { ts: 3, item: 'Bone Chips', source: 'caller of Sathir', zone: "Karnor's Castle", place: 'open', stay: 5 }], new Set([1]))
+  assert.deepEqual(mobPlaces('caller of Sathir', { mob: caller, roster, seen: both.get(mobKey('caller of Sathir')) }).places, ['open', 'crawl'])
+  const never = mobPlaces('caller of Sathir', { mob: caller, roster, seen: undefined })
+  assert.equal(never.titles.open, "Open world: the wiki lists it in Karnor's Castle and marks no raid target", 'never looted: the wiki says open world')
 })
 
 test('a raid target is Raid only: the roster, or the wiki Raid Encounters category', () => {

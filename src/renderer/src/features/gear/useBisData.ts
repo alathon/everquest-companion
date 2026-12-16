@@ -20,11 +20,13 @@ import {
   type ObtainableReach
 } from '@shared/planner/bisObtainable'
 import { levelCapNow } from '@shared/eraScope'
+import { eraVersion } from '@shared/metInLog'
 import { ownershipKey } from '@shared/planner/ownership'
 import { zoneLevelKey } from '@shared/planner/zoneLevels'
 import { reincarnations } from '@shared/reincarnationClimbs'
 import type { CharacterSnap, LevelingSnap } from '@shared/types'
 import { sourceItemKey, sourcesFor } from '../../lib/itemSources'
+import { kept, type Kept } from '../../lib/kept'
 import { useModule } from '../../lib/useModule'
 import { aaRankOf } from '@shared/aaRanks'
 import type { LoggedSkills } from '@shared/planner/meleeModel'
@@ -55,11 +57,15 @@ export function useTierModel(rows: readonly GearRow[], classes: readonly ClassAb
   const pools = useClassPools()
   const key = classes.join(' ')
   const { ambidexterity = false, skills } = melee
-  return useMemo(
-    () => buildTierModel(rows, key === '' ? [] : (key.split(' ') as ClassAbbr[]), level, { admit: (r) => !eraHidden(r as GearRow), ambidexterity, skills, pools }),
-    [rows, eraHidden, key, level, ambidexterity, skills, pools]
+  // Kept across remounts (lib/kept.ts; owner, 2026-12-15: "best in slot page loads REALLY slow"): every input is held
+  // stable for the window, so re-opening Best in slot, Gear or a Maps zone page with nothing moved builds no model.
+  return kept(TIER_MODEL, [rows, eraHidden, key, level, ambidexterity, skills, pools], () =>
+    buildTierModel(rows, key === '' ? [] : (key.split(' ') as ClassAbbr[]), level, { admit: (r) => !eraHidden(r as GearRow), ambidexterity, skills, pools })
   )
 }
+
+const TIER_MODEL: Kept<TierModel> = { last: null }
+const LOGGED_SKILLS: Kept<LoggedSkills | undefined> = { last: null }
 
 /**
  * THE CHARACTER'S LOGGED SKILLS (owner, 2026-12-12: use the player's real skills, the largest the log
@@ -69,7 +75,8 @@ export function useTierModel(rows: readonly GearRow[], classes: readonly ClassAb
  */
 export function useLoggedSkills(): LoggedSkills | undefined {
   const snap = useModule<SkillsSnap>(SKILLS_MODULE)
-  return useMemo(() => (snap === null ? undefined : loggedSkillsOf(snap.rows)), [snap])
+  // One answer per snapshot, kept across remounts so the model above keeps its identity too.
+  return kept(LOGGED_SKILLS, [snap], () => (snap === null ? undefined : loggedSkillsOf(snap.rows)))
 }
 
 /** The AA's name in the wiki's AA table and the game's `/alt list`. */
@@ -147,16 +154,22 @@ function itemDropsLookup(rows: readonly GearRow[], eraOnly: boolean): (name: str
 export function useObtainableGate(rows: readonly GearRow[], ask: ObtainableAsk): ObtainableGate {
   const { on, level, margin, eraOnly } = ask
   const peak = usePeakLevel()
-  const lookups = useMemo<LevelLookups>(() => {
+  // The lookups and the gate are kept across remounts (lib/kept.ts): the sheet's own cache (useBisSheet.ts) is keyed
+  // on the gate's identity, so a re-opened tab with nothing moved reuses the sheet. The era version is in the key
+  // because the zone profiles inside are the era's (`eraCached`).
+  const lookups = kept(OBTAIN_LOOKUPS, [eraOnly, rows, eraVersion()], (): LevelLookups => {
     const profiles = zoneProfiles(eraOnly)
     return { zoneLow: (zone) => profiles.get(zoneLevelKey(zone))?.low, quests: questSourcesOf, itemDrops: itemDropsLookup(rows, eraOnly) }
-  }, [eraOnly, rows])
+  })
   const reach = useMemo(() => obtainableReach(level, peak, levelCapNow()), [level, peak])
+  const gated = on && !reach.atCap
+  const judgedNow = judgedLevel(reach)
+  const admit = kept(OBTAIN_ADMIT, [gated, judgedNow, lookups, margin], () => (gated ? obtainableAdmit(judgedNow, lookups, margin) : undefined))
   return useMemo(() => {
     const judged = judgedLevel(reach)
     const verdict = (row: GearRow): ReturnType<typeof obtainableAt> => obtainableAt(row, judged, lookups, margin)
     return {
-      admit: on && !reach.atCap ? obtainableAdmit(judged, lookups, margin) : undefined,
+      admit,
       note: (row: GearRow) => {
         if (!on || reach.atCap) return null
         const v = verdict(row)
@@ -164,8 +177,11 @@ export function useObtainableGate(rows: readonly GearRow[], ask: ObtainableAsk):
       },
       reach
     }
-  }, [on, reach, lookups, margin])
+  }, [on, reach, lookups, margin, admit])
 }
+
+const OBTAIN_LOOKUPS: Kept<LevelLookups> = { last: null }
+const OBTAIN_ADMIT: Kept<((row: GearRow) => boolean) | undefined> = { last: null }
 
 /** What the Gear tab's BEST column scores by: the board in force and its model. */
 export interface TierScoring {

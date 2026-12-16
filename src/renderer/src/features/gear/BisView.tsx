@@ -26,6 +26,7 @@ import type { View } from '../../appViews'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import DraftNumberField from '../../components/DraftNumberField'
 import InfoTip from '../../lib/InfoTip'
+import { kept, type Kept } from '../../lib/kept'
 import OutputKindLine from '../../components/OutputKindLine'
 import BisCells, { type SheetLocks } from './BisCells'
 import { EraFilterChip } from '../../components/EraFilterChip'
@@ -85,40 +86,26 @@ function AmbidexterityBox({ prefs, setPrefs, ambi }: { prefs: BisPrefs; setPrefs
 }
 
 /**
- * THE SHEET'S SWITCHABLE HIDES (owner, 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a filter
- * to bring it back"): "Hide replaced items" always, and the Deity switch while the log states a deity. Both on by default.
+ * THE SHEET'S SWITCHABLE HIDE (owner, 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a filter
+ * to bring it back"): the Deity switch while the log states a deity, on by default. Replaced items have no switch: they
+ * are removed data (owner, 2026-12-15: "we don't need a filter and we never want to see replaced items").
  */
-function HideSwitches({ prefs, setPrefs, deity }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; deity: string | null }): JSX.Element {
+function DeitySwitch({ prefs, setPrefs, deity }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; deity: string | null }): JSX.Element | null {
+  if (deity === null) return null
   return (
-    <>
-      <FormControlLabel
-        control={<Switch checked={prefs.replaced} onChange={(e) => setPrefs({ ...prefs, replaced: e.target.checked })} data-testid="bis-hide-replaced" />}
-        label="Hide replaced items"
-        title="Leave out items a newer one replaced, unless you hold a copy."
-        sx={{ mr: 0 }}
-      />
-      {deity !== null && (
-        <FormControlLabel
-          control={<Switch checked={prefs.deityOn} onChange={(e) => setPrefs({ ...prefs, deityOn: e.target.checked })} data-testid="bis-deity" />}
-          label={`Deity: ${deityLabel(deity)}`}
-          title="Leave out items for other deities."
-          sx={{ mr: 0 }}
-        />
-      )}
-    </>
+    <FormControlLabel
+      control={<Switch checked={prefs.deityOn} onChange={(e) => setPrefs({ ...prefs, deityOn: e.target.checked })} data-testid="bis-deity" />}
+      label={`Deity: ${deityLabel(deity)}`}
+      title="Leave out items for other deities."
+      sx={{ mr: 0 }}
+    />
   )
 }
 
-/** "N hidden: replaced by a newer item · Show" and the deity's line: each count with the switch's way back. */
-function HiddenNotes({ hidden, deity, prefs, setPrefs }: { hidden: BisHidden; deity: string | null; prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element {
-  return (
-    <>
-      <HiddenByFiltersNote count={hidden.replaced} reason="replaced by a newer item" onShow={() => setPrefs({ ...prefs, replaced: false })} testId="bis-replaced-hidden" dot />
-      {deity !== null && (
-        <HiddenByFiltersNote count={hidden.deity} reason={`not for your deity (${deityLabel(deity)})`} onShow={() => setPrefs({ ...prefs, deityOn: false })} testId="bis-deity-hidden" dot />
-      )}
-    </>
-  )
+/** "N hidden: not for your deity (X) · Show": the count with the switch's way back. */
+function HiddenNotes({ hidden, deity, prefs, setPrefs }: { hidden: BisHidden; deity: string | null; prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element | null {
+  if (deity === null) return null
+  return <HiddenByFiltersNote count={hidden.deity} reason={`not for your deity (${deityLabel(deity)})`} onShow={() => setPrefs({ ...prefs, deityOn: false })} testId="bis-deity-hidden" dot />
 }
 
 export interface BisViewProps {
@@ -127,7 +114,8 @@ export interface BisViewProps {
 
 /** The chips some item the player could wear states (the sheet's own row gate, `bisAdmits`): the rest are drawn faded. */
 function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly ClassAbbr[], gate: { admit: (r: GearRow) => boolean; listed: ((r: GearRow) => boolean) | undefined; held: ReadonlyMap<string, number>; deity: string | null; excluded: ReadonlySet<string> }): Set<TierChip> {
-  return useMemo(() => {
+  // Kept across remounts like the sheet (useBisSheet.ts): a walk over every row, for a tab re-opened with nothing moved.
+  return kept(STATED, [rows, model, classes.join(' '), gate.deity, gate.admit, gate.listed, gate.held, gate.excluded], () => {
     const out = new Set<TierChip>()
     for (const row of rows) {
       if (!bisAdmits(row, { classes, deity: gate.deity, admit: gate.admit, listed: gate.listed, held: gate.held, excluded: gate.excluded })) continue
@@ -135,8 +123,10 @@ function useStated(rows: readonly GearRow[], model: TierModel, classes: readonly
       if (row.skillMods?.some((m) => skillModWorth(m) !== undefined) === true) out.add('SKILL_MOD')
     }
     return out
-  }, [rows, model, classes, gate.deity, gate.admit, gate.listed, gate.held, gate.excluded])
+  })
 }
+
+const STATED: Kept<Set<TierChip>> = { last: null }
 
 /** The Level box: what is typed shows as typed; each number typed is stored (clamped); an emptied box keeps the stored level and shows it again on leaving. */
 function LevelInput({ level, onSet }: { level: number; onSet: (level: number) => void }): JSX.Element {
@@ -221,11 +211,25 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
   )
 }
 
-function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade, children }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach; ambi: { on: boolean; fromAas: boolean }; upgrade: ReactNode; children?: ReactNode }): JSX.Element {
+/**
+ * THE TOOLBAR (owner, 2026-12-15: "move these filters after or something, too much going on here, and I want the Start
+ * from to be close to the front left"): the mode, the board's start (Start from, Save as…, Reset board), the classes,
+ * the level and Obtainable, then the character's own numbers and the upgrade slider. The item filters are a row of their
+ * own beside the summary line and its hidden counts (`Filters`).
+ */
+function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; classes: GearClasses; setup: TierSetup; reach: ObtainableReach; ambi: { on: boolean; fromAas: boolean }; upgrade: ReactNode }): JSX.Element {
   return (
     <Stack direction="row" useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 1 }} data-testid="bis-controls">
-      <Group>
+      <Group testId="bis-start-group">
         <ModeToggle prefs={prefs} setPrefs={setPrefs} />
+        <BisStartFrom prefs={prefs} setPrefs={setPrefs} setup={setup} />
+        {prefs.preset === 'classes' && prefs.list === null && <GuideCredit />}
+        {/* an action is a button, like Save as… beside it; an on/off filter is a switch (the visual review, 2026-12-12) */}
+        <Button size="small" variant="outlined" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })}>
+          Reset board
+        </Button>
+      </Group>
+      <Group>
         <ChipMultiSelect options={CLASS_ABBRS} value={classes.classes} onChange={classes.set} label="Classes" placeholder="every class" optionLabel={classDisplayName} minWidth={190} testId="bis-classes" />
         {classes.offer !== null && (
           <Chip
@@ -238,20 +242,6 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade, child
             onClick={classes.adopt}
           />
         )}
-      </Group>
-      {/* the item filters beside the classes: at 1280 px the toolbar is three rows, at 1600 px and up two */}
-      <Group>
-        <EraFilterChip tab="bis" later={!prefs.era} onLater={(later) => setPrefs({ ...prefs, era: !later })} />
-        <FormControlLabel control={<Switch checked={prefs.owned} onChange={(e) => setPrefs({ ...prefs, owned: e.target.checked })} data-testid="bis-owned" />} label="Owned only" sx={{ mr: 0 }} />
-        {children}
-      </Group>
-      <Group>
-        <BisStartFrom prefs={prefs} setPrefs={setPrefs} setup={setup} />
-        {prefs.preset === 'classes' && prefs.list === null && <GuideCredit />}
-        {/* an action is a button, like Save as… beside it; an on/off filter is a switch (the visual review, 2026-12-12) */}
-        <Button size="small" variant="outlined" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })}>
-          Reset board
-        </Button>
       </Group>
       <ObtainableControls prefs={prefs} setPrefs={setPrefs} reach={reach} />
       <Group>
@@ -269,6 +259,23 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade, child
         <BuffsBox prefs={prefs} setPrefs={setPrefs} />
       </Group>
       {upgrade}
+    </Stack>
+  )
+}
+
+/**
+ * THE ITEM FILTERS, A ROW OF THEIR OWN above the summary line and its "N hidden" counts (owner, 2026-12-15: "move these
+ * filters after or something"): Era, Owned only, the Deity switch, and the Excluded and Locked chips (`children`). Each
+ * stays on screen with its value, so nothing is hidden without a way back (AGENTS.md).
+ */
+function Filters({ prefs, setPrefs, deity, children }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; deity: string | null; children?: ReactNode }): JSX.Element {
+  return (
+    <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }} data-testid="bis-filters">
+      <Typography variant="caption" sx={{ color: 'text.secondary' }}>Filters</Typography>
+      <EraFilterChip tab="bis" later={!prefs.era} onLater={(later) => setPrefs({ ...prefs, era: !later })} />
+      <FormControlLabel control={<Switch checked={prefs.owned} onChange={(e) => setPrefs({ ...prefs, owned: e.target.checked })} data-testid="bis-owned" />} label="Owned only" sx={{ mr: 0 }} />
+      <DeitySwitch prefs={prefs} setPrefs={setPrefs} deity={deity} />
+      {children}
     </Stack>
   )
 }
@@ -347,11 +354,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
         reach={reach}
         ambi={ambi}
         upgrade={<UpgradeSlider state={upgrade.state} onChange={upgrade.set} testId="bis" compact note={LIKE_FOR_LIKE} />}
-      >
-        <HideSwitches prefs={prefs} setPrefs={setPrefs} deity={knownDeity} />
-        <ExcludedChip rows={rows} excluded={excludedItems} onOpenLoot={onOpenLoot} />
-        <LockedChip rows={rows} locked={locked} onOpenLoot={onOpenLoot} />
-      </Controls>
+      />
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 440px) minmax(0, 1fr)' }, alignItems: 'start' }}>
         <TierBoard
           setup={setup}
@@ -375,6 +378,10 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
               <AimPresets prefs={prefs} setPrefs={setPrefs} statCap={statCap.value} />
             </AimSummary>
           )}
+          <Filters prefs={prefs} setPrefs={setPrefs} deity={knownDeity}>
+            <ExcludedChip rows={rows} excluded={excludedItems} onOpenLoot={onOpenLoot} />
+            <LockedChip rows={rows} locked={locked} onOpenLoot={onOpenLoot} />
+          </Filters>
           <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
             <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
               {summaryText(sheet, setup)}

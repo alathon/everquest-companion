@@ -1104,9 +1104,9 @@ the full per-lane evidence lives in docs/agents-archive.md.
   to bring it back" (the Gear tab dropped Blessed Guardian and Champion Arrows
   for his Cazic Thule character by a deity rule with nothing on screen). Any
   rule that takes rows, items or cards off a list the player sees (deity,
-  class, era, replaced, junk, owned, done, collected, trivial, a removal flag)
+  class, era, junk, owned, done, collected, trivial, a removal flag)
   needs, together: (1) a VISIBLE CONTROL that shows the rule is on and its
-  value ("Deity: Cazic Thule", "Hide replaced items") and switches it off,
+  value ("Deity: Cazic Thule", "Era: all") and switches it off,
   stored like the tab's other filters; (2) the list SAYING HOW MANY IT HIDES,
   "N hidden: <reason> · Show", through the one shared line
   (`components/HiddenByFiltersNote.tsx`, `reason` + `onShow`; nothing at 0),
@@ -1115,8 +1115,11 @@ the full per-lane evidence lives in docs/agents-archive.md.
   its default with the rest. A default may be ON, never invisible. Not
   covered: what the player typed or picked and can see (search, a chip with
   its value), dedup and data hygiene, and data the owner ruled out of the
-  game (spells "not available to players", removed voidlings); say so where
-  such a removal is made. The audit of every list and what is still open:
+  game (spells "not available to players", removed voidlings, and items a
+  newer one REPLACED: owner, 2026-12-15, "we don't need a filter and we never
+  want to see replaced items"; a replaced item the player holds still shows
+  where it is worn or held, tagged "replaced by X", never as an offer); say so
+  where such a removal is made. The audit of every list and what is still open:
   `docs/community/audits/2026-12-15-silent-hides.md`.
 - **State, never process**: no methodology captions, no script references,
   no how-it-works panels. Chips convey state (db/observed, permanent,
