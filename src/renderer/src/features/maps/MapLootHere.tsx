@@ -107,11 +107,11 @@ function LootRow({ row, byKey, onMob, onOpenLoot }: { row: LootHereRow; byKey: R
 function Section({ title, note, testId, rows, total, empty, children, ...row }: { title: string; note: string; testId: string; rows: readonly LootHereRow[]; total?: number; empty: ReactNode; children?: ReactNode; byKey: ReadonlyMap<string, MobPaneRow>; onMob: (row: MobPaneRow, el: Element) => void; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element {
   return (
     <Box data-testid={testId} sx={{ mb: 1 }}>
-      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'baseline', px: 1 }}>
-        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+      <Stack sx={{ px: 1 }}>
+        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600, whiteSpace: 'nowrap' }}>
           {`${title} (${String(total ?? rows.length)})`}
         </Typography>
-        <Typography variant="caption" sx={{ color: 'text.disabled' }} noWrap>
+        <Typography variant="caption" sx={{ color: 'text.disabled', lineHeight: 1.3 }}>
           {note}
         </Typography>
       </Stack>
