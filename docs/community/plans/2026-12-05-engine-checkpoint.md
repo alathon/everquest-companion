@@ -404,7 +404,11 @@ deep-cloned three times per restore (a cost only).
   stay file-free. The archive's second engine has a temp `stateDir` since 2026-12-08, so it writes
   one into that folder (about 0.2 s and the file, removed with the folder).
 - The key, as P0 has it, plus the bucket key (`characterKey`) and the prior logs (`priorLogs`) as
-  the attach names them. The engine stamp is SHA-256 of `current_exe` (once per process).
+  the attach names them. The engine stamp is SHA-256 of `current_exe` (once per process). The
+  defines are hashed per family (file format 2; a refusal names the families that moved). The push
+  before an attach leaves out data that loads late (`buffTrust`'s spell-table formulas), so two
+  launches with nothing changed key alike; it is sent when the fold begins and applied at the
+  landing (2026-12-15, after the dev app's consecutive launches keyed differently).
 - The print: size >= B, the file's creation time, SHA-256 of the first 64 KiB, the 64 KiB before B
   and 16 blocks of 4 KiB at offsets fixed by B (Q1's default; no file id: Rust's is not stable, and
   the head hash catches a new file that tunnelled the old creation time). A prior log must not have

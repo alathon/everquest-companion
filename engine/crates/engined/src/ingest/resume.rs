@@ -344,6 +344,12 @@ fn restore(
     }
     let (header, body) = checkpoint::read(path).map_err(|r| (r, false))?;
     if let Some(why) = checkpoint::key_difference(&header.key, key) {
+        if header.key.defines != key.defines {
+            eprintln!(
+                "{DIAGNOSTIC_PREFIX} checkpoint: the define families that moved since it was written: {}",
+                checkpoint::settings_changed(&header.key, key).join(", ")
+            );
+        }
         return Err((Refused::Key(why), false));
     }
     checkpoint::check_print(log, &header.live, true).map_err(|why| (Refused::Log(why), false))?;
