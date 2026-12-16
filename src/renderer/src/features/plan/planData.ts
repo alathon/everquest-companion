@@ -78,6 +78,7 @@ import {
 } from '@shared/planner/progressionPlan'
 import { ownershipKey } from '@shared/planner/ownership'
 import { planDeityHidden } from '@shared/planner/planDeityHidden'
+import { planEraHidden, type PlanEraHidden } from '@shared/planner/planEraHidden'
 import { eraCached } from '@shared/planner/eraCache'
 import { mobLevelIndex, zoneLevelProfile, type ZoneLevels } from '@shared/planner/zoneLevels'
 import questsJson from '../../data/eqlegends/quests.json'
@@ -85,11 +86,15 @@ import poskyJson from '../../data/eqlegends/posky.json'
 import { MOB_CATALOG } from '../mobs/mobSearch'
 import type { PlanReach } from '../gear/areaMemory'
 import { useLeftOut } from '../gear/gearData'
-import type { EraView } from '@shared/eraView'
+import { eraView, type EraView } from '@shared/eraView'
+import { leftOutHere } from '../planner/plannerData'
 import type { GearOwnershipMap } from '../gear/gearOwnership'
 import { useWishlist } from '../wishlist/useWishlist'
 import { wishFromGear } from '../wishlist/wishSearch'
 import { ownedKeysOf, ownedSide, ownedUpgrades, type OwnedKeys, type OwnedUpgrade } from './planOwned'
+import { useDeity } from '../character/useDeity'
+import { useBoolPref } from '../combat/useCombatPrefs'
+import type { PlanDeity } from './PlanHiddenLine'
 
 // ---- the catalog folds ------------------------------------------------------------------------
 
@@ -354,10 +359,31 @@ export function useOwnedUpgrades(
   }, [keys, byKey, role, classes, survivability, deity])
 }
 
+/** The Deity chip's state (`PlanHiddenLine.tsx`): the log's deity, the stored switch (on by default), and the deity that gates. */
+export function usePlanDeity(): PlanDeity {
+  const known = useDeity()
+  const [on, setOn] = useBoolPref('eq.plan.deityOn', true)
+  return { known, on, setOn, deity: on ? known : null }
+}
+
 /** What the Deity chip keeps out of the plan (`planner/planDeityHidden.ts`), on the pool's own inputs. */
 export function usePlanDeityHidden(picks: PlanPicks, corpora: PlanCorpora): number {
   const { classes, role, era: eraOnly, survivability, deity } = picks
   return useMemo(() => planDeityHidden({ classes, role, eraOnly, survivability, deity }, corpora), [classes, role, eraOnly, survivability, deity, corpora])
+}
+
+/**
+ * What the Era chip keeps out of the plan (`planner/planEraHidden.ts`): Current era and the unticked releases, each
+ * alone. The pool is `usePlanRoute`'s own, read back from its slot, so only the items left out are pooled again.
+ */
+export function usePlanEraHidden(picks: PlanPicks, corpora: PlanCorpora): PlanEraHidden {
+  const { classes, role, era: eraOnly, survivability, deity } = picks
+  return useMemo(() => {
+    const scope = { classes, role, eraOnly, survivability, deity }
+    const later = eraOnly.later || eraOnly.off.size === 0 ? undefined : eraView(true, eraOnly.off)
+    const leftOutLater = later === undefined ? undefined : (row: GearRow): boolean => leftOutHere(row, later)
+    return planEraHidden(scope, corpora, { pool: keptPool(scope, corpora), leftOutLater })
+  }, [classes, role, eraOnly, survivability, deity, corpora])
 }
 
 /**

@@ -51,6 +51,7 @@ import type {
   SpellCategoryFacet
 } from '@shared/dataServer/protocol.generated'
 import { SpellTooltip } from '../../lib/SpellCard'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { ClassLevelText, OwnSpellLevelText, useOwnSpellLevels } from '../../lib/SpellLevelText'
 import type { SpellCatalogueState } from './useSpellCatalogue'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
@@ -255,6 +256,8 @@ export interface BestSpellsCatalogueProps {
   /** Whether the list is scoped to the loadout, and the handle that flips it. */
   scoped: boolean
   onScoped: (next: boolean) => void
+  /** spells the scope to your classes hides (`catalogueHidden.ts`); 0 when unknown or unscoped */
+  otherClasses?: number
 }
 
 /**
@@ -268,7 +271,8 @@ export interface BestSpellsCatalogueProps {
 export function BestSpellsCatalogue({
   state,
   scoped,
-  onScoped
+  onScoped,
+  otherClasses = 0
 }: BestSpellsCatalogueProps): JSX.Element {
   const served = state.result?.spells
   const sortState = useColumnSort(TABLE_SORT_KEYS.bestSpellsCatalogue, CATALOGUE_SORT)
@@ -300,6 +304,9 @@ export function BestSpellsCatalogue({
           {scoped ? 'your classes - show every class' : 'every class - show only yours'}
         </Typography>
       </Box>
+      {/* NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): the scope says how many it hides, and Show is
+          the toggle above (`catalogueHidden.ts`). */}
+      <HiddenByFiltersNote count={otherClasses} reason="other classes" onShow={() => onScoped(false)} testId="best-spells-catalogue-others-hidden" />
       <CatalogueEmpty state={state} />
       {rows.length > 0 && (
         <Table size="small" sx={{ tableLayout: 'fixed' }}>

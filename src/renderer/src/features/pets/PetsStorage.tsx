@@ -6,11 +6,15 @@
 // max (`lib/columnFit.ts`, owner 2026-12-12: "just allow things to increase to maximums if they need to"),
 // and they do not move as it scrolls. (Until then a set of hidden rows held each column's widest cell, and
 // the auto layout still squeezed the headers to three lines and the names to a word a line.)
+//
+// What the pets cannot wear is left out, and the table says how many: "N hidden: your pets cannot wear · Show"
+// (owner, 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a filter to bring it back").
+// Show lists them too, each marked, under a switch that turns it back; Clear filters resets it.
 
 import { memo, useMemo, useRef, type JSX } from 'react'
-import { Box, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Box, Chip, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { gearRatio } from '@shared/planner/gearScale'
-import { filterPetTable, petNotes, petTableRows, type PetTableRow } from '@shared/pets/petPlan'
+import { petNotes, petTableRows, petTableView, petTableWears, type PetTableRow } from '@shared/pets/petPlan'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
@@ -19,6 +23,9 @@ import { useMeasuredRows } from '../../lib/useMeasuredRows'
 import type { FitColumn } from '../../lib/columnFit'
 import { useColumnFit } from '../../lib/useColumnFit'
 import { FitColGroup, fitTableSx } from '../../lib/FitColGroup'
+import { useResettable } from '../../lib/useViewHistory'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
+import { useBoolPref } from '../combat/useCombatPrefs'
 import { CopyPlace, ItemCell, NoteChips, num, type PetsFilter } from './petsBits'
 import type { PetsData } from './usePets'
 
@@ -46,12 +53,19 @@ function cell(r: PetTableRow, k: Col): string {
   return typeof v === 'number' ? num(v) : (v ?? '')
 }
 
+/** The mark on a row the pets cannot wear, listed by the table's "Show" switch: why, in the hover. */
+function CannotWear({ r }: { r: PetTableRow }): JSX.Element {
+  const why = r.use === null ? 'No pet of yours can use its classes' : 'Pets do not use Range or Ammo'
+  return <Chip size="small" variant="outlined" color="warning" label="pets cannot wear" title={why} data-testid="pets-storage-cannot-wear" sx={{ ml: 0.75, height: 20, fontSize: 11 }} />
+}
+
 /** One cell of the table, drawn or held for its width. */
-function StorageCell({ r, c, petLevel }: { r: PetTableRow; c: Col; petLevel: number | null }): JSX.Element {
+function StorageCell({ r, c, petLevel, cannot }: { r: PetTableRow; c: Col; petLevel: number | null; cannot: boolean }): JSX.Element {
   if (c === 'item') {
     return (
       <TableCell>
         <ItemCell cand={r.cand} label={r.cand.label} petLevel={petLevel} />
+        {cannot && <CannotWear r={r} />}
         <NoteChips notes={petNotes(r.cand, r.use)} />
       </TableCell>
     )
@@ -61,11 +75,11 @@ function StorageCell({ r, c, petLevel }: { r: PetTableRow; c: Col; petLevel: num
 }
 
 /** Memoized: a scroll draws the rows that come into view, not the ones already there. */
-const StorageRow = memo(function StorageRow({ r, petLevel }: { r: PetTableRow; petLevel: number | null }): JSX.Element {
+const StorageRow = memo(function StorageRow({ r, petLevel, cannot }: { r: PetTableRow; petLevel: number | null; cannot: boolean }): JSX.Element {
   return (
     <TableRow data-testid="pets-storage-row">
       {COLS.map((c) => (
-        <StorageCell key={c} r={r} c={c} petLevel={petLevel} />
+        <StorageCell key={c} r={r} c={c} petLevel={petLevel} cannot={cannot} />
       ))}
     </TableRow>
   )
@@ -96,7 +110,13 @@ const keyOf = (r: PetTableRow): string => r.cand.id
 /** A row not drawn yet: most names take two lines; a proc's line and a note's chip add theirs. */
 const guess = (r: PetTableRow): number => 53 + (r.cand.proc === null ? 0 : 60) + (petNotes(r.cand, r.use).length === 0 ? 0 : 20)
 
-function StorageTable({ rows, sort, petLevel }: { rows: readonly PetTableRow[]; sort: ColumnSortState<Col>; petLevel: number | null }): JSX.Element {
+/** The table's rows and how they are drawn: the pet's level for the proc line, and the slot a row is worn in. */
+interface TableAsk {
+  petLevel: number | null
+  slot: PetsFilter['slot']
+}
+
+function StorageTable({ rows, sort, ask }: { rows: readonly PetTableRow[]; sort: ColumnSortState<Col>; ask: TableAsk }): JSX.Element {
   const scrollRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLTableSectionElement>(null)
   const win = useMeasuredRows({ rows, keyOf, guess, scrollRef, bodyRef })
@@ -117,7 +137,7 @@ function StorageTable({ rows, sort, petLevel }: { rows: readonly PetTableRow[]; 
         <Pad height={win.topPad} />
         <TableBody ref={bodyRef}>
           {rows.slice(win.start, win.end).map((r) => (
-            <StorageRow key={keyOf(r)} r={r} petLevel={petLevel} />
+            <StorageRow key={keyOf(r)} r={r} petLevel={ask.petLevel} cannot={!petTableWears(r, ask.slot)} />
           ))}
         </TableBody>
         <Pad height={win.bottomPad} />
@@ -129,25 +149,45 @@ function StorageTable({ rows, sort, petLevel }: { rows: readonly PetTableRow[]; 
 /** What the table reads of the tab's data; a Damage / Tank click changes none of it, so it does not draw again. */
 type StorageProps = Pick<PetsData, 'storage' | 'setup' | 'includeWorn' | 'dumpAt'> & { filter: PetsFilter }
 
+/** The table's "list what the pets cannot wear" switch: stored, off by default, reset by the tab's Clear filters. */
+function useStorageAll(): [boolean, (on: boolean) => void] {
+  const [all, setAll] = useBoolPref('eq.pets.storageAll', false)
+  useResettable('pets', 'storageAll', { value: all, defaults: false, reset: () => setAll(false) })
+  return [all, setAll]
+}
+
+/** How many rows the pets cannot wear: hidden with a Show, or listed under a switch that turns it back. */
+function CannotWearControl({ count, all, setAll }: { count: number; all: boolean; setAll: (on: boolean) => void }): JSX.Element {
+  if (!all) return <HiddenByFiltersNote count={count} reason="your pets cannot wear" onShow={() => setAll(true)} testId="pets-storage-cannot-wear-hidden" />
+  return (
+    <FormControlLabel
+      control={<Switch size="small" checked onChange={(e) => setAll(e.target.checked)} data-testid="pets-storage-all" />}
+      label={<Typography variant="caption">{`Also list what your pets cannot wear (${String(count)})`}</Typography>}
+      title="Turn off to list only what your pets can wear."
+      sx={{ mr: 0 }}
+    />
+  )
+}
+
 export const PetsStorage = memo(function PetsStorage({ storage, setup, includeWorn, dumpAt, filter: { query, slot } }: StorageProps): JSX.Element {
   const sort = useColumnSort(TABLE_SORT_KEYS.petsStorage, SORT)
-  const all = useMemo(() => petTableRows(storage, setup.rule, setup.ctx), [storage, setup])
-  const rows = useMemo(
-    () => sortByColumn(filterPetTable(all, slot, query, includeWorn), sort.sort, valueOf, (r) => r.cand.label),
-    [all, slot, query, includeWorn, sort.sort]
-  )
+  const [all, setAll] = useStorageAll()
+  const table = useMemo(() => petTableRows(storage, setup.rule, setup.ctx), [storage, setup])
+  const view = useMemo(() => petTableView(table, { slot, query, includeWorn, all }), [table, slot, query, includeWorn, all])
+  const rows = useMemo(() => sortByColumn(view.rows, sort.sort, valueOf, (r) => r.cand.label), [view, sort.sort])
   return (
     <Paper variant="outlined" sx={{ p: 2 }} data-testid="pets-storage">
       <Stack direction="row" sx={{ gap: 1.5, alignItems: 'center', flexWrap: 'wrap', mb: 1 }}>
-        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Everything in storage the pet can wear</Typography>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>{all ? 'Everything in storage' : 'Everything in storage the pet can wear'}</Typography>
         <Typography variant="caption" color="text.secondary" data-testid="pets-storage-count">{`${String(rows.length)} items`}</Typography>
+        <CannotWearControl count={view.cannotWear} all={all} setAll={setAll} />
       </Stack>
       {dumpAt === null ? (
         <Typography variant="body2" color="text.secondary" data-testid="pets-no-dump">
           No inventory read yet. Type <GameCommand cmd="/outputfile inventory" /> in game and this list fills itself.
         </Typography>
       ) : (
-        <StorageTable rows={rows} sort={sort} petLevel={setup.petLevel} />
+        <StorageTable rows={rows} sort={sort} ask={{ petLevel: setup.petLevel, slot }} />
       )}
     </Paper>
   )

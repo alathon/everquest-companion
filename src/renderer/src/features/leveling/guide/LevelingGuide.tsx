@@ -18,15 +18,16 @@
 
 import { useCallback, useDeferredValue, useMemo, type JSX } from 'react'
 import { Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
-import { atCapColumn, buildGuide, pickColumn, type GuideData, type GuidePrefs, type GuideTable } from '@shared/levelingGuide'
+import { atCapColumn, buildGuide, pickColumn, type GuideData, type GuideOptions, type GuidePrefs, type GuideTable } from '@shared/levelingGuide'
 import { guideLogHasData, type GuideLog } from '@shared/levelingGuideLog'
-import { filterGuideData, guideRaidZones, guideZoneNames, wishesFor, type WishIndex } from '@shared/levelingGuideZones'
+import { filterGuideData, guideRaidZones, guideZoneNames, wishesFor, type GuideZoneFilter, type WishIndex } from '@shared/levelingGuideZones'
 import type { Reincarnated } from '@shared/levelingGuideClimbs'
 import type { SinceDays } from '@shared/levelingGuideRate'
 import GuideTips from './GuideTips'
 import GuideControls from './GuideControls'
 import GuideFilters from './GuideFilters'
 import GuideZoneBar from './GuideZoneBar'
+import GuideHiddenLine from './GuideHiddenLine'
 import GuideNextClimb from './GuideNextClimb'
 import GuideRoute from './GuideRoute'
 import GuideHeatmap from './GuideHeatmap'
@@ -88,20 +89,18 @@ function GuideTables({ source, timeSource, timeLabel, prefs, shown, set, mine, w
   // the tick answers at once and the tables follow, as the other settings do (SPEED in the header)
   const era = useDeferredValue(useEraView('leveling', false))
   const names = useMemo(() => guideZoneNames(timeSource === undefined ? source : { ...source, gold: [...source.gold, ...timeSource.gold] }), [source, timeSource])
-  const data = useMemo(
-    () => filterGuideData(source, { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES, era }),
-    [source, hidden, wishOnly, wishes, merge, excludeRaid, era]
-  )
+  const filter = useMemo((): GuideZoneFilter => ({ hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES, era }), [hidden, wishOnly, wishes, merge, excludeRaid, era])
+  const data = useMemo(() => filterGuideData(source, filter), [source, filter])
   // the cap follows the date (50, 55 from Rulers of Kunark), read each render: a key, so the
   // columns move with it
   const capCol = atCapColumn()
-  const table = useMemo(
-    () => buildGuide(data, { view, pick, by, kept, minHours: minMinutes / 60, minLevels, minDrops, bestOnly, alternates, rateMode }),
+  const options = useMemo(
+    (): GuideOptions => ({ view, pick, by, kept, minHours: minMinutes / 60, minLevels, minDrops, bestOnly, alternates, rateMode }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- capCol: buildGuide reads the cap itself
-    [data, view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, rateMode, capCol]
+    [view, pick, by, kept, minMinutes, minLevels, minDrops, bestOnly, alternates, rateMode, capCol]
   )
-  const timeData = useMemo(() => timeSource === undefined ? data : filterGuideData(timeSource,
-    { hidden, wishOnly, wishes, merge, excludeRaid, raidZones: RAID_ZONES, era }), [timeSource, data, hidden, wishOnly, wishes, merge, excludeRaid, era])
+  const table = useMemo(() => buildGuide(data, options), [data, options])
+  const timeData = useMemo(() => (timeSource === undefined ? data : filterGuideData(timeSource, filter)), [timeSource, data, filter])
   // the run's time, one walk of its rows per data change; the cell times, the heads' totals and the
   // range's table are all read from it
   const bands = useMemo(() => (journey ? journeyBands(timeData, by) : undefined), [journey, timeData, by])
@@ -160,6 +159,7 @@ function GuideTables({ source, timeSource, timeLabel, prefs, shown, set, mine, w
       <GuideFilters prefs={prefs} set={set} mine={mine} />
       {mine && prefs.view === 'levels' && prefs.rate === 'next' && <GuideNextClimb next={prefs.next} reincarnated={reincarnated} set={set} />}
       <GuideZoneBar names={names} prefs={prefs} set={set} />
+      <GuideHiddenLine source={source} data={data} filter={filter} options={options} table={table} runHours={runHours} prefs={shown} set={set} />
       {view === 'levels' && <GuideRoute data={data} pick={pick} alternates={alternates} rateMode={rateMode} minHours={minMinutes / 60} />}
       <GuideHeatmap
         table={grid}

@@ -3,7 +3,9 @@
 // imports only, so the renderer never filters the catalog itself (owner ruling 4).
 //
 // ERA: a quest out of era (`questOutOfEra`, the Factions tab's rule) is not listed, except an epic
-// under the "Epic quests" chip, which is listed locked with the day its era opens.
+// under the "Epic quests" chip, which is listed locked with the day its era opens. The Era chip's "Also
+// show what is not out yet" (`later`, owner 2026-12-15: nothing hidden without a way back) lists them all,
+// locked the same way; while it is off the list counts what it keeps out (`notOutYet`).
 //
 // WIKI DELETED: a page whose `{{Delete}}` tag gives a reason (`questHiddenByDefault`, questWikiDeleted.ts)
 // is out of scope, like an out-of-era quest, unless `showWikiDeleted` is on ("Show not in game", owner
@@ -141,6 +143,8 @@ export interface QuestFilters {
   favorites: boolean
   /** "Show not in game": list the pages whose {{Delete}} tag gives a reason; absent / false hides them (the default). A bare tag is always listed */
   showWikiDeleted?: boolean
+  /** the Era chip's "Also show what is not out yet": list the out-of-era quests too, locked; absent / false leaves them out (the default) */
+  later?: boolean
 }
 
 export const NO_ERA = '(none)'
@@ -159,7 +163,8 @@ export const EMPTY_QUEST_FILTERS: QuestFilters = {
   steps: false,
   hereOnly: false,
   favorites: false,
-  showWikiDeleted: false
+  showWikiDeleted: false,
+  later: false
 }
 
 const str = (v: unknown): string => (typeof v === 'string' ? v : '')
@@ -184,7 +189,8 @@ export function sanitizeQuestFilters(raw: unknown): QuestFilters {
     steps: bool(r.steps),
     hereOnly: bool(r.hereOnly),
     favorites: bool(r.favorites),
-    showWikiDeleted: bool(r.showWikiDeleted)
+    showWikiDeleted: bool(r.showWikiDeleted),
+    later: bool(r.later)
   }
 }
 
@@ -287,6 +293,8 @@ export interface QuestBrowseResult {
   later?: { count: number; epics: number; era: string }
   /** rows the filters and search would list that are hidden only because their {{Delete}} tag gives a reason ("Show not in game" lists them); absent when none */
   notInGame?: number
+  /** rows the filters and search would list that are hidden only because they are not out yet (`later` lists them); absent when none */
+  notOutYet?: number
 }
 
 export interface QuestBrowseContext {
@@ -344,13 +352,16 @@ function goneMark(detail: QuestDetail | undefined): Pick<QuestBrowseRow, 'gone'>
 /** The menus, the chips and the class pick all keep the quest. */
 const filtersMatch = (q: QuestEntry, f: QuestFilters, facts: RowFacts, myClasses: readonly ClassAbbr[]): boolean => facetsMatch(q, f) && flagsMatch(q, f, facts) && classMatch(q, f, myClasses)
 
+/** The era rule keeps the quest: in era, or "Also show what is not out yet", or an epic under the Epic chip. */
+const eraKeeps = (out: boolean, epic: boolean, f: QuestFilters): boolean => !out || f.later === true || (f.epic && epic)
+
 /** The row a quest makes; null when a filter or the search drops it, undefined when it is out of scope. */
 function rowOf(q: QuestEntry, run: BrowseRun): QuestBrowseRow | null | undefined {
   const { f, ctx } = run
   const detail = ctx.details[q.page]
   const epic = isEpicQuest(q, detail)
   const out = run.outOfEra(q)
-  if (out && !(f.epic && epic)) return undefined
+  if (!eraKeeps(out, epic, f)) return undefined
   const pinned = run.pins.has(q.page)
   if (!pinned && !f.showWikiDeleted && questHiddenByDefault(detail)) return undefined
   if (!filtersMatch(q, f, { epic, detail, pinned }, ctx.myClasses)) return null
@@ -401,6 +412,26 @@ function hiddenNotInGame(q: QuestEntry, run: BrowseRun): boolean {
   return Boolean(rowOf(q, { ...run, f: { ...run.f, showWikiDeleted: true } }))
 }
 
+/** An out-of-era quest that only the era rule hides: "Also show what is not out yet" would list it (filters and search pass). */
+function hiddenNotOut(q: QuestEntry, run: BrowseRun): boolean {
+  if (run.f.later === true || !run.outOfEra(q)) return false
+  return Boolean(rowOf(q, { ...run, f: { ...run.f, later: true } }))
+}
+
+/** What the out-of-scope quests add up to: a search's hits waiting for their era, and what each default alone hides. */
+interface OutTally {
+  hidden: { q: QuestEntry; epic: boolean }[]
+  notInGame: number
+  notOutYet: number
+}
+
+function tallyOut(q: QuestEntry, run: BrowseRun, out: OutTally): void {
+  if (hiddenNotInGame(q, run)) out.notInGame++
+  if (hiddenNotOut(q, run)) out.notOutYet++
+  const later = run.needle === '' ? null : laterHit(q, run)
+  if (later !== null) out.hidden.push({ q, epic: later.epic })
+}
+
 export function browseQuests(quests: readonly QuestEntry[], f: QuestFilters, ctx: QuestBrowseContext): QuestBrowseResult {
   const run: BrowseRun = {
     f,
@@ -411,16 +442,13 @@ export function browseQuests(quests: readonly QuestEntry[], f: QuestFilters, ctx
     needle: f.query.trim().toLowerCase()
   }
   const rows: QuestBrowseRow[] = []
-  const hidden: { q: QuestEntry; epic: boolean }[] = []
+  const out: OutTally = { hidden: [], notInGame: 0, notOutYet: 0 }
   let scope = 0
   let locked = 0
-  let notInGame = 0
   for (const q of quests) {
     const row = rowOf(q, run)
     if (row === undefined) {
-      if (hiddenNotInGame(q, run)) notInGame++
-      const later = run.needle === '' ? null : laterHit(q, run)
-      if (later !== null) hidden.push({ q, epic: later.epic })
+      tallyOut(q, run, out)
       continue
     }
     scope++
@@ -429,8 +457,9 @@ export function browseQuests(quests: readonly QuestEntry[], f: QuestFilters, ctx
     rows.push(row)
   }
   rows.sort(byPinThenName)
-  const later = laterSummary(hidden, f.epic)
-  return { rows, scope, locked, ...(later === undefined ? {} : { later }), ...(notInGame > 0 ? { notInGame } : {}) }
+  const later = laterSummary(out.hidden, f.epic)
+  const { notInGame, notOutYet } = out
+  return { rows, scope, locked, ...(later === undefined ? {} : { later }), ...(notInGame > 0 ? { notInGame } : {}), ...(notOutYet > 0 ? { notOutYet } : {}) }
 }
 
 // ---- facet options ----------------------------------------------------------------------------
