@@ -17,7 +17,8 @@ import type { Landing, ZonePort } from '@shared/zoneTravel'
 import { resolveZone } from '@shared/zoneTravel'
 import { questCountKey } from '@shared/quests/questEvidence'
 import type { ProgressionSnap } from '@shared/types'
-import { blockedWhy, castTitle, needLabel, rankLandings, routeLine, seamWord, type RankedLanding, type RouteReach } from '@shared/travelRoute'
+import { blockedWhy, castTitle, needLabel, rankLandings, routeLine, seamWord, tripText, tripWhy, type RankedLanding, type RouteReach } from '@shared/travelRoute'
+import { RUN_UPS, fastestMeasured } from '@shared/zoneSize'
 import { SpellTooltip } from '../../lib/SpellCard'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
@@ -30,6 +31,7 @@ import { useZoneTravel } from './useZoneTravel'
 import { useModule } from '../../lib/useModule'
 import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
 import { useStatedLevel } from '../leveling/useStatedLevel'
+import { useMoveSpeeds } from './useMoveSpeeds'
 
 export const TINY = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.6 } } as const
 
@@ -196,6 +198,32 @@ function NeedChip({ ranked, plain }: { ranked: RankedLanding; plain?: boolean })
   return <Tooltip title={ranked.blocked.map(blockedWhy).join(' ')}>{chip}</Tooltip>
 }
 
+/** The pace a route's time is worked at: the player's fastest measured /loc pair, else run speed. */
+export interface RouteSpeed {
+  ups: number
+  measured: boolean
+}
+
+/** The player's own measured speed when the log has one (the zone size card's "You, measured"), else run 39/s
+ *  (owner, 2026-12-16: "use the player's measured speed when present, else run"). */
+export function useRouteSpeed(): RouteSpeed {
+  const { speeds } = useMoveSpeeds()
+  const mine = fastestMeasured(speeds)
+  const ups = mine?.ups
+  return useMemo(() => (ups === undefined ? { ups: RUN_UPS, measured: false } : { ups, measured: true }), [ups])
+}
+
+/** "~3:44 run": the route's estimated time, its legs on hover. "time unknown" when another row has one and this
+ *  route crosses a zone line its map does not place; nothing when no row has one. */
+function TripChip({ ranked, speed, plain }: { ranked: RankedLanding; speed: RouteSpeed; plain?: boolean }): JSX.Element | null {
+  const { landing } = ranked
+  if (landing.estimate === undefined) return null
+  const text = tripText(landing, speed) ?? 'time unknown'
+  const chip = <Chip size="small" variant="outlined" label={text} data-testid="map-travel-time" sx={{ ...TINY, flexShrink: 0, fontVariantNumeric: 'tabular-nums' }} />
+  if (plain === true) return chip
+  return <Tooltip title={tripWhy(landing, speed)}>{chip}</Tooltip>
+}
+
 /**
  * One zone you can land in, read left to right as the trip: "Port to Toxxulia Forest (Wizard L19/28/37,
  * Druid L17/25/32) → walk to Erudin → translocator to Erud's Crossing", its need, then any items.
@@ -204,13 +232,19 @@ export function RouteRow({
   ranked,
   onPick,
   onOpenItem,
-  plain
+  plain,
+  speed,
+  timed = true
 }: {
   ranked: RankedLanding
   onPick?: (zone: string) => void
   onOpenItem?: OpenItem
   /** inside a hover card: no nested cards, no links */
   plain?: boolean
+  /** the pace the time estimate is worked at; absent, no time is shown */
+  speed?: RouteSpeed
+  /** false when no route in the list has an estimate: then no row says "time unknown" */
+  timed?: boolean
 }): JSX.Element {
   const { landing, heldItems } = ranked
   const casts = [
@@ -219,6 +253,9 @@ export function RouteRow({
   ].filter((c) => c !== null)
   return (
     <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }} data-testid="map-travel-landing" data-hops={landing.path.length} data-need={ranked.need}>
+      {/* The time first, so the list reads as a column of times, fastest at the top, and a long route line never
+          pushes it off the card's edge (owner, 2026-12-16). */}
+      {speed !== undefined && timed && <TripChip ranked={ranked} speed={speed} plain={plain} />}
       {/* Where it lands comes before the items and never shrinks: twelve item names once pushed
           "lands in Misty Thicket" off the card's right edge (owner, 2026-11-17). */}
       <Typography variant="caption" component="span" noWrap={plain !== true} sx={{ color: 'text.secondary', flexShrink: 0 }} title={routeLine(landing)}>
@@ -275,7 +312,9 @@ const CARD_SHOWN = 3
 function ZoneRoutesCard({ stem, name }: { stem: string; name: string }): JSX.Element {
   const travel = useZoneTravel(stem, null, null)
   const ranked = useRankedLandings(travel.landings)
+  const speed = useRouteSpeed()
   const shown = ranked.slice(0, CARD_SHOWN)
+  const timed = ranked.some((r) => r.landing.estimate != null)
   return (
     <Stack spacing={0.5} data-testid="zone-routes-card" sx={{ py: 0.25 }}>
       <Typography variant="caption" sx={{ fontWeight: 600 }}>
@@ -292,7 +331,7 @@ function ZoneRoutesCard({ stem, name }: { stem: string; name: string }): JSX.Ele
         </Typography>
       )}
       {shown.map((r) => (
-        <RouteRow key={r.landing.zone} ranked={r} plain />
+        <RouteRow key={r.landing.zone} ranked={r} plain speed={speed} timed={timed} />
       ))}
       {ranked.length > CARD_SHOWN && (
         <Typography variant="caption" sx={{ color: 'text.disabled' }}>

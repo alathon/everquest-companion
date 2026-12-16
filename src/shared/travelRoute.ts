@@ -32,7 +32,9 @@
 
 import type { ClassAbbr } from './classCombo'
 import type { ExitKind, Landing, RouteStep, ZonePort } from './zoneTravel'
+import { resolveZone } from './zoneTravel'
 import { unusableReasons, type UnusableReason } from './planner/usability'
+import { clockOf } from './routeTime'
 
 /** What the app knows of the character the route is for. */
 export interface RouteReach {
@@ -96,9 +98,11 @@ export function casterText(cls: 'Wizard' | 'Druid', ports: readonly ZonePort[]):
   return `${cls} L${ports.map((p) => (p.level === undefined ? '?' : String(p.level))).join('/')}`
 }
 
-/** One cast in words, for a hover: "Tox Gate (Wizard level 19, group)". */
+/** One cast in words, for a hover: "Tox Gate (Wizard level 19, group)"; a renamed spell by the game's name,
+ *  "Circle of Skyfire Mountains, was Wind of the North (Druid level 39, group)". */
 export function castTitle(cls: 'Wizard' | 'Druid', p: ZonePort): string {
-  return `${p.spell} (${cls} level ${p.level === undefined ? '?' : String(p.level)}${p.group ? ', group' : ', self'})`
+  const name = p.gameName === undefined ? p.spell : `${p.gameName}, was ${p.spell}`
+  return `${name} (${cls} level ${p.level === undefined ? '?' : String(p.level)}${p.group ? ', group' : ', self'})`
 }
 
 /** The words for crossing one seam after landing. */
@@ -157,11 +161,65 @@ export function routeNeed(landing: Landing, reach: RouteReach): { need: RouteNee
 /** The order of the needs: what the player takes alone first; a held item he cannot click ranks as a cast he needs someone for. */
 const NEED_RANK: Record<RouteNeed, number> = { self: 0, held: 0, unknown: 1, caster: 1, blocked: 1, item: 2 }
 
-/** The landings best first for this character; the search's nearest-first order breaks ties (stable sort). */
+/**
+ * Faster first within a need (owner, 2026-12-16, of Chardok's two two-walk routes: "much faster [via Skyfire], The
+ * Dreadlands is a HUGE zone and the port is at the OPPOSITE side of the zone"). The routes with a map estimate
+ * (`shared/routeTime.ts`) trade places among themselves by it; a route without one keeps the place the search gave it
+ * (nearest by zone count), so the order never mixes the two measures in one comparison.
+ */
+function quickestFirst(group: RankedLanding[]): RankedLanding[] {
+  const slots = group.flatMap((r, i) => (r.landing.estimate == null ? [] : [i]))
+  const timed = slots.map((i) => group[i]).sort((a, b) => (a.landing.estimate?.units ?? 0) - (b.landing.estimate?.units ?? 0))
+  const out = [...group]
+  slots.forEach((slot, k) => {
+    out[slot] = timed[k]
+  })
+  return out
+}
+
+/** The landings best first for this character: what he takes alone first, then the quickest trip; the search's
+ *  nearest-first order otherwise (stable sort). */
 export function rankLandings(landings: readonly Landing[], reach: RouteReach): RankedLanding[] {
-  return landings
-    .map((landing) => ({ landing, ...routeNeed(landing, reach) }))
-    .sort((a, b) => NEED_RANK[a.need] - NEED_RANK[b.need])
+  const byNeed = landings.map((landing) => ({ landing, ...routeNeed(landing, reach) })).sort((a, b) => NEED_RANK[a.need] - NEED_RANK[b.need])
+  const out: RankedLanding[] = []
+  for (let i = 0; i < byNeed.length; ) {
+    let j = i
+    while (j < byNeed.length && NEED_RANK[byNeed[j].need] === NEED_RANK[byNeed[i].need]) j++
+    out.push(...quickestFirst(byNeed.slice(i, j)))
+    i = j
+  }
+  return out
+}
+
+/**
+ * THE ROUTES WORTH LISTING (owner, 2026-12-16: Chardok showed the Dreadlands route only, and Skyfire is as few zones
+ * and much faster). `near`: every route as few zones from here as the closest, or one zone more, plus any the
+ * character takes alone, in rank order; `rest`: the others, in rank order.
+ */
+export function routeChoices(ranked: readonly RankedLanding[]): { near: RankedLanding[]; rest: RankedLanding[] } {
+  const fewest = Math.min(...ranked.map((r) => r.landing.path.length))
+  const near: RankedLanding[] = []
+  const rest: RankedLanding[] = []
+  for (const r of ranked) (r.landing.path.length <= fewest + 1 || r.need === 'self' || r.need === 'held' ? near : rest).push(r)
+  return { near, rest }
+}
+
+/** The route's estimated time as the row shows it: "~3:44 run", "~2:16 at 64/s"; null without an estimate. */
+export function tripText(landing: Landing, speed: { ups: number; measured: boolean }): string | null {
+  const e = landing.estimate
+  if (e == null) return null
+  const clock = clockOf(e.units, speed.ups)
+  return `~${clock} ${speed.measured ? `at ${String(Math.round(speed.ups))}/s` : 'run'}${e.landingGuessed ? ', landing spot unknown' : ''}`
+}
+
+/** The hover behind the estimate: each zone's leg, and what the number is. */
+export function tripWhy(landing: Landing, speed: { ups: number; measured: boolean }): string {
+  const e = landing.estimate
+  const pace = speed.measured ? `your measured ${String(Math.round(speed.ups))} units a second` : `run speed (${String(speed.ups)} units a second; no measured speed yet)`
+  if (e == null) return 'No time estimate: a zone line on this route is not placed on its map, so it is ranked by the zones walked.'
+  const legs = e.legs.map((l) => `${resolveZone(l.zone)?.name ?? l.zone} ${clockOf(l.units, speed.ups)}`).join(' + ')
+  const from = e.landingGuessed ? 'from the middle of the landing zone (the port states no landing spot)' : 'from where the port lands'
+  return `Estimate at ${pace}, in straight lines on the zone maps ${from} to each zone line on the way: ${legs}. Walls, hills and water make the real trip longer.`
 }
 
 /** The short mark a row wears for its need; null when nothing is known or nothing needs saying. */

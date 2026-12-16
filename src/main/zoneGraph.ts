@@ -36,7 +36,7 @@
 
 import { mapLibrary } from './maps'
 import type { LabelMemo } from './maps/packs'
-import { zoneExits, type ZoneExit, type ZoneGraph } from '../shared/zoneTravel'
+import { mergeSpots, zoneExits, type ZoneExit, type ZoneGraph } from '../shared/zoneTravel'
 import { withSeamFixes } from '../shared/seamFixes'
 import type { ZoneShort } from '../shared/maps'
 
@@ -93,7 +93,7 @@ function statedExits(
   walk: { packIds: readonly string[]; memo: LabelMemo }
 ): ZoneExit[] {
   const exits: ZoneExit[] = []
-  const seen = new Set<string>()
+  const seen = new Map<string, ZoneExit>()
   for (const labels of walk.packIds) {
     // A pack that lacks the zone hands back another pack's file (resolveLayer's fallback); the
     // dedupe makes that a harmless repeat rather than a doubled seam, and the memo a free one.
@@ -101,8 +101,13 @@ function statedExits(
     if (points === null) continue
     for (const exit of zoneExits(points)) {
       const key = `${exit.kind}|${exit.zone}`
-      if (seen.has(key)) continue
-      seen.add(key)
+      const held = seen.get(key)
+      // Another pack's label for the same seam adds its place (the route time measures to the nearest).
+      if (held !== undefined) {
+        mergeSpots(held, exit.at)
+        continue
+      }
+      seen.set(key, exit)
       exits.push(exit)
     }
   }

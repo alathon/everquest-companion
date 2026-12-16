@@ -43,6 +43,7 @@ import {
   type ZonePort
 } from '@shared/zoneTravel'
 import { metVersion } from '@shared/metInLog'
+import { landingEstimate } from '@shared/routeTime'
 import type { ZoneLevelBand } from '@shared/zoneLevels'
 import { zoneBandOf } from './zoneBands'
 import { watchZonePorts } from './zonePortsPull'
@@ -157,7 +158,9 @@ export function useZoneTravel(stem: string | null, zoneName: string | null, data
     if (ports === null || stem === null) return []
     // The map on screen is the seed graph until the full one lands; either way, one search.
     const seed: ZoneGraph = graph ?? new Map([[stem, exits]])
-    return landings(nearestPorts(seed, ports, stem, { eraOnly }))
+    // Each route's walk measured on the maps (owner, 2026-12-16: the Dreadlands route into Chardok is as few zones as
+    // Skyfire's and far longer), so the list ranks the quicker one first (`shared/routeTime.ts`).
+    return landings(nearestPorts(seed, ports, stem, { eraOnly })).map((l) => ({ ...l, estimate: landingEstimate(l, seed) }))
   }, [stem, exits, ports, graph, eraOnly])
 
   const rides = useMemo(() => travelSeams(exits, eraOnly), [exits, eraOnly])
