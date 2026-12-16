@@ -16,6 +16,7 @@ import type { LootEvent, MobSeenDrop } from '@shared/types'
 import { PLACE_MODES, PLACE_MODE_LABEL, PLACE_MODE_TITLE, lootByCorpse, seenInMode, type PlaceMode, type PlacedLoot } from '@shared/zonePlace'
 import { useLootHistory } from '../loot/useLootHistory'
 import { useCrawlStays } from '../../lib/lootedByYou'
+import type { PaneHiddenCounts } from './paneHidden'
 
 export const PLACE_MODE_KEY = 'eq.maps.placeMode'
 
@@ -192,6 +193,8 @@ export interface ZonePlace {
   hidden: number
   /** mob rows Named only leaves out (0 when it is off) */
   namedHidden: number
+  /** what Hide unnamed and the Era chip keep off the mob list, each alone (paneHidden.ts) */
+  paneHidden?: PaneHiddenCounts
 }
 
 const NO_IDS: ReadonlySet<string> = new Set()

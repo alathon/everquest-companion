@@ -22,6 +22,7 @@
 import type { HTMLAttributes, JSX, Key } from 'react'
 import { Autocomplete, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
 import type { ZoneShort } from '@shared/maps'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { filterPickerZones, zoneLabel, zoneOptions } from './zoneOptions'
 
 /** Wide enough for the long names the table actually carries; never shrinks, never grows. */
@@ -40,9 +41,11 @@ export interface ZoneSelectProps {
   hidden: ReadonlySet<ZoneShort>
   showAll: boolean
   onShowAll: (on: boolean) => void
+  /** Zones the Era chip leaves out (a release unticked there): "N hidden: unticked releases · Show". */
+  eraHidden?: { count: number; onShow: () => void }
 }
 
-export default function ZoneSelect({ zones, zone, onPick, hidden, showAll, onShowAll }: ZoneSelectProps): JSX.Element {
+export default function ZoneSelect({ zones, zone, onPick, hidden, showAll, onShowAll, eraHidden }: ZoneSelectProps): JSX.Element {
   return (<>
     <Autocomplete
       size="small"
@@ -97,5 +100,6 @@ export default function ZoneSelect({ zones, zone, onPick, hidden, showAll, onSho
         label={<Typography variant="caption">{`Show all maps (${String(hidden.size)} more)`}</Typography>}
       />
     )}
+    {eraHidden !== undefined && <HiddenByFiltersNote count={eraHidden.count} reason="unticked releases" onShow={eraHidden.onShow} testId="maps-zone-era-hidden" title="Show ticks every release in the Era chip" />}
   </>)
 }

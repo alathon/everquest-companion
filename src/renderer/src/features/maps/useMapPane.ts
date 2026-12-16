@@ -31,11 +31,15 @@ import { namedOnlyRows, placeMobRows } from '@shared/zonePlace'
 import { useMobPlaces } from '../../lib/mobPlaces'
 import { useNamedOnly, usePlaceMode, type ZonePlace } from './zonePlace'
 import type { PinnedCard } from './MapMobCard'
+import { paneHiddenCounts, useHideUnnamed, type PaneHiddenCounts } from './paneHidden'
+import type { PlaceMode } from '@shared/zonePlace'
+import type { MobPlaces } from '@shared/mobPlace'
 import {
   filterPaneRows,
   labelRows,
-  mobRows,
   paneCounts,
+  paneHiddenRows,
+  paneMobRows,
   paneGestures,
   pinsForRows,
   wishedDrops,
@@ -43,6 +47,7 @@ import {
   type MapPaneRow,
   type MobPaneRow,
   type PaneCounts,
+  type PaneGate,
   type PaneSelection,
   type PlacedPin
 } from './mobPins'
@@ -103,13 +108,16 @@ export function useMapPane({ zoneName, points, catalog, mapId, onCenter, view = 
   const wishlist = useWishlist().list
   const wishedKeys = useMemo(() => new Set(wishlist.entries.map((e) => e.itemKey)), [wishlist.entries])
   const eraOnly = useMapsEra()
+  // "Hide unnamed" (paneHidden.ts): off, the "a"/"an" commons are listed and pinned too.
+  const hideUnnamed = useHideUnnamed()
+  const gate = useMemo<PaneGate>(() => ({ wished: wishedKeys, era: eraOnly, commons: !hideUnnamed }), [wishedKeys, eraOnly, hideUnnamed])
   // The subscription (lib/useMetInLog): this view re-renders when the log meets more.
   useMetVersion()
   const met = metVersion()
   const allMobs = useMemo<MobPaneRow[]>(
-    () => (zoneName == null ? [] : mobRows(zoneName, catalog, wishedKeys, eraOnly)),
+    () => (zoneName == null ? [] : paneMobRows(zoneName, catalog, gate)),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `met` keys the era verdicts mobRows reads through mobOutOfEra
-    [zoneName, catalog, wishedKeys, eraOnly, met]
+    [zoneName, catalog, gate, met]
   )
   // The wish-list join — walks the zone's rows, not the catalog, so an edit re-derives cheaply.
   // Only the listed rows are walked, so a wished drop pins only through an in-era mob.
@@ -130,7 +138,8 @@ export function useMapPane({ zoneName, points, catalog, mapId, onCenter, view = 
   // Named only (zonePlace.tsx): common mobs off the list and the map; a wish-list dropper stays.
   const namedOnly = useNamedOnly()
   const named = useMemo(() => (namedOnly ? namedOnlyRows(placed.rows, (name) => placesOf(name).places, new Set(wishes.keys())) : { rows: placed.rows, hidden: 0 }), [namedOnly, placed, placesOf, wishes])
-  const place = useMemo<ZonePlace>(() => ({ mode, unplaced: placed.unplaced, raidData: placed.raidData, hidden: placed.hidden, namedHidden: named.hidden }), [mode, placed, named.hidden])
+  const paneHidden = usePaneHidden({ zoneName, catalog, gate, met }, { mode, namedOnly, placesOf, query: view === 'mobs' ? q : '' })
+  const place = useMemo<ZonePlace>(() => ({ mode, unplaced: placed.unplaced, raidData: placed.raidData, hidden: placed.hidden, namedHidden: named.hidden, paneHidden }), [mode, placed, named.hidden, paneHidden])
   const mobs = useMemo(() => (view !== 'mobs' ? named.rows : filterPaneRows(named.rows, q)), [named, q, view])
   const labels = useMemo(() => filterPaneRows(allLabels, q), [allLabels, q])
   const counts = useMemo(() => paneCounts(allMobs, allLabels), [allMobs, allLabels])
@@ -160,6 +169,35 @@ export function useMapPane({ zoneName, points, catalog, mapId, onCenter, view = 
     select,
     mark
   }
+}
+
+/**
+ * What the mob list's own rules keep off it (paneHidden.ts), counted on the rows the Raid / Normal view, Named only and
+ * the search box would show: the "N hidden: <reason> · Show" lines under its heading. Walks the zone once more only
+ * when the zone, the gate or the log's evidence move; the narrowing is cheap.
+ */
+function usePaneHidden(
+  zone: { zoneName: string | null; catalog: MobEntry[]; gate: PaneGate; met: number },
+  narrow: { mode: PlaceMode; namedOnly: boolean; placesOf: (name: string) => MobPlaces; query: string }
+): PaneHiddenCounts {
+  const { zoneName, catalog, gate, met } = zone
+  const rows = useMemo(
+    () => (zoneName == null ? { commons: [], notOut: [], releases: [] } : paneHiddenRows(zoneName, catalog, gate)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `met` keys the era verdicts, as `allMobs` above
+    [zoneName, catalog, gate, met]
+  )
+  const { mode, namedOnly, placesOf, query } = narrow
+  const wished = gate.wished
+  return useMemo(() => {
+    const places = (name: string): MobPlaces['places'] => placesOf(name).places
+    const narrowed = (r: MobPaneRow[]): MobPaneRow[] => {
+      const placed = placeMobRows(r, mode, places).rows
+      if (!namedOnly) return placed
+      const keep = new Set(placed.filter((x) => wished !== undefined && wishedDrops(x.entry, wished).length > 0).map((x) => x.id))
+      return namedOnlyRows(placed, places, keep).rows
+    }
+    return paneHiddenCounts(rows, narrowed, query)
+  }, [rows, mode, namedOnly, placesOf, query, wished])
 }
 
 // ---- the SOMEWHERE ELSE half ---------------------------------------------------------------
