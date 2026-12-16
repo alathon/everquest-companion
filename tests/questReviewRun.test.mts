@@ -125,6 +125,11 @@ test('--recheck (2026-12-13): an owner override whose page moved, or one named, 
     assert.notEqual(after?.by, 'owner', 'replaced')
     assert.equal(after?.pageRev, rev)
     assert.ok(lines.some((l) => l.includes(`owner/log override read again, ${PAGE}: the owner override (read at ${String(rev - 1)})`)), lines.join('\n'))
+    const ledger = JSON.parse(readFileSync(join(work, 'docs/community/ai-usage/ledger.jsonl'), 'utf8').trim().split('\n').at(-1) ?? '{}') as { started?: string; ended?: string }
+    const iso = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/
+    assert.match(ledger.started ?? '', iso, 'the ledger line says when the run was prepared')
+    assert.match(ledger.ended ?? '', iso, 'and when it was collected')
+    assert.ok((ledger.started ?? '') <= (ledger.ended ?? ''), 'started before ended')
   } finally {
     console.log = log
     rmSync(work, { recursive: true, force: true })

@@ -113,6 +113,9 @@ function runSpec(spec: string, attempt = 1): Promise<Result> {
         }
       }
       if (timedOut) console.error(`[e2e] ${spec} TIMED OUT after ${String(capMs)}ms`)
+      // One line per failure the moment it happens (release-gate.sh prints it at once as "RED so
+      // far"), not only in the summary at the end. A first attempt may still pass alone later.
+      if (status !== 0) console.log(`[e2e] ✖ ${spec}${attempt > 1 ? ' failed again, alone' : ' failed'} (exit ${String(status)})`)
       resolve({ spec, ms, status, timedOut })
     })
   })

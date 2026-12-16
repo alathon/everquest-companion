@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# release-gate.sh: the FULL pre-tag gate (RELEASING.md step 1; the release skill, "Before the tag",
+# release-gate.sh: the FULL pre-tag gate (the community-release skill, "Before the tag",
 # steps 3 and 6), every lane at once, stamped by the tree it ran on.
 #
 # Why it exists (owner, 2026-12-14: "how come it takes us 2-4 hours to get a release out"): the
 # gate ran its parts one after another (typecheck, lint, unit, cargo, then e2e: 25 minutes on
 # 2026-12-14), and after a fix it ran everything again. Here the lanes run side by side, so the
-# gate costs about the e2e wall (10 to 16 minutes), and a re-run after a fix re-runs only what the
-# fix can have changed. Nothing is dropped: every lane runs on the tree that is tagged, or its
-# result is carried from a tree whose inputs for that lane are the same.
+# gate costs about the e2e wall (461 s warm on 2026-12-14; 602 s for 0.1.76 on 2026-12-15, where the
+# delta had made the engine stale so cargo test and the e2e engine build both ran, the usual case on
+# a release day), and a re-run after a fix re-runs only what the fix can have changed. Nothing is
+# dropped: every lane runs on the tree that is tagged, or its result is carried from a tree whose
+# inputs for that lane are the same.
 #
 # Usage (Git Bash, from the clone or worktree to gate, Node 24 first on PATH in /c/ form):
 #   bash scripts/community/release-gate.sh           # the full gate on HEAD's tree
@@ -19,14 +21,19 @@
 # Lanes, all started together:
 #   e2e     npm run test:e2e (every spec; the runner's own alone-retry sorts flaky from red)
 #   checks  npm run typecheck, then npm run lint
-#   unit    known-reds.sh, then cargo test --workspace when an engine input changed since the
-#           previous community-* tag (engine-changed.sh); otherwise cargo is "skipped". A unit test
-#           that fails runs again ALONE once the other lanes are done: passing alone makes it
+#   unit    known-reds.sh --no-retry, then cargo test --workspace when an engine input changed since
+#           the previous community-* tag (engine-changed.sh); otherwise cargo is "skipped". A unit
+#           test that fails runs again ALONE once the other lanes are done (known-reds.sh
+#           --retry-alone, the same retry CI's known-reds.sh run makes): passing alone makes it
 #           "flaky under load" (unit_flaky= in the stamp), failing again keeps the lane red.
+#
+# Every red is printed the moment its lane reports it ("RED so far (<lane>): ..."), not only in the
+# verdict at the end, so a fix can start while the other lanes still run.
 #
 # The stamp: <git common dir>/eqc-release-gate/<tree>.txt, one key=value per line. A tree that is
 # already green is not gated again (RULES.md rule 11: a tree equal to the gated tree is not gated
-# again); the run prints so and exits 0.
+# again); the run prints so and exits 0. A red run records its tree in last-red, which --rerun
+# diffs from; a green run clears it.
 #
 # --rerun reads the last red stamp and the files changed since its commit:
 #   - typecheck, lint and unit always run again (about 3 minutes; they are cheap and global);
@@ -272,23 +279,42 @@ echo "  checks: typecheck + lint"
 echo "  unit:   known-reds.sh; cargo: $run_cargo (engine inputs since $engine_base)"
 echo "  e2e:    $e2e_specs"
 
+# live_reds <lane>: reads a lane's output as it is written (the lane's log gets all of it through
+# tee) and prints each red line at once. unit: known-reds.sh's "unit red:" lines; cargo: "test ...
+# FAILED"; e2e: the runner's "[e2e] ✖" line for a spec that failed (a spec that failed in the
+# parallel pass runs again alone at the end of the e2e run, so it may still turn out flaky).
+live_reds() {
+  awk -v lane="$1" '
+    { sub(/\r$/, "") }
+    lane == "unit" && /^unit red: / { t = $0; sub(/^unit red: /, "", t); print "  RED so far (unit): " t; fflush() }
+    lane == "cargo" && /^test .* \.\.\. FAILED$/ { t = $0; sub(/^test /, "", t); sub(/ \.\.\. FAILED$/, "", t); print "  RED so far (cargo): " t; fflush() }
+    lane == "e2e" && /^\[e2e\] ✖ / { t = $0; sub(/^\[e2e\] ✖ /, "", t); print "  RED so far (e2e): " t; fflush() }
+  '
+}
 lane_e2e() {
   case "$e2e_specs" in
     carry) echo carry > "$logs/e2e.status"; return ;;
-    all) npm run test:e2e > "$logs/e2e.log" 2>&1 ;;
+    all) npm run test:e2e 2>&1 | tee "$logs/e2e.log" | live_reds e2e ;;
     *) # shellcheck disable=SC2086
-       npm run test:e2e -- $e2e_specs > "$logs/e2e.log" 2>&1 ;;
+       npm run test:e2e -- $e2e_specs 2>&1 | tee "$logs/e2e.log" | live_reds e2e ;;
   esac
-  echo $? > "$logs/e2e.status"
+  echo "${PIPESTATUS[0]}" > "$logs/e2e.status"
 }
 lane_checks() {
-  npm run typecheck > "$logs/typecheck.log" 2>&1; echo $? > "$logs/typecheck.status"
-  npm run lint > "$logs/lint.log" 2>&1; echo $? > "$logs/lint.status"
+  local s
+  npm run typecheck > "$logs/typecheck.log" 2>&1; s=$?; echo $s > "$logs/typecheck.status"
+  [ $s = 0 ] || echo "  RED so far (typecheck): $logs/typecheck.log"
+  npm run lint > "$logs/lint.log" 2>&1; s=$?; echo $s > "$logs/lint.status"
+  [ $s = 0 ] || echo "  RED so far (lint): $logs/lint.log"
 }
 lane_unit() {
-  bash scripts/community/known-reds.sh > "$logs/unit.log" 2>&1; echo $? > "$logs/unit.status"
+  # This tooling's known-reds.sh (delta-gate.sh gates an older commit with it); it reads the gated
+  # tree's known-reds.txt.
+  bash "$here/known-reds.sh" --no-retry 2>&1 | tee "$logs/unit.log" | live_reds unit
+  echo "${PIPESTATUS[0]}" > "$logs/unit.status"
   case "$run_cargo" in
-    1) ( cd engine && nice -n 10 cargo test --workspace --no-fail-fast ) > "$logs/cargo.log" 2>&1; echo $? > "$logs/cargo.status" ;;
+    1) ( cd engine && nice -n 10 cargo test --workspace --no-fail-fast ) 2>&1 | tee "$logs/cargo.log" | live_reds cargo
+       echo "${PIPESTATUS[0]}" > "$logs/cargo.status" ;;
     *) echo "$run_cargo" > "$logs/cargo.status" ;;
   esac
 }
@@ -302,31 +328,21 @@ wait $p1; echo "  e2e done ($(( $(date +%s) - started ))s): $(cat "$logs/e2e.sta
 
 # A unit test that failed while the other lanes loaded the machine is run again ALONE, now that they
 # are done: the rule for unit flakes (WORKFLOW.md, "Known unit flake": re-run before treating it as
-# red), done the way the e2e runner already does it. One that passes alone is "flaky under load",
-# named in the stamp; one that fails again keeps the lane red. 2026-12-14: jsonChunkRead's 60 ms
-# slice budget broke once beside e2e and cargo, and passed alone three times in three.
+# red), done the way the e2e runner already does it, by known-reds.sh --retry-alone (CI's
+# known-reds.sh run makes the same retry right after its suite). One that passes alone is "flaky
+# under load", named in the stamp; one that fails again keeps the lane red. 2026-12-14:
+# jsonChunkRead's 60 ms slice budget broke once beside e2e and cargo, and passed alone three times
+# in three.
 unit_flaky=""
 if [ "$(cat "$logs/unit.status")" != 0 ]; then
   mapfile -t failing < <(tr -d '\r' < "$logs/unit.log" | sed -n '/^STOP: failing tests that are not known reds:/,$p' | sed -n 's/^  //p')
   if [ ${#failing[@]} -gt 0 ]; then
     echo "  unit: ${#failing[@]} failing test(s); each runs again alone"
-    alone_ok=1
-    for name in "${failing[@]}"; do
-      mapfile -t files < <(grep -lF -- "$name" tests/*.test.mts 2>/dev/null)
-      pattern=$(printf '%s' "$name" | sed 's/[][\\.^$*+?(){}|/]/\\&/g')
-      out=""
-      [ ${#files[@]} -gt 0 ] && out=$(node --import tsx --test --test-name-pattern="^${pattern}\$" "${files[@]}" 2>&1)
-      printf '%s\n' "$out" >> "$logs/unit-alone.log"
-      # Passed alone means it RAN and passed: a pattern that matched nothing also exits 0.
-      if printf '%s' "$out" | tr -d '\r' | grep -qE '^ℹ pass [1-9]' && printf '%s' "$out" | tr -d '\r' | grep -qE '^ℹ fail 0$'; then
-        echo "    passed alone: $name"
-        unit_flaky="${unit_flaky:+$unit_flaky | }$name"
-      else
-        echo "    RED alone: $name"
-        alone_ok=0
-      fi
-    done
-    [ $alone_ok = 1 ] && echo 0 > "$logs/unit.status"
+    alone=$(printf '%s\n' "${failing[@]}" | bash "$here/known-reds.sh" --retry-alone 2>&1); alone_status=$?
+    printf '%s\n' "$alone" >> "$logs/unit-alone.log"
+    printf '%s\n' "$alone" | tr -d '\r' | grep -E '^(passed|RED) alone: ' | sed 's/^/    /'
+    unit_flaky=$(printf '%s\n' "$alone" | tr -d '\r' | sed -n 's/^passed alone: //p' | awk '{ printf "%s%s", (NR > 1 ? " | " : ""), $0 }')
+    [ $alone_status = 0 ] && echo 0 > "$logs/unit.status"
   fi
 fi
 
@@ -379,6 +395,9 @@ fi
 echo
 cat "$stamp"
 if green_stamp "$stamp"; then
+  # A green gate ends the red one --rerun would diff from, so a later --rerun after a NEW red diffs
+  # from that red, never a stale one (delta-gate.sh's run on a data commit leaves the record alone).
+  [ -n "${EQC_GATE_KEEP_LAST:-}" ] || rm -f "$stamps/last-red"
   echo
   echo "release-gate: GREEN on tree $tree."
   exit 0
