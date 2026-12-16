@@ -131,17 +131,26 @@ function dropOf(name: string, src: ZoneLootSources, wikiGroup: string | undefine
 export function dropsOf(m: MobEntry, src: ZoneLootSources, byItem: ReadonlyMap<string, string>): ZoneLootDrop[] {
   const out: ZoneLootDrop[] = []
   const seen = new Set<string>()
-  const add = (name: string, group: string | undefined): void => {
+  // A common loot line marks its drop (and a group's members) common, with the line's rarity; known loot wins a tie.
+  const add = (name: string, group: string | undefined, common: { rarity: string } | undefined): void => {
     const key = sourceItemKey(name)
     if (key === '' || seen.has(key)) return
     seen.add(key)
-    out.push(dropOf(name, src, group))
+    const drop = dropOf(name, src, group)
+    if (common !== undefined) {
+      drop.common = true
+      if (common.rarity !== '') drop.rarity = common.rarity
+    }
+    out.push(drop)
   }
-  for (const name of [...(m.drops ?? []), ...(m.commonDrops ?? [])]) {
+  const line = (name: string, common: { rarity: string } | undefined): void => {
     const members = src.groups[name] as readonly string[] | undefined
-    if (members) for (const i of members) add(i, name)
-    else add(name, byItem.get(sourceItemKey(name)))
+    if (members) for (const i of members) add(i, name, common)
+    else add(name, byItem.get(sourceItemKey(name)), common)
   }
+  for (const name of m.drops ?? []) line(name, undefined)
+  const commons = m.commonDrops ?? []
+  for (let i = 0; i < commons.length; i++) line(commons[i], { rarity: m.commonRarity?.[i] ?? '' })
   return out
 }
 

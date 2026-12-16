@@ -123,6 +123,10 @@ export interface ZoneDropLine {
   name: string
   /** the wiki's drop table for the mob lists it */
   wiki: boolean
+  /** it is on the page's common loot (a shared table, often ultra rare), not its known loot */
+  common?: true
+  /** that common loot line's rarity and chance ("Ultra Rare · 1%") */
+  rarity?: string
   /** how many you looted off the mob in this view, every tier */
   seen?: number
   tiers?: number[]
@@ -167,12 +171,24 @@ const SECTION_ORDER: Readonly<Record<ZoneLootSection, number>> = { raid: 0, rare
 /** A pack mob's own name: the first of a slashed pair (`zoneLootBuild.ts`'s fold). */
 const firstName = (name: string): string => name.split(' / ')[0].trim()
 
+/** A mob's lines split for the list: its known table (and what only you looted), then its common loot as its own block. */
+export function commonSplit(lines: readonly ZoneDropLine[]): { known: ZoneDropLine[]; common: ZoneDropLine[] } {
+  const known: ZoneDropLine[] = []
+  const common: ZoneDropLine[] = []
+  for (const l of lines) (l.common === true ? common : known).push(l)
+  return { known, common }
+}
+
 /** One mob's lines: the wiki's table in its order, then what only you looted; your counts and tiers on each. */
 function dropLines(m: ZoneLootMob, seen: readonly MobSeenDrop[]): ZoneDropLine[] {
   const lines = new Map<string, ZoneDropLine>()
   for (const d of m.drops) {
     const key = tierFoldKey(d.name)
-    if (!lines.has(key)) lines.set(key, { key, name: d.name, wiki: true })
+    if (lines.has(key)) continue
+    const line: ZoneDropLine = { key, name: d.name, wiki: true }
+    if (d.common === true) line.common = true
+    if (d.rarity !== undefined) line.rarity = d.rarity
+    lines.set(key, line)
   }
   for (const s of foldSeenTiers(seen)) {
     const key = tierFoldKey(s.item)

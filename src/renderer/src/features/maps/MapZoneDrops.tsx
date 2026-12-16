@@ -3,14 +3,16 @@
 // Raid choice, grouped by mob (shared/zonePlace.ts `zoneDropsByMob`): the wiki's table for each mob the Era chip lists,
 // plus what you looted off it in that view, tiers folded ("seen 3× · +1, +2"). Each item keeps the app's marks: the item
 // card on hover, the Loot tab on click, an upgrade's gain, the wish list and quest plan, "held" when an export holds it,
-// and "yours" for loot the wiki does not list. The mob's place chips sit on its heading. Hide junk applies.
+// and "yours" for loot the wiki does not list. The mob's place chips sit on its heading. Hide junk applies. The page's
+// common loot (a shared table, often ultra rare) is a short list of its own under each mob, its rarity on each line,
+// "+N common loot" opening the rest (owner, 2026-12-15: the upgrade marker counted it, the lists did not show it).
 
 import { useMemo, useState, type JSX } from 'react'
 import { Box, Button, Typography } from '@mui/material'
 import { JUNK_TITLE } from '@shared/junkItem'
 import { mobKey } from '@shared/planner/itemSupply'
 import { tiersText } from '@shared/mobDrops'
-import { filterDropGroups, zoneDropsByMob, type ZoneDropGroup, type ZoneDropLine } from '@shared/zonePlace'
+import { commonSplit, filterDropGroups, zoneDropsByMob, type ZoneDropGroup, type ZoneDropLine } from '@shared/zonePlace'
 import { CellLink } from '../../lib/CellLink'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { useMobPlaces } from '../../lib/mobPlaces'
@@ -24,6 +26,8 @@ import { junkHiddenText, placeNoteText, useCorpseLoot, useHideJunk, usePlaceMode
 
 /** Mobs shown before "Show all". */
 const FIRST_MOBS = 30
+/** A mob's common loot lines shown before "+N common loot". */
+const FIRST_COMMON = 3
 
 function DropLine({ line, held, onOpenLoot }: { line: ZoneDropLine; held: string; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element {
   const { markOf } = useZoneLoot()
@@ -35,6 +39,7 @@ function DropLine({ line, held, onOpenLoot }: { line: ZoneDropLine; held: string
         </span>
       </KnownItemTooltip>
       {line.seen !== undefined && <Box component="span" sx={{ color: 'success.light' }}>{` · seen ${String(line.seen)}×`}</Box>}
+      {line.rarity !== undefined && <Box component="span" data-testid="maps-drops-rarity" sx={{ color: 'text.secondary' }}>{` · ${line.rarity}`}</Box>}
       {line.tiers !== undefined && <Box component="span" data-testid="maps-drops-tiers" sx={{ color: 'text.secondary' }}>{` · ${tiersText(line.tiers)}`}</Box>}
       {!line.wiki && <Box component="span" title="You looted it off this mob; its wiki page does not list it" sx={{ color: 'text.secondary' }}>{' · yours'}</Box>}
       {held !== '' && <Box component="span" title={held} data-testid="maps-drops-held" sx={{ color: 'text.secondary' }}>{' · held'}</Box>}
@@ -45,6 +50,7 @@ function DropLine({ line, held, onOpenLoot }: { line: ZoneDropLine; held: string
 
 function Group({ g, paneRow, onMob, onOpenLoot }: { g: ZoneDropGroup; paneRow: MobPaneRow | undefined; onMob: (row: MobPaneRow, el: Element) => void; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element {
   const where = useHeldWhere()
+  const { known, common } = commonSplit(g.drops)
   return (
     <Box data-testid="maps-drops-mob" data-mob={g.name} sx={{ pb: 0.5 }}>
       <Box sx={{ px: 1, typography: 'body2', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} {...{ [CARD_DOOR]: '' }}>
@@ -53,9 +59,30 @@ function Group({ g, paneRow, onMob, onOpenLoot }: { g: ZoneDropGroup; paneRow: M
         <PlaceChips places={g.places} />
         {g.unplaced && <Box component="span" title="Place not known: listed under Normal so nothing is hidden" sx={{ color: 'text.disabled', fontWeight: 400, ml: 0.75, typography: 'caption' }}>place?</Box>}
       </Box>
-      {g.drops.map((d) => (
+      {known.map((d) => (
         <DropLine key={d.key} line={d} held={where(d.name)} onOpenLoot={onOpenLoot} />
       ))}
+      <CommonLines lines={common} where={where} onOpenLoot={onOpenLoot} />
+    </Box>
+  )
+}
+
+/** The mob's common loot: a short list of its own, "+N common loot" opening the rest. */
+function CommonLines({ lines, where, onOpenLoot }: { lines: readonly ZoneDropLine[]; where: (name: string) => string; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element | null {
+  const [open, setOpen] = useState(false)
+  if (lines.length === 0) return null
+  const shown = open ? lines : lines.slice(0, FIRST_COMMON)
+  return (
+    <Box data-testid="maps-drops-common">
+      <Box sx={{ pl: 2, color: 'text.disabled', typography: 'caption' }}>Common loot</Box>
+      {shown.map((d) => (
+        <DropLine key={d.key} line={d} held={where(d.name)} onOpenLoot={onOpenLoot} />
+      ))}
+      {lines.length > FIRST_COMMON && (
+        <Box component="button" type="button" data-testid="maps-drops-common-more" onClick={() => { setOpen(!open) }} sx={{ all: 'unset', cursor: 'pointer', pl: 2, color: 'text.secondary', typography: 'caption', '&:hover': { textDecoration: 'underline' } }}>
+          {open ? 'Show less common loot' : `+${String(lines.length - FIRST_COMMON)} common loot`}
+        </Box>
+      )}
     </Box>
   )
 }

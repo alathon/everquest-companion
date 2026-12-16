@@ -163,6 +163,9 @@ export interface MobCardDrops {
   /** Drops the surface leaves off both lists (the Maps tab's "Hide junk"), counted on a line of their own: `word` names
    *  them ("junk"), `title` says the rule. */
   hide?: { test: (item: string) => boolean; word: string; title: string }
+  /** List the page's common loot (`dropsCommon`) in a section of its own, this many rows before "+N common loot"
+   *  (the Maps tab, owner 2026-12-15). Absent: the card draws none, and splits its drops as it always did. */
+  common?: number
 }
 
 /** THE DROP TABLE (definitive), with your own counts riding on the matching rows. */
@@ -171,8 +174,30 @@ function WikiDrops({ wiki, drops }: { wiki: ReturnType<typeof splitMobDrops>['wi
   const max = drops?.max ?? MAX_DROPS
   return (
     <CardSection label="Drops:">
-      {wiki.slice(0, max).map((d) => (
-        <div key={d.item} style={TEXT_STYLE} data-testid="mob-card-drop">
+      <DropRows rows={wiki.slice(0, max)} drops={drops} testId="mob-card-drop" />
+      <MoreLine total={wiki.length} shown={max} />
+    </CardSection>
+  )
+}
+
+/** COMMON LOOT (the page's `|common_loot`, a shared table, often ultra rare): its own short list, then "+N common loot". */
+function CommonDrops({ common, drops }: { common: ReturnType<typeof splitMobDrops>['common']; drops?: MobCardDrops }): JSX.Element | null {
+  const max = drops?.common
+  if (common.length === 0 || max === undefined) return null
+  return (
+    <CardSection label="Common loot:">
+      <DropRows rows={common.slice(0, max)} drops={drops} testId="mob-card-common" />
+      {common.length > max && <div data-testid="mob-card-common-more" style={LABEL_STYLE}>{`+${String(common.length - max)} common loot`}</div>}
+    </CardSection>
+  )
+}
+
+/** A table's rows: the name (the caller's drawing or plain green), the page's rarity, your count and the tiers you saw. */
+function DropRows({ rows, drops, testId }: { rows: ReturnType<typeof splitMobDrops>['wiki']; drops?: MobCardDrops; testId: string }): JSX.Element {
+  return (
+    <>
+      {rows.map((d) => (
+        <div key={d.item} style={TEXT_STYLE} data-testid={testId}>
           {drops?.render === undefined ? <span style={{ color: CARD_ITEM }}>{d.item}</span> : drops.render(d.item)}
           {d.rarity !== undefined && <span style={{ color: CARD_LABEL }}> · {d.rarity}</span>}
           {d.seenCount !== undefined && (
@@ -182,14 +207,14 @@ function WikiDrops({ wiki, drops }: { wiki: ReturnType<typeof splitMobDrops>['wi
           {d.tiers !== undefined && <span data-testid="mob-card-drop-tiers" style={{ color: CARD_LABEL }}> · {tiersText(d.tiers)}</span>}
         </div>
       ))}
-      <MoreLine total={wiki.length} shown={max} />
-    </CardSection>
+    </>
   )
 }
 
 /** The card's two lists: the lookup's (or the surface's own `seen`), less what the surface hides. */
 function cardDrops(data: MobKnowledge | null, drops: MobCardDrops | undefined): ReturnType<typeof hideMobDrops> {
-  const split = splitMobDrops(drops?.seen === undefined ? data : { dropsWiki: data?.dropsWiki ?? [], dropsSeen: [...drops.seen] })
+  const common = { common: drops?.common !== undefined }
+  const split = splitMobDrops(drops?.seen === undefined ? data : { dropsWiki: data?.dropsWiki ?? [], dropsCommon: data?.dropsCommon ?? [], dropsSeen: [...drops.seen] }, common)
   return hideMobDrops(split, drops?.hide?.test)
 }
 
@@ -347,7 +372,7 @@ export function MobCard({
   lookup: MobLookup
 }): JSX.Element {
   const { data, loading } = useMobKnowledge(mob, lookup)
-  const { wiki, extraSeen, hidden } = cardDrops(data, drops)
+  const { wiki, common, extraSeen, hidden } = cardDrops(data, drops)
   const quests = data?.quests ?? []
   const factionColor = con ? CONSIDER_FACTION_COLOR[con.faction] : CARD_TEXT
 
@@ -389,11 +414,12 @@ export function MobCard({
         </CardSection>
       ))}
       <WikiDrops wiki={wiki} drops={drops} />
+      <CommonDrops common={common} drops={drops} />
       <ExtraSeenDrops extraSeen={extraSeen} />
       <HiddenDrops hidden={hidden} hide={drops?.hide} />
       <MobQuests quests={quests} />
 
-      <MobCardFooter data={data} loading={loading} wikiCount={wiki.length} />
+      <MobCardFooter data={data} loading={loading} wikiCount={wiki.length + common.length} />
     </div>
   )
 }

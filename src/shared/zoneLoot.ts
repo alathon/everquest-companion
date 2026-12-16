@@ -52,6 +52,10 @@ export interface ZoneLootDrop {
   missing?: boolean
   /** Plain merchant-quality gear (shared/junkItem.ts): the Maps mob card and zone lists hide it under "Hide junk". */
   junk?: true
+  /** From the page's `|common_loot` (a shared table, often ultra rare), not its known loot. */
+  common?: true
+  /** That common loot line's rarity and chance as the page states them ("Ultra Rare · 1%"). */
+  rarity?: string
 }
 
 export interface ZoneLootMob {
