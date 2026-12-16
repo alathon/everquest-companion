@@ -101,9 +101,13 @@ test('no tab switches to Maps by hand: only the router links there', () => {
   }
   assert.deepEqual([...new Set(found)].sort(), [
     'src/renderer/src/appRouting.ts: linkTo',
+    // the tab's own Era choice, the "Show" of an "N hidden" line ticking every release (lib/useEraFilter.ts): no navigation
+    'src/renderer/src/features/maps/MapPaneHidden.tsx: useEraShowAll',
+    'src/renderer/src/features/maps/MapVoidlings.tsx: useEraShowAll',
     // where the Maps tab was when it was left, for a Back (lib/viewHistory.ts), not a way onto it
     'src/renderer/src/features/maps/MapsTabs.tsx: useViewPart',
-    // the tab's own Era choice, read (lib/useEraFilter.ts): no navigation
+    // the tab's own Era choice, read and shown-all (lib/useEraFilter.ts): no navigation
+    'src/renderer/src/features/maps/useMapData.ts: useEraShowAll',
     'src/renderer/src/features/maps/useMapData.ts: useEraView'
   ])
 })
