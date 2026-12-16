@@ -84,7 +84,13 @@ export function rowCaption(
   if (note == null && !hasWish) return null
   return (
     <>
-      {note}
+      {/* Its own hover (review 2026-12-16: "2 spawn points" lines cut at 1280), live even on a disabled row, whose
+          button turns pointer events off; the wish clause's names keep their item cards, so the hover is the note's. */}
+      {note != null && (
+        <Box component="span" title={note} sx={{ pointerEvents: 'auto' }}>
+          {note}
+        </Box>
+      )}
       {note != null && hasWish && ' - '}
       {hasWish && <WishDrops names={wished} onOpenLoot={onOpenLoot} />}
     </>
