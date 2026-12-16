@@ -10071,6 +10071,19 @@ performance". Every-30-minutes was turned down: it delays a rare con reaching th
   - The section draws before it searches (`useDeferredValue` from null) and keeps its old data while hidden
     (`useWhileShown`), so a Damage / Tank click on Gear does not pay for it.
   - Excluded items: `usePetExcludedItems`, `eq.pets.bisExcluded.byCharacter`, apart from the Gear sheet's.
+  - A TWO-HANDER'S CARD SCORES A ONE-HANDER WITH ITS OFF HAND (2026-12-15, branch `pet-nextbest-pairs-1215`). Beside a
+    two-hander there is no Secondary card, and the Primary card's next best scored each one-hander with an EMPTY off hand:
+    Wu's Fist of Mastery read about half its pair's worth on the Bo Staff of Trorsmang's card (WAR/MNK/SHM, 5 slots), seen
+    as "Wu's Fist is never considered for Secondary". The best set was right. `petSheet.ts` `bestPair` now gives each
+    one-hander its best off hand from the ranked SECONDARY list (a second copy where `canDouble` allows; `canPlace` refuses
+    a Lore Equipped twin) and lists it when the pair beats the item alone. The score is the SET'S, like the pick's: the
+    set with the pair in the two-hander's place, less the set without the two-hander. The pair holds one pet slot more: a
+    free slot holds it, else the set's item whose leaving costs least gives way (each tried, nothing else moved) and is
+    named, so a pair never scores above the pick. The same two items the other way round are listed once. UI: "×2" after
+    the name for a twin, "+ <off hand>" and "for <item that gives way>" under it; the hover says the off hand and what
+    the score means. On the corpus (+10) the Wu row is "Wu's Fist of Mastery + Blade of Tactics, for Celestial Fists"
+    173.5 against the Bo Staff's 239.9 (a twin pair scores less than Blade of Tactics as its off hand); about 8 ms more
+    for a two-hander's sheet, none otherwise. `petSheet.test.mts` "a two-hander's card counts a one-hander...".
 - **Pet names** come from the combat snapshot's `ownPets` (engine `combat/ownpets.rs`: the world
   model's live claimed pets, summoned or charmed; absent when none). The Pets tab reads one snapshot
   when it opens, when a new check lands and on window focus; it never polls the meter. A pet is named
