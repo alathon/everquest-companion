@@ -7,6 +7,8 @@
 //   - resists: the con card's notable resists and its words (overlay/conCardRows.ts `notableChips`, `chipLabelParts`),
 //     from the same `resistProfile` answer the con card and the mob page read;
 //   - the drops with this character's marks (useZoneLootHere.ts): an upgrade with its gain, the wish list.
+//   - the page's common loot as its own short list (`MobCardDrops.common`): the upgrade marker counts it, so the card
+//     shows it (owner, 2026-12-15, Battle Master Ska`tu's Sarnak Skullsplitter).
 // The level and zone line, the drop table, "also looted by you" and the quests are the card's own, unchanged.
 //
 // TWO WAYS TO OPEN IT. A hover on a mob's name is the quick card (MUI Tooltip, no pointer, as on the Timers tab). A
@@ -39,6 +41,9 @@ import { LIGHTBOX_ATTR, MobPortraitLarge, lightboxOpen } from './MobPortrait'
 /** The quick card lists this many drops; a pinned card lists every one the page states (up to this). */
 const QUICK_DROPS = 8
 const PINNED_DROPS = 60
+/** Common loot (the page's shared, often ultra rare table) lists this many before "+N common loot" (owner, 2026-12-15). */
+const QUICK_COMMON = 3
+const PINNED_COMMON = 12
 /** Spawn points listed on the card; the rest are on the map. */
 const WHERE_LINES = 4
 
@@ -150,6 +155,7 @@ export function ZoneMobCard({ row, pinned, onOpenLoot }: { row: MobPaneRow; pinn
       ...(seen === undefined ? {} : { seen }),
       ...(hideJunk ? { hide: { test: junkOf, word: 'junk', title: JUNK_TITLE } } : {}),
       max: pinned ? PINNED_DROPS : QUICK_DROPS,
+      common: pinned ? PINNED_COMMON : QUICK_COMMON,
       render: (item) => (
         <>
           <DropName item={item} live={pinned} onOpenLoot={onOpenLoot} />
@@ -225,7 +231,7 @@ export function UpgradeMark({ mob }: { mob: string }): JSX.Element | null {
   const best = useZoneLoot().mobUpgradeOf(mob)
   if (best === undefined) return null
   return (
-    <Tooltip title={`Drops an upgrade for you: ${upgradeTitle(best.item, best.upgrade)}`}>
+    <Tooltip title={`Drops an upgrade for you: ${upgradeTitle(best.item, best.upgrade, best.common)}`}>
       <Box component="span" data-testid="maps-pane-upgrade" aria-label={`upgrade ${best.item} ${upgradeText(best.upgrade)}`} sx={{ display: 'flex', flexShrink: 0, pointerEvents: 'auto' }}>
         <TrendingUpIcon sx={{ fontSize: 15, color: 'success.main' }} />
       </Box>

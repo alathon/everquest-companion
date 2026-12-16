@@ -18,7 +18,7 @@
  */
 import { parsePageEraTag, templateField } from '../../src/main/itemLookupParse'
 import { DATA_BUILD_ERA, eraBadgeOverrides } from '../../src/shared/planner/era'
-import { parseMobLoot, parseMobWikitext } from '../../src/main/mobLookupParse'
+import { parseCommonLoot, parseMobWikitext } from '../../src/main/mobLookupParse'
 import { factionNames } from './mobFaction'
 import { spawnFacts } from './mobSpawnFacts'
 import { encodeFactionAmount, type MobFactionHit } from '../../src/shared/mobFactionAmounts'
@@ -138,13 +138,16 @@ export function factionAmountList(wikitext: string): string[] {
 }
 
 /** For the Gaps tab (owner ask, 2026-10-18): whether the page is a vendor's, and the factions a kill moves. */
-function gapsFacts(wikitext: string): Pick<MobEntry, 'merchant' | 'sells' | 'factions' | 'factionAmounts' | 'image' | 'commonDrops'> & { notices?: PageNotice[] } {
+function gapsFacts(wikitext: string): Pick<MobEntry, 'merchant' | 'sells' | 'factions' | 'factionAmounts' | 'image' | 'commonDrops' | 'commonRarity'> & { notices?: PageNotice[] } {
   // `{{DNE}}` / `{{delete}}`: the page says the mob may not be in Legends (owner, 2026-10-22).
   const notices = pageNotices(wikitext)
   const factions = factionNames(wikitext)
   // `|common_loot` lists drops as surely as `|known_loot`: on 195 pages, mostly shared tables (Classic
   // Raid Tier Treasures) and a zone's set loot (owner, 2026-10-19: Gaps read them as missing).
-  const common = [...new Set(parseMobLoot(templateField(wikitext, 'common_loot') ?? '').map((d) => d.item))]
+  const commonLoot = parseCommonLoot(templateField(wikitext, 'common_loot') ?? '')
+  const common = commonLoot.map((d) => d.item)
+  // Each line's rarity and chance ("Ultra Rare · 1%"), by position; '' where the line states none.
+  const rarity = commonLoot.map((d) => d.rarity ?? '')
   // A bidi mark pasted after the name is not part of it: the wiki drops it from the title.
   const image = stripFormatChars(/\|\s*imagefilename\s*=\s*([^\n|}]*)/i.exec(wikitext)?.[1] ?? '')
   const merchant = /\{\{\s*MerchantPage\b/i.test(wikitext)
@@ -153,6 +156,7 @@ function gapsFacts(wikitext: string): Pick<MobEntry, 'merchant' | 'sells' | 'fac
     ...(factions.length ? { factions, factionAmounts: factionAmountList(wikitext) } : {}),
     ...(image !== '' ? { image } : {}),
     ...(common.length ? { commonDrops: common } : {}),
+    ...(rarity.some((r) => r !== '') ? { commonRarity: rarity } : {}),
     ...(notices === undefined ? {} : { notices })
   }
 }

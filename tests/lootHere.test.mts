@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { buildLootHere, marksOf, notableOf, upgradeText, upgradeTitle, type LootHereLookups, type LootUpgrade } from '../src/shared/lootHere'
-import { buildBisSheet } from '../src/shared/planner/bisSheet'
+import { buildBisSheet, cellScore } from '../src/shared/planner/bisSheet'
 import { MIN_GAIN, sheetUpgrade, wornUpgrade, type SheetGate, type UpgradeAsk } from '../src/shared/planner/bisUpgrade'
 import type { GearRow } from '../src/shared/planner/gear'
 import { CHIP_KEYS, uniformBoard, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
@@ -107,10 +107,10 @@ function flatModel(): TierModel {
 
 const SETUP: TierSetup = { board: { ...uniformBoard('Off'), STR: 'S' }, step: 4, split: false, caps: {} }
 
-function askWith(worn: Partial<Record<PlanSlotId, GearRow>>, rows: GearRow[] = []): UpgradeAsk {
+function askWith(worn: Partial<Record<PlanSlotId, GearRow>>, rows: GearRow[] = [], setup: TierSetup = SETUP): UpgradeAsk {
   const model = flatModel()
-  const sheet = buildBisSheet({ rows, setup: SETUP, model, classes: [] })
-  return { cells: sheet.cells, wornIn: (c) => worn[c], opts: { setup: SETUP, model, classes: [] } }
+  const sheet = buildBisSheet({ rows, setup, model, classes: [] })
+  return { cells: sheet.cells, wornIn: (c) => worn[c], opts: { setup, model, classes: [] } }
 }
 
 test('an item beats what is worn by its score in the cell less the worn score there', () => {
@@ -161,4 +161,42 @@ test('an upgrade follows the sheet\'s own row gate: Obtainable, Owned only, clas
   assert.equal(sheetUpgrade(plate, { ...open, excluded: new Set(['plate']) }, ask), undefined, 'excluded: no upgrade')
   assert.equal(sheetUpgrade(row('Robe', { classes: ['WIZ'], stats: { STR: 10 } }), { ...open, classes: ['WAR'] }, ask), undefined, 'another class\'s item: no upgrade')
   assert.equal(sheetUpgrade(plate, { ...open, listed: () => false }, ask), undefined, 'a release the Era menu leaves out: no upgrade')
+})
+
+// ---- damage first (owner, 2026-12-15: "why is this saying this item is better than my fists?!") --------------------
+
+/** His board's weapon lanes: the 1H ratio and the resists both on S. */
+const RATIO_AND_RESISTS: TierSetup = { board: { ...uniformBoard('Off'), RATIO_1H: 'S', RATIO_2H: 'S', RESISTS: 'S' }, step: 4, split: false, caps: {} }
+const HANDS: GearRow['slots'] = ['PRIMARY', 'SECONDARY']
+// Both at +11 amplified as the slider scaled them on his sheet.
+const WU = row("Wu's Fist of Mastery", { slots: HANDS, skill: 'Hand to Hand', classes: ['MNK'], stats: { DMG: 36, DELAY: 22, SV_VOID: 2 } })
+const SKULL = row('Sarnak Skullsplitter', { slots: HANDS, skill: '1H Slashing', classes: ['WAR', 'RNG', 'SHD', 'BRD'], stats: { DMG: 27, DELAY: 26, SV_DISEASE: 19, SV_POISON: 19, SV_VOID: 13 } })
+
+test('damage first: a lower-ratio weapon is no upgrade over the worn one, whatever its resists score (Skullsplitter against Wu)', () => {
+  const ask = askWith({ PRIMARY: WU, SECONDARY: WU }, [], RATIO_AND_RESISTS)
+  const off = ask.cells.find((c) => c.cell === 'SECONDARY')
+  assert.ok(off !== undefined)
+  // The case as reported: on points alone the Skullsplitter's resists outscore the Wu's off-hand ratio by a mile.
+  assert.ok(cellScore(SKULL, 'SECONDARY', off, ask.opts).score > cellScore(WU, 'SECONDARY', off, ask.opts).score + 100)
+  assert.equal(wornUpgrade(SKULL, ask), undefined, 'ratio 1.04 against 1.64 in either hand: the sheet ranks it below, so no upgrade')
+  // The sheet itself, given both, keeps the Wu in both hands: the hint and the sheet agree.
+  const sheet = buildBisSheet({ rows: [WU, SKULL], setup: RATIO_AND_RESISTS, model: flatModel(), classes: [] })
+  assert.equal(sheet.cells.find((c) => c.cell === 'SECONDARY')?.pick?.row.name, "Wu's Fist of Mastery")
+})
+
+test('damage first: a better ratio is still an upgrade, and an empty hand takes anything that scores', () => {
+  const ask = askWith({ PRIMARY: SKULL, SECONDARY: SKULL }, [], RATIO_AND_RESISTS)
+  assert.equal(wornUpgrade(WU, ask), undefined, 'a better ratio with fewer points says no gain it cannot back (left out)')
+  const plain = row('Plain Sword', { slots: HANDS, skill: '1H Slashing', stats: { DMG: 20, DELAY: 26 } })
+  const up = wornUpgrade(WU, askWith({ PRIMARY: plain, SECONDARY: plain }, [], RATIO_AND_RESISTS))
+  assert.ok(up !== undefined && up.gain > 0, 'better ratio and more points: an upgrade')
+  assert.equal(wornUpgrade(SKULL, askWith({ PRIMARY: WU }, [], RATIO_AND_RESISTS))?.cell, 'SECONDARY', 'a bare off hand is an upgrade for any weapon')
+})
+
+test('damage first, two-hander: its ratio is weighed against the main hand plus the weighted off hand worn', () => {
+  const ask = askWith({ PRIMARY: WU, SECONDARY: WU }, [], RATIO_AND_RESISTS)
+  const resistAxe = row('Resist Axe', { slots: ['PRIMARY'], skill: '2H Slashing', stats: { DMG: 30, DELAY: 40, SV_FIRE: 50, SV_COLD: 50 } })
+  assert.equal(wornUpgrade(resistAxe, ask), undefined, 'a slow two-hander does not beat two fists on ratio')
+  const bigAxe = row('Big Axe', { slots: ['PRIMARY'], skill: '2H Slashing', stats: { DMG: 140, DELAY: 40 } })
+  assert.equal(wornUpgrade(bigAxe, ask)?.cell, 'PRIMARY', 'one that does beats both hands')
 })

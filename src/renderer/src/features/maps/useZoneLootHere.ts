@@ -16,7 +16,7 @@
 import { createContext, memo, useContext, useEffect, useMemo, useState } from 'react'
 import { onScreenView } from '@shared/eraView'
 import { sourceItemKey } from '@shared/itemSources'
-import { EMPTY_LOOT_HERE, buildLootHere, marksOf, type LootHere, type LootHereLookups, type LootMarks, type LootUpgrade } from '@shared/lootHere'
+import { EMPTY_LOOT_HERE, buildLootHere, marksOf, type LootHere, type LootHereLookups, type LootMarks, type MobUpgrade } from '@shared/lootHere'
 import { metVersion } from '@shared/metInLog'
 import { mobKey as supplyMobKey } from '@shared/planner/itemSupply'
 import { questCountKey } from '@shared/quests/questEvidence'
@@ -44,7 +44,7 @@ export interface ZoneLootHereState {
   /** a drop's marks for this character, by item name (the mob card); undefined when it has none */
   markOf: (item: string) => LootMarks | undefined
   /** the best upgrade a mob drops, by the mob's name (the mob list's marker) */
-  mobUpgradeOf: (mob: string) => { item: string; upgrade: LootUpgrade } | undefined
+  mobUpgradeOf: (mob: string) => MobUpgrade | undefined
   /** this character has an inventory export: without it no item can be called an upgrade */
   hasDump: boolean
   /** the zone's pack and the item data have both arrived */

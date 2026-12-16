@@ -17,6 +17,11 @@
 // the items and their +1 +2 apart here"). A looted `X +N` or `X +N (Exaltation)` (shared/itemTierName.ts) counts in
 // X's "seen N×" and is never listed again below; the row keeps the tiers it saw (`tiers`, drawn "· +1, +2").
 //
+// COMMON LOOT IS ITS OWN SHORT LIST (owner, 2026-12-15, Battle Master Ska`tu: the Maps upgrade marker named a Sarnak
+// Skullsplitter his card did not list). The page's `|common_loot` (`dropsCommon`, a shared table, often ultra rare) is a
+// drop table too, so your counts ride on its rows like the known table's and never fall to "also looted by you". Only a
+// surface that draws it asks for it (`{ common: true }`); every other one splits exactly as before.
+//
 // Pure: no React, no Electron, no node. Unit-tested by tests/mobDrops.test.mts.
 
 import { itemBaseName, itemTier } from './itemTierName'
@@ -41,6 +46,8 @@ export interface MobSeenTierDrop extends MobSeenDrop {
 export interface MobDropsSplit {
   /** The page's table, in the page's order, annotated with your counts. */
   wiki: MobDropRow[]
+  /** The page's common loot the table does not list, in its order, annotated the same way; empty when not asked for. */
+  common: MobDropRow[]
   /** Items only YOUR history knows about — never mixed into the table above. */
   extraSeen: MobSeenTierDrop[]
 }
@@ -75,7 +82,8 @@ export const tiersText = (tiers: readonly number[] | undefined): string => (tier
 
 /** The one drops fold. A knowledge that says nothing yields two empty lists, never a claim. */
 export function splitMobDrops(
-  k: { dropsWiki?: MobDrop[]; dropsSeen?: MobSeenDrop[] } | null | undefined
+  k: { dropsWiki?: MobDrop[]; dropsCommon?: MobDrop[]; dropsSeen?: MobSeenDrop[] } | null | undefined,
+  opts: { common?: boolean } = {}
 ): MobDropsSplit {
   const seen = foldSeenTiers(k?.dropsSeen ?? [])
   const wikiDrops = k?.dropsWiki ?? []
@@ -83,26 +91,30 @@ export function splitMobDrops(
   // name, so `Shard of Night +2` rides on the page's `Shard of Night` row.
   const seenByKey = new Map(seen.map((d) => [tierFoldKey(d.item), d]))
   const wikiKeys = new Set(wikiDrops.map((d) => tierFoldKey(d.item)))
-  const wiki = wikiDrops.map((d) => {
+  const row = (d: MobDrop): MobDropRow => {
     const mine = seenByKey.get(tierFoldKey(d.item))
-    const row: MobDropRow = { item: d.item }
-    if (d.rarity !== undefined) row.rarity = d.rarity
-    if (mine) row.seenCount = mine.count
-    if (mine?.tiers !== undefined) row.tiers = mine.tiers
-    return row
-  })
-  return { wiki, extraSeen: seen.filter((d) => !wikiKeys.has(tierFoldKey(d.item))) }
+    const out: MobDropRow = { item: d.item }
+    if (d.rarity !== undefined) out.rarity = d.rarity
+    if (mine) out.seenCount = mine.count
+    if (mine?.tiers !== undefined) out.tiers = mine.tiers
+    return out
+  }
+  const commonDrops = (opts.common === true ? (k?.dropsCommon ?? []) : []).filter((d) => !wikiKeys.has(tierFoldKey(d.item)))
+  const listed = new Set([...wikiKeys, ...commonDrops.map((d) => tierFoldKey(d.item))])
+  return { wiki: wikiDrops.map(row), common: commonDrops.map(row), extraSeen: seen.filter((d) => !listed.has(tierFoldKey(d.item))) }
 }
 
 /** The two lists less what a surface hides (the Maps tab's "Hide junk"), and how many rows that took; no test hides nothing. */
 export function hideMobDrops(split: MobDropsSplit, test: ((item: string) => boolean) | undefined): MobDropsSplit & { hidden: number } {
   if (test === undefined) return { ...split, hidden: 0 }
   const wiki = split.wiki.filter((d) => !test(d.item))
+  const common = split.common.filter((d) => !test(d.item))
   const extraSeen = split.extraSeen.filter((d) => !test(d.item))
-  return { wiki, extraSeen, hidden: split.wiki.length - wiki.length + split.extraSeen.length - extraSeen.length }
+  const all = split.wiki.length + split.common.length + split.extraSeen.length
+  return { wiki, common, extraSeen, hidden: all - wiki.length - common.length - extraSeen.length }
 }
 
 /** Every drop NAME the two sources between them know, definitive table first. */
 export function mobDropNames(split: MobDropsSplit): string[] {
-  return [...split.wiki.map((d) => d.item), ...split.extraSeen.map((d) => d.item)]
+  return [...split.wiki.map((d) => d.item), ...split.common.map((d) => d.item), ...split.extraSeen.map((d) => d.item)]
 }

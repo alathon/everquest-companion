@@ -1611,6 +1611,9 @@
       "commonDrops": [
         "Undead Froglok Tongue"
       ],
+      "commonRarity": [
+        "Rare"
+      ],
       "relatedQuests": [
         "Magician Epic Quest"
       ],
@@ -2180,6 +2183,23 @@
         "Rune of Fulguration",
         "Bandit Sash"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Bandit Sashes"
       ],
@@ -2251,6 +2271,9 @@
       "image": "npc_a_brittle_skeleton.png",
       "commonDrops": [
         "Bone Chips"
+      ],
+      "commonRarity": [
+        "Common"
       ],
       "relatedQuests": [
         "Bertoxxulous Symbol Quests"
@@ -3339,6 +3362,65 @@
         "Steel Knuckles",
         "Weighted Gloves"
       ],
+      "commonRarity": [
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Rare · 50%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%"
+      ],
       "relatedQuests": [
         "Necromancer Words - X`Ta Tompi",
         "Totemic Armor Quests"
@@ -3430,6 +3512,18 @@
         "Nilitim's Grimoire Pg. 351",
         "Nilitim's Grimoire Pg. 352",
         "Words of Obligation"
+      ],
+      "commonRarity": [
+        "Common · 50%",
+        "Common · 50%",
+        "Rare · 50%",
+        "Rare · 50%",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
       ],
       "noImage": true,
       "class": "Warrior"
@@ -3867,6 +3961,9 @@
       "image": "npc_a_chardoki_golem.png",
       "commonDrops": [
         "Fine Steel Morning Star"
+      ],
+      "commonRarity": [
+        "Common"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -5655,6 +5752,26 @@
         "Giant Scalemail Boots",
         "Giant Scalemail Gauntlets",
         "Giant Scalemail Tunic"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare"
       ],
       "relatedQuests": [
         "The Four Idols"
@@ -10777,6 +10894,26 @@
         "Small Cloth Veil",
         "Small Cloth Wristband"
       ],
+      "commonRarity": [
+        "1.6%",
+        "1.6%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "3.1%",
+        "3.1%",
+        "2.3%",
+        "1.6%",
+        "1.6%",
+        "3.1%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "0.8%"
+      ],
       "relatedQuests": [
         "Bone Chips Quests"
       ],
@@ -11067,6 +11204,21 @@
         "Short Beer",
         "Silver Amulet"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Uncommon",
+        "Uncommon",
+        "Ultra Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Rare",
+        "Rare",
+        "Uncommon",
+        "Rare",
+        "Ultra Rare"
+      ],
       "relatedQuests": [
         "Cutthroat Rings",
         "Monk Sash Quests",
@@ -11099,6 +11251,15 @@
         "Ration",
         "Rusty Weapons",
         "Small Bag"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Rare",
+        "Always",
+        "Rare",
+        "Rare"
       ],
       "relatedQuests": [
         "Cutthroat Rings",
@@ -12184,6 +12345,9 @@
       "image": "npc_a_disciple_of_innoruuk.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Cleric"
     },
@@ -14116,6 +14280,33 @@
         "Rusty Spear",
         "Small Cloth Cap"
       ],
+      "commonRarity": [
+        "5.4%",
+        "3%",
+        "2.4%",
+        "2.4%",
+        "1.8%",
+        "1.8%",
+        "1.8%",
+        "1.8%",
+        "1.8%",
+        "1.8%",
+        "1.8%",
+        "1.8%",
+        "1.8%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "0.6%",
+        "0.6%",
+        "0.6%",
+        "0.6%"
+      ],
       "relatedQuests": [
         "Bone Chips Kaladim",
         "Cromil's Remains"
@@ -15645,6 +15836,11 @@
         "Shark Bones",
         "Shark Skin"
       ],
+      "commonRarity": [
+        "Always · 50%",
+        "Rare · 50%",
+        "Rare · 50%"
+      ],
       "class": "Warrior"
     },
     {
@@ -16405,6 +16601,15 @@
         "Classic High Tier Treasures",
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
+      ],
       "class": "Warrior",
       "raidZones": [
         "The Hole"
@@ -16846,6 +17051,53 @@
         "Words of Sight",
         "Words of the Incorporeal"
       ],
+      "commonRarity": [
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "2.2%",
+        "1.5%",
+        "2.9%",
+        "3.6%",
+        "1.5%",
+        "2.9%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "0.7%",
+        "2.2%",
+        "1.5%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "1.5%",
+        "0.7%",
+        "0.7%"
+      ],
       "relatedQuests": [
         "Necromancer Skullcap Quests"
       ],
@@ -16916,6 +17168,28 @@
         "Star Rose Quartz",
         "The Scent of Marr",
         "Turquoise"
+      ],
+      "commonRarity": [
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "2.2%",
+        "1.8%",
+        "1.5%",
+        "0.7%",
+        "0.4%",
+        "0.7%",
+        "2.9%",
+        "2.6%",
+        "1.8%",
+        "1.1%",
+        "1.8%",
+        "1.5%",
+        "1.8%",
+        "2.6%",
+        "1.5%",
+        "0.7%",
+        "3.3%"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -17028,6 +17302,10 @@
       "commonDrops": [
         "Classic Raid Tier Treasures",
         "Essence of a Vampire"
+      ],
+      "commonRarity": [
+        "Rare",
+        ""
       ],
       "relatedQuests": [
         "Enchanter Epic Quest"
@@ -17144,6 +17422,9 @@
       "commonDrops": [
         "Shark Skin"
       ],
+      "commonRarity": [
+        "Rare"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -17184,6 +17465,11 @@
         "Shark Skin",
         "Shark Meat",
         "Shark Bones"
+      ],
+      "commonRarity": [
+        "Common",
+        "Common",
+        "Rare"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -17633,6 +17919,12 @@
         "Amber",
         "Jade",
         "Onyx"
+      ],
+      "commonRarity": [
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 17%"
       ],
       "class": "Shaman"
     },
@@ -18095,6 +18387,25 @@
         "Onyx",
         "Words of Eradication",
         "Words of Possession"
+      ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
       ],
       "class": "Warrior"
     },
@@ -18708,6 +19019,18 @@
         "Mesh Mantle",
         "Mesh Leggings"
       ],
+      "commonRarity": [
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 16%",
+        "Rare · 16%",
+        "Rare · 20%",
+        "Rare · 20%",
+        "Rare · 20%",
+        "Rare · 20%"
+      ],
       "relatedQuests": [
         "Rod of Insidious Glamour Quest"
       ],
@@ -18861,6 +19184,18 @@
         "Onyx",
         "Froglok Meat",
         "Froglok Blood"
+      ],
+      "commonRarity": [
+        "Ultra Rare · 17%",
+        "Ultra Rare · 17%",
+        "Ultra Rare · 17%",
+        "Ultra Rare · 17%",
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 16%",
+        "Rare · 16%"
       ],
       "relatedQuests": [
         "Incandescent Armor Quests",
@@ -20191,6 +20526,15 @@
         "Mesh Mantle",
         "Mesh Leggings"
       ],
+      "commonRarity": [
+        "Rare · 16%",
+        "Rare · 16%",
+        "Rare · 20%",
+        "Rare · 20%",
+        "Rare · 20%",
+        "Rare · 20%",
+        "Rare · 20%"
+      ],
       "noImage": true,
       "class": "Cleric"
     },
@@ -20380,6 +20724,19 @@
         "Words of Duress",
         "Words of Quivering",
         "Words of Resolve"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
       ],
       "relatedQuests": [
         "Coldain Prayer Shawl Quests"
@@ -24067,6 +24424,14 @@
         "Polar Bear Skin",
         "Ruined Bear Pelt"
       ],
+      "commonRarity": [
+        "Rare · 14%",
+        "Rare · 14%",
+        "Rare · 14%",
+        "Rare · 14%",
+        "Rare · 14%",
+        "Rare · 15%"
+      ],
       "relatedQuests": [
         "Shield of the Devout Quest",
         "Totemic Armor Quests",
@@ -24244,6 +24609,9 @@
       "image": "npc_a_glare_lord.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Magician",
       "raidZones": [
@@ -24810,6 +25178,23 @@
         "Ringmail Skirt",
         "Ringmail Gloves"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare"
+      ],
       "class": "Warrior"
     },
     {
@@ -24988,6 +25373,20 @@
         "Rusty Rapier",
         "Rusty Scythe",
         "Rusty Battle Axe"
+      ],
+      "commonRarity": [
+        "3.6%",
+        "3.3%",
+        "2.9%",
+        "2.5%",
+        "2.2%",
+        "1.8%",
+        "1.8%",
+        "1.5%",
+        "1.5%",
+        "1.1%",
+        "1.1%",
+        "0.7%"
       ],
       "relatedQuests": [
         "Gnoll Bounty",
@@ -25216,6 +25615,30 @@
         "Malachite",
         "Turquoise"
       ],
+      "commonRarity": [
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Rare · 5%",
+        "Ultra Rare · 4%",
+        "Rare · 20%",
+        "Rare · 20%"
+      ],
       "class": "Warrior"
     },
     {
@@ -25369,6 +25792,29 @@
         "Short Beer",
         "Splintering Club"
       ],
+      "commonRarity": [
+        "7.8%",
+        "4.7%",
+        "3.9%",
+        "3.9%",
+        "3.1%",
+        "3.1%",
+        "2.3%",
+        "2.3%",
+        "1.6%",
+        "1.6%",
+        "1.6%",
+        "1.6%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "0.8%",
+        "0.8%"
+      ],
       "relatedQuests": [
         "Gnoll Bounty",
         "Gnoll Fur",
@@ -25475,6 +25921,21 @@
         "Blackburrow Gnoll Pelt",
         "Gnoll Fang",
         "High Quality Gnoll Fur"
+      ],
+      "commonRarity": [
+        "Ultra Rare · 12%",
+        "Ultra Rare · 11%",
+        "Ultra Rare · 11%",
+        "Ultra Rare · 11%",
+        "Ultra Rare · 11%",
+        "Ultra Rare · 11%",
+        "Ultra Rare · 11%",
+        "Ultra Rare · 11%",
+        "Ultra Rare · 11%",
+        "Rare · 50%",
+        "Rare · 50%",
+        "Rare · 40%",
+        "Ultra Rare · 6%"
       ],
       "relatedQuests": [
         "Jagged Pine Crook Staff"
@@ -26105,6 +26566,19 @@
         "Fine Steel Rapier",
         "Fine Steel Ulak"
       ],
+      "commonRarity": [
+        "Ultra Rare · 8%",
+        "Ultra Rare · 8%",
+        "Ultra Rare · 8%",
+        "Ultra Rare · 8%",
+        "Ultra Rare · 8%",
+        "Ultra Rare · 8%",
+        "Ultra Rare · 8%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%"
+      ],
       "noImage": true,
       "class": "Shaman"
     },
@@ -26472,6 +26946,32 @@
         "Part of Tasarin's Grimoire Pg. 26 (Right)",
         "Pearl Shard",
         "Words of Cazic-Thule"
+      ],
+      "commonRarity": [
+        "2.6%",
+        "2.6%",
+        "2.6%",
+        "2.6%",
+        "2.6%",
+        "2.6%",
+        "1.7%",
+        "1.7%",
+        "1.7%",
+        "1.7%",
+        "1.7%",
+        "1.7%",
+        "1.7%",
+        "1.7%",
+        "1.7%",
+        "1.7%",
+        "1.7%",
+        "0.9%",
+        "0.9%",
+        "0.9%",
+        "0.9%",
+        "0.9%",
+        "0.9%",
+        "0.9%"
       ],
       "relatedQuests": [
         "Goblin Battlemasters"
@@ -29241,6 +29741,29 @@
         "Small Cloth Shawl",
         "Small Cloth Veil"
       ],
+      "commonRarity": [
+        "4.9%",
+        "2.9%",
+        "2.9%",
+        "2.9%",
+        "2.9%",
+        "2.9%",
+        "2.9%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%"
+      ],
       "relatedQuests": [
         "Runnyeye Warbeads (Kaladim Rogue)",
         "Runnyeye Warbeads (Rivervale)",
@@ -29441,6 +29964,19 @@
         "Fine Steel Spear",
         "Fine Steel Rapier",
         "Fine Steel Ulak"
+      ],
+      "commonRarity": [
+        "Ultra Rare · 8%",
+        "Ultra Rare · 8%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -30299,6 +30835,17 @@
         "Lapis Lazuli",
         "Kobold Hide",
         "Kobold Meat"
+      ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Common",
+        "Common",
+        "Common"
       ],
       "class": "Shaman"
     },
@@ -31813,6 +32360,9 @@
       "image": "npc_a_haunted_chest.png",
       "commonDrops": [
         "Lustrous Russet Armor"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Warrior",
       "raidZones": [
@@ -35420,6 +35970,9 @@
       "commonDrops": [
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare"
+      ],
       "class": "Shadow Knight",
       "raidZones": [
         "Plane of Hate"
@@ -38088,6 +38641,16 @@
         "Charcoal",
         "Flame Agate",
         "Russet Oxide"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
       ],
       "class": "Warrior"
     },
@@ -41274,6 +41837,22 @@
         "Silver Stud",
         "Star Rose Quartz"
       ],
+      "commonRarity": [
+        "4.7%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%"
+      ],
       "relatedQuests": [
         "Minotaur Horns",
         "Hero Bracers Quest"
@@ -41986,6 +42565,33 @@
         "Words of Cazic-Thule",
         "Words of Cloudburst"
       ],
+      "commonRarity": [
+        "2.9%",
+        "2.2%",
+        "2.2%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "1.5%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%",
+        "0.7%"
+      ],
       "relatedQuests": [
         "Shovel of Ponz Quest"
       ],
@@ -42150,6 +42756,21 @@
         "Flawless Aquamarine",
         "Black Pearl",
         "Peridot"
+      ],
+      "commonRarity": [
+        "2.5%",
+        "1.5%",
+        "1.5%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "0.5%",
+        "0.5%",
+        "0.5%",
+        "",
+        "0.5%"
       ],
       "relatedQuests": [
         "Handy Shillelagh"
@@ -42600,6 +43221,19 @@
         "Fire Emerald Ring",
         "Ruby Crown"
       ],
+      "commonRarity": [
+        "Ultra Rare · 10%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -42843,6 +43477,21 @@
         "Pristine Emerald",
         "Flawless Diamond",
         "Runed Sea Shell"
+      ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -45104,6 +45753,21 @@
         "Onyx",
         "Rusty Weapons",
         "Turquoise"
+      ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Rare",
+        "Ultra Rare"
       ],
       "relatedQuests": [
         "Pixie Dust (Kelethin Ranger)",
@@ -47491,6 +48155,12 @@
         "Cracked Paineel Shield",
         "Gold lined heretic cloak"
       ],
+      "commonRarity": [
+        "Uncommon",
+        "Uncommon",
+        "Ultra Rare",
+        "Ultra Rare"
+      ],
       "class": "Warrior"
     },
     {
@@ -47626,6 +48296,19 @@
         "Speckled Granite Pebble",
         "Classic High Tier Treasures",
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
       ],
       "class": "Warrior"
     },
@@ -51785,6 +52468,9 @@
       "commonDrops": [
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare"
+      ],
       "class": "Bard",
       "raidZones": [
         "Plane of Hate"
@@ -52030,6 +52716,31 @@
         "Large Cloth Wristband",
         "Rusty Long Sword",
         "Rusty Morning Star"
+      ],
+      "commonRarity": [
+        "4.8%",
+        "3.8%",
+        "3.8%",
+        "2.9%",
+        "2.9%",
+        "2.9%",
+        "2.9%",
+        "2.9%",
+        "2.9%",
+        "1.9%",
+        "1.9%",
+        "1.9%",
+        "1.9%",
+        "1.9%",
+        "1.9%",
+        "1.9%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%"
       ],
       "relatedQuests": [
         "Gnoll Bounty",
@@ -53935,6 +54646,11 @@
         "Rusty Weapons",
         "Dark Elf Parts"
       ],
+      "commonRarity": [
+        "Uncommon",
+        "Uncommon",
+        "Uncommon"
+      ],
       "class": "Warrior"
     },
     {
@@ -54028,6 +54744,10 @@
       "commonDrops": [
         "Ringmail Armor",
         "Bronze Weapons"
+      ],
+      "commonRarity": [
+        "Uncommon",
+        "Uncommon"
       ],
       "class": "Shadow Knight"
     },
@@ -55107,6 +55827,18 @@
         "Opal",
         "Undead Froglok Tongue"
       ],
+      "commonRarity": [
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Lambent Armor Quests"
       ],
@@ -55198,6 +55930,9 @@
       "image": "npc_a_shiverback.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Warrior",
       "raidZones": [
@@ -55292,6 +56027,17 @@
         "Golden Earring",
         "Malachite",
         "Turquoise"
+      ],
+      "commonRarity": [
+        "",
+        "",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Rare",
+        "Rare"
       ],
       "class": "Warrior"
     },
@@ -56219,6 +56965,29 @@
         "Rusty Spear",
         "Rusty Two Handed Battle Axe",
         "Short Beer"
+      ],
+      "commonRarity": [
+        "3%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%"
       ],
       "relatedQuests": [
         "Bone Chips Quests"
@@ -57527,6 +58296,26 @@
         "Blade of Abrogation",
         "Whitened Treant Fists",
         "Symbol of Marr"
+      ],
+      "commonRarity": [
+        "Ultra Rare · 3%",
+        "Rare · 25%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%"
       ],
       "relatedQuests": [
         "Enchanter Plane of Sky Tests",
@@ -60069,6 +60858,77 @@
         "Crushed Onyx Sapphire",
         "Crushed Diamond Dust"
       ],
+      "commonRarity": [
+        "Rare · 7%",
+        "Rare · 7%",
+        "Rare · 7%",
+        "Rare · 7%",
+        "Rare · 7%",
+        "Rare · 7%",
+        "Rare · 7%",
+        "Rare · 7%",
+        "Rare · 8%",
+        "Rare · 11%",
+        "Rare · 12%",
+        "Rare · 12%",
+        "Rare · 11%",
+        "Rare · 12%",
+        "Rare · 8%",
+        "Rare · 8%",
+        "Rare · 8%",
+        "Rare · 8%",
+        "Rare · 8%",
+        "Rare · 12%",
+        "Rare · 12%",
+        "Rare · 12%",
+        "Rare · 12%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Rare · 11%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -60453,6 +61313,9 @@
       "image": "npc_a_tal_ghoul_wizard.png",
       "commonDrops": [
         "Undead Froglok Tongue"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "relatedQuests": [
         "Necromancer Words - X`Ta Tempi"
@@ -60935,6 +61798,9 @@
       "image": "npc_a_tentacle_tormentor.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Warrior"
     },
@@ -64638,6 +65504,11 @@
         "Classic Mid-Tier Treasures",
         "Undead Froglok Tongue"
       ],
+      "commonRarity": [
+        "Uncommon",
+        "Rare",
+        "Rare"
+      ],
       "class": "Warrior"
     },
     {
@@ -64660,6 +65531,12 @@
         "Ruined Sword Hilt",
         "Cracked Paineel Shield",
         "Gold lined heretic cloak"
+      ],
+      "commonRarity": [
+        "Uncommon",
+        "Uncommon",
+        "Ultra Rare",
+        "Ultra Rare"
       ],
       "class": "Shadow Knight"
     },
@@ -66111,6 +66988,57 @@
         "Words of Quivering",
         "Words of Resolve"
       ],
+      "commonRarity": [
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Slaggak's Bounty",
         "Coldain Ring Quests"
@@ -66722,6 +67650,11 @@
         "Fine Steel Weapons",
         "Classic High Tier Treasures",
         "Undead Froglok Tongue"
+      ],
+      "commonRarity": [
+        "Uncommon",
+        "Rare",
+        "Rare"
       ],
       "class": "Warrior"
     },
@@ -71444,6 +72377,9 @@
       "commonDrops": [
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare"
+      ],
       "class": "Rogue"
     },
     {
@@ -72705,6 +73641,25 @@
         "Bladderwrack",
         "Sandalwood",
         "Mystic Ash"
+      ],
+      "commonRarity": [
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 6%",
+        "Rare · 5%",
+        "Rare · 5%"
       ],
       "noImage": true,
       "class": "Shaman"
@@ -74204,6 +75159,19 @@
         "Classic High Tier Treasures",
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Magician Epic Quest"
       ],
@@ -74243,6 +75211,19 @@
         "Speckled Granite Pebble",
         "Classic High Tier Treasures",
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
       ],
       "relatedQuests": [
         "Magician Epic Quest"
@@ -74287,6 +75268,19 @@
         "Classic High Tier Treasures",
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Magician Epic Quest"
       ],
@@ -74326,6 +75320,19 @@
         "Speckled Granite Pebble",
         "Classic High Tier Treasures",
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
       ],
       "relatedQuests": [
         "Magician Epic Quest"
@@ -74368,6 +75375,19 @@
         "Classic High Tier Treasures",
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Magician Epic Quest"
       ],
@@ -74408,6 +75428,19 @@
         "Classic High Tier Treasures",
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Magician Epic Quest"
       ],
@@ -74447,6 +75480,19 @@
         "Speckled Granite Pebble",
         "Classic High Tier Treasures",
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
       ],
       "relatedQuests": [
         "Magician Epic Quest"
@@ -74490,6 +75536,19 @@
         "Speckled Granite Pebble",
         "Classic High Tier Treasures",
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
       ],
       "relatedQuests": [
         "Magician Epic Quest"
@@ -74678,6 +75737,26 @@
         "Rusty Scythe",
         "Rusty Short Sword",
         "Splintering Club"
+      ],
+      "commonRarity": [
+        "5.9%",
+        "5.9%",
+        "3.5%",
+        "2.4%",
+        "2.4%",
+        "2.4%",
+        "2.4%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%",
+        "1.2%"
       ],
       "relatedQuests": [
         "Gnoll Bounty",
@@ -75792,6 +76871,18 @@
         "Crushed Onyx Sapphire",
         "Netted Kelp Armor"
       ],
+      "commonRarity": [
+        "Rare · 9%",
+        "Rare · 9%",
+        "Rare · 9%",
+        "Rare · 9%",
+        "Rare · 9%",
+        "Rare · 9%",
+        "Rare · 9%",
+        "Rare · 9%",
+        "Rare · 9%",
+        "Rarity?"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -76510,6 +77601,10 @@
         "Bunch of Optic Nerves",
         "Pearl"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare"
+      ],
       "noImage": true,
       "class": "Wizard"
     },
@@ -76635,6 +77730,9 @@
       "image": "npc_an_evil_little_imp.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Warrior"
     },
@@ -79583,6 +80681,9 @@
       "commonDrops": [
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare"
+      ],
       "class": "Shadow Knight"
     },
     {
@@ -80226,6 +81327,10 @@
         "Bronze Armor",
         "Fine Steel Weapons"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare"
+      ],
       "class": "Shaman"
     },
     {
@@ -80311,6 +81416,10 @@
       "commonDrops": [
         "Bronze Armor",
         "Fine Steel Weapons"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare"
       ],
       "class": "Shaman"
     },
@@ -81305,6 +82414,17 @@
         "Words of Refuge",
         "Words of Tyranny"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Uncommon",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Orc Scalp Collecting"
       ],
@@ -81510,6 +82630,24 @@
         "Flawed Flame Opal",
         "Flawed Sea Sapphire"
       ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare"
+      ],
       "noImage": true,
       "class": "Shaman"
     },
@@ -81588,6 +82726,24 @@
         "Flawed Flame Opal",
         "Flawed Sea Sapphire",
         "Words of Seizure"
+      ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -81766,6 +82922,18 @@
         "Velium Spear",
         "Velium Rapier",
         "Velium Short Sword"
+      ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -85007,6 +86175,9 @@
       "commonDrops": [
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare"
+      ],
       "class": "Necromancer",
       "raidZones": [
         "Plane of Hate"
@@ -85684,6 +86855,9 @@
       "image": "npc_avatar_of_abhorrence.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Rogue",
       "raidZones": [
@@ -89448,6 +90622,15 @@
         "Withered Staff",
         "Sarnak Bracer of Honor",
         "Sarnak Arcane Fetish"
+      ],
+      "commonRarity": [
+        "Ultra Rare · 1%",
+        "Ultra Rare · 1%",
+        "Ultra Rare · 1%",
+        "Ultra Rare · 1%",
+        "Ultra Rare · 1%",
+        "Ultra Rare · 1%",
+        "Ultra Rare · 1%"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -98208,6 +99391,26 @@
         "Words of Reviviscence",
         "Words of the Element"
       ],
+      "commonRarity": [
+        "2.5%",
+        "2.5%",
+        "2.5%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%",
+        "1.3%"
+      ],
       "relatedQuests": [
         "Monk Shackle Quests"
       ],
@@ -102825,6 +104028,10 @@
         "Bronze Armor",
         "Fine Steel Weapons"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare"
+      ],
       "class": "Shaman"
     },
     {
@@ -104145,6 +105352,9 @@
       "image": "npc_cleric_of_innoruuk.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Cleric",
       "raidZones": [
@@ -107722,6 +108932,9 @@
       "commonDrops": [
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare"
+      ],
       "relatedQuests": [
         "Necromancer Epic Quest"
       ],
@@ -108367,6 +109580,9 @@
       "commonDrops": [
         "Fire Emerald"
       ],
+      "commonRarity": [
+        "Uncommon"
+      ],
       "class": "Shadow Knight"
     },
     {
@@ -108447,6 +109663,19 @@
         "Fresh Fish",
         "Deepwater Ink",
         "Mermaid Scale"
+      ],
+      "commonRarity": [
+        "Rare · 25%",
+        "Rare · 25%",
+        "Rare · 25%",
+        "Rare · 25%",
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 17%",
+        "Rare · 16%",
+        "Rare · 16%",
+        "Common · 100%"
       ],
       "noImage": true,
       "class": "Wizard"
@@ -114477,6 +115706,15 @@
         "Iksar Targ Shield",
         "Rusty Shan`Tok"
       ],
+      "commonRarity": [
+        "18.1%",
+        "5.6%",
+        "4.2%",
+        "2.8%",
+        "2.8%",
+        "1.4%",
+        "1.4%"
+      ],
       "relatedQuests": [
         "Bone Chips Quests",
         "Cures",
@@ -119060,6 +120298,15 @@
         "Part of Tasarin's Grimoire Pg. 26 (Left)",
         "Silver Stud"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Marda's Secret Mission",
         "The Broodling"
@@ -120533,6 +121780,10 @@
         "Dark Elf Parts",
         "Bronze Greaves"
       ],
+      "commonRarity": [
+        "Always · 100%",
+        "Rare · 20%"
+      ],
       "class": "Shadow Knight"
     },
     {
@@ -120773,6 +122024,9 @@
       "image": "npc_drill_master_dih`roul.png",
       "commonDrops": [
         "Silver Swiftblade"
+      ],
+      "commonRarity": [
+        "Rare · 20%"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -126529,6 +127783,10 @@
         "Classic Raid Tier Treasures",
         "Mermaid Scale"
       ],
+      "commonRarity": [
+        "Rare",
+        "Uncommon"
+      ],
       "relatedQuests": [
         "Stein Of Ulissa Quest"
       ],
@@ -128388,6 +129646,13 @@
         "Seahorse Scales",
         "Seahorse Spine Bracelet"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Rare",
+        "Uncommon",
+        "Ultra-Rare"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -129232,6 +130497,10 @@
       "commonDrops": [
         "Fine Steel Weapons",
         "Classic High Tier Treasures"
+      ],
+      "commonRarity": [
+        "Uncommon?",
+        "Rare"
       ],
       "class": "Warrior",
       "raidZones": [
@@ -130426,6 +131695,32 @@
         "Kobold Meat",
         "Kobold Molar"
       ],
+      "commonRarity": [
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Rare · 12%",
+        "Rare · 12%",
+        "Rare · 12%",
+        "Rare · 12%",
+        "Rare · 13%",
+        "Rare · 13%",
+        "Rare · 13%",
+        "Rare · 13%",
+        "Rare · 50%"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -130620,6 +131915,9 @@
       "image": "npc_foreman_mirt`akk.jpg",
       "commonDrops": [
         "Sarnak Bracer of Honor"
+      ],
+      "commonRarity": [
+        "Ultra Rare · 33%"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -131556,6 +132854,16 @@
         "Froglok Blood",
         "Rune of The Astral"
       ],
+      "commonRarity": [
+        "Rare · 20%",
+        "Rare · 20%",
+        "Ultra Rare · 20%",
+        "Ultra Rare · 20%",
+        "Ultra Rare · 20%",
+        "Ultra Rare · 20%",
+        "Ultra Rare · 20%",
+        "Ultra Rare · 20%"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -132202,6 +133510,12 @@
         "Froglok Blood",
         "Nodding Blue Lily"
       ],
+      "commonRarity": [
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%"
+      ],
       "noImage": true,
       "class": "Shaman"
     },
@@ -132232,6 +133546,12 @@
         "Green Froglok Skin",
         "Froglok Blood",
         "Nodding Blue Lily"
+      ],
+      "commonRarity": [
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "Ultra Rare · 7%",
+        "not classic? confirm! · 7%"
       ],
       "noImage": true,
       "class": "Wizard"
@@ -140126,6 +141446,18 @@
         "Jade Shard",
         "Flawless Aquamarine"
       ],
+      "commonRarity": [
+        "Rare · 10%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%",
+        "Ultra Rare · 9%"
+      ],
       "noImage": true,
       "class": "Shaman"
     },
@@ -141252,6 +142584,12 @@
         "Scaled Wolf Hide Cloak",
         "Rune of Regeneration"
       ],
+      "commonRarity": [
+        "Rare · 14%",
+        "Rare · 14%",
+        "Rare · 15%",
+        ""
+      ],
       "relatedQuests": [
         "Dreadscale Armor Quests"
       ],
@@ -142049,6 +143387,9 @@
       "image": "npc_grandmaster_r`tal.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "relatedQuests": [
         "Ranger Epic Quest"
@@ -147605,6 +148946,10 @@
         "Fine Steel Short Sword",
         "Fine Steel Rapier"
       ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -150549,6 +151894,19 @@
         "Fine Steel Dagger",
         "Fine Steel Rapier",
         "Kite Shield"
+      ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -161943,6 +163301,24 @@
         "Rusty Rapier",
         "Rusty Spear"
       ],
+      "commonRarity": [
+        "Ultra Rare · 5%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%"
+      ],
       "relatedQuests": [
         "Paw of Opolla Quest"
       ],
@@ -164734,6 +166110,9 @@
       "image": "npc_high_priest_mkari.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Cleric",
       "raidZones": [
@@ -170516,6 +171895,9 @@
       "image": "npc_hateplane_1.0_-_innoruuk's_chosen.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "noImage": true,
       "class": "Shadowknight",
@@ -176830,6 +178212,36 @@
         "Torn Enchanted Silk Turban",
         "Torn Enchanted Silk Gloves"
       ],
+      "commonRarity": [
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%"
+      ],
       "relatedQuests": [
         "Helm of the Tracker Quest"
       ],
@@ -178880,6 +180292,15 @@
         "Spell: Thrall of Bones",
         "Sarnak Arcane Fetish",
         "Iksar Skin Gloves"
+      ],
+      "commonRarity": [
+        "Very Rare",
+        "Very Rare",
+        "Very Rare",
+        "Very Rare",
+        "Rare",
+        "Rare",
+        "Rare"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -184039,6 +185460,9 @@
       "commonDrops": [
         "Sarnak Skullsplitter"
       ],
+      "commonRarity": [
+        "Uncommon · 1%"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -186230,6 +187654,9 @@
       "image": "npc_lady_vox.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "relatedQuests": [
         "Bard Epic Quest",
@@ -192534,6 +193961,12 @@
         "Pristine Emerald",
         "Flawless Diamond"
       ],
+      "commonRarity": [
+        "Rare · 25%",
+        "Rare · 25%",
+        "Rare · 25%",
+        "Rare · 25%"
+      ],
       "relatedQuests": [
         "Crest of the Unicorn Quest"
       ],
@@ -192578,6 +194011,12 @@
         "Black Marble",
         "Pristine Emerald",
         "Flawless Diamond"
+      ],
+      "commonRarity": [
+        "Rare · 25%",
+        "Rare · 25%",
+        "Rare · 25%",
+        "Rare · 25%"
       ],
       "relatedQuests": [
         "Crest of the Unicorn Quest"
@@ -192931,6 +194370,20 @@
         "Spell: Divine Strength",
         "Spell: Death Peace",
         "Spell: Call of the Predator"
+      ],
+      "commonRarity": [
+        "Rare · 8%",
+        "Rare · 8%",
+        "Rare · 8%",
+        "Rare · 8%",
+        "Rare · 8%",
+        "Rare · 7%",
+        "Rare · 8%",
+        "Rare · 8%",
+        "Rare · 8%",
+        "Rare · 7%",
+        "Rare · 7%",
+        "Rare · 7%"
       ],
       "relatedQuests": [
         "Lodizal Shell Shield Quest",
@@ -193901,6 +195354,9 @@
       "image": "Lord_Of_Ire.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "relatedQuests": [
         "Necromancer Epic Quest",
@@ -196868,6 +198324,9 @@
       "commonDrops": [
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare"
+      ],
       "relatedQuests": [
         "Magician Epic Quest",
         "Necromancer Epic Quest",
@@ -198537,6 +199996,17 @@
         "Bronze Battle Axe",
         "Raw-hide Leggings"
       ],
+      "commonRarity": [
+        "Rare",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
       "class": "Magician"
     },
     {
@@ -199151,6 +200621,9 @@
       "image": "npc_master_of_spite.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Bard",
       "raidZones": [
@@ -204624,6 +206097,9 @@
       "image": "mistress_of_scorn.jpg",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Warrior",
       "raidZones": [
@@ -210182,6 +211658,36 @@
         "Torn Enchanted Silk Turban",
         "Torn Enchanted Silk Gloves"
       ],
+      "commonRarity": [
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%"
+      ],
       "relatedQuests": [
         "Field Supplies Quest",
         "Hsagra's Wrath Quest",
@@ -211536,6 +213042,10 @@
       "commonDrops": [
         "Shard of Darkness",
         "Crystallized Sulfur"
+      ],
+      "commonRarity": [
+        "Rare · 33%",
+        "Rare · 33%"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -213474,6 +214984,10 @@
         "Rusty Weapons",
         "Small Cloth Armor"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Crushbone Belts"
       ],
@@ -213691,6 +215205,29 @@
         "Rusty Rapier",
         "Rusty Two Handed Hammer",
         "Rusty Two Handed Sword"
+      ],
+      "commonRarity": [
+        "5%",
+        "3%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "2%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%",
+        "1%"
       ],
       "relatedQuests": [
         "Crushbone Shoulderpads Quest",
@@ -213916,6 +215453,18 @@
         "Rusty Weapons",
         "Small Cloth Armor"
       ],
+      "commonRarity": [
+        "1.9%",
+        "1%",
+        "4.8%",
+        "1%",
+        "5.7%",
+        "1%",
+        "7.6%",
+        "1.9%",
+        "Rare",
+        "Rare"
+      ],
       "relatedQuests": [
         "Orc Hatchets"
       ],
@@ -214080,6 +215629,18 @@
         "Rusty Weapons",
         "Small Cloth Armor"
       ],
+      "commonRarity": [
+        "1.9%",
+        "1%",
+        "4.8%",
+        "1%",
+        "5.7%",
+        "1%",
+        "7.6%",
+        "1.9%",
+        "Rare",
+        "Rare"
+      ],
       "class": "Warrior",
       "categoryZones": [
         "Crushbone",
@@ -214217,6 +215778,18 @@
         "Cloth Gloves",
         "Cloth Pants",
         "Cloth Sleeves"
+      ],
+      "commonRarity": [
+        "2.9%",
+        "1.9%",
+        "1.9%",
+        "1.9%",
+        "1.9%",
+        "1.9%",
+        "1%",
+        "1%",
+        "1%",
+        "1%"
       ],
       "relatedQuests": [
         "Slave Keys"
@@ -215109,6 +216682,15 @@
         "Sarnak Battle Shield",
         "Stave of Shielding"
       ],
+      "commonRarity": [
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -215338,6 +216920,42 @@
         "Short Beer",
         "Fish Wine",
         "Kobold Parts"
+      ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Uncommon",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -217327,6 +218945,9 @@
       "commonDrops": [
         "Classic Raid Tier Treasures"
       ],
+      "commonRarity": [
+        "Rare"
+      ],
       "relatedQuests": [
         "Bard Epic Quest",
         "Fusibility Research",
@@ -217425,6 +219046,9 @@
       "image": "npc_phoboplasm.png",
       "commonDrops": [
         "Midnight Clad Armor"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "class": "Warrior"
     },
@@ -219895,6 +221519,42 @@
         "Fish Wine",
         "Kobold Parts"
       ],
+      "commonRarity": [
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Uncommon",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare",
+        "Ultra Rare"
+      ],
       "relatedQuests": [
         "Miranda's Dice"
       ],
@@ -221654,6 +223314,9 @@
       "image": "npc_queen_velazul_di`zok.png",
       "commonDrops": [
         "Shard of Darkness"
+      ],
+      "commonRarity": [
+        "25%"
       ],
       "relatedQuests": [
         "Spirit Wracked Cord Quest",
@@ -224837,6 +226500,36 @@
         "Torn Enchanted Silk Wristband",
         "Torn Enchanted Silk Turban",
         "Torn Enchanted Silk Gloves"
+      ],
+      "commonRarity": [
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 4%",
+        "Ultra Rare · 3%",
+        "Ultra Rare · 4%"
       ],
       "relatedQuests": [
         "Blizzent's Fang Quest"
@@ -230127,6 +231820,10 @@
         "Stave of Shielding",
         "Di`zok Begirding"
       ],
+      "commonRarity": [
+        "Rare",
+        "Uncommon"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -231370,6 +233067,16 @@
         "Diamond",
         "Jacinth",
         "Blue Diamond"
+      ],
+      "commonRarity": [
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -244983,6 +246690,21 @@
         "Wrist Pouch",
         "Small Bag"
       ],
+      "commonRarity": [
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Ultra Rare · 10%",
+        "Uncommon · 50%",
+        "Uncommon · 50%",
+        "Rare · 34%",
+        "Rare · 33%"
+      ],
       "relatedQuests": [
         "Cold Iron"
       ],
@@ -252825,6 +254547,14 @@
         "Ruined Scaled Coat",
         "Ruined Scaled Skirt"
       ],
+      "commonRarity": [
+        "Common",
+        "Rarity?",
+        "Rarity?",
+        "Rarity?",
+        "Rarity?",
+        "Rarity?"
+      ],
       "noImage": true,
       "class": "Monk"
     },
@@ -255383,6 +257113,18 @@
         "Flawed Flame Emerald",
         "Flawed Sea Sapphire"
       ],
+      "commonRarity": [
+        "Rare · 15%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%",
+        "Ultra Rare · 5%"
+      ],
       "noImage": true,
       "class": "Rogue"
     },
@@ -255434,6 +257176,19 @@
         "Flawed Emerald",
         "Flawed Sea Sapphire",
         "Chipped Onyx Sapphire"
+      ],
+      "commonRarity": [
+        "Always · 100%",
+        "Common · 100%",
+        "Common · 100%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%",
+        "Ultra Rare · 6%"
       ],
       "noImage": true,
       "class": "Rogue"
@@ -255656,6 +257411,13 @@
         "Golden Pendant",
         "Pearl Ring",
         "Jade Ring"
+      ],
+      "commonRarity": [
+        "Common · 75%",
+        "",
+        "",
+        "",
+        ""
       ],
       "class": "Paladin"
     },
@@ -256100,6 +257862,11 @@
         "Fine Steel Great Staff",
         "Brandy",
         "Ale"
+      ],
+      "commonRarity": [
+        "Uncommon",
+        "Common",
+        "Common"
       ],
       "relatedQuests": [
         "Cannibalize II (Evil)",
@@ -267708,6 +269475,17 @@
         "Berserker's Breastplate",
         "Spell: Gift of Brilliance"
       ],
+      "commonRarity": [
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "Rare",
+        "?",
+        "Rare"
+      ],
       "raidTarget": true,
       "noImage": true,
       "class": "Druid",
@@ -269268,6 +271046,10 @@
       "commonDrops": [
         "Gold Ring",
         "Silver Earring"
+      ],
+      "commonRarity": [
+        "Rare",
+        "Rare"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -276781,6 +278563,12 @@
         "Withered Staff",
         "Sarnak Arcane Fetish"
       ],
+      "commonRarity": [
+        "Rare · 1%",
+        "Rare · 1%",
+        "Rare · 1%",
+        "Rare"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -281151,6 +282939,9 @@
       "image": "Wraith.jpg",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "commonRarity": [
+        "Rare"
       ],
       "relatedQuests": [
         "Enchanter Epic Quest"

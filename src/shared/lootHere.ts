@@ -42,6 +42,21 @@ export interface LootHereMob {
   level: string
   hi: number | null
   section: ZoneLootSection
+  /** this mob drops the row's item as common loot (the page's `|common_loot`), with the line's rarity when stated */
+  common?: CommonLoot
+}
+
+/** An item off a mob's common loot: a shared table, often ultra rare. */
+export interface CommonLoot {
+  /** the line's rarity and chance as the page states them ("Ultra Rare · 1%") */
+  rarity?: string
+}
+
+/** The best upgrade one mob drops; `common` when it comes off that mob's common loot. */
+export interface MobUpgrade {
+  item: string
+  upgrade: LootUpgrade
+  common?: CommonLoot
 }
 
 export interface LootHereRow {
@@ -65,7 +80,7 @@ export interface LootHere {
   /** item key -> its marks, for every listed drop that has one */
   marks: ReadonlyMap<string, LootMarks>
   /** mob key -> the best upgrade among its drops */
-  mobUpgrade: ReadonlyMap<string, { item: string; upgrade: LootUpgrade }>
+  mobUpgrade: ReadonlyMap<string, MobUpgrade>
 }
 
 /** What the ranking asks of the character. Each lookup takes the pack's item key (`sourceItemKey`). */
@@ -127,9 +142,10 @@ function gather(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootMob) => boolean
         hiddenKeys.add(d.key)
         continue
       }
+      const by = d.common === true ? { ...mob, common: d.rarity === undefined ? {} : { rarity: d.rarity } } : mob
       const at = drops.get(d.key)
-      if (at === undefined) drops.set(d.key, { drop: d, mobs: [mob] })
-      else if (!at.mobs.some((x) => x.key === mob.key)) at.mobs.push(mob)
+      if (at === undefined) drops.set(d.key, { drop: d, mobs: [by] })
+      else if (!at.mobs.some((x) => x.key === mob.key)) at.mobs.push(by)
     }
   }
   let hidden = 0
@@ -138,14 +154,14 @@ function gather(mobs: readonly ZoneLootMob[], shown: (m: ZoneLootMob) => boolean
 }
 
 /** The best upgrade each mob drops (mob key -> item and gain). */
-function bestPerMob(upgrades: readonly LootHereRow[]): Map<string, { item: string; upgrade: LootUpgrade }> {
-  const out = new Map<string, { item: string; upgrade: LootUpgrade }>()
+function bestPerMob(upgrades: readonly LootHereRow[]): Map<string, MobUpgrade> {
+  const out = new Map<string, MobUpgrade>()
   for (const r of upgrades) {
     const up = r.marks.upgrade
     if (up === undefined) continue
     for (const m of r.mobs) {
       const was = out.get(m.key)
-      if (was === undefined || up.gain > was.upgrade.gain) out.set(m.key, { item: r.name, upgrade: up })
+      if (was === undefined || up.gain > was.upgrade.gain) out.set(m.key, { item: r.name, upgrade: up, ...(m.common === undefined ? {} : { common: m.common }) })
     }
   }
   return out
@@ -180,8 +196,14 @@ export function upgradeText(up: LootUpgrade): string {
   return `+${up.gain.toFixed(1)} ${up.slot}`
 }
 
-/** The hover for an upgrade: what it replaces and that the number is Best in slot's score. */
-export function upgradeTitle(item: string, up: LootUpgrade): string {
+/** "common loot, Ultra Rare 1%": where a mob's upgrade comes from when it is off its common loot. */
+export function commonLootText(common: CommonLoot): string {
+  return common.rarity === undefined ? 'common loot' : `common loot, ${common.rarity.replace(/ · /g, ' ')}`
+}
+
+/** The hover for an upgrade: what it replaces and that the number is Best in slot's score; off a mob's common loot, it says so. */
+export function upgradeTitle(item: string, up: LootUpgrade, common?: CommonLoot): string {
   const over = up.worn === undefined ? `your empty ${up.slot} slot` : `your ${up.worn} (${up.slot})`
-  return `${item} scores ${up.gain.toFixed(1)} more than ${over} on your Best in slot board.`
+  const from = common === undefined ? '' : ` (${commonLootText(common)})`
+  return `${item}${from} scores ${up.gain.toFixed(1)} more than ${over} on your Best in slot board.`
 }

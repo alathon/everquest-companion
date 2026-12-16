@@ -3,7 +3,7 @@
     {
       "file": "src/main/data/items.json",
       "bytes": 10149963,
-      "parseMs": 73.8,
+      "parseMs": 74.4,
       "heapMb": 23.7
     },
     {
@@ -15,7 +15,7 @@
     {
       "file": "src/main/data/pageEra.json",
       "bytes": 242155,
-      "parseMs": 2.5,
+      "parseMs": 2.6,
       "heapMb": 0.7
     },
     {
@@ -27,20 +27,20 @@
     {
       "file": "src/main/data/spellLines.json",
       "bytes": 192038,
-      "parseMs": 0.6,
+      "parseMs": 0.9,
       "heapMb": 0.2
     },
     {
       "file": "src/main/data/spells.json",
       "bytes": 1405444,
-      "parseMs": 3.9,
+      "parseMs": 4.1,
       "heapMb": 1.6
     },
     {
       "file": "src/renderer/src/data/eqlegends/mobs.json",
-      "bytes": 5969848,
-      "parseMs": 19.9,
-      "heapMb": 9.3
+      "bytes": 6005459,
+      "parseMs": 19.2,
+      "heapMb": 9.4
     }
   ],
   "rendererOnly": [
