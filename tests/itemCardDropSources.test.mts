@@ -1,45 +1,36 @@
+// The item card's "Dropped by" lines (PR #36, alathon): shared/planner/sourceText.ts cardDrops over both witnesses.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createElement, type ComponentProps } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import { registerHooks } from 'node:module'
-import { withReactGlobal } from './reactGlobal.mts'
+import { cardDrops } from '../src/shared/planner/sourceText.ts'
+import type { ItemSource } from '../src/shared/itemSources.ts'
 
-// Resolve the renderer's Vite alias for this isolated component render (guideJourneyHeatmap precedent).
-const aliases = registerHooks({ resolve(specifier, context, next) {
-  return next(specifier.startsWith('@shared/') ? new URL(`../src/shared/${specifier.slice(8)}`, import.meta.url).href : specifier, context)
-} })
-const { ItemCardDropSources } = await import('../src/renderer/src/lib/ItemCardDropSources')
-aliases.deregister()
+const source = (mob: string, zones: string[] = [], levelText?: string): ItemSource => ({ mob, zones, ...(levelText === undefined ? {} : { levelText }) })
 
-const render = (props: ComponentProps<typeof ItemCardDropSources>): string =>
-  renderToStaticMarkup(createElement(ItemCardDropSources, props)).replace(/<style[^>]*>.*?<\/style>/gs, '')
-
-test('item-page sources show without quest/recipe uses, with provenance and zones when known', (t) => {
-  withReactGlobal(t)
-  const html = render({ item: 'test item not in catalog', dropsFrom: [{ mob: 'a test keeper', zone: 'Test Zone' }, { mob: 'a wandering test keeper' }], maxListed: 4 })
-  assert.match(html, /Dropped by \(wiki\/database\):/)
-  assert.match(html, /a test keeper/)
-  assert.match(html, /Test Zone/)
-  assert.match(html, /a wandering test keeper/)
-  assert.doesNotMatch(html, /You looted|<a\b|<button\b/)
+test('an item page alone names its droppers, with the zone when it states one', () => {
+  const drops = cardDrops([], [{ mob: 'a test keeper', zone: 'Test Zone' }, { mob: 'a wandering test keeper' }], 4)
+  assert.deepEqual(drops.lines.map((l) => l.text), ['Test Zone · a test keeper', 'a wandering test keeper'])
+  assert.equal(drops.total, 2)
 })
 
-test('catalog-only sources work without item knowledge, including an upgraded name', (t) => {
-  withReactGlobal(t)
-  const html = render({ item: 'Ghoulbane +3', maxListed: 4 })
-  assert.match(html, /item-card-drop-sources/)
-  assert.match(html, /froglok shin lord/i)
+test('the mob database alone names them too, with the level', () => {
+  const drops = cardDrops([source('a test guard', ['Test Keep'], '47')], undefined, 4)
+  assert.deepEqual(drops.lines, [{ text: 'Test Keep · a test guard (lvl 47)', mob: 'a test guard' }])
 })
 
-test('unknown sources have no block; lists cap visible entries and count only the hidden ones', (t) => {
-  withReactGlobal(t)
-  assert.equal(render({ item: 'test item not in catalog', maxListed: 4 }), '')
-  assert.equal(render({ item: 'test item not in catalog', dropsFrom: [], maxListed: 4 }), '')
-  const dropsFrom = Array.from({ length: 7 }, (_, i) => ({ mob: `test dropper ${String(i)}` }))
-  const html = render({ item: 'test item not in catalog', dropsFrom, maxListed: 4 })
-  assert.match(html, /test dropper 3/)
-  assert.doesNotMatch(html, /test dropper 4/)
-  assert.match(html, /\+3 more/)
-  assert.doesNotMatch(render({ item: 'test item not in catalog', dropsFrom: dropsFrom.slice(0, 4), maxListed: 4 }), /more/)
+test('the droppers both pages name come first, and the one only a mob page names comes last', () => {
+  const drops = cardDrops([source('a test succulent', ['Test Zone']), source('a test rhino', ['Test Zone'])], [{ mob: 'a test rhino' }, { mob: 'a test calf' }], 4)
+  assert.deepEqual(drops.lines.map((l) => l.mob), ['a test rhino', 'a test calf', 'a test succulent'])
+})
+
+test('the list is cut at the cap and counts the rest; a mob of many zones names three', () => {
+  const many = Array.from({ length: 7 }, (_, i) => source(`test dropper ${String(i)}`))
+  assert.equal(cardDrops(many, undefined, 4).lines.length, 4)
+  assert.equal(cardDrops(many, undefined, 4).total, 7)
+  assert.equal(cardDrops([source('a test wolf', ['A', 'B', 'C', 'D', 'E'])], undefined, 4).lines[0].text, 'A, B, C +2 · a test wolf')
+})
+
+test('two pages of one mob are one line, and nothing known is nothing to draw', () => {
+  assert.equal(cardDrops([source('a test wolf', ['A']), source('a test wolf', ['A'])], undefined, 4).total, 1)
+  assert.equal(cardDrops([], undefined, 4).total, 0)
+  assert.equal(cardDrops([], [], 4).total, 0)
 })
