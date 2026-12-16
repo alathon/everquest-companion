@@ -54,8 +54,10 @@ ids did not"). Never tidy them.
    build it needs and the archives to skip are in `docs/community/agent/BRANCH_NOTES.md`, "The
    developer's route is GENERATED"): the owner's main character's archives oldest first, then its
    live log, read-only. Never hand-edit rows. Check that the file's `about` span ends today and
-   that its rows match the owner's "My log" for the same character, commit, merge. A failed run does
-   not stop the release: it ships the last file, and the owner is told.
+   that its rows match the owner's "My log" for the same character, commit, merge. The run is
+   incremental (seconds: it reads only the log written since the last run, from its cache under
+   `%LOCALAPPDATA%`); it rebuilds everything by itself when the formula changed, and `--full` forces
+   that. A failed run does not stop the release: it ships the last file, and the owner is told.
 
 ## 1. Before the tag
 
