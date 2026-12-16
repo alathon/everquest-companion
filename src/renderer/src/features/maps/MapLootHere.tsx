@@ -104,7 +104,7 @@ function LootRow({ row, byKey, onMob, onOpenLoot }: { row: LootHereRow; byKey: R
   )
 }
 
-function Section({ title, note, testId, rows, total, empty, children, ...row }: { title: string; note: string; testId: string; rows: readonly LootHereRow[]; total?: number; empty: ReactNode; children?: ReactNode; byKey: ReadonlyMap<string, MobPaneRow>; onMob: (row: MobPaneRow, el: Element) => void; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element {
+function Section({ title, note, testId, rows, total, empty, children, ...row }: { title: string; note: ReactNode; testId: string; rows: readonly LootHereRow[]; total?: number; empty: ReactNode; children?: ReactNode; byKey: ReadonlyMap<string, MobPaneRow>; onMob: (row: MobPaneRow, el: Element) => void; onOpenLoot?: ((name: string) => void) | undefined }): JSX.Element {
   return (
     <Box data-testid={testId} sx={{ mb: 1 }}>
       <Stack sx={{ px: 1 }}>
@@ -130,13 +130,15 @@ function searchable(rows: readonly LootHereRow[]): (LootHereRow & { searchKey: s
   return rows.map((r) => ({ ...r, searchKey: `${r.name} ${r.mobs.map((m) => m.name).join(' ')}`.toLowerCase() }))
 }
 
-export function MapLootHere({ query, mobs, onMob, onOpenLoot }: {
+export function MapLootHere({ query, mobs, onMob, onOpenLoot, onOpenBis }: {
   /** The sidebar's search box: it narrows these rows by item and mob name. */
   query: string
   /** The sidebar's mob rows, so a mob named here can open its card. */
   mobs: readonly MobPaneRow[]
   onMob: (row: MobPaneRow, el: Element) => void
   onOpenLoot?: ((name: string) => void) | undefined
+  /** The Gear area's Best in slot tab. Absent ⇒ the upgrades note names it in plain text. */
+  onOpenBis?: (() => void) | undefined
 }): JSX.Element {
   const { loot, hasDump, ready } = useZoneLoot()
   const [allNotable, setAllNotable] = useState(false)
@@ -150,7 +152,8 @@ export function MapLootHere({ query, mobs, onMob, onOpenLoot }: {
   if (!ready) return <Typography variant="caption" sx={{ color: 'text.disabled', px: 1 }} data-testid="maps-loot-reading">Reading this zone&apos;s loot&hellip;</Typography>
   return (
     <Box data-testid="maps-loot-here" sx={{ pt: 0.5 }}>
-      <Section title="Upgrades for you" note="better than what you wear now, scored on your Best in slot board" testId="maps-loot-upgrades" rows={upgrades} {...row}
+      <Section title="Upgrades for you" testId="maps-loot-upgrades"
+        note={onOpenBis === undefined ? 'Check Best in Slot tab' : <>Check <CellLink text="Best in Slot" onOpen={onOpenBis} /> tab</>} rows={upgrades} {...row}
         empty={hasDump ? 'Nothing here beats what you wear on your Best in slot board.' : <OutputKindLine kind="inventory" why="to compare drops with what you wear" quiet testId="maps-loot-dump-line" />} />
       <Section title="On your lists" note="wish list, quest plan" testId="maps-loot-lists" rows={onLists} empty="Nothing here is on your wish list or still needed by your quest plan." {...row} />
       <Section title="Notable drops" note="magic items of raid and named mobs" testId="maps-loot-notable" rows={shownNotable} total={notable.length} empty="No raid or named mob here drops a magic item." {...row}>
