@@ -1053,6 +1053,12 @@ where one exists.
   (`sheetUpgrade` -> `bisAdmits` over the options the sheet is searched with, `useBisSheet().options`): classes,
   deity, excluded list, Era menu, Obtainable, Owned only; a held copy passes the reach gate as on the sheet. Loot here
   never calls an item an upgrade that the sheet would hide (coordinator, 2026-12-15).
+  DAMAGE FIRST, as the sheet ranks a cell (`bisSheet.damageFirst`): where an S-lane ratio counts, an item whose ratio
+  there is below the worn one's (a two-hander: below main + weighted off hand) is no upgrade, whatever its stats; a
+  better ratio with a lower score is left out too. (why: a Skullsplitter, off-hand ratio 0.61 with 38 resists on an S
+  resists lane, was called +213.4 over a worn Wu's Fist +11 at 0.97, owner 2026-12-15.)
+  A mob's upgrade reads its common loot too (the pack's `commonDrops`, the page's `common_loot`), which the card's
+  Drops list does not show.
   No inventory dump = no upgrades (`hasDump`), the Upgrades section shows the inventory command line instead.
 - The sheet is read through `features/gear/useBisSheet.ts` (`useBisInputs` + `useBisSheet`, moved out of BisView.tsx
   unchanged; BisView reads the same hooks). `useWornUpgrades` answers per item key, memoized until the sheet moves.

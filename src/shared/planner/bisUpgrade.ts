@@ -12,6 +12,11 @@
 //   - a bare cell is worn score 0, so anything that scores there is an upgrade (the dump says the place is empty);
 //   - a two-hander in Primary replaces both hands, so the worn side is Primary's score plus Secondary's;
 //   - the item already worn in that cell is no upgrade there;
+//   - DAMAGE FIRST, as the sheet ranks a cell (`bisSheet.damageFirst`, owner 2026-11-24): where an S-lane ratio counts,
+//     an item whose ratio there is below the worn one's is no upgrade, whatever its stats score. Without it a Sarnak
+//     Skullsplitter (off-hand ratio 0.61, SV Disease and Poison 19 on an S resists lane) was called +213.4 over a worn
+//     Wu's Fist of Mastery +11 (0.97) in Secondary, an item the sheet itself ranks below it (owner, 2026-12-15);
+//     a better ratio with a lower score is still left out (the gain says points, and there are none to say);
 //   - the best cell wins; a gain under `MIN_GAIN` points is no upgrade (scores are kept to three places).
 // WHO MAY HAVE IT is the sheet's own row gate (`sheetUpgrade` -> `bisAdmits`: classes, deity, the excluded list, the
 // Era menu, Obtainable, Owned only), so nothing is called an upgrade that the sheet itself would hide (coordinator,
@@ -21,7 +26,7 @@
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import type { GearRow } from './gear'
-import { bisAdmits, cellScore, fitsCell, type BisCell, type BisOptions } from './bisSheet'
+import { bisAdmits, cellScore, damageFirst, fitsCell, type BisCell, type BisOptions } from './bisSheet'
 import { gearHandedness } from './roleWeights'
 import { equipSlotOf, isAnyCell, type PlanSlotId } from './types'
 
@@ -45,17 +50,24 @@ export interface UpgradeAsk {
   opts: Pick<BisOptions, 'setup' | 'model' | 'classes' | 'hasteRoom'>
 }
 
-/** The worn side's score in one cell: what is there, and for a two-hander in Primary the off hand too. */
-function wornScoreIn(c: BisCell, twoHander: boolean, ask: UpgradeAsk): { score: number; worn?: string } {
+/** The worn side's score and damage-first ratio in one cell: what is there, and for a two-hander in Primary the off hand too. */
+function wornScoreIn(c: BisCell, twoHander: boolean, ask: UpgradeAsk): { score: number; prio: number; worn?: string } {
   const worn = ask.wornIn(c.cell)
   let score = worn === undefined ? 0 : cellScore(worn, c.cell, c, ask.opts).score
+  let prio = worn === undefined ? 0 : damageFirst(worn, c.cell, ask.opts)
   if (twoHander && equipSlotOf(c.cell) === 'PRIMARY') {
     const off = ask.cells.find((x) => equipSlotOf(x.cell) === 'SECONDARY')
     const offWorn = off === undefined ? undefined : ask.wornIn(off.cell)
-    if (off !== undefined && offWorn !== undefined) score += cellScore(offWorn, off.cell, off, ask.opts).score
+    if (off !== undefined && offWorn !== undefined) {
+      score += cellScore(offWorn, off.cell, off, ask.opts).score
+      prio += damageFirst(offWorn, off.cell, ask.opts) // the search's two-hander variant: main hand plus weighted off hand
+    }
   }
-  return { score, ...(worn === undefined ? {} : { worn: worn.name }) }
+  return { score, prio, ...(worn === undefined ? {} : { worn: worn.name }) }
 }
+
+/** Below the worn ratio by more than float dust (both are kept to two places). */
+const RATIO_DUST = 1e-9
 
 /** The cell where the item beats what is worn by the most, or undefined when it beats it nowhere. */
 export function wornUpgrade(row: GearRow, ask: UpgradeAsk): WornUpgrade | undefined {
@@ -64,8 +76,9 @@ export function wornUpgrade(row: GearRow, ask: UpgradeAsk): WornUpgrade | undefi
   for (const c of ask.cells) {
     if (c.cell === 'AMMO' || isAnyCell(c.cell) || !fitsCell(row, c.cell)) continue
     if (ask.wornIn(c.cell)?.key === row.key) continue
-    const score = cellScore(row, c.cell, c, ask.opts).score
     const worn = wornScoreIn(c, twoHander, ask)
+    if (damageFirst(row, c.cell, ask.opts) < worn.prio - RATIO_DUST) continue // damage first (file header)
+    const score = cellScore(row, c.cell, c, ask.opts).score
     const gain = Math.round((score - worn.score) * 1000) / 1000
     if (gain < MIN_GAIN || (best !== undefined && gain <= best.gain)) continue
     best = { cell: c.cell, gain, score, wornScore: worn.score, ...(worn.worn === undefined ? {} : { worn: worn.worn }) }
