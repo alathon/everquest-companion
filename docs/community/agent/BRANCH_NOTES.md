@@ -9427,7 +9427,7 @@ test that failed before the fix.
   `levelsUnstated` ("not enough data" in the log span line).
 - **The developer's route is GENERATED** (2026-11-29, branch `guide-dev-route-v2`):
   `node --max-old-space-size=8192 --import tsx scripts/community/dev-route.mts --parity
-  engine/target/release/parity.exe --scratch <empty dir> <archives oldest first> <live log>` (one
+  engine/target/release/parity.exe --scratch <dir> <archives oldest first> <live log>` (one
   character, no alts; pass the LONGER Aug 12 - Oct 6 `_2` archive, the one the app's sealed segment reads: it
   holds 18 more minutes than the short copy, which is the one to skip). It streams the logs into pieces of
   6,000 XP lines (15,000 overflowed the 20,000 witness cap in group play; the script warns on any
@@ -9445,9 +9445,26 @@ test that failed before the fix.
   Dec 10 Ruins of Sebilis crawl (0.34 h) filed at 33 instead of 55, and dings across a piece edge went
   unmeasured (Befallen 3 at 29, Old Paineel 40 and 46). Regenerated: 325 of 325 level rows and 555 of 555
   gold rows match the merged My log (`tests/devRouteLib.test.mts`). `window` is never a way to read a log
-  in pieces; `prices` is gone (the joined read prices kept loot itself). Owner, 2026-12-15: only a change
-  to the code or data that turns log lines into rows needs a full re-read; an incremental generator
-  (keep each row's totals and a cursor, read only new lines) is the next session's task.
+  in pieces; `prices` is gone (the joined read prices kept loot itself).
+  **2026-12-15, INCREMENTAL** (owner: "the ONLY time we need to recalculate is if we changed a core
+  formula"; `scripts/community/devRouteSplit.mts`, `tests/devRouteSplit.test.mts`). Each piece's fold
+  is kept in `--cache` (default `%LOCALAPPDATA%/everquest-companion-dev-route/<Char>_<server>`, outside
+  the repo) under sha256(version, index, text), with `cursor.json`: per log in order its name, bytes
+  read, sha256, the last stamp before and after it, its piece keys, and the live log's last mid-file
+  piece start (byte offset + the hashed bytes up to that line's end). A run skips every log whose name,
+  size and sha256 match, resumes a plain log that only grew at that point, and reads from the first
+  changed log on; a new archive cut from the old live log refolds nothing it already folded (same
+  text, same key). The join and `guideFromLog` still run over every piece (0.2 s), so guide-code
+  changes need no rebuild. Full rebuild when the version changes: the split module's source, the
+  character, the time zone, or the engine FORMULA files parity's dep-info lists (eqlog, fold lib/event/
+  jsfn, the progression/leveling/loot modules, parity, Cargo.lock, toolchain, messageOverlay baseline;
+  NOT the wiki data the engine embeds, which changes every delta). Guard for that gap: every reusing run
+  refolds the probe piece (the one before the last) and drops the cache if its fold differs. `--full`
+  forces a rebuild; `--jobs` (default 4, engines at BelowNormal) folds pieces in parallel; parity
+  older than a FORMULA file is refused. Measured 2026-12-15 on the owner's logs (5 files, 8 pieces):
+  old script 94 s; full 78 s at `--jobs 1`, 30 s at 4; no new log 4.3 s; one more day of live log
+  11.8 s; live log cut into a new archive 5.7 s; every run byte-identical to the old full output, and
+  325/325 level and 555/555 gold rows match the merged My log.
 - The S / G mark is a badge (`MODE_BADGE`), white on dark gold / blue with a dark border: a 10px
   coloured letter on the gold winner fill read as a speck.
 - **Crawls from the log are a PROXY:** `crawlsFromLog` = first `Reward Chest` loot per zone
