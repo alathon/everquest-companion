@@ -54,10 +54,15 @@ fn attach_new(sinks: SinkFactory, log: &Path, profile: &Path) -> World {
 
 /// Attach `log` in `world`; wait until it is live or idle.
 pub(super) fn attach(world: World, log: &Path, profile: &Path) -> World {
+    attach_in(world, log, profile, eqlog::ZoneHint::default())
+}
+
+/// [`attach`] with the app's clock hint.
+pub(super) fn attach_in(world: World, log: &Path, profile: &Path, hint: eqlog::ZoneHint) -> World {
     let _ = world.attach(
         &log.to_string_lossy(),
         Some(&profile.to_string_lossy()),
-        eqlog::ZoneHint::default(),
+        hint,
     );
     wait("live or idle", || {
         matches!(

@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 
-use super::tests::{attach, wait};
+use super::tests::{attach_in, wait};
 use crate::foldsink::FoldSink;
 use crate::ingest::{
     starter, Event, EventSink, ModuleSnapshot, SinkFactory, SinkInputs, SinkReport,
@@ -89,6 +89,16 @@ fn late() -> Vec<(&'static str, Value)> {
 /// One launch as the app makes it: the five defines, the attach, the late push at the read's first
 /// event. Answers the live world.
 fn launch(log: &Path, profile: &Path) -> World {
+    launch_with(log, profile, (before(), late()), eqlog::ZoneHint::default())
+}
+
+/// [`launch`] with the sets and the clock hint given.
+fn launch_with(
+    log: &Path,
+    profile: &Path,
+    (first, then): (Vec<(&'static str, Value)>, Vec<(&'static str, Value)>),
+    hint: eqlog::ZoneHint,
+) -> World {
     let hold: Arc<Mutex<Hold>> = Arc::new(Mutex::new(None));
     let (reached_tx, reached) = channel();
     let (go, go_rx) = channel();
@@ -102,31 +112,28 @@ fn launch(log: &Path, profile: &Path) -> World {
         })
     });
     let world = World::with_ingest(starter(factory));
-    for (family, payload) in before() {
+    for (family, payload) in first {
         world.define(family, payload);
     }
+    let wanted = then.clone();
     let pushing = world.clone();
     let push = std::thread::spawn(move || {
         reached.recv().expect("the read began");
-        for (family, payload) in late() {
+        for (family, payload) in then {
             let w = pushing.clone();
             // `World::define` waits for the fold's answer, which comes at the next boundary.
             std::thread::spawn(move || w.define(family, payload));
         }
         wait("the late push held", || {
-            pushing
-                .held_defines()
+            let held = pushing.held_defines();
+            wanted
                 .iter()
-                .any(|(f, p)| f == "buffTrust" && p["externals"] == json!(["Rowel"]))
-                && pushing
-                    .held_defines()
-                    .iter()
-                    .any(|(f, p)| f == "alerts" && p != &json!([]))
+                .all(|(f, p)| held.iter().any(|(hf, hp)| hf == f && hp == p))
         });
         std::thread::sleep(Duration::from_millis(30));
         go.send(()).expect("the fold waits");
     });
-    let world = attach(world, log, profile);
+    let world = attach_in(world, log, profile, hint);
     push.join().expect("the push");
     world
 }
@@ -195,5 +202,87 @@ fn the_apps_late_push_waits_for_the_landing_and_a_resume_serves_what_a_full_read
     );
     drop(resumed);
     drop(whole);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// An EverQuest stamp for `ms` in UTC: `[Tue Dec 15 18:01:00 2026]`.
+fn utc_stamp(ms: i64) -> String {
+    const DAYS: [&str; 7] = ["Thu", "Fri", "Sat", "Sun", "Mon", "Tue", "Wed"];
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let (days, secs) = (ms.div_euclid(86_400_000), ms.rem_euclid(86_400_000) / 1000);
+    // Howard Hinnant's civil_from_days.
+    let z = days + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!(
+        "[{} {} {day:02} {:02}:{:02}:{:02} {year}]",
+        DAYS[usize::try_from(days.rem_euclid(7)).expect("a weekday")],
+        MONTHS[usize::try_from(month - 1).expect("a month")],
+        secs / 3600,
+        secs / 60 % 60,
+        secs % 60
+    )
+}
+
+/// The first object anywhere in `v` whose `spell` is `name`.
+fn row_of<'a>(v: &'a Value, name: &str) -> Option<&'a Value> {
+    match v {
+        Value::Object(o) if o.get("spell").and_then(Value::as_str) == Some(name) => Some(v),
+        Value::Object(o) => o.values().find_map(|x| row_of(x, name)),
+        Value::Array(a) => a.iter().find_map(|x| row_of(x, name)),
+        _ => None,
+    }
+}
+
+/// The coordinator's question (2026-12-15): with the late formulas applied at the landing instead of
+/// mid-read, does a buff you cast before the launch still count down from the game's formula? A row
+/// holds the numbers it was projected with (`buffs_restat.rs`), and the `buffTrust` define restates
+/// every live row when the formulas change (`buffs_defines.rs`), so the landing's catch-up, before
+/// the go-live beat, restates it. Shield of Lava, your cast at 45: the page says 15 minutes flat
+/// (900 s), the game's formula 145 ticks (870 s); the cast is a minute and a half old at the launch.
+#[test]
+fn a_buff_cast_before_the_landing_counts_down_from_the_late_formula() {
+    let dir = std::env::temp_dir().join(format!("engined-resume-lava-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("profile")).expect("a scratch profile");
+    let now = crate::ingest::wall_clock_ms();
+    let log = dir.join("eqlog_Primitive_freeport.txt");
+    let lines = [
+        format!(
+            "{} You have gained a level! Welcome to level 45!\n",
+            utc_stamp(now - 120_000)
+        ),
+        format!(
+            "{} You begin casting Shield of Lava.\n",
+            utc_stamp(now - 94_000)
+        ),
+        format!("{} You are enveloped by lava.\n", utc_stamp(now - 90_000)),
+    ];
+    std::fs::write(&log, lines.concat()).expect("the log");
+    let trust = |client: Value| {
+        json!({ "externals": [], "procDebuffs": false, "procSpells": [], "unknownSource": true,
+                "durations": {}, "clientDurations": client })
+    };
+    let first = vec![("buffTrust", trust(json!({})))];
+    let then = vec![("buffTrust", trust(json!({ "shield of lava": [10, 150] })))];
+    let hint = eqlog::ZoneHint {
+        tz: Some("UTC".to_owned()),
+        utc_offset_min: Some(0),
+    };
+    let world = launch_with(&log, &dir.join("profile"), (first, then), hint);
+    let SnapshotAnswer::Snapshot(buffs) = world.module_snapshot("buffs") else {
+        panic!("a buffs snapshot");
+    };
+    let row = row_of(buffs.state.as_json(), "Shield of Lava").expect("the buff is live");
+    assert_eq!(row["estimatedMs"], json!(870_000), "{row}");
+    drop(world);
     let _ = std::fs::remove_dir_all(&dir);
 }
