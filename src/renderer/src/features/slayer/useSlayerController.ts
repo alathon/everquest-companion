@@ -33,10 +33,12 @@ import {
   type PlanZone,
   type ZoneOrder
 } from '@shared/slayer/slayerPlan'
+import type { SlayerHidden } from '@shared/slayer/slayerHidden'
 import { kept, type Kept } from '../../lib/kept'
 import { useModule } from '../../lib/useModule'
 import type { MobTarget } from '../mobs/mobTarget'
 import { slayerCatalog, useSlayerData } from './slayerData'
+import { useSlayerHidden } from './useSlayerHidden'
 import {
   MAX_LEVEL_KEY,
   NO_FACTION_HITS_KEY,
@@ -89,6 +91,8 @@ export interface ZoneListBundle {
   onOpenMob?: (t: MobTarget) => void
   /** every kill the log (and its archives) holds, by canonical mob name: how often each mob fell */
   kills: KillMap
+  /** how many zones each rule alone keeps off the list (`slayerHidden`) */
+  hidden: SlayerHidden
 }
 
 export interface SlayerController {
@@ -214,6 +218,7 @@ export function useSlayerController(
   const picked = useMemo(() => every.filter((r) => picks.has(r.id)), [every, picks])
   const [order, setOrder] = useState(() => loadZoneOrder())
   const zones = useMemo(() => sortZones(pickedPlan(picked, all.zones, opts), order), [all.zones, picked, opts, order])
+  const hidden = useSlayerHidden(picked, all.rows, opts)
   const onOrder = useCallback((next: ZoneOrder) => {
     setOrder(next)
     savePref(ZONE_ORDER_KEY, next)
@@ -265,6 +270,7 @@ export function useSlayerController(
       onOrder,
       onOpenZone,
       kills,
+      hidden,
       ...(onOpenMob === undefined ? {} : { onOpenMob })
     },
     everyZone: all.zones
