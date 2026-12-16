@@ -27,6 +27,7 @@ import {
 } from '@shared/bazaar'
 import { useModule } from '../../lib/useModule'
 import { LogReadInline } from '../../components/LogReadInline'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { useWishlist } from '../wishlist/useWishlist'
 import { ASK_COLOR, BazaarChart, OFFER_COLOR } from './BazaarChart'
@@ -40,7 +41,7 @@ import { HiddenDetail, HideDetailButton, useDetailHidden } from './BazaarDetailT
 import BazaarTierTable from './BazaarTierTable'
 import BazaarWatchPanel from './BazaarWatchPanel'
 import { useHeardAlerts } from './BazaarWatcher'
-import { useBazaarSummary } from './useBazaarSummary'
+import { useBazaarSummary, useNoDropHidden } from './useBazaarSummary'
 import { kept, type Kept } from '../../lib/kept'
 import { useBazaarWatch } from './useBazaarWatch'
 import { useItemFacts } from './useItemFacts'
@@ -282,8 +283,11 @@ export default function BazaarView({ onOpenLoot }: { onOpenLoot: (item: string) 
   // The Quest box's text is deferred like the search's (useBazaarSummary), so typing never waits on the list.
   const quest = useDeferredValue(ctl.quest)
   const facts = useMemo(() => ({ hideNoTrade: ctl.hideNoTrade, tradeskill: ctl.tradeskill, quest }), [ctl.hideNoTrade, ctl.tradeskill, quest])
-  const keep = useMemo(() => keepOf(keeperOf(ctl.show, wished, watch), facts, factsOf), [ctl.show, facts, wished, watch, factsOf])
+  const show = useMemo(() => keeperOf(ctl.show, wished, watch), [ctl.show, wished, watch])
+  const keep = useMemo(() => keepOf(show, facts, factsOf), [show, facts, factsOf])
   const sum = useBazaarSummary(snap, ctl, sort, keep)
+  // Hide No Drop is on by default: the list says how many it alone keeps off (owner, 2026-12-15).
+  const noDrop = useNoDropHidden(snap, ctl, { show, facts, factsOf })
   // The list is windowed the Loot ledger's way: a scroll box, and only the rows in view mounted.
   const scrollRef = useRef<HTMLDivElement>(null)
   const win = useWindowedRows({ count: sum.items.length, rowHeight: ROW_HEIGHT, scrollRef })
@@ -330,6 +334,7 @@ export default function BazaarView({ onOpenLoot }: { onOpenLoot: (item: string) 
         onExport={() => void exportCsv(sum.items, sum.lastDay)}
         pin={<PinToOverview search={() => bazaarSavedSearchOf(ctl, sort)} />}
       />
+      <HiddenByFiltersNote count={noDrop} reason="No Drop" onShow={() => set({ hideNoTrade: false })} testId="bazaar-notrade-hidden" />
       <HeardAlerts />
       {ctl.offers && <BazaarQuotes quotes={offersOf(sum.items)} title="Every offer of the items below" withItem maxHeight={420} />}
       {snap === null ? (

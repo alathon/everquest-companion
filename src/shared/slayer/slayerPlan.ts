@@ -284,6 +284,12 @@ function hitsOf(facts: MobFacts, index: TargetIndex): { at: readonly number[]; b
   return { at: [...new Set([...(raced ?? []), ...named])].sort((a, b) => a - b), basis }
 }
 
+/** Does the mob count toward any of the counters: the zone list's own join (`planZones`). */
+export function countsToward(targets: readonly SlayerTarget[]): (mob: SlayerMob) => boolean {
+  const index = targetIndex(targets)
+  return (mob) => hitsOf(mob.facts, index) !== null
+}
+
 /** The mob as one zone row's line, or null when it counts toward nothing picked. */
 function planMob(mob: SlayerMob, index: TargetIndex): PlanMob | null {
   const found = hitsOf(mob.facts, index)
@@ -320,7 +326,7 @@ function addMob(zone: PlanZone, row: PlanMob, mob: SlayerMob): void {
 
 /** The places a mob is filed under that the options keep: the era reading is taken at plan time,
  *  because it reads the log's evidence (`PlanOptions.met`). */
-function keptPlaces(mob: SlayerMob, opts: PlanOptions): SlayerPlace[] {
+export function keptPlaces(mob: SlayerMob, opts: PlanOptions): SlayerPlace[] {
   const era = opts.era ?? EVERY_RELEASE
   return mob.places.filter((p) => p.isPlace && !zoneHiddenHere(p.catalogName, era) && (opts.outOfEra || eraVerdict([p.catalogName]) !== 'out-of-era'))
 }

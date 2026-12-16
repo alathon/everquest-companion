@@ -60,7 +60,7 @@ import { mapFloorBands } from './floorSlice'
 import { useMapViewport } from './useMapViewport'
 import MapToolbar from './MapToolbar'
 import { zoneLabel } from './zoneOptions'
-import { loadAllMaps, loadPackPrefs, saveAllMaps, savePackPrefs, useMapData, useMapPacks, useOfferedZones } from './useMapData'
+import { loadAllMaps, loadPackPrefs, saveAllMaps, savePackPrefs, useMapData, useEraHiddenZones, useMapPacks, useOfferedZones } from './useMapData'
 import { useLocMarker } from './useLocMarker'
 import MapTravelCard from './MapTravelCard'
 import MapsTabs from './MapsTabs'
@@ -412,6 +412,7 @@ function MapTab({
     () => new Set<ZoneShort>(hiddenZoneStems(offered, clientZones, [zone, auto])),
     [offered, clientZones, zone, auto]
   )
+  const eraHiddenZones = useEraHiddenZones(zones, offered, clientZones, showAllMaps)
   const { data, error, loading } = useMapData(zone, prefs)
 
   // Does the chrome that describes a map hold its space? See `mapPossible` above (JOS-205).
@@ -463,6 +464,7 @@ function MapTab({
           hiddenZones={hiddenZones}
           showAllMaps={showAllMaps}
           onShowAllMaps={onShowAllMaps}
+          eraHiddenZones={eraHiddenZones}
           zone={zone}
           onPick={pick}
           mode={mode}

@@ -39,6 +39,7 @@ import {
 import { containerText, type RouteFacts, type RouteStep } from '@shared/tradeskillRouteStep'
 import { SKILLS_MODULE } from '@shared/skills'
 import type { Tradeskill } from '@shared/tradeskills'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { LogReadInline } from '../../components/LogReadInline'
 import OutputKindLine from '../../components/OutputKindLine'
 import { Tooltip } from '../../lib/Tooltip'
@@ -128,6 +129,28 @@ function HeldSwitch({ on, onChange, blocked }: HeldSwitchProps): JSX.Element {
         </Typography>
       )}
     </Stack>
+  )
+}
+
+/**
+ * The Recipes tab's Hide trivial, shown and switched here too where it changes the route (Explore): a
+ * rule that keeps rows off a list is on screen where the list is (owner, 2026-12-15).
+ */
+function TrivialSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }): JSX.Element {
+  return (
+    <FormControlLabel
+      control={
+        <Switch
+          size="small"
+          checked={on}
+          onChange={(_e, next) => {
+            onChange(next)
+          }}
+          data-testid="tradeskill-route-hide-trivial"
+        />
+      }
+      label="Hide trivial"
+    />
   )
 }
 
@@ -251,13 +274,18 @@ interface RouteListProps {
   route: Route
   tradeskill: Tradeskill
   onOpenRecipe: (id: string) => void
+  /** Switches Hide trivial off: the count's Show. */
+  onShowTrivial: () => void
 }
 
 /** The route's steps, or why it has none; then where the data ends and whose work it drew from. */
-function RouteList({ route, tradeskill, onOpenRecipe }: RouteListProps): JSX.Element {
+function RouteList({ route, tradeskill, onOpenRecipe, onShowTrivial }: RouteListProps): JSX.Element {
   return (
     <Paper variant="outlined" sx={PANE_SX} data-testid="tradeskill-route-list">
-      <Typography variant="subtitle2">Your route</Typography>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'baseline' }}>
+        <Typography variant="subtitle2">Your route</Typography>
+        <HiddenByFiltersNote count={route.trivialHidden} reason="trivial" onShow={onShowTrivial} testId="tradeskill-route-trivial-hidden" />
+      </Stack>
       {route.empty !== '' && (
         <Typography variant="body2" sx={{ color: 'text.secondary', py: 2 }} data-testid="tradeskill-route-empty">
           {route.empty}
@@ -284,18 +312,19 @@ interface BookRouteProps {
   facts: RouteFacts
   eraOnly: EraAsk
   onOpenRecipe: (id: string) => void
+  /** The Recipes tab's Hide trivial (Explore reads it), and its switch. */
+  hideTrivial: boolean
+  onHideTrivial: (on: boolean) => void
 }
 
 /** One of the four goals built from the recipe book: what it ranks on, its steps, and the shopping list for the next one. */
-function BookRoute({ tradeskill, level, goal, heldOnly, facts, eraOnly, onOpenRecipe }: BookRouteProps): JSX.Element {
-  // The Recipes tab's switch, read here too: a recipe hidden there as trivial is not offered here.
-  const [hideTrivial] = useHideTrivial()
+function BookRoute({ tradeskill, level, goal, heldOnly, facts, eraOnly, onOpenRecipe, hideTrivial, onHideTrivial }: BookRouteProps): JSX.Element {
   const route = useMemo(() => buildRoute(facts, { tradeskill, level, goal, heldOnly, hideTrivial }), [facts, tradeskill, level, goal, heldOnly, hideTrivial])
   return (
     <>
       <Basis route={route} />
       <Box sx={PANES_SX}>
-        <RouteList route={route} tradeskill={tradeskill} onOpenRecipe={onOpenRecipe} />
+        <RouteList route={route} tradeskill={tradeskill} onOpenRecipe={onOpenRecipe} onShowTrivial={() => onHideTrivial(false)} />
         <ShoppingPanel step={route.next} facts={facts} eraOnly={eraOnly} />
       </Box>
     </>
@@ -317,6 +346,8 @@ export function RoutePanel({ tradeskill, level, ready, facts, onOpenRecipe }: Ro
   const { index, craft, guides, money, held, eraOnly } = facts
   const [goal, setGoal] = useGoal(tradeskill)
   const [heldChoice, setHeldChoice] = useHeldOnly(tradeskill)
+  // The Recipes tab's switch, read and switched here too: a recipe hidden there as trivial is not offered on Explore.
+  const [hideTrivial, setHideTrivial] = useHideTrivial()
   // The switch is the player's choice; it takes effect only where the held counts are known and the goal reads it.
   const blocked = heldOnlyBlockedText(heldKnown(held, craft), heldOnlyApplies(goal))
   const heldOnly = heldChoice && blocked === ''
@@ -328,11 +359,12 @@ export function RoutePanel({ tradeskill, level, ready, facts, onOpenRecipe }: Ro
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
           <GoalSwitch goal={goal} onGoal={setGoal} />
           <HeldSwitch on={heldChoice} onChange={setHeldChoice} blocked={blocked} />
+          {goal === 'explore' && <TrivialSwitch on={hideTrivial} onChange={setHideTrivial} />}
           <OutputKindLine kind="inventory" quiet loadedAt={held.readAt} testId="tradeskills-route-dump-line" />
         </Stack>
         {/* Until the engine serves the skills module the level is unknown, not 0: say what the app waits on. */}
         {!ready && <LogReadInline module={SKILLS_MODULE} served={false} />}
-        {ready && isBookGoal(goal) && <BookRoute {...shared} goal={goal} />}
+        {ready && isBookGoal(goal) && <BookRoute {...shared} goal={goal} hideTrivial={hideTrivial} onHideTrivial={setHideTrivial} />}
         {ready && goal === 'faction' && <FactionRoute {...shared} />}
       </Stack>
     </FactsProvider>

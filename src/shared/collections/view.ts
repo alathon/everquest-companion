@@ -289,6 +289,15 @@ export function visibleBooks(books: readonly BookView[], showCompleted: boolean,
     .filter((b) => b.chapters.length > 0)
 }
 
+/** How many chapters "Show completed" off leaves off the chapter list (`visibleBooks`): the rail's "N hidden:
+ *  completed · Show" line (owner, 2026-12-15: nothing hidden without a way back). A book dropped for want of a
+ *  chapter is counted by its chapters. */
+export function hiddenChapters(books: readonly BookView[], showCompleted: boolean, keepChapterId?: number | null): number {
+  if (showCompleted) return 0
+  const count = (list: readonly BookView[]): number => list.reduce((n, b) => n + b.chapters.length, 0)
+  return count(books) - count(visibleBooks(books, false, keepChapterId))
+}
+
 /** The chapter on screen: the picked one if listed, else the first listed, else the first of all (every chapter
  *  hidden still leaves the pane, and its Show completed button, on screen). */
 export function shownChapter(books: readonly BookView[], all: readonly ChapterView[], chapterId: number | null): ChapterView | undefined {

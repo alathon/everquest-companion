@@ -133,3 +133,13 @@ export function filterPickerZones(
     query
   )
 }
+
+/**
+ * How many zones the picker would list but the Era chip leaves out (a release unticked there): its "N hidden: unticked
+ * releases" line, apart from "Show all maps (N more)". `listable` is the client-files rule ("Show all maps"), so a
+ * zone that rule hides too is that rule's count, not this one's.
+ */
+export function eraHiddenZoneCount(zones: readonly ZoneShort[], offered: readonly ZoneShort[], listable: (zone: ZoneShort) => boolean): number {
+  const kept = new Set(offered)
+  return zones.filter((z) => !kept.has(z) && listable(z)).length
+}

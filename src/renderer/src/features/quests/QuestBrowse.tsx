@@ -13,7 +13,8 @@ import { AreaTitle } from '../../components/AreaTitle'
 import type { ClassAbbr } from '@shared/classCombo'
 import { questsOfReleases } from '@shared/questEra'
 import { useEraView } from '../../lib/useEraFilter'
-import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, type QuestBrowseResult, type QuestFilters } from '@shared/quests/questBrowse'
+import { EMPTY_QUEST_FILTERS, browseQuests, questFacets, questFiltersActive, type QuestFilters } from '@shared/quests/questBrowse'
+import { questReleasesHidden } from '@shared/quests/questBrowseHidden'
 import { SearchField } from '../../lib/SearchField'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { QuestBrowseList } from './QuestBrowseList'
@@ -25,6 +26,7 @@ import { setQuestPanelOpen } from './questViewPrefs'
 import type { QuestTabData } from './questData'
 import { EQLWIKI_HOME } from '@shared/wiki'
 import { QuestEpicsBanner } from './QuestEpicsBanner'
+import { QuestHiddenLine } from './QuestHiddenLine'
 
 /** The line the Epic chip shows while the epics' era is not in (Malkil, relayed by the owner, 2026-12-01). */
 export const EPICS_ARRIVE = 'Epic quests arrive with Rulers of Kunark as information becomes available.'
@@ -107,23 +109,8 @@ function usePlayerZone(): string | undefined {
   return questOverlayHere(useModule<CharacterSnap>('character')?.zone)
 }
 
-/** A search's hits that wait for their era: said in one line, the epics one click away. */
-function LaterLine({ later, onShowEpics }: { later: NonNullable<QuestBrowseResult['later']>; onShowEpics: () => void }): JSX.Element {
-  const n = later.count
-  return (
-    <Typography variant="caption" component="div" data-testid="quests-later" sx={{ color: 'text.secondary', mb: 0.75 }}>
-      {n} more {n === 1 ? 'arrives' : 'arrive'} with {later.era}.
-      {later.epics > 0 && (
-        <>
-          {' '}
-          <Link component="button" type="button" onClick={onShowEpics} color="secondary" sx={{ verticalAlign: 'baseline', fontSize: 'inherit' }} data-testid="quests-later-epics">
-            Turn on Epic quests to see {later.epics === 1 ? 'it' : 'them'}
-          </Link>
-        </>
-      )}
-    </Typography>
-  )
-}
+/** "Also show what is not out yet": the facets count the out-of-era quests too. */
+const NEVER = (): boolean => false
 
 const FACETS: Kept<ReturnType<typeof questFacets>> = { last: null }
 const ZONE_INDEX: Kept<ReturnType<typeof questZoneIndex>> = { last: null }
@@ -132,15 +119,17 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const { filters, onFilters, onLimit } = p
   const met = useMetVersion()
   // `met` moves with the eras in play (a release date, Preferences > Expansions): the list follows.
-  // The tab's Era chip leaves out the quests of a release it unticks (an out-of-era quest stays the list's own business).
-  const era = useEraView('quests', false)
+  // The tab's Era chip leaves out the quests of a release it unticks; its "Also show what is not out yet" is the
+  // filters' `later` (an out-of-era quest is the list's own business, `browseQuests`).
+  const later = filters.later === true
+  const era = useEraView('quests', later)
   const all = p.data.quests
   const quests = useMemo(() => questsOfReleases(all, era), [all, era])
   const { details } = p.data
   const showWikiDeleted = filters.showWikiDeleted === true
   // Kept across visits (lib/kept.ts): the data is the session's one load, so a revisit with the same
   // eras and toggle takes the last answer instead of rebuilding both indexes (7–27 and 8–19 ms).
-  const facets = kept(FACETS, [quests, details, showWikiDeleted, met], () => questFacets(quests, undefined, { details, showWikiDeleted }))
+  const facets = kept(FACETS, [quests, details, showWikiDeleted, met, later], () => questFacets(quests, later ? NEVER : undefined, { details, showWikiDeleted }))
   const deferred = useDeferredValue(filters)
   const { pins, myClasses } = p
   const planPages = p.plan
@@ -150,10 +139,11 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
   const { items, npcs } = p.data
   const zoneIndex = kept(ZONE_INDEX, [quests, details, items, npcs], () => questZoneIndex({ quests, details, items, npcs }))
   const hereQuests = useMemo(() => (here === undefined ? undefined : questsHere(zoneIndex, here)), [zoneIndex, here])
-  const result = useMemo(() => {
+  const { result, releases } = useMemo(() => {
     void met
-    return browseQuests(quests, deferred, { details, pins, myClasses, ...(hereQuests === undefined ? {} : { hereQuests }) })
-  }, [quests, details, deferred, pins, myClasses, met, hereQuests])
+    const ctx = { details, pins, myClasses, ...(hereQuests === undefined ? {} : { hereQuests }) }
+    return { result: browseQuests(quests, deferred, ctx), releases: questReleasesHidden(all, quests, deferred, ctx) }
+  }, [all, quests, details, deferred, pins, myClasses, met, hereQuests])
   const sort = useColumnSort(TABLE_SORT_KEYS.quests, QUEST_SORT)
   // the whole filtered list is sorted, then paged by the list's limit
   const rows = useMemo(() => sortQuestRows(result.rows, sort.sort, planSet), [result.rows, sort.sort, planSet])
@@ -190,7 +180,7 @@ export function QuestBrowse(p: QuestBrowseProps): JSX.Element {
       <Typography variant="caption" component="div" data-testid="quests-count" sx={{ color: 'text.secondary', my: 0.75 }}>
         {result.rows.length} of {result.scope} quests
       </Typography>
-      {result.later !== undefined && <LaterLine later={result.later} onShowEpics={() => set({ epic: true })} />}
+      <QuestHiddenLine result={result} releases={releases} onShowLater={() => set({ later: true })} onShowEpics={() => set({ epic: true })} />
       {result.rows.length === 0 ? (
         <EmptyLine total={p.data.quests.length} here={filters.hereOnly ? here : undefined} noFavorites={filters.favorites && pins.length === 0} />
       ) : (

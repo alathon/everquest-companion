@@ -27,7 +27,7 @@
 
 import { skillRecipes, type BookRecipe } from './tradeskillBook'
 import { LEVELING_GUIDE_ID, RECIPE_GUIDE_ID, guideCreditOf, levelingCreditText, noRouteText } from './tradeskillGuide'
-import { communitySteps, explore, type Explored } from './tradeskillRouteExplore'
+import { communitySteps, explore, exploreTrivialHidden, type Explored } from './tradeskillRouteExplore'
 import { FAIL_CHANCE_UNKNOWN } from './tradeskillChance'
 import { HELD_BASIS, HELD_NOT_MEASURED, HELD_SHARED, heldEmptyText, heldEndText, heldSteps, isHeldGoal, type HeldGoal } from './tradeskillRouteHeld'
 import { cheapestSteps, fastestSteps } from './tradeskillRouteLevel'
@@ -98,6 +98,8 @@ export interface Route {
   credits: string[]
   /** Why the route has no step; '' when it has. */
   empty: string
+  /** Recipes the Recipes tab's Hide trivial alone keeps off this route (Explore only); 0 otherwise. */
+  trivialHidden: number
 }
 
 export interface RouteAsk {
@@ -235,7 +237,8 @@ export function buildRoute(facts: RouteFacts, ask: RouteAsk): Route {
   }
   const held = ask.heldOnly === true && isHeldGoal(ask.goal) ? ask.goal : null
   const built = held === null ? builders[ask.goal]() : heldRoute(ctx, held, top)
-  return { goal: ask.goal, heldOnly: held !== null, ...built, next: built.groups.at(0)?.steps.at(0) ?? null, top }
+  const trivialHidden = ask.goal === 'explore' ? exploreTrivialHidden(ctx) : 0
+  return { goal: ask.goal, heldOnly: held !== null, ...built, next: built.groups.at(0)?.steps.at(0) ?? null, top, trivialHidden }
 }
 
 // ---- the words on screen --------------------------------------------------------------------------

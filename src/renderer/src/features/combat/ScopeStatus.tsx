@@ -53,6 +53,8 @@ import GroupIcon from '@mui/icons-material/Group'
 import { Tooltip } from '../../lib/Tooltip'
 import { formatDate } from '../../lib/formatDate'
 import { useCombatTabScope } from './useCombatPrefs'
+import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
+import { scopeHiddenReason } from './meterScope'
 import { segmented } from './segmented'
 import {
   METER_SCOPES,
@@ -276,4 +278,15 @@ export function ScopeStatus({
       )}
     </>
   )
+}
+
+/**
+ * "N hidden: outside your group · Show" under the meter (owner, 2026-12-15: nothing is hidden without a way back):
+ * how many rows the tab's You / Group scope keeps off the list, and Show switches the tab to Everyone. Drawn at the
+ * list's top level only (`top`): a drilled row is one source, not the scoped list.
+ */
+export function ScopeHiddenNote({ count, top, scope, roster }: { count: number; top: boolean; scope: MeterScope; roster: RosterSnap }): React.JSX.Element | null {
+  const [, setScope] = useCombatTabScope()
+  if (!top) return null
+  return <HiddenByFiltersNote count={count} reason={scopeHiddenReason(scope, roster)} onShow={() => setScope('everyone')} testId="meter-scope-hidden" />
 }

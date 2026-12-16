@@ -241,6 +241,18 @@ export function aaSearchCount(board: readonly AaBoardRow[], scope: AaScope, quer
   return aaSearchGroups(board, scope, query, maxLevel).reduce((n, g) => n + g.rows.length, 0)
 }
 
+/**
+ * How many rows "Usable by these classes" keeps off a sub-tab's list (`section`), or with no section off the
+ * search across every tab: the rows All AAs would add under the same search and level filter, for the list's
+ * "N hidden: not for <classes> · Show" line (owner, 2026-12-15: nothing hidden without a way back). 0 with All.
+ */
+export function aaScopeHidden(board: readonly AaBoardRow[], classes: readonly ClassAbbr[], view: AaFilter, section?: AaSection): number {
+  if (view.scope === 'all') return 0
+  const count = (scope: AaScope): number =>
+    section === undefined ? aaSearchCount(board, scope, view.query, view.maxLevel ?? null) : aaTabGroups(board, section, classes, { ...view, scope }).reduce((n, g) => n + g.rows.length, 0)
+  return count('all') - count('usable')
+}
+
 export interface AaTabCount {
   maxed: number
   of: number
