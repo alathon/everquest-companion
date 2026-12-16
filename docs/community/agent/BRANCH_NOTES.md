@@ -4755,9 +4755,9 @@ Traps
 - Not one reader yet (2026-12-05 inventory), with the fix and size; the medium and small ones
   measured the same day (branch `log-readers-engine-1205`; owner: "As long as we measure before and
   after and it's a measured improvement"), each kept only with a test proving equal results:
-  - The engine re-reads the whole log at every attach (launch, a character switched back to, engine
-    respawn, Try again, read recovery): no checkpoint. L: save the fold state with its byte offset and
-    resume from it when the file is the same and not shorter. (Another helper's plan.)
+  - DONE (P2, 2026-12-15, branch `engine-checkpoint-p2-1215`), the engine's whole read at every
+    attach: with a `stateDir` it resumes from a fold checkpoint and reads only what came since
+    ("Fold checkpoint" below; plans/2026-12-05-engine-checkpoint.md).
   - DONE, the archive's faction ledger (`rotate.ts` + `factionLedgerFile.ts`): built from the engine's
     lines. `factionLog` serves a part, `module.snapshot` of `factionLog/lines` (every line, `[ts, name
     index, said]`; `EqModule::snapshot_part`, routed by `Registry::snapshot_of` on `<id>/<part>`; never
@@ -9686,9 +9686,9 @@ performance or functionality loss".
   `<file>.tmp` or `<file>.journal.tmp`; the next whole write of that file (or the next fresh
   journal) replaces it, nothing reads it. A stale journal is ignored by every reader and removed at
   the next attach.
-- **For the checkpoint's P2** (review C6): `StateDir::seeded` settles the trackers at the seed. A
-  restore that later replaces the resist or buffs state must call `seeded` again (or force a whole
-  write), or the next record amends positions the disk no longer has. The disk's copy of the
+- **For the checkpoint's P2** (review C6; done 2026-12-15, `FoldSink::restore`): `StateDir::seeded`
+  settles the trackers at the seed. A restore that later replaces the resist or buffs state must call
+  `seeded` again (or force a whole write), or the next record amends positions the disk no longer has. The disk's copy of the
   attached bucket (`OnDisk`, taken by `read`) is kept across that second settle until the first
   plan, so the first record still diffs against the disk.
 - **Older builds.** They read the file alone and never open the journal: a downgrade misses what is
@@ -9793,6 +9793,50 @@ none added or removed a file. Split with no behaviour change:
 - Elsewhere the same day: `spell_facts.rs`'s tests are `spell_facts_tests.rs`; `buffs.rs` (499 of a
   574 ceiling) keeps the event surface, and your pet's identity (charm, claim, uncharm, death) is
   `buffs_pet_events.rs`, a child module.
+
+## Fold checkpoint: resume the launch read (P2, 2026-12-15, branch `engine-checkpoint-p2-1215`; plans/2026-12-05-engine-checkpoint.md)
+
+Owner, 2026-12-05: "build P0-P2: ok"; A3 one full read after each update is fine; A7 write at the
+end of the launch, never at quit; A8 dev builds verify every resume; A9 the performance panel only.
+
+- **What it does.** With a `stateDir`, the landing (after the last progress frame, before the
+  go-live beat) serializes the fold (`Fold::save_checkpoint_for`, this log's buckets only) and writes
+  `<stateDir>/fold-checkpoint/<name>_<server>.json` off the ingest thread. The next attach checks the
+  file (another engine's resume marker, the key, the live log's print, each prior log's print, the
+  body's digest), restores it over the seeds of the day (`restore_checkpoint_over_seeds`), settles
+  the state trackers again, and reads on from B. Any doubt is a full read, which is the old launch.
+  The plan's "P2: built" has every rule and the measurement (80 MB: 9.3-9.6 s to 1.3 s with nothing
+  new, 2.3 s after 7 MB).
+- **Where.** `engined/src/checkpoint.rs` (file), `ingest/resume.rs` (attach, landing),
+  `ingest/landing.rs` (`run`'s landing, moved out for the factoring ceilings: `run` is at 186 of its
+  200 lines, `ingest.rs` at 1,339 of 1,419 code lines: put new ingest work in a child module),
+  `ingest/verify.rs` (dev verifier), `FoldSink::checkpoint`/`restore`, `StateDir::peek`.
+- **TRAPS.**
+  - Anything a fold reads besides the log's bytes goes into the `Key` (`checkpoint.rs`) or the plan's
+    P0 table says why not. A new `*.define` family is covered (all held defines are hashed); a new
+    attach parameter that changes the fold is not until it is in the key.
+  - A new per-source register (like the resist ledger and the message overlay) must serialize its
+    sources map through `persist::sources` and be put back in `restore_checkpoint_over_seeds`, or
+    other characters' buckets ride in the file and overwrite the day's on restore.
+  - A counter moved by seeding (the overlay's `revision`, its announce cursor) is rebased in
+    `OverlayMining::adopt_seeds` (`base`, `fed`); a new one needs the same or the restore test
+    (`a_restore_takes_every_other_source_from_the_files_as_they_are_now`) goes red.
+  - The landing is the only save point: never after a tick, a session mark, a confirmed sighting or
+    a define (`Serving.wrote`); `save_checkpoint` refuses queued derived events in every build.
+  - The marker (`<file>.resuming`) holds the engine's pid: only ANOTHER process's marker means a
+    resume died. Do not make a same-process marker a refusal: a re-attach mid-resume would then throw
+    the file away every time.
+  - Every engine change is one full read (the stamp is the executable's SHA-256), the dev app's
+    rebuilds included.
+  - The archive's second engine has a temp `stateDir`, so it writes a checkpoint there too (removed
+    with the folder).
+- **Dev verifier.** `EQC_VERIFY_RESUME=1` (the dev app's spawn, `engineHost.ts`, not packaged): after
+  a resumed landing, a second full fold on its own thread, whole states compared; "checkpoint verify:
+  equal to a full read" or "DIFFERS ..." on stderr and in the performance panel's "resume check".
+  Stitched attaches say "not checked".
+- **Measure again**: `EQ_BENCH_LOG=<copy> EQ_BENCH_PROFILE=<copy of the two state files>
+  EQ_BENCH_TAIL_MB=7 cargo test --release -p engined --test checkpoint -- --ignored --nocapture`
+  (it truncates and appends to the copy).
 
 ## Gaps save: only what changed (2026-12-05, branch `gaps-save-diet-1205`; audits/2026-12-05-resource-diet.md C4)
 
