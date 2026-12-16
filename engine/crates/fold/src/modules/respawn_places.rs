@@ -35,11 +35,20 @@ impl RespawnModule {
         let (Some(zone), Some(id)) = (ev.str("zone"), ev.int("instance")) else {
             return;
         };
-        let base = zone_base(zone);
+        self.close_private(&zone_base(zone), None);
+        self.place.on_create(ev.ts(), zone, Some(id));
+    }
+
+    /// Drops the private clocks of one zone, all but those of the stay `keep` names.
+    fn close_private(&mut self, base: &str, keep: Option<&str>) {
         let gone: Vec<String> = self
             .history
             .iter()
-            .filter(|(_, h)| is_private_instance(&h.zone) && zone_base(&h.zone) == base)
+            .filter(|(_, h)| {
+                is_private_instance(&h.zone)
+                    && zone_base(&h.zone) == base
+                    && keep != Some(h.zone.as_str())
+            })
             .map(|(k, _)| k.to_string())
             .collect();
         for k in &gone {
@@ -48,16 +57,23 @@ impl RespawnModule {
         if !gone.is_empty() {
             self.rev += 1;
         }
-        self.pending_instance = Some((base, id));
     }
 
-    /// A zone line: a new stay. Entering the zone an instance was just created for is entering
-    /// that instance: its clocks are its own, never the open world's under the same zone line.
+    /// A zone line: a new stay. Which side of an instance it is, its clocks being its own and never
+    /// the open world's under the same line, is the loot tracker's answer (`loot_place.rs`): the
+    /// creation notice, a group mate's invite, stepping out and back in, your removal. Until fork
+    /// #33 only the creation notice counted, so walking back into an instance filed its kills on
+    /// the open world's clock (the owner's crypt caretaker, 2026-12-14 22:05:08).
     pub(super) fn entered(&mut self, ev: &Event) {
         let entered = ev.str("zone").unwrap_or_default();
-        self.zone = match self.pending_instance.take() {
-            Some((base, id)) if base == zone_base(entered) => format!("{entered} [instance {id}]"),
-            _ => entered.to_string(),
+        self.place.on_zone(ev.ts(), entered);
+        self.zone = match self.place.private_id() {
+            Some(id) => {
+                let stay = format!("{entered} [instance {id}]");
+                self.close_private(&zone_base(entered), Some(&stay));
+                stay
+            }
+            None => entered.to_string(),
         };
         self.zone_since = ev.ts();
         // No gap spans a new stay, so nothing is awaiting a sign of life any more.

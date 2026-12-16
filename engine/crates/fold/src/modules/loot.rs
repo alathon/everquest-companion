@@ -167,7 +167,11 @@ impl EqModule for LootModule {
                 self.zone = ev.str("zone").map(str::to_string);
                 self.place.on_zone(ev.ts(), ev.str("zone").unwrap_or_default());
             }
-            Kind::InstanceCreate => self.place.on_create(ev.ts(), ev.str("zone").unwrap_or_default()),
+            Kind::InstanceCreate => {
+                self.place
+                    .on_create(ev.ts(), ev.str("zone").unwrap_or_default(), ev.int("instance"));
+            }
+            Kind::SessionStart => self.place.on_login(),
             Kind::CrawlDone => self.place.on_done(),
             Kind::Unknown | Kind::SelfWho => self.place.on_line(ev.ts(), message_text_of(ev.raw())),
             Kind::Loot => {

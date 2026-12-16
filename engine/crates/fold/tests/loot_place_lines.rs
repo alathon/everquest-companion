@@ -99,6 +99,7 @@ fn an_invite_starts_the_instance_and_a_comeback_resumes_it() {
         "[Sun Dec 13 20:01:00 2026] --You have looted a Bone Chips from skeletal guardian's corpse.--",
         "[Sun Dec 13 20:05:00 2026] You have entered The Dreadlands.",
         "[Sun Dec 13 20:10:00 2026] You have entered Karnor's Castle.",
+        "[Sun Dec 13 20:10:30 2026] You have entered Karnor's Castle.",
         "[Sun Dec 13 20:11:00 2026] --You have looted a Cobalt Boots from caller of Sathir's corpse.--",
     ];
     let (rows, _) = fold(&lines);
@@ -107,4 +108,37 @@ fn an_invite_starts_the_instance_and_a_comeback_resumes_it() {
     assert_eq!(first["place"], "instance");
     assert_eq!(back["place"], "instance");
     assert_eq!(first["stay"], back["stay"]);
+}
+
+/// The same zone line twice (fork #33): out of the instance into the zone's open version, then back
+/// in. Walking in from another zone lands in the open version first. The owner's Plane of Sky,
+/// 2026-09-14, whose removal at 11:56:16 proves where he stood; the loot lines are made up.
+#[test]
+fn a_repeated_zone_line_is_the_step_out_and_the_next_one_the_step_in() {
+    let lines = [
+        "[Mon Sep 14 10:48:10 2026] Player Drywrought creating instance The Plane of Sky 6100.",
+        "[Mon Sep 14 10:48:30 2026] You have entered The Plane of Sky.",
+        "[Mon Sep 14 11:39:32 2026] You have entered East Freeport.",
+        "[Mon Sep 14 11:40:20 2026] You have entered The Plane of Sky.",
+        "[Mon Sep 14 11:40:30 2026] --You have looted a Bone Chips from a thunder spirit's corpse.--",
+        "[Mon Sep 14 11:40:59 2026] You have entered The Plane of Sky.",
+        "[Mon Sep 14 11:50:00 2026] --You have looted a Cobalt Boots from a thunder spirit's corpse.--",
+    ];
+    let (rows, _) = fold(&lines);
+    assert_eq!(row(&rows, "Bone Chips")["place"], "open");
+    assert_eq!(row(&rows, "Cobalt Boots")["place"], "instance");
+}
+
+/// A login puts you back where you logged out, so it is never the step out.
+#[test]
+fn a_login_into_the_instance_stays_in_it() {
+    let lines = [
+        "[Mon Sep 14 10:48:10 2026] Player Drywrought creating instance The Plane of Sky 6100.",
+        "[Mon Sep 14 10:48:30 2026] You have entered The Plane of Sky.",
+        "[Mon Sep 14 10:58:00 2026] Welcome to EverQuest Legends!",
+        "[Mon Sep 14 10:58:01 2026] You have entered The Plane of Sky.",
+        "[Mon Sep 14 10:59:00 2026] --You have looted a Cobalt Boots from a thunder spirit's corpse.--",
+    ];
+    let (rows, _) = fold(&lines);
+    assert_eq!(row(&rows, "Cobalt Boots")["place"], "instance");
 }
