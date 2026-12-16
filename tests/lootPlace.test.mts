@@ -3,7 +3,7 @@
 // (loot_place.rs); a completed crawl run starting at the row's `stay` makes it a Dungeon Crawl's.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { crawlStays, lootRowPlace, placeTitle, raidTier } from '../src/shared/lootPlace'
+import { crawlStays, isRaidZoneLine, lootRowPlace, placeTitle, raidTier } from '../src/shared/lootPlace'
 import { lootedPlaces } from '../src/shared/droppedBy'
 import type { CrawlRun } from '../src/shared/crawlKills'
 import type { LootEvent } from '../src/shared/types'
@@ -40,6 +40,9 @@ test('a raid row is a raid whatever the runs say, and its tier is read off the z
   assert.equal(raidTier('The Plane of Fear - Solo 4 (Refined)'), 'Solo 4 (Refined)')
   assert.equal(raidTier("Karnor's Castle - Group"), 'Group')
   assert.equal(raidTier('Lake Nerius 4 (Refined)'), undefined)
+  assert.equal(isRaidZoneLine("Veeshan's Peak - Group"), true)
+  assert.equal(isRaidZoneLine("Karnor's Castle"), false, 'a crawl from a created instance keeps the plain line')
+  assert.equal(isRaidZoneLine(undefined), false)
   assert.equal(placeTitle('raid', ['Group', 'Group 2 (Adaptive)']), 'Raid instance: Group, Group 2 (Adaptive)')
 })
 

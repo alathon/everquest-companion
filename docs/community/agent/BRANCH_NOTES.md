@@ -1082,6 +1082,20 @@ where one exists.
   place), "Where to get it" (`BisParts.SourceLine` `mob` = `sourceMob(row)`, BiS and Pet Den), the Gear Source card
   (`SourceGroup.mobs`, aligned with `lines`), the Loot drill-down's `SourceRow`, the wish list's camp line (looked up
   once per group, a line of its own under the clipped camp text). No place, no chip.
+- THE DROP UPLOAD SAYS THE SAME (2026-12-15, branch `drop-upload-raid-1215`; requirements/drop-db-submit.md):
+  `dropObs/events.ts instanceOf` is `raid` for any `- Group` / `- Solo` zone line through `shared/lootPlace.ts
+  isRaidZoneLine`, the helper `raidTier` reads too; no zone list. TS and Rust cannot share code: change
+  `isRaidZoneLine` and `loot_place.rs is_raid_line` together. Measured: MEASURED.md "Places of a zone" (189 stays, 12
+  zones, no crawl completion). TRAP: the IDs hash the row's facts, never `instance`, so a report already sent is never
+  resent with the new label.
+- MISLABELED BEFORE THE FIX (cannot be recalled): until then only the six classic zones were `raid`, so the Kunark raid
+  instances went as `normal`. Counted 2026-12-15 by rebuilding the events from the live log (`parity --snapshots`,
+  then `lootEventsInto` / `killEventsInto`) and matching the IDs against the installed build's sent state
+  (`%APPDATA%/everquest-companion-test/wiki-observations.json` + `.delivered.txt`, the only profile that sent; last
+  batch Dec 14 22:05 local; 8,804 of the log's 9,206 events matched): 1,388 reports, 1,063 loot and 325 kills, observedAt Dec 10 to 15 UTC.
+  Karnor's Castle 304, Veeshan's Peak 404, Chardok 238, The Ruins of Sebilis 239, The Skyfire Mountains 150, Lake of
+  Ill Omen 53. Not yet sent then: 228 more (Veeshan's Peak 190, Skyfire 38); they go as `raid` only if a build with
+  the fix sends them. The wiki maintainer can find them by zone, `normal`, those dates, server `oggok`.
 
 ## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
 

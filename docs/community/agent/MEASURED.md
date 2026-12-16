@@ -622,6 +622,18 @@ that has only AC gives the rate past the AC cap and the units the cap is in.
   Nagafen's Lair, the Planes of Fear and Hate, Old Paineel, Kedge Keep) the `- Group` / `- Solo`
   zone line is the RAID instance (Vox, Nagafen, Cazic-Thule, Innoruuk died there in 92 of 99 stays,
   never in a plain version, and none of the 99 printed a crawl completion). It is not a crawl there.
+  ANY ZONE (2026-12-15, every log of the owner's: the five archives, the `.bak`, every live
+  `eqlog_*.txt`, deduped by line, Aug 12 to Dec 15): 189 ` - Group` / ` - Solo` stays in 12 zones,
+  Old Paineel 38, Hate 32, Fear 27, Nagafen's Lair 21, Permafrost Caverns 21, Skyfire Mountains 13,
+  Karnor's Castle 10, Veeshan's Peak 8, Kedge Keep 5, Ruins of Sebilis 5, Lake of Ill Omen 5,
+  Chardok 4 (all Drywrought; the Kunark six from Dec 9). None printed `You have completed the
+  Dungeon Crawl`; all 121 completions came in a plain zone line (New Sebilis Expedition 4 39, Kedge
+  Keep 31, Fear 8, Karnor's Castle 1 ...). A Kunark raid instance is created like a crawl
+  (`Player Drywrought creating instance Karnor's Castle 484.`, then `You have entered Karnor's
+  Castle - Group 2 (Adaptive).`), a crawl keeps the plain line (`... creating instance Karnor's
+  Castle 2062.`, `You have entered Karnor's Castle.`, completion 20 min later). So the ` - Group` /
+  ` - Solo` line is the raid instance everywhere: one rule, `shared/lootPlace.ts isRaidZoneLine`
+  (the loot chips and the drop upload's `instance`) and the engine's `loot_place.rs is_raid_line`.
   Not the only crawl shape (2026-11-18): a crawl run from a private instance keeps the plain zone
   line. `Player Drywrought creating instance The Ruins of Old Guk 257.` at 23:28:21, `You have
   entered The Ruins of Old Guk.` at 23:28:40, then `You have completed the Dungeon Crawl and earned

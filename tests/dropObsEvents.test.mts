@@ -20,6 +20,7 @@ import {
   type LootRowIn,
   type ObsEvent
 } from '../src/main/dropObs/events'
+import { isRaidZoneLine } from '../src/shared/lootPlace'
 import { readyEvents } from '../src/main/dropObs/drain'
 import type { ObsState } from '../src/main/dropObs/state'
 
@@ -81,7 +82,7 @@ test('A TIERED ITEM GOES AS ITS BASE NAME, the tier beside it (2026-12-04): the 
   assert.equal(new Set(tiers.map((t) => t?.id)).size, 3, 'still three reports: the ID hashes the row as the log spelled it')
 })
 
-test('INSTANCE (owner 2026-12-04): raid only for a - Group / - Solo line in the six raid-instance zones; normal for everything else', () => {
+test('INSTANCE (owner 2026-12-04; every zone since 2026-12-15): raid for any - Group / - Solo line, the loot chips\' rule; normal for everything else', () => {
   for (const zone of [
     'The Plane of Hate - Group 4 (Refined)',
     'The Plane of Hate - Group',
@@ -90,14 +91,24 @@ test('INSTANCE (owner 2026-12-04): raid only for a - Group / - Solo line in the 
     "Nagafen's Lair - Group 3 (Fused)",
     'The Permafrost Caverns - Group 2 (Adaptive)',
     'The Ruins of Old Paineel - Group',
-    'Kedge Keep - Group 1 (Awakened)'
-  ]) assert.equal(instanceOf(zone), 'raid', zone)
+    'Kedge Keep - Group 1 (Awakened)',
+    // Kunark, verbatim from the owner's log (Dec 9 to 15): sent as `normal` before 2026-12-15.
+    "Karnor's Castle - Group 2 (Adaptive)",
+    "Karnor's Castle - Group",
+    "Veeshan's Peak - Group",
+    'Chardok - Group 1 (Awakened)',
+    'The Ruins of Sebilis - Group 3 (Fused)',
+    'The Skyfire Mountains - Group 4 (Refined)',
+    'Lake of Ill Omen - Solo 4 (Refined)'
+  ]) {
+    assert.equal(instanceOf(zone), 'raid', zone)
+    assert.equal(isRaidZoneLine(zone), true, `one rule with the loot chips: ${zone}`)
+  }
   for (const zone of [
     'The Plane of Hate 4 (Refined)',
     "Nagafen's Lair",
     'Permafrost Keep',
     'Kedge Keep 4 (Refined)',
-    'Befallen - Group 4 (Refined)',
     'The Ruins of Old Guk',
     'New Sebilis Expedition',
     'Neriak - Commons',
@@ -109,6 +120,19 @@ test('INSTANCE (owner 2026-12-04): raid only for a - Group / - Solo line in the 
   assert.equal(obsEvent(row({ zone: 'The Plane of Hate 4 (Refined)' }), ctx, 0)?.instance, 'normal')
   assert.equal(killEvent({ ts: TS, npc: 'Innoruuk', zone: 'The Plane of Hate - Group 4 (Refined)' }, ctx, 0)?.instance, 'raid')
   assert.equal(killEvent({ ts: TS, npc: 'a forsaken revenant', zone: 'The Plane of Hate 4 (Refined)' }, ctx, 0)?.instance, 'normal')
+})
+
+test('INSTANCE, Kunark (2026-12-15): the raid tier goes as raid; a crawl from a created instance keeps the plain zone line and goes as normal', () => {
+  // `You have entered Karnor's Castle - Group 2 (Adaptive).` (owner's log, Dec 9 20:12:38), after a creating-instance line.
+  const raid = "Karnor's Castle - Group 2 (Adaptive)"
+  assert.equal(obsEvent(row({ zone: raid, source: 'caller of Sathir', item: 'Cobalt Boots' }), ctx, 0)?.instance, 'raid')
+  assert.equal(obsEvent(row({ zone: raid, source: 'caller of Sathir', item: 'Cobalt Boots' }), ctx, 0)?.zone, "Karnor's Castle")
+  assert.equal(killEvent({ ts: TS, npc: 'caller of Sathir', zone: raid }, ctx, 0)?.instance, 'raid')
+  // Dec 13: `Player Drywrought creating instance Karnor's Castle 2062.`, `You have entered Karnor's Castle.`, then
+  // `You have completed the Dungeon Crawl and earned reward loot!` 20 minutes later: the plain line is the crawl's.
+  const crawl = "Karnor's Castle"
+  assert.equal(obsEvent(row({ zone: crawl, source: 'a drolvarg warrior', item: 'Drolvarg Hide' }), ctx, 0)?.instance, 'normal')
+  assert.equal(killEvent({ ts: TS, npc: 'a drolvarg warrior', zone: crawl }, ctx, 0)?.instance, 'normal')
 })
 
 test('A CITY QUARTER STAYS ITSELF (owner Q3, 2026-12-04): the zone is East Freeport, as the database rows and Eye of Zomm name it', () => {

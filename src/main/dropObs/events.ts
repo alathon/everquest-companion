@@ -30,7 +30,7 @@
 import { createHash } from 'node:crypto'
 import type { LootEvent } from '../../shared/types'
 import { zoneBaseName } from '../../shared/gapWikiZone'
-import { zoneShortName } from '../../shared/zones'
+import { isRaidZoneLine } from '../../shared/lootPlace'
 import type { TitleResolver } from './titles'
 
 /** One `loot` module row as the engine serves it (engine/crates/fold/src/modules/loot.rs). */
@@ -142,29 +142,18 @@ export function itemBaseName(item: string): string {
   return m !== null && m[1].trim() !== '' ? m[1].trim() : item.trim()
 }
 
-/** ` - Group` / ` - Solo` in a zone line: instance selection (`The Plane of Hate - Group 4 (Refined)`). */
-const SOLO_GROUP = /\s-\s*(?:Solo|Group)\b/i
-
 /**
- * The zones whose ` - Group` / ` - Solo` line is the RAID instance, by the zone table's map stem
- * (shared/zones.ts): Permafrost (`The Permafrost Caverns`), Nagafen's Lair, the Planes of Fear and
- * Hate, Old Paineel, Kedge Keep. MEASURED.md "Places of a zone" (correction of 2026-11-29): Vox,
- * Nagafen, Cazic-Thule and Innoruuk died there in 92 of 99 stays and never in a plain version, and
- * none of the 99 printed a crawl completion; every ` - Group` / ` - Solo` line in the owner's logs
- * (Aug 12 to Dec 4) is in one of these six. Elsewhere the same tail may be a Dungeon Crawl. A new
- * raid zone (Kunark) is `normal` until it is measured and added here.
- */
-const RAID_INSTANCE_ZONES: ReadonlySet<string> = new Set(['permafrost', 'soldungb', 'fearplane', 'hateplane', 'hole', 'kedge'])
-
-/**
- * The report's `instance` from the zone line it was made in: `raid` when the line names one of the
- * raid instances above, else `normal` (the open world, a tier, a private instance, a Dungeon Crawl).
- * Owner, 2026-12-04: "raid is only when we've created a raid instance to kill one of the raid
- * bosses"; everything else is normal. `unknown` only for no zone line at all (never sent).
+ * The report's `instance` from the zone line it was made in: `raid` for a ` - Group` / ` - Solo`
+ * zone line, the raid instance in any zone (`shared/lootPlace.ts isRaidZoneLine`, the loot chips'
+ * rule too; measured in MEASURED.md "Places of a zone"), else `normal` (the open world, a tier, a
+ * private instance, a Dungeon Crawl, which keeps the plain zone line). Owner, 2026-12-04: "raid is
+ * only when we've created a raid instance to kill one of the raid bosses"; everything else is
+ * normal. Until 2026-12-15 only the six classic raid zones counted, so Kunark raid reports went as
+ * `normal` (BRANCH_NOTES "Loot place"). `unknown` only for no zone line at all (never sent).
  */
 export function instanceOf(zoneLine: string): ObsInstance {
   if (zoneLine.trim() === '') return 'unknown'
-  return SOLO_GROUP.test(zoneLine) && RAID_INSTANCE_ZONES.has(zoneShortName(zoneLine) ?? '') ? 'raid' : 'normal'
+  return isRaidZoneLine(zoneLine) ? 'raid' : 'normal'
 }
 
 const sha = (text: string): string => createHash('sha256').update(text, 'utf8').digest('hex')
