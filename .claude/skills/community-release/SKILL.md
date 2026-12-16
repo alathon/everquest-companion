@@ -125,12 +125,17 @@ gh run watch <id> --repo kaltinril/everquest-companion --exit-status
 gh release view "community-$v" --repo kaltinril/everquest-companion
 ```
 
-About 6 to 8 minutes since 2026-12-14: the checks (Lint; Typecheck and unit tests) are their own jobs
+About 6 to 8 minutes since 2026-12-14: the checks (Typecheck and lint; Unit tests) are their own jobs
 beside the build, and the release job's "Wait for the checks" step publishes nothing unless both
 succeeded (12 minutes on run 49392581885 when they ran first, in a row).
-The release must carry the installer, `test.yml`, the installer's `.blockmap`, `SHA256SUMS.txt`, and
-the previous release's `.blockmap` under its `-ce-` name; it must NOT be marked Latest yet:
-`gh release view --repo kaltinril/everquest-companion` with no tag must still print the previous tag.
+The last job, "Verify the published release" (`scripts/community/verify-release.sh`), downloads the
+release as GitHub serves it and checks it: exactly the five assets (installer, `test.yml`, the
+installer's `.blockmap`, `SHA256SUMS.txt`, the previous release's `.blockmap` under its `-ce-` name),
+`SHA256SUMS.txt` against the installer, `test.yml`'s version, sha512 and size against the installer,
+not a draft or prerelease, and NOT marked Latest, with Latest still the previous release. Do not
+download or check the assets by hand: `gh run watch --exit-status` exiting 0 is the check. On a red,
+read that job's log (`gh run view <id> --log-failed`); the release exists but no install has it
+(section 5, "After publishing, before promoting").
 
 ## 4. Try it, then promote on the owner's word
 
