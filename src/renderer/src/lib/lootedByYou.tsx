@@ -6,15 +6,23 @@
 // once per snapshot, on the first hover that asks; the words are `shared/droppedBy.ts`'s. Mount `LootedByYou` inside an
 // OPEN hover, never per row. The shared item card (`KnownItemTooltip`) has it; the gear hovers, which draw their own
 // cards, mount the same component.
+//
+// WHERE IT DROPPED (owner, 2026-12-15: "how do we know if it's from the raid instance or the non-raid?"): each place
+// carries its chip, Open world, Dungeon Crawl, Instance or Raid (tier on hover), from the row's own `place` and the
+// crawl runs (shared/lootPlace.ts). A place split by it is two lines: the same corpse in a crawl and in the open world.
 
-import type { JSX } from 'react'
+import { useMemo, type JSX } from 'react'
 import { lootedPlaceText, lootedPlaces } from '@shared/droppedBy'
+import { CRAWL_KILLS_MODULE, asCrawlKillsSnap } from '@shared/crawlKills'
+import { crawlStays, placeTitle, type DropPlace } from '@shared/lootPlace'
 import { perObject } from '@shared/gapMemo'
 import type { LootEvent } from '@shared/types'
 import { useLootHistory } from '../features/loot/useLootHistory'
 import { formatDate } from './formatDate'
 import { CARD_LABEL, CARD_TEXT } from './hoverCards'
 import { itemCountKey } from './itemName'
+import { PlaceChips } from './PlaceChips'
+import { useModule } from './useModule'
 
 const NONE: readonly LootEvent[] = []
 
@@ -39,11 +47,32 @@ const dayText = (ts: number): string => formatDate(ts, { month: 'short', day: 'n
 /** How many places the line names before "and N more". */
 const SHOWN = 3
 
-/** Where this character looted the item, in words, most often first; empty when the log never shows it looted. */
-export function useLootedPlaces(item: string): string[] {
-  const places = lootedPlaces(lootOf(useLootHistory(), item))
+/** The starts of the completed Dungeon Crawls, for a loot row's `stay` (shared/lootPlace.ts). */
+export function useCrawlStays(): ReadonlySet<number> {
+  const raw = useModule<unknown>(CRAWL_KILLS_MODULE)
+  return useMemo(() => crawlStays(asCrawlKillsSnap(raw)), [raw])
+}
+
+/** One "You looted it" line: its words and, when the rows said, where it dropped. */
+export interface LootedLine {
+  text: string
+  place?: DropPlace
+  title?: string
+}
+
+/** Where this character looted the item, most often first; empty when the log never shows it looted. */
+export function useLootedPlaces(item: string): LootedLine[] {
+  const places = lootedPlaces(lootOf(useLootHistory(), item), useCrawlStays())
   const rest = places.length - SHOWN
-  return [...places.slice(0, SHOWN).map((p) => lootedPlaceText(p, dayText)), ...(rest > 0 ? [`and ${String(rest)} more`] : [])]
+  return [
+    ...places.slice(0, SHOWN).map((p) => ({ text: lootedPlaceText(p, dayText), ...(p.place === undefined ? {} : { place: p.place, title: placeTitle(p.place, p.tiers) }) })),
+    ...(rest > 0 ? [{ text: `and ${String(rest)} more` }] : [])
+  ]
+}
+
+function LineChip({ line }: { line: LootedLine }): JSX.Element | null {
+  if (line.place === undefined) return null
+  return <PlaceChips places={[line.place]} titles={line.title === undefined ? {} : { [line.place]: line.title }} />
 }
 
 /** The line itself; nothing when you never looted the item. `fontSize` is the card's own. */
@@ -53,7 +82,19 @@ export function LootedByYou({ item, fontSize = 11 }: { item: string; fontSize?: 
   return (
     <div data-testid="looted-by-you" style={{ fontSize, lineHeight: 1.4, marginTop: 4, color: CARD_TEXT }}>
       <span style={{ color: CARD_LABEL }}>You looted it: </span>
-      {places.length === 1 ? places[0] : places.map((p) => <div key={p}>{p}</div>)}
+      {places.length === 1 ? (
+        <>
+          {places[0].text}
+          <LineChip line={places[0]} />
+        </>
+      ) : (
+        places.map((p) => (
+          <div key={`${p.text}|${p.place ?? ''}`}>
+            {p.text}
+            <LineChip line={p} />
+          </div>
+        ))
+      )}
     </div>
   )
 }

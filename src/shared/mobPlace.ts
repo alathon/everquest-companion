@@ -1,0 +1,114 @@
+// shared/mobPlace.ts — WHERE A MOB DROPS ITS LOOT: open world, Dungeon Crawl, raid (owner, 2026-12-15: "find a way to
+// make it obvious if it's open world or raid specific loot", then "perhaps by the mob that they drop from";
+// requirements/loot-place.md). One chip per place on every source line that names the mob.
+//
+// THE EVIDENCE, each place with the reason its hover gives:
+//   RAID        the wiki files the mob under Raid Encounters (`mobIsRaidOnly`, the owner's exceptions out), the Raid
+//               Targets list names it (`raidFactsOf`), the wiki lists it in a zone's raid instance (`raidZones`), or
+//               the player looted its corpse in a raid instance (`- Group` / `- Solo` zone line).
+//   OPEN WORLD  the player looted its corpse in the open world, or the wiki lists it in a zone and marks it no raid
+//               target (a raid-instance list's trash lives outside the instance too: questRaidMark.ts). Not inferred
+//               for a raid target, nor for a mob the player only ever looted in raids.
+//   CRAWL       the player looted its corpse in a completed Dungeon Crawl (shared/lootPlace.ts). An instance that
+//               printed no completion is not a place here: it is an instance of an open-world zone.
+// A mob the catalog does not know and the log never looted says nothing: no chip, never a guess.
+//
+// Pure, relative imports; tests/mobPlace.test.mts.
+
+import { isAcquisition } from './lootDisposition'
+import { lootRowPlace, raidTier, PLACE_LABEL, PLACE_ORDER, type DropPlace } from './lootPlace'
+import { mobKey, type RaidFacts } from './planner/itemSupply'
+import { mobIsRaidOnly } from './raidOnly'
+import type { MobEntry } from './mobTypes'
+import type { LootEvent } from './types'
+
+/** What the player's own loot rows say of one mob: the places its corpse was looted in, and a raid's tiers. */
+export interface SeenPlaces {
+  places: Set<DropPlace>
+  tiers: string[]
+}
+
+/** The player's loot history by corpse (`mobKey`): where each mob was looted. A chest and a row with no place say nothing. */
+export function seenPlacesByMob(history: readonly LootEvent[], crawls: ReadonlySet<number>): ReadonlyMap<string, SeenPlaces> {
+  const out = new Map<string, SeenPlaces>()
+  for (const e of history) {
+    const source = e.source?.trim()
+    if (source === undefined || source === '' || !isAcquisition(e)) continue
+    const place = lootRowPlace(e, crawls)
+    if (place === undefined || place === 'instance') continue
+    const key = mobKey(source)
+    let seen = out.get(key)
+    if (seen === undefined) {
+      seen = { places: new Set(), tiers: [] }
+      out.set(key, seen)
+    }
+    seen.places.add(place)
+    const tier = place === 'raid' ? raidTier(e.zone) : undefined
+    if (tier !== undefined && !seen.tiers.includes(tier)) seen.tiers.push(tier)
+  }
+  return out
+}
+
+/** One mob's places, each with its hover. Empty when nothing states one. */
+export interface MobPlaces {
+  places: DropPlace[]
+  titles: Partial<Record<DropPlace, string>>
+}
+
+export const NO_PLACES: MobPlaces = { places: [], titles: {} }
+
+export interface MobPlaceFacts {
+  /** the catalog row for the mob, when the catalog has it */
+  mob: Pick<MobEntry, 'name' | 'zones' | 'raidTarget' | 'raidZones'> | undefined
+  roster: Pick<RaidFacts, 'mobs'>
+  /** the player's own loot rows for this mob (`seenPlacesByMob`) */
+  seen: SeenPlaces | undefined
+}
+
+type Reasons = Partial<Record<DropPlace, string[]>>
+
+/** Is the mob a raid target: the wiki's Raid Encounters category (the owner's exceptions out) or the roster. */
+const isRaidTarget = (name: string, f: MobPlaceFacts): boolean => (f.mob !== undefined && mobIsRaidOnly(f.mob)) || f.roster.mobs.has(mobKey(name))
+
+/** The wiki's and the roster's raid reasons. */
+function raidReasons(name: string, f: MobPlaceFacts): string[] {
+  const raidZones = f.mob?.raidZones ?? []
+  return [
+    ...(f.mob !== undefined && mobIsRaidOnly(f.mob) ? ['the wiki files it under Raid Encounters'] : []),
+    ...(f.roster.mobs.has(mobKey(name)) ? ['on the Raid Targets list'] : []),
+    ...(raidZones.length > 0 ? [`the wiki lists it in the raid instance of ${raidZones.join(', ')}`] : [])
+  ]
+}
+
+/** What the player's own loot says, place by place. */
+function seenReasons(seen: SeenPlaces | undefined, why: Reasons): void {
+  const at = seen?.places ?? new Set<DropPlace>()
+  const tiers = seen?.tiers.length ? ` (${seen.tiers.join(', ')})` : ''
+  if (at.has('raid')) (why.raid ??= []).push(`you looted it in a raid instance${tiers}`)
+  if (at.has('open')) (why.open ??= []).push('you looted it in the open world')
+  if (at.has('crawl')) (why.crawl ??= []).push('you looted it in a Dungeon Crawl')
+}
+
+/** The wiki's open world: a catalog mob in a named zone, no raid target, and not one the player only ever looted in raids. */
+function wikiOpenReason(name: string, f: MobPlaceFacts): string | undefined {
+  const seen = [...(f.seen?.places ?? [])]
+  const onlyRaidSeen = seen.length > 0 && seen.every((p) => p === 'raid')
+  const zones = (f.mob?.zones ?? []).filter((z) => z.trim() !== '')
+  if (f.mob === undefined || zones.length === 0 || isRaidTarget(name, f) || onlyRaidSeen) return undefined
+  return `the wiki lists it in ${zones.join(', ')} and marks no raid target`
+}
+
+/** Where `name` drops its loot, by the wiki, the raid roster and the player's own loot (header). */
+export function mobPlaces(name: string, f: MobPlaceFacts): MobPlaces {
+  const why: Reasons = {}
+  const raid = raidReasons(name, f)
+  if (raid.length > 0) why.raid = raid
+  seenReasons(f.seen, why)
+  const open = wikiOpenReason(name, f)
+  if (open !== undefined) (why.open ??= []).push(open)
+  const places = PLACE_ORDER.filter((p) => (why[p]?.length ?? 0) > 0)
+  if (places.length === 0) return NO_PLACES
+  const titles: Partial<Record<DropPlace, string>> = {}
+  for (const p of places) titles[p] = `${PLACE_LABEL[p]}: ${(why[p] ?? []).join('; ')}`
+  return { places, titles }
+}

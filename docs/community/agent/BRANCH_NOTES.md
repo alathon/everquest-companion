@@ -1059,6 +1059,30 @@ where one exists.
   MapMobPaneRow.tsx, the row's card anchors (`MobRowName`, `UpgradeMark`, `cardAt`) in MapMobCard.tsx, the view
   toggle (`PaneViewToggle`) in MapLootHere.tsx. Tests: tests/lootHere.test.mts, e2e `zone-page`.
 
+## Loot place: open world, Dungeon Crawl, raid (owner, 2026-12-15, branch `loot-raid-tag-1215`; requirements/loot-place.md) — built, not seen on screen
+
+- PER LOOTED COPY, the engine: `loot` rows carry `place` (`open` | `instance` | `raid`) and `stay` (the zone line's ts
+  that place began at), stamped at fold time by `fold/modules/loot_place.rs` (`PlaceTrack`, built with the log's name:
+  only your own removal ends an instance). Its rules are `crawl_kills.rs`'s (`step_for`): creating-instance / invite
+  evidence within `EVIDENCE_MS`, a `- Group` / `- Solo` zone line, resume inside `RESUME_MS` unless done or removed.
+  A `- Group` / `- Solo` line is the RAID instance: 186 such stays in the owner's log Aug 12 to Dec 15, none printed a
+  crawl completion. Kept in step with crawl_kills by `fold/tests/loot_place_lines.rs` (a row's `stay` equals its run's
+  `startTs`); change one, change both.
+- ROWS ARE NEVER REWRITTEN: the app concatenates appended loot rows (`useLootHistory`), so the crawl verdict, printed
+  only at the end, is a JOIN: `shared/lootPlace.ts lootRowPlace` calls a row `crawl` when a COMPLETED `crawlKills` run
+  (runs or live) starts at its `stay`. An open stay a completion made a run joins the same way. An instance with no
+  completion stays `Instance` (a Normal instance or an unfinished crawl: the log cannot tell). Archive epoch 4.
+- PER DROPPER, `shared/mobPlace.ts mobPlaces`: Raid = `mobIsRaidOnly` (wiki Raid Encounters, owner exceptions out),
+  the roster (`raidFactsOf`), `raidZones`, or the player's own loot off that corpse in a raid; Open world = own loot in
+  the open world, or a catalog mob with a zone that is no raid target (not when the player only ever looted it in
+  raids); Dungeon Crawl = own loot in a completed crawl. Non-crawl instance loot places nothing here. The renderer
+  hook is `lib/mobPlaces.tsx` (`useMobPlaces`, `MobPlaceChips`; corpse map folded once per history and runs).
+- ONE LOOK: `lib/PlaceChips.tsx` (MUI-free pills, the SpellCard era pill's shape, identity hues, not good / bad
+  tokens), hover `placeTitle` or the evidence sentence. Drawn on: "You looted it" (`lootedByYou.tsx`, one line per
+  place), "Where to get it" (`BisParts.SourceLine` `mob` = `sourceMob(row)`, BiS and Pet Den), the Gear Source card
+  (`SourceGroup.mobs`, aligned with `lines`), the Loot drill-down's `SourceRow`, the wish list's camp line (looked up
+  once per group, a line of its own under the clipped camp text). No place, no chip.
+
 ## World map: the Maps tab's landing view (2026-12-03/04; plans/2026-12-03-quest-map.md)
 
 Zone graph corrections (2026-12-08)

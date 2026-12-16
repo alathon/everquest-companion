@@ -404,6 +404,9 @@ export interface LootEvent {
   /** The upgraded item a 'combined' loot created (`… to create a <item> +N`), or the book's copy a 'collection'
    *  loot merged into (`… and merged it in your collections to create a <item> +N`, 2026-12-08). */
   created?: string
+  /** `open`, `instance` or `raid`, and the time that place's zone line began it (engine `loot_place.rs`; shared/lootPlace.ts). */
+  place?: 'open' | 'instance' | 'raid'
+  stay?: number
 }
 
 // A completed NPC trade / quest turn-in: defined in ./turnInEvent (this file is at its line budget).

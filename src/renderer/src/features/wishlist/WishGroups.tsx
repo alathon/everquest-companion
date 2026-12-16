@@ -31,6 +31,9 @@ import { CellLink } from '../../lib/CellLink'
 import { MadeByLink } from '../../lib/tradeskillLink'
 import { DonorName, EraChip, MismatchChip, NoSlotChip, StateChip } from '../planner/PlannerChips'
 import { classesMismatch } from '../planner/plannerClasses'
+import type { MobPlaces } from '@shared/mobPlace'
+import { useMobPlaces } from '../../lib/mobPlaces'
+import { PlaceChips } from '../../lib/PlaceChips'
 import { campTail, campText, costText, type FarmGroup, type FarmNeed, type FarmRow, type FarmZone } from '../planner/plannerFarm'
 // The drop trio's two doors (gear/dropLinks.ts), reused verbatim: this tab is where the Gear
 // tab's wish column sends items, so its zone and camp names open the same surfaces, by the same
@@ -118,6 +121,8 @@ export interface WishRowProps {
   onOpenLoot?: (item: string) => void
   /** the camp mob's door to its page; absent, the camp line is the plain text it was */
   onOpenMob?: (t: MobTarget) => void
+  /** the camp mob's places (Open world, Dungeon Crawl, Raid: lib/mobPlaces.tsx), looked up once per group */
+  placeOf?: (mob: string) => MobPlaces
   /** the "also:" zones' door to the Maps tab; absent, plain text */
   onOpenMapZone?: (zone: ZoneShort) => void
 }
@@ -140,7 +145,19 @@ function CampLine({ row, onOpenMob }: { row: FarmRow; onOpenMob?: ((t: MobTarget
   )
 }
 
-function Row({ row, classes, imported, onRemove, onOpenLoot, onOpenMob, onOpenMapZone }: WishRowProps): JSX.Element {
+/** The camp mob's place chips, on a line of their own under the clipped camp line; nothing when nothing places it. */
+function CampPlaces({ row, placeOf }: { row: FarmRow; placeOf: ((mob: string) => MobPlaces) | undefined }): JSX.Element | null {
+  const first = row.sources[0]
+  const at = first === undefined || placeOf === undefined ? null : placeOf(first.mob)
+  if (at === null || at.places.length === 0) return null
+  return (
+    <Typography variant="caption" component="div" noWrap sx={{ ml: -0.5 }}>
+      <PlaceChips places={at.places} titles={at.titles} />
+    </Typography>
+  )
+}
+
+function Row({ row, classes, imported, onRemove, onOpenLoot, onOpenMob, onOpenMapZone, placeOf }: WishRowProps): JSX.Element {
   return (
     <Stack
       direction="row"
@@ -160,6 +177,7 @@ function Row({ row, classes, imported, onRemove, onOpenLoot, onOpenMob, onOpenMa
         <Typography variant="caption" noWrap sx={{ display: 'block' }}>
           <CampLine row={row} onOpenMob={onOpenMob} />
         </Typography>
+        <CampPlaces row={row} placeOf={placeOf} />
         {row.also.length > 0 && <AlsoZones zones={row.also} onOpenMapZone={onOpenMapZone} />}
       </Box>
 
@@ -225,6 +243,7 @@ function Group({
   // A ZONE heading is the trip itself, so it opens that zone's map — by the same resolve-or-stay-
   // text rule every zone name follows. The four non-zone headings are categories, not places.
   const stem = group.kind === 'zone' && onOpenMapZone !== undefined ? dropZoneTarget(group.title) : null
+  const placeOf = useMobPlaces()
   return (
     <Paper
       variant="outlined"
@@ -272,6 +291,7 @@ function Group({
           onOpenLoot={onOpenLoot}
           onOpenMob={onOpenMob}
           onOpenMapZone={onOpenMapZone}
+          placeOf={placeOf}
         />
       ))}
     </Paper>

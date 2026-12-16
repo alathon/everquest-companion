@@ -103,6 +103,8 @@ pub mod leveling_aa;
 /// `logClock`: `progression`'s `lastTs` alone, so a clock tick is not a progression fetch.
 pub mod log_clock;
 pub mod loot;
+/// Where a loot happened: open world, a private instance or a raid instance (`loot.rs` stamps it).
+pub mod loot_place;
 /// `met`: the names the log met and the roster's kill records, served small for the era verdicts.
 pub mod met;
 /// Your own pet summon casts, newest per line, published on `character` (the Pets tab's pet and rank).

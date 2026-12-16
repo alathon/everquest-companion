@@ -20,7 +20,7 @@ import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisShee
 import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
 import { cellValues, itemBudget, modelOffHand, type TierModel } from '@shared/planner/tierWeights'
-import { sourceText } from '@shared/planner/sourceText'
+import { sourceMob, sourceText } from '@shared/planner/sourceText'
 import { equipSlotOf, isAnyCell } from '@shared/planner/types'
 import { weaponSkillGap } from '@shared/planner/meleeModel'
 import { skillModParts, type SkillModBoard, type SkillModPart } from '@shared/planner/bisSkillMods'
@@ -216,7 +216,7 @@ export default function BisCompare(props: BisCompareProps): JSX.Element {
       {m.notes.map((n) => (
         <Typography key={n} variant="caption" sx={{ color: 'text.secondary' }}>{n}</Typography>
       ))}
-      {pick !== undefined && <SourceLine text={sourceText(pick.row)} item={pick.row.name} />}
+      {pick !== undefined && <SourceLine text={sourceText(pick.row)} item={pick.row.name} mob={sourceMob(pick.row)} />}
       <Details lines={details} />
     </Stack>
   )

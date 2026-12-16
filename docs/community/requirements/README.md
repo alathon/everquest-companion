@@ -77,6 +77,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | loot-currencies.md | Loot tab Currencies section: the currency window, tokens, void motes; no log guess for motes | `loot` |
 | loot-epic-items.md | Loot tab epic chip (which epic takes a looted item) and the Only epic items switch | `loot` |
 | loot-era-filter.md | Loot tab era filter and era chip (Kunark items apart from classic ones) | `loot` |
+| loot-place.md | Where an item drops: Open world, Dungeon Crawl, Instance or Raid chips on source lines and "You looted it" lines (every item hover, Best in slot, Gear Source card, Loot drill-down, wish list) | `gear`, `loot`, `wishlist`, `lib` (lootedByYou, mobPlaces, PlaceChips) |
 | loot-search.md | Loot search: several words as chips, Any / All (Loot tab and the Overview widget) | `loot`, `overview` |
 | loot-sort-headers.md | Sortable Loot columns | `loot` |
 | macro-editor.md | Macros tab | `macros` |

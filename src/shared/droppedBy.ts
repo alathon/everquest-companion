@@ -2,6 +2,7 @@
 // drop (owner, 2026-10-21), so it is counted apart, never as a mob nor as `unknown`; a loot line
 // that names no source still tallies under `unknown`, as it always has.
 import { isAcquisition } from './lootDisposition'
+import { lootRowPlace, raidTier, type DropPlace } from './lootPlace'
 import { dropText } from './planner/sourceText'
 import type { LootEvent } from './types'
 import { zoneBaseName } from './zones'
@@ -37,6 +38,10 @@ export interface LootedPlace {
   zone: string
   count: number
   lastTs: number
+  /** open world, Dungeon Crawl, instance or raid (shared/lootPlace.ts); absent when the rows do not say */
+  place?: DropPlace
+  /** a raid's tiers as the zone lines printed them (`Group 2 (Adaptive)`) */
+  tiers?: string[]
 }
 
 /**
@@ -45,21 +50,29 @@ export interface LootedPlace {
  * needs to tell us where we got it"*). `events` are that item's own loot rows; a destroy is no loot and a row naming
  * neither a corpse nor a zone says nothing.
  */
-export function lootedPlaces(events: readonly LootEvent[]): LootedPlace[] {
+export function lootedPlaces(events: readonly LootEvent[], crawls: ReadonlySet<number> = new Set()): LootedPlace[] {
   const places = new Map<string, LootedPlace>()
   for (const e of events) {
     const zone = e.zone === undefined ? '' : zoneBaseName(e.zone)
     const source = e.source?.trim()
     if (!isAcquisition(e) || (zone === '' && (source === undefined || source === ''))) continue
-    const key = `${zone.toLowerCase()}|${(source ?? '').toLowerCase()}`
-    const prev = places.get(key)
-    if (prev === undefined) places.set(key, { source, zone, count: 1, lastTs: e.ts })
-    else {
-      prev.count++
-      prev.lastTs = Math.max(prev.lastTs, e.ts)
-    }
+    addLooted(places, e, { zone, source, place: lootRowPlace(e, crawls) })
   }
   return [...places.values()].sort((a, b) => b.count - a.count || b.lastTs - a.lastTs)
+}
+
+/** One loot into its place's line: a corpse in a zone at one place (open world, crawl, instance, raid). */
+function addLooted(places: Map<string, LootedPlace>, e: LootEvent, at: { zone: string; source: string | undefined; place: DropPlace | undefined }): void {
+  const key = `${at.zone.toLowerCase()}|${(at.source ?? '').toLowerCase()}|${at.place ?? ''}`
+  let prev = places.get(key)
+  if (prev === undefined) {
+    prev = { source: at.source, zone: at.zone, count: 0, lastTs: e.ts, ...(at.place === undefined ? {} : { place: at.place }) }
+    places.set(key, prev)
+  }
+  prev.count++
+  prev.lastTs = Math.max(prev.lastTs, e.ts)
+  const tier = at.place === 'raid' ? raidTier(e.zone) : undefined
+  if (tier !== undefined && !(prev.tiers ??= []).includes(tier)) prev.tiers.push(tier)
 }
 
 /** `Karnor's Castle · Chest (6 times, last Dec 11)`: a place worded as the wiki's sources are (`dropText`). */
