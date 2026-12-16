@@ -301,6 +301,11 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
   (every window holds the item's own exaltation), floor vs round (no fraction above .4 seen: 2.4, 3.2, 8.4), a
   shrinking penalty, regens, Haste, a stated SV Void. The Rod's window reads Class: MAG (page NEC WIZ MAG ENC):
   filed as an owner observation in `itemsResearch.json` (`classes`).
+  **Bo Staff of Trorsmang ladder, every number on the rules** (2026-12-15, the owner's four windows; page DMG 42,
+  Delay 35, STR/STA 10, WT 5.0): +3 at 2/8 WT 3.6, Accuracy 8.3%, DMG 55, Dmg Bon 29, Ratio 1.571, STR/STA 13, Void 3;
+  +5 WT 2.7, Accuracy 12.8%, DMG 63, Dmg Bon 33, Ratio 1.8, STR/STA 15, Void 5 (the Weight and Accuracy say 3/32);
+  +11 empty WT 0.1, 27.5%, DMG 88, Dmg Bon 46, Ratio 2.514, 21, Void 11; amplified DMG 96, Dmg Bon 50, Ratio 2.743,
+  "21 +2" heroic, Void 13. Dmg Bon is the 2H wiki formula at level 55. Pinned: `tests/itemUpgradeBoStaffLadder.test.mts`.
   **Ammunition takes only the Void** (2026-12-15, Malkil's windows via the owner): Blessed Champion Arrows +10 Base
   Dmg 22, Fire Dmg 4, Range 270 (page DMG 11, Fire 4, Range 170); Blessed Guardian Arrows +11 empty Base Dmg 23, Cold
   Dmg 4, Range 280, and amplified with its own exaltation Base Dmg 23, Cold Dmg 4, Range 280, SV Void 2, nothing else.
