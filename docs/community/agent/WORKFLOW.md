@@ -704,8 +704,8 @@ through a version that requires a reread"). A version change alone no longer re-
   creator (a new tab, a new data file, a departure from AGENTS.md design) is the owner's alone; do
   not park work on the creator's sign-off. The fork's own rules still bind. The code conventions
   (lint ceilings, tests, house style) are still followed because they are the house style, and
-  the lint ceilings and tests enforce them. `AGENTS.md` and `releaseNotes.ts` are left as
-  written (RULES.md rules 13 and 14); taking `AGENTS.md` over is the owner's decision, still open.
+  the lint ceilings and tests enforce them. `releaseNotes.ts` is left as written (RULES.md rule
+  13); `AGENTS.md` is maintained by the fork since 2026-12-15 (rule 14).
 - **One trunk, to move faster** (owner, 2026-10-26: the creator "may never come back, there are
   already multiple competing tools ... we need to be able to move faster and pivot easier").
   Upstream pull requests are no longer a goal, so a change is shaped for the fork, not for
