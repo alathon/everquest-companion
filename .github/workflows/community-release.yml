@@ -70,10 +70,14 @@ jobs:
       # npm's cache by a PREFIX: every release bump changes package-lock.json (its version lines), so
       # the exact key never matches what community-cache-seed.yml saved on main_community; restore-keys
       # takes the newest seeded one and npm ci fetches only what changed. Same path and keys in both files.
+      - name: npm's cache folder (C:\npm\cache on the runner; asked, not assumed)
+        id: npmcache
+        shell: bash
+        run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
       - name: Cache npm (restore)
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6 (v6.1.0)
         with:
-          path: ~/AppData/Local/npm-cache
+          path: ${{ steps.npmcache.outputs.dir }}
           key: npm-release-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: npm-release-${{ runner.os }}-
       - id: install
@@ -103,10 +107,14 @@ jobs:
       # npm's cache by a PREFIX: every release bump changes package-lock.json (its version lines), so
       # the exact key never matches what community-cache-seed.yml saved on main_community; restore-keys
       # takes the newest seeded one and npm ci fetches only what changed. Same path and keys in both files.
+      - name: npm's cache folder (C:\npm\cache on the runner; asked, not assumed)
+        id: npmcache
+        shell: bash
+        run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
       - name: Cache npm (restore)
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6 (v6.1.0)
         with:
-          path: ~/AppData/Local/npm-cache
+          path: ${{ steps.npmcache.outputs.dir }}
           key: npm-release-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: npm-release-${{ runner.os }}-
       - run: npm ci
@@ -141,10 +149,14 @@ jobs:
       # npm's cache by a PREFIX: every release bump changes package-lock.json (its version lines), so
       # the exact key never matches what community-cache-seed.yml saved on main_community; restore-keys
       # takes the newest seeded one and npm ci fetches only what changed. Same path and keys in both files.
+      - name: npm's cache folder (C:\npm\cache on the runner; asked, not assumed)
+        id: npmcache
+        shell: bash
+        run: echo "dir=$(npm config get cache)" >> "$GITHUB_OUTPUT"
       - name: Cache npm (restore)
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6 (v6.1.0)
         with:
-          path: ~/AppData/Local/npm-cache
+          path: ${{ steps.npmcache.outputs.dir }}
           key: npm-release-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
           restore-keys: npm-release-${{ runner.os }}-
 
