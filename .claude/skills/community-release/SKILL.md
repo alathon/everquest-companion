@@ -7,24 +7,36 @@ description: Cut and publish a community build of EQ Legends Companion to the fo
 
 The release is built and published by GitHub Actions (`.github/workflows/community-release.yml`)
 when a `community-<version>` tag is pushed on a `main_community` commit. Nothing is built on the
-owner's machine. `docs/community/RELEASING.md` is the full procedure and the reasons; this is the
-checklist. The script publishes the release NOT marked Latest; every install from test.20 on
-updates itself from the release marked Latest, so promoting it (step 4) reaches players within
-hours and has no undo. Only publish or promote what the owner has asked for.
+owner's machine. This skill is THE procedure, and its step numbers are the ones to cite;
+`docs/community/RELEASING.md` holds the reasons, what the workflow does and code signing, and points
+here for every step. The script publishes the release NOT marked Latest; every install from test.20
+on updates itself from the release marked Latest, so promoting it (step 4) reaches players within
+hours and has no undo (`allowDowngrade` is off). Only publish or promote what the owner has asked for.
 
 Players see **EQ Legends Companion CE (Community Edition)**, versions are plain `0.1.N` since 0.1.55,
 and the installer is `everquest-companion-ce-Setup-<version>.exe`. The appId, exe name, package
 name, folders and `test.yml` keep the word "test" for good (RELEASING.md, "The name changed; the
 ids did not"). Never tidy them.
 
+Two scripts do the mechanical steps, each with `--dry-run`: `scripts/community/release-bump.sh`
+(steps 1.4 to 1.6) and `scripts/community/release-tag.sh` (steps 1.7 to 3). Every check below is in
+them; the by-hand commands stay here as the fallback.
+
 ## 0. Two gates before anything (owner, 2026-10-22, after test.31 went out without either)
 
-1. **Only on the owner's explicit word to make a GITHUB RELEASE.** "build it", "run it", "load it"
-   or a yes to a question about something else is not it. Always say "GitHub release" for this
-   (public, every tester's install updates) and "local build" for anything that stays on the
+1. **Only on the owner's explicit word to make a GITHUB RELEASE, and his own request IS that word.**
+   When his message asks for a release ("create a release", "cut a release", "release it", a
+   multi-step request that ends in a release), run the whole chain through the tag and the watched
+   run WITHOUT a confirming question, even when he has gone (owner ruling, 2026-10-24: a release
+   that stopped before the tag to ask "Publish GitHub release now?" sat unpublished for hours while
+   he slept: "Why, i told you to do this and shut down?"). And never ask him "release now?"
+   unprompted: until his own words ask for a release, nothing public is made; wait for him to say
+   it. Not the word: "build it", "run it", "load it", a yes to a question about something else, or a
+   question about status ("did the release go out?"), which gets an answer and no action. A release
+   is public the moment it exists and may be mirrored or indexed. Always say "GitHub release" for
+   this (public, every tester's install updates) and "local build" for anything that stays on the
    owner's PC (owner, 2026-10-22: "be specific about releases going forward ... say github
-   release"). Ask in one line: "Publish GitHub release 0.1.N now (public, staged until you
-   promote it)?" and wait. Promoting it is a second, separate word from the owner (step 4).
+   release"). Promoting it is a separate word from the owner, given the same way (step 4).
 2. **The GitHub pack compare and a delta scrape first, always, both** (owner, 2026-10-25).
    Since 2026-11-08: `bash scripts/community/wiki-delta.sh` from the main clone does all of this
    step, merged (the `wiki-delta` skill). By hand it is
@@ -33,14 +45,18 @@ ids did not"). Never tidy them.
    `docs/community/agent/DATA_REFRESH.md`; the
    data committed on a work branch off `main_community`, gated and merged), then `npx tsx scripts/eoz-compare.mts
    --release` (exits 1 while anything is behind). No pack age stands in for the delta.
-   **Once a day is enough** (owner, 2026-11-29: "we don't need to scrape the wiki and all that twice
-   in one day"): when a delta (`Delta scrape <date>` on `main_community`) already ran the same day,
-   the release skips this step and the guides pull. A release ships the wiki as it stands today,
-   owner's and testers' edits included.
+   **Fresh at release prep, not "once a day"** (owner ruling, 2026-12-09: a release prep that
+   skipped a delta 13 hours old on the Kunark launch day, the wiki busy with his own edits; his
+   word: "yes run it again"): look at the last `Delta scrape <date>` commit on `main_community`
+   (`release-bump.sh --dry-run` prints its age and warns from 3 hours). When it is hours old, or the
+   wiki has been busy, run the delta again as the FIRST prep step, then its quest review and the
+   guides. The owner's 2026-11-29 "we don't need to scrape the wiki and all that twice in one day"
+   is about not scraping twice within a short span; it is never a reason to ship hours-stale wiki
+   data. A release ships the wiki as it stands today, owner's and testers' edits included.
    Then the quest review of the delta's new and changed quest pages (the `quest-review` skill, a
-   work branch, merged before the tag; owner, 2026-12-05: it runs after every delta). A same-day
-   delta's review counts. Only if it cannot run does the release ship without it: a changed page
-   then shows its rule-read version.
+   work branch, merged before the tag; owner, 2026-12-05: it runs after every delta). The review of
+   the delta that stands counts. Only if it cannot run does the release ship without it: a changed
+   page then shows its rule-read version.
 3. **The two tradeskill guides, after the delta has merged** (owner, 2026-11-20: "as part of the
    delta refresh we do from the wiki every time we release can we do a fresh pull from the google
    sheets"). `npx tsx scripts/community/guides-pull.mts` in a work tree off `main_community`
@@ -65,48 +81,78 @@ ids did not"). Never tidy them.
    not retired (a retired one carries `RETIRED.md`; RULES.md rule 9):
    `for b in $(git branch --no-merged main_community --format='%(refname:short)'); do git cat-file -e "$b:RETIRED.md" 2>/dev/null || echo "$b"; done`.
    A finished, gated work branch that is not in yet is merged first, or the owner is told why not.
+   (`release-bump.sh` and `release-tag.sh` print the same list.)
 3. **Start the gate now, in the background, before the notes and the bump** (owner, 2026-12-15:
    "as long as it doesn't miss something"; RULES.md rule 11): once the trunk holds the release's
    last merge other than the bump (the delta and its quest review, the guides, the developer's
    route), `bash scripts/community/release-gate.sh` on `main_community` (Node 24 first on PATH, /c/
    form). It runs typecheck then lint, `known-reds.sh` then `cargo test --workspace` (only when an
    engine input changed since the previous `community-*` tag), and the whole e2e suite, all at
-   once: about the e2e wall (about 8 minutes warm: 461 s on 2026-12-14), stamped by tree.
-4. **While it runs, bump and write the notes on a work branch** off `main_community`, in a temporary worktree
-   (`git worktree add -b release-0.1.N .claude/worktrees/release-0.1.N main_community`):
-   `package.json` version to the next plain `0.1.N` (0.1.55 follows 0.1.0-test.54; `package-lock.json`'s
-   two version lines too, and nothing else in either file), and one commit
-   titled with the NEW version, `Community build 0.1.<N>: <one line>` (the script looks for the
-   `package.json` version), whose body is the player-facing notes under a `NEW IN 0.1.<N>` label:
-   ONLY what changed since the previous version, then the known issues; short. Never repeat the
-   cumulative "what this build adds" list: test.20, the first release, carries it, and the script
-   links to it from every later release (it stops if the heading reappears). The script takes the
-   NEWEST notes commit for the version, so a correction is a new empty commit (`--allow-empty`),
-   never an amend of a pushed one.
-   Then, on the same branch, `node scripts/community/community-release-notes.mjs` and commit
-   `src/shared/communityReleaseNotes.ts` as `What's new: 0.1.<N>` (the in-app list is generated
-   from the notes commit; `tests/communityReleaseNotes.test.mts` fails without it). A correction
-   to the notes means regenerating again.
-5. **Merge the work branch into `main_community`** from the main tree (`git merge --no-ff --no-edit`),
-   then remove the worktree and the branch (RULES.md rule 18).
-6. **The carry: run `bash scripts/community/release-gate.sh` again**, in the background, as soon as
-   the bump is merged. It waits for step 3's gate if that is still running (and stops, pointing at
-   `--rerun`, if it ends red), then carries its green result to the bumped tree when every change
+   once: about the e2e wall, 8 to 10 minutes (461 s warm on 2026-12-14; 602 s for 0.1.76, where the
+   delta had made the engine stale so `cargo test` and the e2e engine build both ran, the usual case
+   on a release day), stamped by tree. **Each red prints the moment its lane reports it** (`RED so
+   far (<lane>): ...`): hand each one to a parallel helper on a work branch as it appears, without
+   waiting for the verdict; a unit test that failed under load runs again alone at the end, and an
+   e2e spec likewise, so a "so far" red may still end as flaky.
+4. **Write the notes, and only once the trunk is FINAL.** Every other change of the release is
+   merged before the bump, late fixes included: a fix merged after the bump changes code, the carry
+   cannot stand in for it, and the full gate runs again (0.1.76: 602 s instead of the ~2 minute
+   carry). Draft them with `bash scripts/community/release-bump.sh --draft-notes --out <scratch
+   file>` (every trunk commit subject since the last tag) and rewrite them for players: a `NEW IN
+   0.1.<N>` label, then ONLY what changed since the previous version, then the known issues; short.
+   Never repeat the cumulative "what this build adds" list: test.20, the first release, carries
+   it, and the publish script links to it from every later release (it stops if the heading
+   reappears). The title is one line, `<one line>` of `Community build 0.1.<N>: <one line>`.
+5. **The bump, in one call: `bash scripts/community/release-bump.sh --title "<one line>" --notes
+   <file>`** from the main clone, in the background (`--dry-run` first: every check, nothing
+   written). It stops on anything wrong (not the main clone or `main_community`, uncommitted
+   tracked changes, not Node 24, a version not newer, an existing tag or notes commit, notes
+   without their `NEW IN` line or with the cumulative list, package files changing more than their
+   version lines), prints the delta's age, unmerged branches and the gate's state, then:
+   - a worktree `git worktree add -b release-0.1.N .claude/worktrees/release-0.1.N main_community`;
+   - `package.json` version to the next plain `0.1.N` (0.1.55 followed 0.1.0-test.54;
+     `--version` names another), `package-lock.json`'s two version lines too, and nothing else in
+     either file; one commit `Community build 0.1.<N>: <one line>` with the notes as its body (the
+     publish script looks for the `package.json` version and takes the NEWEST notes commit for it,
+     so a correction is a new empty commit, `--allow-empty`, never an amend of a pushed one);
+   - `node scripts/community/community-release-notes.mjs` and `src/shared/communityReleaseNotes.ts`
+     committed as `What's new: 0.1.<N>` (the in-app list is generated from the notes commit;
+     `tests/communityReleaseNotes.test.mts` fails without it, and the script runs it); a correction
+     to the notes means regenerating again;
+   - `release-carry.mts` says whether the carry will stand; then `git merge --no-ff` from the main
+     tree, the worktree and the branch removed (RULES.md rule 18);
+   - then step 6 (`--no-carry` leaves it to you).
+6. **The carry: `bash scripts/community/release-gate.sh` again**, as soon as the bump is merged
+   (`release-bump.sh` runs it last). It waits for step 3's gate if that is still running (and stops,
+   pointing at `--rerun`, if it ends red), then carries its green result to the bumped tree when every change
    since is the version, the What's new notes or docs (proved from the changed lines by
-   `scripts/community/release-carry.mts`; a version that changes length, 0.1.99 to 0.1.100, does not
-   carry). The carry still runs typecheck, lint, the WHOLE unit suite (it reads the notes) and the
-   e2e specs that show the version or the notes (9 of 110: whats-new, overview, nav-rail,
+   `scripts/community/release-carry.mts`; every changed package line a `"version"` line, the files
+   otherwise equal as JSON; a version that changes length, 0.1.99 to 0.1.100, does not carry). The
+   carry still runs typecheck, lint, the WHOLE unit suite (it reads the notes) and the e2e specs
+   that show the version or the notes (9 of 111: whats-new, overview, nav-rail,
    auto-update-switch, text-size and the others the script finds), about 2 minutes; the stamp says
-   `mode=carry`. Anything else changed since the green gate runs the full gate, and the script
-   names the file. `--plan` prints which it will be; `--status` reads the stamp.
-   On a red: fix on a work branch, merge, then `--rerun` (typecheck, lint, unit again; cargo only
-   if it was red or an engine input changed; e2e only the red specs plus the specs whose e2e files
-   changed when the fix touched only test files, the bump and the notes counting as docs and adding
-   the version specs, else every spec). Never re-run the whole gate by hand after a test-only fix.
-   The workflow runs typecheck, lint and unit again in CI.
-7. **Push** `main_community` to `origin` (never `upstream`).
+   `mode=carry`, `carry_of=<tree>`. Anything else changed since the green gate runs the full gate,
+   and the script names the file. `--plan` prints which it will be; `--status` reads the stamp.
+   On a red: fix on a work branch, merge, then `--rerun` (typecheck, lint, unit again, a failing
+   unit test alone first; cargo only if it was red or an engine input changed; e2e only the red
+   specs plus the specs whose e2e files changed when the fix touched only test files, the bump and
+   the notes counting as docs and adding the version specs, else every spec). Never re-run the
+   whole gate by hand after a test-only fix. The workflow runs typecheck, lint and unit again in CI
+   (its `known-reds.sh` retries a failing unit test alone too).
+7. **Push** `main_community` to `origin` (never `upstream`): `release-tag.sh` does it first.
+   After a change to `package-lock.json`, `engine/Cargo.lock` or `engine/rust-toolchain.toml`, the
+   cache seed runs once on the pushed trunk before the tag, or that release's `npm ci` starts cold:
+   `gh workflow run community-cache-seed.yml --repo kaltinril/everquest-companion --ref
+   main_community` (RELEASING.md, "What the workflow does"). The npm key hashes the whole lockfile,
+   so the bump's own version lines change it too.
 
 ## 2. The tag
+
+One call, from the main clone on `main_community`: `bash scripts/community/release-tag.sh`
+(`--dry-run` first). It stops unless the notes commit is on the trunk, What's new names the version,
+`release-gate.sh --status` is green on the trunk's tree (a carried stamp counts) and the tag is new
+here and on `origin`; then it pushes `main_community`, tags, pushes the tag and watches the run
+(step 3; `--no-watch` returns after the push). By hand:
 
 ```
 v=$(node -p "require('./package.json').version")
@@ -118,6 +164,8 @@ The tag must be exactly `community-<package.json version>`; the workflow stops o
 `v*` tag: that starts the creator's release job in `build.yml`.
 
 ## 3. Watch it
+
+`release-tag.sh` finds the run the tag started and watches it; by hand:
 
 ```
 gh run list --repo kaltinril/everquest-companion --workflow community-release.yml --limit 1
@@ -141,9 +189,10 @@ read that job's log (`gh run view <id> --log-failed`); the release exists but no
 
 On a test install (never the owner's own), point `resources\app-update.yml`'s `url` at
 `https://github.com/kaltinril/everquest-companion/releases/download/community-$v/` and let the real
-updater take it. Tell the owner the result and ask in one line: "Promote GitHub release 0.1.N to
-Latest now (every install updates, no way back)?" A release request alone is not this word. On a
-yes:
+updater take it. Tell the owner the result. Promote only on his own word to promote, and never ask
+for it ("promote now?" is the same unprompted question as "release now?", step 0.1): a request that
+says so ("... and mark it latest") is the word, given up front or later; a bare release request is
+not, so the release then waits, staged, until he says it. On that word:
 
 ```
 gh release edit "community-$v" --repo kaltinril/everquest-companion --latest
@@ -158,8 +207,9 @@ gh release edit "community-$v" --repo kaltinril/everquest-companion --latest
   next version.
 - **After promoting:** a mistake is fixed by the next version (`0.1.N+1`), never by replacing an
   asset someone may have downloaded. Deleting a release is the owner's call.
-- **`known-reds.sh` stops:** a new failing test is a real regression; a known red that now passes
-  means `scripts/community/known-reds.txt` should shrink (a work branch off `main_community`).
+- **`known-reds.sh` stops:** a new failing test that fails again alone is a real regression; a
+  known red that now passes means `scripts/community/known-reds.txt` should shrink (a work branch
+  off `main_community`).
 
 ## 6. After
 

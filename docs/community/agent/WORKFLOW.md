@@ -222,11 +222,15 @@ disagree, RULES.md wins; fix this file.
     tree equals the gated tree is not gated again.
   - The FULL suite runs before a release (RELEASING.md; one command since 2026-12-14,
     `bash scripts/community/release-gate.sh`, every lane at once, stamped by tree, `--rerun` after
-    a fix; since 2026-12-15 started BEFORE the bump and carried to the bumped tree when only the
-    version, the What's new notes or docs changed, with unit, typecheck, lint and the version
-    specs run again: `release-carry.mts`, RELEASING.md step 1) or on the owner's word:
+    a fix, each red printed as its lane reports it; 8 to 10 minutes: 461 s warm on 2026-12-14,
+    602 s for 0.1.76 on 2026-12-15, where the delta had made the engine stale so `cargo test` and
+    the e2e engine build both ran, the usual case on a release day; since 2026-12-15 started
+    BEFORE the bump and carried to the bumped tree when only the version, the What's new notes or
+    docs changed, with unit, typecheck, lint and the version specs run again, about 2 minutes:
+    `release-carry.mts`, the community-release skill steps 1.3 to 1.6) or on the owner's word:
     `bash scripts/community/known-reds.sh` (the unit suite, about 1.5 minutes since 2026-12-14,
-    79 to 119 s with other runs on the PC), `cargo test --workspace` when an engine input changed
+    79 to 119 s with other runs on the PC; a failing test runs again alone and passes as flaky
+    under load, `--no-retry` skips that), `cargo test --workspace` when an engine input changed
     since the last release (since 2026-12-14 about 50 s warm, 80 s after a data file changed,
     3.5 minutes from an empty target; it was 3 to 4.5 minutes on an idle PC, 4 to 6 in a gate:
     Environment, "Optimised test builds"), and
@@ -402,6 +406,8 @@ disagree, RULES.md wins; fix this file.
   for more than one slice" (a 60 ms wall-clock budget) failed once in `release-gate.sh` beside e2e and
   cargo (2026-12-14) and passed alone three times in three. The gate re-runs any failing unit test
   alone once its other lanes finish and names it `unit_flaky` when it passes; failing again is red.
+  Since 2026-12-15 the retry is `known-reds.sh`'s own (`--retry-alone`), so CI's unit job makes it
+  too (0.1.67's CI run needed a second attempt).
 - **CPU starvation looks like a dead engine** (2026-10-28): with the machine at 100% (the full unit
   suite on every core, or another session's test runs), `engined` misses its 10 s port announce and its
   health probes, the app restarts it in a loop and shows "The data engine started but never answered";

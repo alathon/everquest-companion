@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# release-gate.sh: the FULL pre-tag gate (RELEASING.md step 1; the release skill, "Before the tag",
+# release-gate.sh: the FULL pre-tag gate (the community-release skill, "Before the tag",
 # steps 3 and 6), every lane at once, stamped by the tree it ran on.
 #
 # Why it exists (owner, 2026-12-14: "how come it takes us 2-4 hours to get a release out"): the
