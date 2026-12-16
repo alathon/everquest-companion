@@ -136,6 +136,25 @@ test('the cards tag "?" beside "$" and "replaced by X"; Next best rows carry bot
   assert.match(read('pets/PetsBis.tsx'), /unknownSourceTag\(cand\.row, looted\), replacedTag\(cand\.row\)/)
 })
 
+// 2026-12-16 review of the Pet Den's sheet: no "$" on its cards or Next best rows, "owned, Lore" where Gear says "Lore,
+// owned", and Cloak of Treason (worn by the player) tagged both "owned" and "you wear it" where Gear says "worn" alone.
+test('the Pet Den tags as Gear does: Lore before owned, the "$" on cards and Next best rows, and "you wear it" never with "owned"', () => {
+  const read = (rel: string): string => readFileSync(join(import.meta.dirname, '../src/renderer/src/features', rel), 'utf8')
+  const pets = read('pets/PetsBis.tsx')
+  assert.match(pets, /\[tradeTag\(cand\.row\), unknownSourceTag\(cand\.row, looted\), replacedTag\(cand\.row\)\]/, 'the card: "$", "?", "replaced by", as Gear\'s marksOf')
+  assert.match(pets, /\[n\.pair\?\.twin === true \? TWIN : null, tradeTag\(n\.cand\.row\), unknownSourceTag\(n\.cand\.row, looted\)\]/, 'Next best: "×2", then "$" and "?", as Gear\'s nameBadges')
+  assert.match(pets, /tags\.push\(\{ label: 'Lore'[^\n]*\n\s*if \(owned && !cand\.worn\) tags\.push\(ownedTag/, 'Lore, then owned, and not owned when you wear it')
+  assert.match(read('gear/BisCells.tsx'), /'Lore'[^\n]*\n[^\n]*\n\s*if \(!worn && held\)/, "Gear's own order, the one the Pet Den follows")
+})
+
+// 2026-12-16 review: at 1280 px the deity note wrapped onto its own line led by a stray "·".
+test('the Best in slot count line never leads a line with "·": each piece draws its dot, clipped where a line starts', () => {
+  const view = readFileSync(join(import.meta.dirname, '../src/renderer/src/features/gear/BisView.tsx'), 'utf8')
+  assert.doesNotMatch(view, /testId="bis-deity-hidden" dot/, 'the note carries no leading dot of its own')
+  assert.match(view, /<DotLine>\s*<Typography[^>]*data-testid="bis-summary"/, 'the summary and the notes share one dot line')
+  assert.match(view, /overflow: 'hidden'[\s\S]{0,200}ml: `-\$\{String\(DOT_PX\)\}px`/, 'the row stands one dot left of its clipping box')
+})
+
 test('the item hover and Details say "Replaced by X", once, after the summary', async () => {
   const { itemFlavor } = await import('../src/shared/itemFlavor')
   assert.equal(itemFlavor({ summary: 'Replaces Pearly Sarnak Bangle.' }), 'Replaces Pearly Sarnak Bangle.')

@@ -196,6 +196,8 @@ async function stepBestInSlot(p: Page): Promise<void> {
   await p.click(`${BIS_CARD} >> nth=0`, { position: { x: 12, y: 8 } })
   const next = await settle(() => countOf(p, `${BIS} [data-testid="bis-next-row"]`), (c) => c === 5, { timeoutMs: 8_000 })
   check('a click lists the next five', next === 5, `rows ${String(next)}`)
+  // the Gear sheet's "$" reaches the Pet Den's cards and Next best rows (2026-12-16 review; which items, petPlan/bisReplaced tests)
+  check('the "$" (tradeable) reaches the Pet Den sheet', (await countOf(p, `${BIS} [data-testid="bis-tradeable"]`)) > 0)
   await p.mouse.move(0, 0)
   await shoot(p, 'pets-bis')
   // Aligned rows (owner, 2026-12-13): the open card pushes only its own column and stretches no other card; the

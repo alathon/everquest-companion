@@ -158,7 +158,7 @@ export function NextBestList({ label = 'Next best', empty, onInner, children }: 
 export function NextBestRow({ row, mark, badges = [], score, compare, notes, doors, lock }: { row: GearRow; mark?: string; badges?: readonly CardTag[]; score: number; compare: JSX.Element; notes?: ReactNode; doors: ItemDoors; lock?: LockDoor }): JSX.Element {
   const on = mark !== undefined
   const hover = useQuietHover()
-  const place = useItemPlaceOf()(row.dropMobs)
+  const place = useItemPlaceOf()(row)
   return (
     <Tooltip placement="right-start" enterDelay={250} enterNextDelay={100} leaveDelay={80} open={hover.open} onOpen={hover.onOpen} onClose={hover.onClose} title={compare} slotProps={TIP_SLOT}>
       <Stack

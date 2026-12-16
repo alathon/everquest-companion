@@ -105,7 +105,26 @@ function DeitySwitch({ prefs, setPrefs, deity }: { prefs: BisPrefs; setPrefs: (p
 /** "N hidden: not for your deity (X) · Show": the count with the switch's way back. */
 function HiddenNotes({ hidden, deity, prefs, setPrefs }: { hidden: BisHidden; deity: string | null; prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element | null {
   if (deity === null) return null
-  return <HiddenByFiltersNote count={hidden.deity} reason={`not for your deity (${deityLabel(deity)})`} onShow={() => setPrefs({ ...prefs, deityOn: false })} testId="bis-deity-hidden" dot />
+  return <HiddenByFiltersNote count={hidden.deity} reason={`not for your deity (${deityLabel(deity)})`} onShow={() => setPrefs({ ...prefs, deityOn: false })} testId="bis-deity-hidden" />
+}
+
+/** The "·" between a count line's pieces, in px: each piece's own left pad. */
+const DOT_PX = 14
+
+/**
+ * A LINE OF "·"-SEPARATED PIECES THAT WRAP WHOLE (2026-12-16 review: at 1280 px the deity note wrapped onto a line of its
+ * own led by a stray "·"). Each piece draws its dot in its own left pad; the row stands one pad left of a clipping box, so
+ * the dot of a piece that starts a line, the first or a wrapped one, falls outside it and is never seen.
+ */
+function DotLine({ children }: { children: ReactNode }): JSX.Element {
+  const dot = { content: '"·"', position: 'absolute', left: 0, width: DOT_PX, textAlign: 'center', color: 'text.secondary', typography: 'caption' } as const
+  return (
+    <Box sx={{ overflow: 'hidden', minWidth: 0 }} data-testid="bis-count-line">
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', ml: `-${String(DOT_PX)}px`, '& > *': { position: 'relative', pl: `${String(DOT_PX)}px` }, '& > *::before': dot }}>
+        {children}
+      </Box>
+    </Box>
+  )
 }
 
 export interface BisViewProps {
@@ -383,10 +402,12 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
             <LockedChip rows={rows} locked={locked} onOpenLoot={onOpenLoot} />
           </Filters>
           <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-            <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
-              {summaryText(sheet, setup)}
-            </Typography>
-            <HiddenNotes hidden={hidden} deity={knownDeity} prefs={prefs} setPrefs={setPrefs} />
+            <DotLine>
+              <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="bis-summary">
+                {summaryText(sheet, setup)}
+              </Typography>
+              <HiddenNotes hidden={hidden} deity={knownDeity} prefs={prefs} setPrefs={setPrefs} />
+            </DotLine>
             {applied !== null && (
               <Button size="small" variant="outlined" title="Put every item back in the slot the sheet chose for it" data-testid="bis-arrange-reset" onClick={() => setPrefs({ ...prefs, arrangement: null })}>
                 Reset arrangement

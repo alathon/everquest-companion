@@ -510,7 +510,9 @@ export async function openSourceOn(page: Page, key: string): Promise<string> {
 async function stepSourceCell(page: Page, key: string): Promise<void> {
   await pickColumns(page, ['source'])
   if (!check('the Columns picker puts Source on the table', await until(async () => (await countOf(page, `${rowOf(key)} ${SOURCE_CELL}`)) === 1, 10_000))) return
-  await openCardOn(page, rowOf(key), key)
+  // the comparison open first, on the name (the row's middle is the Source cell itself once the column is on, so a hover
+  // there opened the source card and this waited 20 s for a comparison that never came)
+  await openCardOn(page, `${rowOf(key)} ${NAME_LINK}`, key)
   await hoverAt(page, `${rowOf(key)} ${SOURCE_CELL}`, 0.5, 0.5)
   const open = await until(async () => (await countOf(page, SOURCE_CARD)) === 1, 10_000)
   check('pointing at the Source cell opens the source card in place of the comparison', open && (await countOf(page, CARD)) === 0)

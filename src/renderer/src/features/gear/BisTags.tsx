@@ -9,7 +9,7 @@ import { actionSentence, type OwnedNote } from '@shared/owned'
 import { PLAYER_MARKET_MARK, playerMarketTitle, rowPlayerMarket } from '@shared/itemTrade'
 import type { GearRow } from '@shared/planner/gear'
 import { sourceUnknown, type SourceFields } from '@shared/planner/sourceText'
-import { ItemPlaceChip, useItemPlaceOf } from '../../lib/mobPlaces'
+import { ItemPlaceChip, useItemPlaceOf, type PlacedItem } from '../../lib/mobPlaces'
 import { useQuietHandlers } from '../../lib/quietHover'
 
 export interface CardTag {
@@ -70,12 +70,12 @@ export function nameBadges(row: GearRow, looted: LootedItem): CardTag[] {
 
 /**
  * The tags in a wrapping row. A tag with a hover of its own keeps the card's compare shut while the pointer is on it
- * (lib/quietHover.tsx). `dropMobs`: the item's droppers, for its place chip (Raid or Dungeon Crawl loot, lib/mobPlaces.tsx
- * `ItemPlaceChip`; owner, 2026-12-15), drawn after the first `placeAt` tags (after them all by default).
+ * (lib/quietHover.tsx). `item`: the item (its name and droppers), for its place chip (Raid or Dungeon Crawl loot,
+ * lib/mobPlaces.tsx `ItemPlaceChip`; owner, 2026-12-15), drawn after the first `placeAt` tags (after them all by default).
  */
-export function CardTags({ tags, dropMobs, placeAt = tags.length }: { tags: readonly CardTag[]; dropMobs?: readonly string[]; placeAt?: number }): JSX.Element | null {
+export function CardTags({ tags, item, placeAt = tags.length }: { tags: readonly CardTag[]; item: PlacedItem; placeAt?: number }): JSX.Element | null {
   const quiet = useQuietHandlers()
-  const place = useItemPlaceOf()(dropMobs)
+  const place = useItemPlaceOf()(item)
   if (tags.length === 0 && place === null) return null
   const chip = (t: CardTag): JSX.Element => (
     <Chip key={t.label} size="small" variant="outlined" color={t.color} label={t.label} title={t.title} data-testid={t.testId} {...(t.title === undefined ? {} : quiet)} sx={{ height: 18, fontSize: 11 }} />
