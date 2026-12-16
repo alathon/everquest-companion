@@ -35,6 +35,7 @@ import { petStatPairs, petStats, petStatText } from './petBisText'
 import { NOTE_COLOR, PetCheck, PetModeToggle, PetsNavContext, SCORE_TIP } from './petsBits'
 import { useWhileShown } from './useWhileShown'
 import { usePetSheet } from './usePetSheet'
+import { PET_ERA_KEY } from './usePetEra'
 import type { PetsData } from './usePets'
 
 /** What a card reads beside its own item. */
@@ -268,7 +269,7 @@ export function PetsBis({ d: live, on, onOpenGear }: { d: PetsData; on: boolean;
   const later = useDeferredValue<PetsData | null>(d, null)
   const index = useGearIndex()
   const upgrade = useUpgradeState()
-  const [eraOnly, setEraOnly] = useBoolPref('eq.pets.bisEra', true)
+  const [eraOnly, setEraOnly] = useBoolPref(PET_ERA_KEY, true)
   // "Hide replaced items" (owner, 2026-12-15: nothing is hidden without a control to bring it back), on by default.
   const [hideReplaced, setHideReplaced] = useBoolPref('eq.pets.bisHideReplaced', true)
   const showReplaced = useCallback(() => setHideReplaced(false), [setHideReplaced])

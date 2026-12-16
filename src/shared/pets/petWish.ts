@@ -75,3 +75,11 @@ export function filterPetWish(rows: readonly PetWishRow[], slot: EquipSlot | 'AL
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   return rows.filter((r) => (slot === 'ALL' || r.row.slots.includes(slot)) && words.every((w) => r.hay.includes(w)))
 }
+
+/**
+ * How many rows a rule keeps off the list (owner, 2026-12-15: nothing is hidden without a way back): the rows with the
+ * wider gate `wide` (the rule switched off) less the rows with the list's own. The Pet wishlist's "N hidden: not out yet".
+ */
+export function petWishHidden(input: PetWishInput, wide: (row: GearRow) => boolean): number {
+  return petWishRows({ ...input, hidden: wide }).length - petWishRows(input).length
+}
