@@ -638,8 +638,17 @@ export function filterDonors(
   planClasses: readonly ClassAbbr[],
   view: DonorView = DEFAULT_VIEW
 ): DonorRow[] {
+  return rows.filter(donorFilter(filters, planClasses, view))
+}
+
+/** `filterDonors`' rule for one row, built once per filter state (the hidden counts ask it row by row). */
+export function donorFilter(
+  filters: DonorFilters,
+  planClasses: readonly ClassAbbr[],
+  view: DonorView = DEFAULT_VIEW
+): (d: DonorRow) => boolean {
   const needle = filters.text.trim().toLowerCase()
-  return rows.filter((d) => {
+  return (d) => {
     if (!view.nonEquip && isNonEquippable(d)) return false
     if (d.socket !== filters.socket) return false
     if (filters.slot !== null && !d.slots.includes(filters.slot)) return false
@@ -647,7 +656,7 @@ export function filterDonors(
     if (eraHides(d, view.eraOnly)) return false
     if (personalHides(view, d, planClasses)) return false
     return needle === '' || d.searchKey.includes(needle)
-  })
+  }
 }
 
 /**
