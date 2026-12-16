@@ -534,6 +534,26 @@ function useOwnedHaste(entries: readonly OwnershipEntry[], byKey: ReadonlyMap<st
   return useMemo(() => equippedHaste(entries, byKey), [entries, byKey])
 }
 
+/**
+ * The verdicts the pure filter cannot answer for itself (`GearFilterDeps`): era, the Era menu, ownership, the worn haste,
+ * the BEST board and the deity. A hook of its own for GearView's function-length ceiling.
+ */
+function useFilterDeps(
+  filters: GearFilters,
+  visible: ReadonlySet<GearControl>,
+  ownership: GearOwnershipState,
+  { byKey, tier }: { byKey: ReadonlyMap<string, GearRow>; tier: GearFilterDeps['tier'] }
+): GearFilterDeps & { deity: string | null } {
+  const era = useEraHidden()
+  // A hidden Era control filters nothing (`inertFilters`).
+  const eraTab = useEraView('gear', !filters.eraOnly)
+  const leftOut = useLeftOut(visible.has('era') ? eraTab : EVERY_RELEASE)
+  const owned = useOwnedOrLooted(ownership.map)
+  const ownedHaste = useOwnedHaste(ownership.payload.entries, byKey)
+  const deity = useDeity()
+  return useMemo(() => ({ ...era, leftOut, ...owned, ownedHaste, tier, deity }), [era, leftOut, owned, ownedHaste, tier, deity])
+}
+
 export interface GearViewProps {
   /**
    * Deep-link an item name into the Loot tab's drill-down (App's `openLoot`) — where the ItemWindow
@@ -655,14 +675,8 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   // character WEARS (the scores credit an item's haste only above it - `useOwnedHaste`), merged
   // into one stable object so `filterGearRows`' memo re-runs when any MOVES and never merely
   // because it rendered.
-  const era = useEraHidden()
-  // A hidden Era control filters nothing (`inertFilters`).
-  const eraTab = useEraView('gear', !filters.eraOnly)
-  const leftOut = useLeftOut(visible.has('era') ? eraTab : EVERY_RELEASE)
-  const owned = useOwnedOrLooted(ownership.map)
-  const ownedHaste = useOwnedHaste(ownership.payload.entries, compare.byKey)
-  const deity = useDeity()
-  const deps = useMemo(() => ({ ...era, leftOut, ...owned, ownedHaste, tier, deity }), [era, leftOut, owned, ownedHaste, tier, deity])
+  const deps = useFilterDeps(filters, visible, ownership, { byKey: compare.byKey, tier })
+  const deity = deps.deity
   const marks = useSortMarks(wishes.wished, ownership.map)
   const shape = { chosen: prefs.columns, showDrops: prefs.dropCols, hidden: prefs.hiddenSet }
   const table = useTableRows(rows, state, filters, { sort, deps, ...shape, marks })

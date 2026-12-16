@@ -219,3 +219,14 @@ test("the Pet Den's sheet is worked out again when only the Amplified box change
     assert.ok(!same(petSheetKey(input), petSheetKey({ ...input, [k]: k === 'slots' ? 2 : k === 'mode' ? 'tank' : k === 'admit' ? () => false : k === 'excluded' ? new Set() : k === 'rows' || k === 'worn' || k === 'storage' ? [] : { ...(input[k] as object) } })), k)
   }
 })
+
+// NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): "Hide replaced items" counts what it keeps off.
+test('"Hide replaced items": the count beside the switch, and switched off the replaced sword is offered again', () => {
+  const rows = [sword('Old Sword', 30, { replacedBy: ['New Sword'] }), sword('New Sword', 10)]
+  const hiding = petSheet(input(rows))
+  assert.equal(hiding.hiddenReplaced, 1)
+  assert.ok(!names(hiding).includes('Old Sword'))
+  const showing = petSheet(input(rows, { keepReplaced: true }))
+  assert.equal(showing.hiddenReplaced, 0)
+  assert.ok(names(showing).includes('Old Sword'))
+})
