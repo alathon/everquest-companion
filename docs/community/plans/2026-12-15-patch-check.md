@@ -67,6 +67,9 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
 | Pre-patch formats unchanged from 2026-12-08: WAR spellbook 976 of 976 rows (2 columns, 788 at 255), SHD spellbook 903 of 903, factions 225 of 225 (4 columns + header), achievements 2,375 rows + 34 category lines (all read), inventory 2,860 item rows + 203 keyring + 2 headers = 3,065 of 3,065, no unknown section, no malformed row. | All four readers. | **NO APP CHANGE** for today's files. |
 | The notes add a Source column to the Actions window's Spells section ("bought, dropped, earned from a quest or granted"). Whether `/outputfile spellbook` gains it is unseen. The reader took EVERYTHING after the first tab as the name, so a third column would have put a tab into every name and made every spell "missing" on the Spellbook tab and every port vanish from the World map route. | `shared/outputs/spellbook.ts parseSpellbookDump`. | **BUILT**: the name is the second column only; a later column is ignored (test `a column after the name ... never joins the name`). **WAIT FOR EXPORTS**: the first post-patch spellbook export. If it carries the source, it is an opportunity (owner question Q2), not built. |
 | `/alt list`: no run since the patch (it is a log command; the live log is read by the engine). | `aaList`. | **WAIT FOR LOGS**: the first post-patch run, for Unbound Destruction Rank 4 (other branch) and `Trickster's Misdirection` (section Spells). |
+| Post-patch (Drywrought WAR/MNK/SHM, 2026-12-15 20:10-20:11; copies only): WAR spellbook 982 of 982 rows, still 2 columns, no header, 793 at 255, no name with a tab; factions 225 of 225 (same header, 4 columns); achievements 2,374 rows + 34 category lines, 0 unread (`Conqueror of Lake of Ill Omen` present, no West Cabilis component); inventory 2,825 item rows + 241 keyring + 2 headers = 3,068 of 3,068, sections `Location` and `KeyRing`, 0 unknown, 0 malformed. | All four readers. | **NO APP CHANGE**: no format change. The book prints the new names (`Circle of Skyfire Mountains`, `Circle of the Emerald Jungle`, `Skyfire Mountains Portal`, `Emerald Jungle Portal`; Combines unchanged) and `Snail's Healing` / `Slug's Healing`, as `SPELL_RENAMES` and the apostrophe fold expect. The factions export still prints `248 Foreign Quarter Inhabitants` (so does the client's `dbstr_us.txt`): the rename alias joins it either way. |
+| Q2: the post-patch spellbook export has NO Source column: every row is `level<TAB>name` (`14<TAB>Snail's Healing`, `255<TAB>Circle of Skyfire Mountains`). The words are the Actions window's only. | `parseSpellbookDump`. | **NO APP CHANGE**; Q2 has nothing to read. |
+| `/alt list` post-patch (20:11:10, 145 blocks): the same format and blocks as the 12-14 21:08 run; the one diff is Technique of Master Wu (rank 4 bought 19:18, so it prints 4 and 5). The app reads 76 of 120 printed rows, as on the 12-14 run. Unbound Cascade / Wrath / Alacrity print `Cost per Level: 5` and 40% / 40% / 12% (as on 12-13 and 12-14). Trickster's Misdirection is an Enchanter AA and Unbound Destruction a Wizard one: neither prints on this combo. | `aaList`, the AA board. | **NO APP CHANGE**. The board (trunk code run on this list, level 55, the log's 0-point grants) holds the three Unbound rows at 4/4 with nothing to buy, so no `next` shows; the row's price table says rank 4 `free` (the grant's 0) where the list prints 5. The list leaves the three rows unread (the table's rank 4 value is `?`), so the log's rank stands. Trickster's spelling is confirmed in the client (`dbstr_us.txt` AA 399). **WAIT FOR LOGS**: an Enchanter combo's list for Trickster's Misdirection, a Wizard one's for Unbound Destruction. |
 
 ## Spells
 
@@ -156,7 +159,8 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
 - **Q2. The spellbook export's Source column.** If the post-patch `/outputfile spellbook` carries bought / dropped /
   quest / granted per spell, the app could show the game's own source for spells the player HAS (beside the wiki's
   and the log's), and learn sources the wiki lacks. Build it once a real export shows the column? **Owner 2026-12-14
-  (via the coordinator): waits for a real post-patch export; nothing built.**
+  (via the coordinator): waits for a real post-patch export; nothing built.** 2026-12-15 20:11: the first post-patch
+  export has no such column (section Exports); nothing to build from the export.
 - **Q3. Crawl credit NPCs (12-10 and 12-11 hotfixes).** Lhranc (City of Mist), Black Dire (Mistmoore) and the Epic Quest
   NPCs no longer count toward a crawl's completion. The kill tracker counts every qualifying kill, so a kill of one of
   them reads one kill further along than the game. Leave their kills out of the count (a small named list in
@@ -194,9 +198,9 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
 1. Done 2026-12-15 (section "The patched client"): the two other teleport pairs added; no pinned message changed;
    the endurance slots read. When the wiki moves `Tricksters Misdirection` to the apostrophe spelling, the
    regenerated AA table needs the same key in `aaEffectTable.ts` (`AA_EFFECT_DEFS` is keyed by the table's name).
-2. After the owner's first post-patch exports: re-run the four readers on copies (this page's numbers are the
-   baseline); see whether the spellbook export has a Source column (Q2).
-3. First post-patch `/alt list`: Trickster's Misdirection's spelling; Unbound Destruction (other branch).
+2. Done 2026-12-15 (section Exports): the four readers read every row; no Source column (Q2).
+3. Done for WAR/MNK/SHM 2026-12-15 (section Exports): format unchanged. Left: an Enchanter combo's list (Trickster's
+   Misdirection) and a Wizard one's (Unbound Destruction rank 4's level and value).
 4. Q4 (Sacrifice): a first logged `You sacrificed one ability point.` line confirms the client text.
 
 ## Status
@@ -219,3 +223,6 @@ Run through the app's own readers on scratch copies (`parseSpellbookDump`, `pars
   in both readers, no reader change. Tests: `spellsUsLayout`, `spellsUsParse`, `spellbookOwnership`,
   `worldMapRoutePorts`, `spellAcUnits`, `classPools` (54 green); `cargo test -p fold --lib spells_us::layout` 7
   green; eslint clean. The 2026-12-16 notes: no app change. Open: Q2 (export), Q4 (Sacrifice).
+- 2026-12-15 20:11: the first post-patch exports and `/alt list` (Drywrought WAR/MNK/SHM), read on copies on branch
+  `post-patch-exports-1215`: no format change in the four readers or the list; the spellbook export has no Source
+  column (Q2 closed for now); no app change. Open: Q4.
