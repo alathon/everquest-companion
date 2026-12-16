@@ -74,6 +74,8 @@ export interface MobEntry {
   drops?: string[]
   /** item and group names from `|common_loot`: loot the page files as shared with other mobs. */
   commonDrops?: string[]
+  /** each `commonDrops` line's rarity and chance as the page states them ("Ultra Rare · 1%"), by position; '' for none */
+  commonRarity?: string[]
   /**
    * Spawn points from `|location`, in page order. Absent when the page stated no numbers at all
    * — which is the honest answer for the ~20% that say "Various" or "?" (world-model law 1).
@@ -234,6 +236,8 @@ export interface MobKnowledge {
   zone?: string
   /** the page's `|known_loot` list. Absent when the page has no such field (e.g. a merchant). */
   dropsWiki?: MobDrop[]
+  /** the page's `|common_loot` the table above does not list (a shared table, often ultra rare), rarity with its chance */
+  dropsCommon?: MobDrop[]
   /** what YOU have looted off it, newest/most-looted first. Absent when you never have. */
   dropsSeen?: MobSeenDrop[]
   /** quests the local catalog ties to this mob. Absent when none do. */

@@ -221,6 +221,8 @@ full scrapers).
   (`--dry-run` counts only). It prints the pages matched, the records given the field, and the pages
   that state it whose record the cache no longer reproduces (left for the next delta). First run:
   `replaces` / `replacedBy` (37 records, 0 left), then `npm run gen:data-weight` and `scripts/data-diff.mts`.
+  mobs.json `commonRarity` (2026-12-15) was taken the same way by hand: `parseCommonLoot` over the cached mob pages,
+  only where it reproduced `commonDrops` (220 pages, 152 given, 68 state no rarity, 0 left).
 - A parser fix to an existing item field (2026-12-04, `|playercrafted`, BRANCH_NOTES "The item parser
   reads the recipes it dropped"): put the trunk's parser beside the new one for the run only (`git
   show origin/main_community:src/main/itemLookupParse.ts > src/main/__oldItemLookupParse.ts`, so its
