@@ -117,6 +117,21 @@ test('the wizard`s own port to the Dreadlands is offered: Combine Gate at 24 (20
   assert.equal(portsTo('dreadlands').find((p) => p.via === 'wizard')?.level, 24, 'the cheapest wizard cast leads')
 })
 
+test('a druid port stated as `Teleport target: dreadlands` is offered: Zephyr: Combines at 40 (2026-12-16)', () => {
+  // The one port row that names its landing by lower-case stem, no coordinates; it was dropped. The other two
+  // `Teleport target:` rows say `same`, which names no zone, and stay out.
+  const byName = new Map(zonePorts().map((p) => [p.spell, p]))
+  const zephyr = byName.get('Zephyr: Combines')
+  assert.equal(zephyr?.zone, 'dreadlands')
+  assert.equal(zephyr?.zoneName, 'The Dreadlands')
+  assert.equal(zephyr?.via, 'druid')
+  assert.equal(zephyr?.level, 40)
+  assert.equal(zephyr?.at, undefined, 'no coordinates stated')
+  assert.ok(portsTo('dreadlands').some((p) => p.spell === 'Zephyr: Combines'), 'in the Dreadlands port list')
+  assert.equal(byName.get('Decession'), undefined)
+  assert.equal(byName.get('Egress I'), undefined)
+})
+
 test('the port potions are item ports, used up: their spells are NPC-only, the potions are real (2026-12-04)', () => {
   // `Field of Bone Port`, `Frost Port`, `Swamp Port` and `Thurgadin Gate` carry the class line "cast by NPCs
   // only", which once dropped every potion that clicks them (the owner named "the cazic thule potion port").
