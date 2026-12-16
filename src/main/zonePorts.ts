@@ -39,7 +39,8 @@ import spellsJson from './data/spells.json'
 import { applySpellRemovals } from './data/spellRemovals'
 // The corpus is a file read on first use, not an inlined import (data/corpusFiles.ts).
 import { readCorpus } from './data/corpusFiles'
-import { resolveZone, type PortVia, type ZonePort } from '../shared/zoneTravel'
+import { resolveZone, type MapSpot, type PortVia, type ZonePort } from '../shared/zoneTravel'
+import { spellNameVariants } from '../shared/spellRenames'
 // The scrape's own row type, rather than a local restatement of it: this module reads four of its
 // fields and a private interface would be a second place to keep them right.
 import type { SpellEntry } from '../shared/buffTypes'
@@ -65,7 +66,21 @@ import { CLASS_ABBRS } from '../shared/classCombo'
  * THE COORDINATES MAY SIT IN PARENTHESES: `Combine Gate` states `to (3047,9658,1052) in Dreadlands`,
  * the one row that does, and the wizard's level-24 port to the Dreadlands was dropped (2026-11-19).
  */
-const DESTINATION = /^(?:Teleport|Translocate|Evacuate)(?: group)? to (?:\(?[-0-9., ]+\)? )?in (.+?)\.?$/i
+const DESTINATION = /^(?:Teleport|Translocate|Evacuate)(?: group)? to (?:\(?([-0-9., ]+)\)? )?in (.+?)\.?$/i
+
+/**
+ * WHERE THE PORT LANDS, ON THE ZONE'S MAP. The effect's three numbers are a `/loc` (north-south, east-west, height),
+ * so the map spot is `mapGeometry.mapFromLoc`'s negation: x = -second, y = -first. Measured 2026-12-16 against the
+ * owner's map files: read that way every port checked lands inside its own zone's drawn extent (Combine Gate
+ * 3047,9658 -> -9658,-3047 in the Dreadlands' x -10326..6193, y -3528..2931; commons 478,1427 -> -1427,-478 in
+ * x -4239..1742, y -1206..1186; both Skyfire ports), and read the other way round two of them fall outside.
+ */
+export function landingSpot(coords: string | undefined): MapSpot | undefined {
+  if (coords === undefined) return undefined
+  const n = coords.split(',').map((t) => Number(t.trim()))
+  if (n.length < 2 || !Number.isFinite(n[0]) || !Number.isFinite(n[1])) return undefined
+  return { x: -n[1], y: -n[0] }
+}
 
 /** `* Druid - Level 29` — the only two classes that carry travel, and the level it opens at. */
 const CASTER = /\b(Druid|Wizard)\b[^0-9]*?Level\s*(\d+)/i
@@ -74,14 +89,16 @@ const CASTER = /\b(Druid|Wizard)\b[^0-9]*?Level\s*(\d+)/i
 const NPC_ONLY = /cast by NPCs only/i
 
 /** The destination a teleport effect states, folded onto the catalog, or null. */
-function destinationOf(spell: SpellEntry): { zone: ZoneShort; zoneName: string } | null {
+function destinationOf(spell: SpellEntry): { zone: ZoneShort; zoneName: string; at?: MapSpot } | null {
   for (const effect of spell.effects ?? []) {
     const stated = DESTINATION.exec(effect)
     if (stated === null) continue
     // The corpus spells destinations both ways - the stem `commons` and the display name
     // `Cazic Thule` - and `resolveZone` is the one door that takes either.
-    const entry = resolveZone(stated[1].trim())
-    if (entry !== null) return { zone: entry.short, zoneName: entry.name }
+    const entry = resolveZone(stated[2].trim())
+    if (entry === null) continue
+    const at = landingSpot(stated[1])
+    return { zone: entry.short, zoneName: entry.name, ...(at === undefined ? {} : { at }) }
   }
   return null
 }
@@ -245,7 +262,21 @@ export function zonePorts(): ZonePort[] {
  */
 export function portsInClient(ports: readonly ZonePort[], table: SpellResistTable | null): ZonePort[] {
   if (table === null) return [...ports]
-  return ports.filter((p) => p.via === 'item' || table[spellCanonKey(p.spell)] !== undefined)
+  const out: ZonePort[] = []
+  for (const p of ports) {
+    if (p.via === 'item' || table[spellCanonKey(p.spell)] !== undefined) {
+      out.push(p)
+      continue
+    }
+    // A RENAMED SPELL IS THE SAME SPELL (owner, 2026-12-16, Chardok's Closest port listed only the Dreadlands): the
+    // patched client calls Wind of the North `Circle of Skyfire Mountains` and Tishan's Relocation `Skyfire Mountains
+    // Portal`, the corpus keeps the old names, and the name check dropped every Skyfire and Emerald Jungle port. The
+    // game's own renames (`shared/spellRenames.ts`) are tried; the port keeps the corpus name for its card and
+    // carries the client's as `gameName`.
+    const renamed = spellNameVariants(p.spell).find((n) => n !== p.spell && table[spellCanonKey(n)] !== undefined)
+    if (renamed !== undefined) out.push({ ...p, gameName: renamed })
+  }
+  return out
 }
 
 /**

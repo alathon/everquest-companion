@@ -120,7 +120,7 @@ function ritualsOf(casts: readonly ZonePort[], inp: MyPortsInput): { kept: ZoneP
 const portOf = (p: ZonePort): RoutePort =>
   p.via === 'item'
     ? { spell: p.spell, how: 'item', mark: 'C', item: p.item ?? p.spell, to: p.zone, group: p.group }
-    : { spell: p.spell, how: 'ritual', mark: MARK[p.via], to: p.zone, group: p.group }
+    : { spell: p.gameName ?? p.spell, how: 'ritual', mark: MARK[p.via], to: p.zone, group: p.group }
 
 /** The cheaper of two ports to one landing: a ritual before an item, the lower level, then by name. */
 function rank(a: ZonePort, b: ZonePort): number {

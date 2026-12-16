@@ -969,6 +969,23 @@ where one exists.
   callers, so pack installs do not invalidate.
 - Port destinations: Teleport to / Teleport group to / Translocate to / Evacuate to / Evacuate
   group to.
+- A RENAMED PORT IS THE SAME PORT (owner 2026-12-16, Chardok listed only the Dreadlands): `portsInClient` tries
+  `spellRenames.spellNameVariants` when the client lacks the corpus name; the port keeps `spell` (the corpus name, for
+  the spell card) and carries `gameName` (hovers, World map). Before this every Skyfire and Emerald Jungle port fell out
+  after the 2026-12-15 patch. A new rename goes in `spellRenames.ts` only (its rule: the game's own word).
+- ROUTE TIMES (owner 2026-12-16: "The Dreadlands is a HUGE zone and the port is at the OPPOSITE side"):
+  `shared/routeTime.landingEstimate`, straight lines on the zone maps from the port's landing (`ZonePort.at`: the
+  effect's coords are a /loc, map spot = (-second, -first), `zonePorts.landingSpot`, checked inside each zone's extent)
+  to the next zone line (`ZoneExit.at`: every label point of that seam, merged across layers and packs), then zone line
+  to zone line; nothing in the zone you arrive in. A floor, shown as "~M:SS run" or "at N/s" (the player's fastest
+  measured /loc pair, `useRouteSpeed`), legs on hover. No landing spot: middle of the zone's zone lines, said on the
+  chip. A seam no map places: no time, the route keeps the search's (zone-count) place (`travelRoute.quickestFirst`
+  reorders only the timed routes among their own slots, so the comparator never mixes measures). The card lists
+  `routeChoices.near` (as few zones as the closest or one more, plus self/held), at least the old three; past four the
+  quickest plus "N more routes" (`map-travel-more`, per zone); the body keeps `BODY_H` and scrolls. Chardok on the
+  owner's maps: Skyfire 8,727 units (3:44 run), Dreadlands 20,618 (8:49; 8,491 from the druid ring to the Burning
+  Wood line). Test: `tests/closestPortRoutes.test.mts` (fixture from the default pack's labels; owner-maps check skips
+  without the client).
 - Item ports (2026-12-04): a spell whose class line says "cast by NPCs only" is kept for the item join and
   never offered as a cast; every port potion's spell is one (`Field of Bone Port`, `Frost Port`, `Swamp Port`,
   `Thurgadin Gate`), and they were all dropped until then. A click written with its level (`Cazic Gate  as

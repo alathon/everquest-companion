@@ -35,6 +35,7 @@ import { ZONES, zoneEntryFor, type ZoneEntry } from './zones'
 import { currentEra, eraRank, zoneLeftOut, type Era } from './planner/era'
 import type { MapPoint, ZoneShort } from './maps'
 import type { ClassAbbr } from './classCombo'
+import type { RouteEstimate } from './routeTime'
 
 /** How the map says you make this crossing. */
 export type ExitKind = 'walk' | 'translocator' | 'portal'
@@ -79,6 +80,18 @@ export interface ZoneExit {
   name: string
   /** the point's RAW label, so a surface can show the map's own words (law 2) */
   label: string
+  /**
+   * Where the map draws the label, in map-file coordinates, one entry per label point stating this exit (layers and
+   * packs can each place one). The Closest port list's travel time measures a leg to it (`shared/routeTime.ts`).
+   * Absent on a seam the map does not place (a `seamFixes` row).
+   */
+  at?: MapSpot[]
+}
+
+/** A point on a zone's map, in the map file's own coordinates (`mapGeometry.mapFromLoc`). */
+export interface MapSpot {
+  x: number
+  y: number
 }
 
 /**
@@ -114,6 +127,15 @@ export interface ZonePort {
   classes?: ClassAbbr[]
   /** an item port's click `Req Level` (`at Level 45` in the item window); absent when the page states none */
   reqLevel?: number
+  /**
+   * The spell's name in the game since a rename (`shared/spellRenames.ts`): the client calls `Wind of the North`
+   * `Circle of Skyfire Mountains` since 2026-12-15. `spell` stays the corpus's name, which the spell card looks up;
+   * absent when the client carries the corpus's name (or nothing is checked).
+   */
+  gameName?: string
+  /** where the spell lands you, on the zone's map (the effect line's coordinates through `mapFromLoc`); absent when
+   *  the effect states none */
+  at?: MapSpot
 }
 
 /**
@@ -218,7 +240,7 @@ function exitsOfPoint(point: MapPoint): ZoneExit[] {
     // inventing a zone from a label is exactly the fuzzy join law 12 refuses.
     const entry = resolveZone(candidate)
     if (entry === null) continue
-    out.push({ kind, zone: entry.short, name: entry.name, label: raw })
+    out.push({ kind, zone: entry.short, name: entry.name, label: raw, at: [{ x: point.x, y: point.y }] })
   }
   return out
 }
@@ -231,16 +253,29 @@ function exitsOfPoint(point: MapPoint): ZoneExit[] {
  */
 export function zoneExits(points: readonly MapPoint[]): ZoneExit[] {
   const out: ZoneExit[] = []
-  const seen = new Set<string>()
+  const seen = new Map<string, ZoneExit>()
   for (const point of points) {
     for (const exit of exitsOfPoint(point)) {
       const key = `${exit.kind}|${exit.zone}`
-      if (seen.has(key)) continue
-      seen.add(key)
+      const held = seen.get(key)
+      // The repeat's place is kept: a seam labelled at two spots (two layers, a long zone line) is two places to cross.
+      if (held !== undefined) {
+        mergeSpots(held, exit.at)
+        continue
+      }
+      seen.set(key, exit)
       out.push(exit)
     }
   }
   return out
+}
+
+/** Adds `spots` to the exit's places, each once. */
+export function mergeSpots(exit: ZoneExit, spots: readonly MapSpot[] | undefined): void {
+  if (spots === undefined || spots.length === 0) return
+  const at = exit.at === undefined ? [] : [...exit.at]
+  for (const s of spots) if (!at.some((a) => a.x === s.x && a.y === s.y)) at.push(s)
+  exit.at = at
 }
 
 /**
@@ -479,6 +514,9 @@ export interface Landing {
   wizard: ZonePort[]
   /** item clicks that land here, in table order */
   items: ZonePort[]
+  /** the route's walk measured on the zone maps (`shared/routeTime.landingEstimate`); null when a zone line on the
+   *  way is not on its map, absent when not worked out */
+  estimate?: RouteEstimate | null
 }
 
 /**
