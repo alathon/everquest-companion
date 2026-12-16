@@ -137,6 +137,8 @@ export interface MapMobPaneProps {
   onOpenMob?: (target: MobTarget) => void
   /** Open an item's Loot drill-down. Absent ⇒ a wished drop's name is plain text, no affordance. */
   onOpenLoot?: (name: string) => void
+  /** The Gear area's Best in slot tab (the Loot here upgrades note's link). */
+  onOpenBis?: (() => void) | undefined
   /** The drawn pin set hit its ceiling — said out loud rather than quietly trimmed. */
   pinsCapped: boolean
   /** The track list for this map, the /waypoint copy, and the centring a tracked row's click does. */
@@ -480,7 +482,7 @@ export default memo(function MapMobPane(props: MapMobPaneProps): JSX.Element {
 
       <Box ref={scrollRef} sx={{ flexGrow: 1, minHeight: 0, overflow: 'auto' }} data-testid="maps-pane-scroll">
         {props.view === 'loot' ? (
-          <MapLootHere query={query} mobs={props.allMobs} onMob={(row, el) => { onSelect(row); const c = cardAt(row, el); if (c !== null) props.onCard(c) }} onOpenLoot={onOpenLoot} />
+          <MapLootHere query={query} mobs={props.allMobs} onMob={(row, el) => { onSelect(row); const c = cardAt(row, el); if (c !== null) props.onCard(c) }} onOpenLoot={onOpenLoot} onOpenBis={props.onOpenBis} />
         ) : props.view === 'drops' ? (
           <MapZoneDrops query={query} mobs={props.allMobs} onMob={(row, el) => { onSelect(row); const c = cardAt(row, el); if (c !== null) props.onCard(c) }} onOpenLoot={onOpenLoot} />
         ) : (

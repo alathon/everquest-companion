@@ -151,7 +151,7 @@ function PlainView({
           key={viewKey}
           nav={routing.nav}
           onOpenMob={routing.openMob}
-          onOpenLoot={routing.openLoot}
+          onOpenLoot={routing.openLoot} onOpenBis={() => { routing.openViewBack('bis') }}
           onOpenLeveling={() => {
             routing.openLeveling()
           }}

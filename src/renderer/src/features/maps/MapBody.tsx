@@ -350,6 +350,8 @@ export interface MapBodyProps {
   onOpenMob?: (target: MobTarget) => void
   /** Open a wished drop's Loot drill-down from the pane's captions. */
   onOpenLoot?: (name: string) => void
+  /** The Gear area's Best in slot tab, from the Loot here upgrades note. */
+  onOpenBis?: (() => void) | undefined
 }
 
 export default function MapBody(props: MapBodyProps): JSX.Element {
@@ -415,6 +417,7 @@ export default function MapBody(props: MapBodyProps): JSX.Element {
           wishes={pane.wishes}
           onOpenMob={onOpenMob}
           onOpenLoot={onOpenLoot}
+          onOpenBis={props.onOpenBis}
           pinsCapped={pane.pinsCapped}
           track={pane.track}
           crawl={pane.crawl}
