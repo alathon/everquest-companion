@@ -4945,6 +4945,10 @@ Law: AGENTS.md "UI conventions". Audit of every list and the open ones: audits/2
   paint did not refilter; `deps.deity` is in the key now.
 - The Pet Den has ONE Current era switch, `eq.pets.bisEra` (`pets/usePetEra.ts`): Best in slot, the Pet wishlist and
   Proc Exaltations to go get all read it.
+- Round 2 (2026-12-16): every list in the audit counts. "Show" for unticked releases = `useEraShowAll(tab)` (clears that
+  tab's stored Era choice). Current era of the Exaltations browser and Plan share one key: Clear filters on one changes
+  both. `MarksList` (gear/BisExcluded.tsx) is the shared "named items with a way back" popover (BiS Excluded and Locked,
+  Gaps marked players).
 
 ## Popups stay inside the window (owner rule, 2026-12-03, standing; requirements/item-hover-cards.md)
 
