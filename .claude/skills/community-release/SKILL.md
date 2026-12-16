@@ -226,13 +226,15 @@ Tell the owner the release URL (`https://github.com/kaltinril/everquest-companio
 once promoted) and the run URL. Update the release memory.
 
 **Clean up the build and test data** (owner, 2026-11-27: "delete only on a release ... that's when
-you clean up the test data"). Once the release is out, in the main clone:
+you clean up the test data"; 2026-12-15: keep the build data when it is used every day). Once the release is out, in
+the main clone:
 
-1. `cd engine && nice -n 10 cargo clean --profile dev`: the debug `cargo test` builds (56 GB on
-   2026-11-27). The delta gate's persistent engine target, `.claude/worktrees/.gate-engine-target`,
-   gets the same: `CARGO_TARGET_DIR=<that folder> cargo clean --profile dev` (its release build stays,
-   so the next delta gate's engine build is incremental). The release `engined.exe` the dev app runs stays; the next `cargo test` rebuilds
-   debug in about 2.5 minutes of compile from the shared build cache (the optimised test profile, 2026-12-14; WORKFLOW.md Environment).
+1. `bash scripts/community/target-trim.sh`: the main clone's `engine/target` and the delta gate's
+   `.claude/worktrees/.gate-engine-target` are cleaned only when one is over 20 GB (its `debug` test builds first,
+   then its stale release builds if still over, the main clone's release engine built again). Under it they stay,
+   so the next gate's `cargo test` is warm instead of 2.5 to 4 minutes of compile. Report each target's size it
+   prints. Until 2026-12-15 this step was `cargo clean --profile dev` on both at every release; why 20 GB:
+   WORKFLOW.md, "Engine target size".
 2. Delete `tests/e2e/artifacts/*` older than the release's own gate run.
 3. List `.claude/worktrees/*` folders that `git worktree list` does not register, and any
    registered worktree whose branch is merged into `main_community`, with their sizes. Delete only

@@ -24,8 +24,20 @@ disagree, RULES.md wins; fix this file.
 - **cargo** lives at `$USERPROFILE/.cargo/bin`.
 - **Lean debug info (since 2026-11-27):** `engine/Cargo.toml` `[profile.dev] debug =
   "line-tables-only"`. Panics and backtraces keep file and line; a debugger loses variable views.
-  For one run with full info: `CARGO_PROFILE_DEV_DEBUG=true cargo test ...`. The debug builds in
-  the main clone are deleted at each release (the community-release skill, "After").
+  For one run with full info: `CARGO_PROFILE_DEV_DEBUG=true cargo test ...`. The debug builds are
+  deleted at a release only when the target is over 20 GB ("Engine target size", next).
+- **Engine target size (since 2026-12-15, `scripts/community/target-trim.sh`, the release skill section 6).** Owner:
+  keep the build data when it is used every day. Every release used to run `cargo clean --profile dev` on the main
+  clone's `engine/target` and the delta gate's `.gate-engine-target`, so the next gate compiled the tests cold (2.5
+  to 4 minutes). Now a target is cleaned only over 20 GB: `debug` first, then its release builds if still over.
+  - Why 20 GB, measured 2026-12-15: one full test build is ~4.5 GB of `debug` (lean debug info, 2026-11-27);
+    rebuilding the same crates overwrites their files, so a target grows only when a build gets new hashes (a
+    `Cargo.lock`, toolchain or profile change) and keeps the old ones. `engine/target/release`, never cleaned since
+    August, is 6.4 GB (a fresh release build 0.35-0.6 GB; 0.23 GB of it from August, 0.76 Sep, 1.55 Oct, 1.65 Nov,
+    2.82 Dec by file date, 1.4 GB of that on 12-06): about 1.5 GB a month. The 56 GB `debug` of 2026-11-27 was
+    months of 8 GB builds before lean debug info. 20 GB is about four full debug builds of stale variants beside a
+    live one: at that rate a clean every month or two instead of every release (several a week). The disk had
+    158 GB free that day.
 - **Optimised test builds (since 2026-12-14):** `engine/Cargo.toml` `[profile.test] opt-level = 1`
   (our crates) and `[profile.test.package."*"] opt-level = 2` (every dependency, proc-macros and
   build scripts too; sccache keeps them). `debug-assertions` and `overflow-checks` are stated on:
