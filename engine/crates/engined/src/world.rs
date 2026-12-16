@@ -744,7 +744,9 @@ impl World {
         PerfAnswer::Perf(Box::new(PerfBudgetsResult {
             epoch: Epoch(epoch),
             budgets: budgets::budgets(&budgets::Readings {
-                scan_ms: measured.ingest.scan_ms,
+                // A read resumed from a fold checkpoint folded only its tail: the fold-rate budget
+                // judges whole reads, so a resumed one is unmeasured rather than flattered.
+                scan_ms: measured.ingest.scan_ms.filter(|_| measured.ingest.resumed_at.is_none()),
                 scan_bytes: measured.ingest.scan_bytes,
                 // The worst across every source, and the generation's worst rather than any
                 // window's: a wedge detector that forgot the frame that wedged would clear itself.

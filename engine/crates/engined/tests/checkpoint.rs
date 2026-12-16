@@ -457,9 +457,8 @@ fn launch_read_before_and_after_on_a_real_log() {
     std::fs::write(&log, &bytes).expect("the tail appended");
     let (mut second, live2, in2, said2) = timed(&profile, &[("EQC_VERIFY_RESUME", "1")]);
     let got = second.served();
-    let (mut third, live3, in3, said3) = timed(&fresh, &[]);
-    let want = third.served();
-    drop(third);
+    // The verifier's full read runs beside the resumed engine; launch 3 waits for it, so the two
+    // full reads are not timed against each other.
     let deadline = Instant::now() + Duration::from_secs(600);
     let verdict = loop {
         if let Some(v) = second.ingest().resume_check {
@@ -469,6 +468,9 @@ fn launch_read_before_and_after_on_a_real_log() {
         std::thread::sleep(Duration::from_millis(200));
     };
     drop(second);
+    let (mut third, live3, in3, said3) = timed(&fresh, &[]);
+    let want = third.served();
+    drop(third);
     let (fourth, live4, in4, said4) = timed(&profile, &[]);
     drop(fourth);
     eprintln!(
