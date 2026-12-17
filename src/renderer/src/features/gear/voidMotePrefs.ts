@@ -15,6 +15,7 @@ import {
   planByItem,
   planUses,
   type MoteAdvice,
+  type MoteGate,
   type MoteHand,
   type MoteOrder,
   type MotePlanStep,
@@ -22,7 +23,6 @@ import {
   type MoteWhy,
   type PlanLine
 } from '../../../../shared/planner/voidMotes'
-import { ITEM_MERGE_MAX_TIER } from '../../../../shared/itemStats'
 import { classDisplayName } from '../../../../shared/spellLevels'
 import { ROLE_LABEL } from '../plan/planBlurb'
 import { PLAN_ROLES } from './areaMemory'
@@ -117,8 +117,12 @@ export function moteChangesText(advice: Pick<MoteAdvice, 'changes'>): string {
   return advice.changes.map((c) => one(c.key, c.from, c.to)).join(' · ')
 }
 
-/** `190 h`, `5.1 h`: the hours of play the mote saves. */
-export function moteHoursText(advice: Pick<MoteAdvice, 'hours'>): string {
+/** A +10 piece: no play but a Fragment takes it to +11, so its hours are an order, never a figure to show. */
+const onlyFragment = (gate: MoteGate | undefined): boolean => gate === 'cross' || gate === 'noFragment'
+
+/** `190 h`, `5.1 h`: the hours of play the mote saves; `no other way` from +10. */
+export function moteHoursText(advice: Pick<MoteAdvice, 'hours'> & { gate?: MoteGate }): string {
+  if (onlyFragment(advice.gate)) return 'no other way'
   return `${advice.hours >= 20 ? Math.round(advice.hours).toLocaleString('en-US') : String(advice.hours)} h`
 }
 
@@ -126,8 +130,8 @@ export function moteHoursText(advice: Pick<MoteAdvice, 'hours'>): string {
  * The hours cell's hover: what the tier costs, and which road would mostly pay for it. In item
  * experience, the unit the source hover uses: a dropped +4 copy is worth 16, so 128 is not 128 copies.
  */
-export function moteHoursTitle(advice: Pick<MoteAdvice, 'copies' | 'road'> & { tier?: number }): string {
-  if (advice.tier === ITEM_MERGE_MAX_TIER) return 'What the 512 points that fill half the +10 bar are worth. Nothing but a Void Fragment of the Beyond crosses to +11'
+export function moteHoursTitle(advice: Pick<MoteAdvice, 'copies' | 'road'> & { gate?: MoteGate }): string {
+  if (onlyFragment(advice.gate)) return 'Nothing but a Void Fragment of the Beyond crosses to +11'
   const road = advice.road === 'copies' ? 'mostly by farming copies' : 'mostly by motes and fragments'
   return `Without a mote: ${advice.copies.toLocaleString('en-US')} item experience, ${road}`
 }
@@ -282,6 +286,7 @@ function copiesClause(supply: ItemSupply | undefined): string {
 function whyClause(why: MoteWhy, target: MoteTarget): string {
   const label = moteTargetLabel(target)
   const gain = moteGainText(why, target)
+  if (why.gate === 'cross') return `the biggest gain for ${label} of the +10 pieces left (${gain}), and only a Fragment crosses to +11`
   const hours = moteHoursText(why)
   let text: string
   if (why.ready <= 1) text = `the only item ready for one (${gain} ${label}, saves ${hours})`
@@ -289,7 +294,6 @@ function whyClause(why: MoteWhy, target: MoteTarget): string {
   else if (why.mostGain) text = `the biggest gain for ${label} (${gain}), saving ${hours}`
   else if (why.mostHours) text = `the most hours saved (${hours}), for ${gain} ${label}`
   else text = `the best gain times hours saved (${gain} ${label} over ${hours})`
-  if (why.gate === 'cross') return `${text}, and only a Fragment crosses to +11`
   return why.gate === 'rare' ? `${text}, allowed below +${String(MOTE_RULES.minTier)} because copies barely exist` : text
 }
 
@@ -301,8 +305,10 @@ function whyClause(why: MoteWhy, target: MoteTarget): string {
 export function motePlanReasons(plan: readonly MotePlanStep[], target: MoteTarget, motes: number | MoteHand = MOTE_RULES.perWeek): string[] {
   if (plan.length === 0) return []
   const lines = planByItem(plan).map((p) => {
+    // Copies buy none of +10 to +11, so where they come from is no reason there.
+    const copies = p.why.gate === 'cross' ? '' : `; ${copiesClause(p.why.supply)}`
     const again = p.to - p.from > 1 ? ', and still first when weighed again a tier up' : ''
-    return `${lineMotes(p)} on ${p.name}, +${String(p.from)} to +${String(p.to)}: ${whyClause(p.why, target)}${again}; ${copiesClause(p.why.supply)}.`
+    return `${lineMotes(p)} on ${p.name}, +${String(p.from)} to +${String(p.to)}: ${whyClause(p.why, target)}${again}${copies}.`
   })
   const held = heldAfter(plan, motes)
   if (held.touched > 0) lines.push(`Hold ${String(held.touched)}: nothing else you wear is ready for one yet.`)

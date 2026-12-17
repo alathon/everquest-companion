@@ -416,16 +416,23 @@ test("THE OWNER'S WORDS: \"I wouldn't use it on a crushbone belt\": a common pie
 
 const hand = (touched: number, beyond: number): { touched: number; beyond: number } => ({ touched, beyond })
 
-test('a +10 piece is ready only with a Fragment and one more void mote, and is priced as a +9 one', () => {
+test('a +10 piece is ready only with a Fragment and one more void mote', () => {
   const { hosts, byKey } = worn([gear('Bloodstar Pendant')], [10])
   const gateWith = (h?: { touched: number; beyond: number }): string | undefined => moteAdvice(hosts, byKey, { ...OPTS, hand: h })[0]?.gate
   assert.deepEqual([gateWith(), gateWith(hand(3, 0)), gateWith(hand(0, 1)), gateWith(hand(1, 1)), gateWith(hand(0, 2))], ['noFragment', 'noFragment', 'noFragment', 'cross', 'cross'])
   const [ten] = moteAdvice(hosts, byKey, OPTS)
-  const nine = moteAdvice(hosts.map((h) => ({ ...h, tier: 9 })), byKey, OPTS)[0]
-  assert.equal(ten?.hours, nine?.hours)
-  assert.ok((ten?.gain ?? 0) > 0)
+  assert.ok(ten !== undefined && ten.gain > 0)
+  assert.equal(moteHoursText(ten), 'no other way')
   assert.equal(isMoteReady({ gain: 3, gate: 'noFragment' }), false)
   assert.match(moteGateText({ gate: 'noFragment', gain: 3 }), /takes a Void Fragment of the Beyond and one more void mote/)
+})
+
+test('+10 pieces rank by what +11 gains alone: copies and ordinary motes buy none of it', () => {
+  // the belt is common, the pendant a weekly raid drop: below +10 that puts the pendant first
+  const { hosts, byKey } = worn([gear('Crushbone Belt', { stats: { AC: 60 } }), gear('Bloodstar Pendant', { stats: { AC: 20 } })], [10, 10])
+  const [a, b] = sortMoteAdvice(moteAdvice(hosts, byKey, { ...OPTS, hand: hand(1, 1) }), 'recommended')
+  assert.deepEqual([a?.name, b?.name], ['Crushbone Belt', 'Bloodstar Pendant'])
+  assert.equal(a?.hours, b?.hours)
 })
 
 test('motePlan: a pair of a Potential and a Fragment takes a +10 piece to +11, the rest go on as before', () => {
@@ -437,7 +444,7 @@ test('motePlan: a pair of a Potential and a Fragment takes a +10 piece to +11, t
   ])
   assert.deepEqual([planMotesOn(plan, 'CHEST'), planTierOf(plan, { cell: 'CHEST', tier: 10 })], [2, 11])
   assert.equal(motePlanLine(plan, hand(2, 1)), 'This week: Bloodstar Pendant +10→+11 (2 motes, 1 a Fragment) · Shield of Rainbow Hues +8→+9 (1 mote)')
-  assert.match(motePlanReasons(plan, 'AC', hand(2, 1))[0] ?? '', /^2 motes, 1 a Fragment on Bloodstar Pendant, \+10 to \+11: .*only a Fragment crosses to \+11/)
+  assert.match(motePlanReasons(plan, 'AC', hand(2, 1))[0] ?? '', /^2 motes, 1 a Fragment on Bloodstar Pendant, \+10 to \+11: .*the biggest gain for AC of the \+10 pieces left \(\+\d+\), and only a Fragment crosses to \+11/)
 })
 
 test('motePlan: one item can go +9 to +11, and a Fragment alone waits for a +10 piece', () => {

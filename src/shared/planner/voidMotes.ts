@@ -14,9 +14,10 @@
 //
 // +10 TO +11 (owner, 2026-12-16): one void mote fills the +10 bar to 512 of 1,024, then a Fragment crosses, and nothing
 // else does (moteCalc.ts has the evidence). So a worn +10 piece is a row too, ready with a Fragment and one more void mote
-// on hand. The Potential spent there is 512 points, as it is on a +9, so the row is priced as a +9 one; the Fragment is
-// charged nothing, having no other road to +11. A Fragment is planned below +10 only when no worn +10 piece gains from
-// one. The +11 is read with its Amplification slot empty.
+// on hand. Neither copies nor ordinary motes buy +11, so how fast an item's copies come in counts for nothing there: every
+// +10 row is priced the same, at 512 points with no copies, and they rank by what +11 gains alone, above the rows that have
+// another road. A Fragment is planned below +10 only when no worn +10 piece gains from one. The +11 is read with its
+// Amplification slot empty.
 //
 // AN ESTIMATE: every number that makes it one is in `MOTE_RULES` and `itemSupply.SUPPLY`, and each
 // row states its hours, its road and its source, so a player can overrule it by eye.
@@ -228,9 +229,11 @@ const round3 = (n: number): number => Math.round(n * 1000) / 1000
 /**
  * The hours of play a tier costs without a void mote, and the road they are spent on. Copies count
  * only when a page states a road (`perWeek` present): no stated road is not evidence of an easy one.
+ * At +10 they never count (the header).
  */
-export function moteHours(wornTier: number, supply: ItemSupply | undefined): { hours: number; road: MoteRoad } {
+export function moteHours(wornTier: number, itemCopies: ItemSupply | undefined): { hours: number; road: MoteRoad } {
   const tier = pricedAt(wornTier)
+  const supply = tier === wornTier ? itemCopies : undefined
   const exp = expToNextTier(tier) ?? 0
   const earned = (MOTE_RULES.moteExpPerHour[tier] ?? 0) + (MOTE_RULES.fragmentExpPerHour[tier] ?? 0)
   const byMotes = earned * MOTE_RULES.moteShare

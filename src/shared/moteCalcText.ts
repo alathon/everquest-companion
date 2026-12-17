@@ -17,8 +17,8 @@ export const MOTE_KINDS: readonly { kind: MoteTarget; label: string }[] = [
 export const VOID_STEP = 'Void-Touched Potential'
 export const BEYOND_STEP = 'Void Fragment of the Beyond'
 export const VOID_NAME: Readonly<Record<VoidMote, string>> = { touched: VOID_STEP, beyond: BEYOND_STEP }
-/** Both kinds, for a step either does whole. */
-export const OR_VOID = `or 1 ${VOID_STEP} or ${BEYOND_STEP}`
+/** Both kinds, for a step either does whole; the Fragment's short name, so a row's line does not wrap. */
+export const OR_VOID = `or 1 ${VOID_STEP} or Void Fragment`
 
 /** `You have 3 and 2`, the Potentials first; '' when no export says. */
 export function voidHeldText(v: VoidHeld): string {

@@ -60,9 +60,8 @@ function GradePick({ table, q, step }: { table: MoteTable; q: MoteQuery; step: M
 
 /** What a mote row says under its grade. */
 function stepNotes(q: MoteQuery, r: MoteStep, held: StepHeld | null): string[] {
-  const out = [`${plural(r.each, 'point')} each`]
+  const out = [`${plural(r.each, 'point')} each, ${OR_VOID}`]
   if (r.covered > 0) out.push(`Spare copies cover ${num(r.covered)} of the points.`)
-  out.push(OR_VOID)
   if (held !== null) out.push(...heldNotes(r, held))
   if (!q.item && q.fam === 'm' && r.grade === 1) out.push('The wiki gives Minor two values on a spell, 1 and 2: 1 is counted here.')
   if (q.item && q.fam === 'm' && r.grade > CONDENSE_TOP) out.push(`Condensing stops at Ascendant, and two players' logs never show an Infinite dropping: use spare copies or a ${VOID_STEP}.`)
@@ -130,6 +129,12 @@ function PlainCells({ r, s, table, q }: { r: NoMoteStep; s: MoteCalcState; table
   )
 }
 
+/** What the mote counts rest on. */
+function carryNote(s: MoteCalcState): string {
+  if (s.kind === 'item') return 'Points left over count toward the next step. A grade works on an item up to its limit: Infinitesimal to +1, then one more for each grade.'
+  return `Points left over count toward the next step. Any grade works at any level on a ${s.kind === 'disc' ? 'discipline' : 'spell'}: shown is the biggest that wastes nothing, up to Ascendant.`
+}
+
 /** All the steps together, and what is missing. `plan` null: no count is known. */
 function Totals({ rows, plan, s, saved }: { rows: CalcStep[]; plan: StepHeld[] | null; s: MoteCalcState; saved: string }): JSX.Element | null {
   const { points, takes, short, voids, beyonds } = stepTotals(rows, plan)
@@ -152,11 +157,7 @@ function Totals({ rows, plan, s, saved }: { rows: CalcStep[]; plan: StepHeld[] |
           {short.length > 0 ? `Still short: ${gradeList(short)}.` : 'You hold enough.'}
         </Typography>
       )}
-      <Note>
-        {s.kind === 'item'
-          ? 'Points left over count toward the next step. A grade works on an item up to its limit: Infinitesimal to +1, then one more for each grade.'
-          : `Points left over count toward the next step. Any grade works at any level on a ${s.kind === 'disc' ? 'discipline' : 'spell'}: shown is the biggest that wastes nothing, up to Ascendant.`}
-      </Note>
+      {motes !== '' && <Note>{carryNote(s)}</Note>}
       <Note>
         {`A void mote gives the whole step, up to 512 points, and what the bar holds stays.${s.kind === 'item' ? '' : ' Seen on items; assumed the same here.'}`}
       </Note>

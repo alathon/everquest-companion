@@ -27,6 +27,23 @@ const PANES: readonly ViewChoiceOption<MotesPane>[] = [
   { value: 'best', label: 'Best use', title: 'Which worn item a void mote is best spent on', testId: 'mote-pane-best' }
 ]
 
+/** For the two views a reading fills; Best use reads the inventory export. */
+function ReadScreen({ screen }: { screen: MoteScreen }): JSX.Element {
+  return (
+    <Button
+      size="small"
+      variant="outlined"
+      startIcon={screen.busy ? <CircularProgress size={14} /> : <PhotoCameraIcon />}
+      disabled={screen.busy}
+      onClick={screen.read}
+      title="Read the item windows and the Currencies window open in the game, on this PC"
+      data-testid="mote-read-screen"
+    >
+      {screen.busy ? 'Reading…' : 'Read screen'}
+    </Button>
+  )
+}
+
 /** What the last press of Read screen found: pick a row to fill the calculator. */
 function ScreenFound({ screen }: { screen: MoteScreen }): JSX.Element | null {
   const { found } = screen
@@ -100,19 +117,9 @@ export default function MotesView({ onOpenLoot }: MotesViewProps): JSX.Element {
     <Stack spacing={1.5} sx={{ height: '100%', minHeight: 0, overflow: 'auto', pr: 0.5 }} data-testid="motes-view">
       <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <ViewToggle label="Calculator" value={pane} options={PANES} onChange={setMotesPane} />
-        <Button
-          size="small"
-          variant="outlined"
-          startIcon={screen.busy ? <CircularProgress size={14} /> : <PhotoCameraIcon />}
-          disabled={screen.busy}
-          onClick={screen.read}
-          title="Read the item windows and the Currencies window open in the game, on this PC"
-          data-testid="mote-read-screen"
-        >
-          {screen.busy ? 'Reading…' : 'Read screen'}
-        </Button>
+        {pane !== 'best' && <ReadScreen screen={screen} />}
       </Stack>
-      <ScreenFound screen={screen} />
+      {pane !== 'best' && <ScreenFound screen={screen} />}
       {pane === 'best' && <BestPane onOpenLoot={onOpenLoot} />}
       {pane !== 'best' && table === null && (
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>

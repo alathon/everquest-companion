@@ -5,13 +5,15 @@
  * WIRING ONLY. The sums are tests/moteCalc.test.mts and what a capture becomes tests/moteScreen.test.mts. This proves
  * what only the real app can: the points reach the window from the item data, a read of the currency window fills what
  * the player holds, a typed count goes back with one press, the overlay and the section are one calculator, Read screen
- * answers the window that asked and leaves nothing for Wiki Gaps, and an item's page fills the calculator.
+ * answers the window that asked and leaves nothing for Wiki Gaps, and an item's page fills the calculator. And the one
+ * page (owner, 2026-12-16): Best use is the Void motes tab's list, its "Cost" fills the steps, and the void motes held are
+ * the inventory export's.
  *
  * The game window is a picture put in place of `desktopCapturer.getSources`, so nothing on the desktop is read.
  *
  * Run: `npm run test:e2e -- mote-calculator`. Pictures: EQ_E2E_SHOTS=<folder>.
  */
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
@@ -165,6 +167,84 @@ async function fromItemPage(page: Page, app: ElectronApplication): Promise<void>
   check('…one step up', (await allText(page, '[data-testid^="mote-count-"]')).join(' ') === '2')
 }
 
+const WORN = [
+  ['Ear', 'Earring of Bashing +8'],
+  ['Wrist', 'Back Straps of Mastery +7'],
+  ['Chest', 'Indicolite Breastplate +10'],
+  ['Waist', 'Belt of the Four Winds +10'],
+  ['Feet', 'Indicolite Boots +5'],
+  ['General 1', 'Void-Touched Potential'],
+  ['General 2', 'Void-Touched Potential'],
+  ['General 3', 'Void-Touched Potential'],
+  ['General 4', 'Void Fragment of the Beyond'],
+  ['General 5', 'Void Fragment of the Beyond']
+] as const
+const EXPORT = [['Location', 'Name', 'ID', 'Count', 'Slots'], ...WORN.map(([at, name], i) => [at, name, String(1000 + i), '1', '11'])].map((r) => r.join('\t')).join('\n')
+
+const stepKinds = (p: Page): Promise<string> => p.$$eval(id('mote-step'), (els) => els.map((e) => e.getAttribute('data-step')).join(' '))
+
+/** Best use: the Void motes list on the calculator's own page, with both void motes off the export. */
+async function bestUse(page: Page, app: ElectronApplication): Promise<void> {
+  await resizeMainWindow(app, page, { width: 1300, height: 900 })
+  await page.click(id('mote-pane-best'))
+  const rows = await settle(() => allText(page, id('gear-motes-tier')), (t) => t.length === 5, { timeoutMs: 60_000 })
+  check('Best use lists what the export says is worn, a +10 piece with the rest', rows.length === 5 && rows.includes('+10→+11'), rows.join(' | '))
+  const fragments = await settle(() => textOf(page, 'gear-motes-beyond'), (t) => t.includes('2'), { timeoutMs: 15_000 })
+  check('…with the Void Fragments the export holds', fragments.includes('2'), fragments)
+  const plan = await textOf(page, 'gear-motes-plan')
+  check('…and the plan sends a Fragment to a +10 piece', plan.includes('+10→+11 (2 motes, 1 a Fragment)'), plan)
+  await shootWindow(app, page, 'v1-best-1300')
+  await page.click(id('gear-motes-onhand'))
+  await page.click('[role="listbox"] >> text="1"')
+  await page.click(id('gear-motes-own'), { timeout: 10_000 })
+  const back = await settle(() => textOf(page, 'gear-motes-onhand'), (t) => t.includes('3'), { timeoutMs: 10_000 })
+  check('one press takes the export counts back', back.includes('3') && (await countOf(page, id('gear-motes-own'))) === 0, back)
+  await resizeMainWindow(app, page, { width: 900, height: 900 })
+  await expectNoBrokenWords(page, id('motes-view'), 'Best use at 900 px')
+  await shootWindow(app, page, 'v2-best-900')
+  await resizeMainWindow(app, page, { width: 1300, height: 900 })
+}
+
+/** A row's "Cost", and the void motes on the steps. */
+async function costAndVoids(page: Page, app: ElectronApplication): Promise<void> {
+  const row = page.locator(id('gear-motes-row')).filter({ hasText: 'Indicolite Breastplate' })
+  await row.locator(id('gear-motes-cost')).click()
+  const name = await settle(() => textOf(page, 'mote-item'), (t) => t !== '', { timeoutMs: 15_000 })
+  check("a row's Cost opens Upgrade on that item and its tier", name === 'Indicolite Breastplate' && (await textOf(page, 'mote-now')).includes('+10'), name)
+  check('…+10 to +11 is half the bar, then the Fragment', (await stepKinds(page)) === '10-half 10', await stepKinds(page))
+  await shootWindow(app, page, 'v3-cost-11')
+  await page.click(id('mote-pane-best'))
+  await page.locator(id('gear-motes-row')).filter({ hasText: 'Back Straps' }).locator(id('gear-motes-cost')).click()
+  await page.click(id('mote-want'))
+  await page.click('[role="listbox"] >> text="+10"')
+  const held = await settle(() => textOf(page, 'mote-void-held'), (t) => t !== '', { timeoutMs: 15_000 })
+  check('the void motes held are the export`s', held === 'You have 3 and 2', held)
+  const first = await settle(() => page.locator(id('mote-step')).first().innerText(), (t) => t.includes('+7'), { timeoutMs: 10_000 })
+  check('a step says either void mote does it', first.includes('or 1 Void-Touched Potential or Void Fragment'), first)
+  await page.click(id('mote-voids-2'))
+  const saves = await settle(() => textOf(page, 'mote-void-saves'), (t) => t !== '', { timeoutMs: 10_000 })
+  check('two on the last steps say what they save', saves === 'The 2 void motes save 768 points: 29 Ascendant, 51 Infinite.', saves)
+  for (const width of [1300, 900]) {
+    await resizeMainWindow(app, page, { width, height: 900 })
+    await expectShownWhole(page, '[data-testid^="mote-count-"], [data-testid^="mote-have-"], [data-testid^="mote-voids-"], [data-testid^="mote-beyonds-"]', `Void motes at ${String(width)} px`)
+    await expectNoBrokenWords(page, id('motes-view'), `Void motes at ${String(width)} px`)
+    await shootWindow(app, page, `v4-voids-${String(width)}`)
+  }
+  await page.click(id('mote-void-own'))
+  const none = await settle(() => countOf(page, '[data-testid^="mote-count-"]'), (n) => n === 0, { timeoutMs: 10_000 })
+  check('one press spends the ones held, as many as fit', none === 0, String(none))
+}
+
+/** The gear area's tab is the same list. */
+async function gearTab(page: Page): Promise<void> {
+  await page.click(id('nav-gear'))
+  await page.click(id('tab-voidMotes'), { timeout: 30_000 })
+  const n = await settle(() => countOf(page, id('gear-motes-row')), (k) => k === 5, { timeoutMs: 30_000 })
+  check('Gear > Void motes still lists the same', n === 5, String(n))
+  await page.locator(id('gear-motes-cost')).first().click()
+  check('…and its Cost opens the calculator', await page.waitForSelector(id('mote-steps'), { timeout: 30_000 }).then(() => true, () => false))
+}
+
 async function main(): Promise<void> {
   buildIfStale()
   const launched = await launchOnFixture('e2e-copy.log')
@@ -176,6 +256,7 @@ async function main(): Promise<void> {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
     await resizeMainWindow(app, page, { width: 1280, height: 1000 })
     launched.log.appendAt(new Date(), "--You have looted a Rusty Battle Axe +3 from a gnoll's corpse.--")
+    writeFileSync(join(launched.log.installDir, 'Primitive_freeport-Inventory.txt'), EXPORT)
     await openMotes(page)
     await stepTable(page, app)
     await readCounts(page, app)
@@ -188,6 +269,9 @@ async function main(): Promise<void> {
       await pinned(overlay, app)
     }
     await fromItemPage(page, app)
+    await bestUse(page, app)
+    await costAndVoids(page, app)
+    await gearTab(page)
     check('no renderer console errors in either window', errors.length === 0, errors.slice(0, 3).join(' | '))
   } catch (err) {
     check('the spec ran to completion', false, String(err))

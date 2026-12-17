@@ -152,12 +152,12 @@ function moteFit(plan: readonly MotePlanStep[], target: MoteTarget): FitColumn<M
   const tier = (a: MoteAdvice): string => `+${String(a.tier)}→+${String(planTierOf(plan, a))}`
   return [
     { id: 'motes', label: 'Motes', kind: 'number', sortable: true, cell: (a) => String(planMotesOn(plan, a.cell) || '-') },
-    { id: 'item', label: 'Item', kind: 'name', sortable: true, cell: (a) => [{ text: a.name, weight: 700 }, { text: tier(a), pad: 6 }, { text: 'Cost', pad: 6 }] },
+    { id: 'item', label: 'Item', kind: 'name', sortable: true, max: 360, extra: ITEM_ICON_DENSE_PX + 18, cell: (a) => [{ text: a.name, weight: 700 }, { text: tier(a), pad: 6 }, { text: 'Cost', pad: 6 }] },
     { id: 'slot', label: 'Slot', kind: 'place', sortable: true, cell: (a) => planSlotLabel(a.cell) },
     { id: 'gain', label: 'Gain', kind: 'number', sortable: true, cell: (a) => moteGainText(a, target) },
     { id: 'changes', label: 'Next tier', kind: 'text', sortable: true, cell: (a) => moteChangesText(a) },
     { id: 'hours', label: 'Saves', kind: 'number', sortable: true, cell: (a) => moteHoursText(a) },
-    { id: 'source', label: 'Copies come from', kind: 'place', sortable: true, max: 240, cell: (a) => moteSourceText(a.supply) }
+    { id: 'source', label: 'Copies come from', kind: 'place', sortable: true, max: 200, cell: (a) => moteSourceText(a.supply) }
   ]
 }
 
@@ -174,20 +174,30 @@ function HandPick({ label, title, value, onPick, testId }: { label: string; titl
   )
 }
 
-/** The void motes to spend, by kind, and the press that takes the inventory export's counts when they differ. */
-function HandPicks({ motes, setMotes, held }: Pick<ControlsProps, 'motes' | 'setMotes' | 'held'>): JSX.Element {
+type HandProps = Pick<ControlsProps, 'motes' | 'setMotes' | 'held'>
+
+/** One press for the inventory export's counts, on a line of its own: drawn while it holds some and the picks differ. */
+function OwnHand({ motes, setMotes, held }: HandProps): JSX.Element | null {
   const hand = moteHand(motes, held)
   const most = MOTES_ON_HAND.length - 1
   const own: MoteHand = { touched: Math.min(most, held.touched ?? hand.touched), beyond: Math.min(most, held.beyond ?? hand.beyond) }
+  if (own.touched + own.beyond === 0 || (own.touched === hand.touched && own.beyond === hand.beyond)) return null
+  return (
+    <Box sx={{ px: 0.5, flexShrink: 0 }}>
+      <Button size="small" title="Plan with what your inventory export holds" onClick={() => setMotes({ ...motes, onHand: own.touched, beyond: own.beyond })} data-testid="gear-motes-own">
+        {`${voidHeldText(held)}: use them`}
+      </Button>
+    </Box>
+  )
+}
+
+/** The void motes to spend, by kind. */
+function HandPicks({ motes, setMotes, held }: HandProps): JSX.Element {
+  const hand = moteHand(motes, held)
   return (
     <>
       <HandPick label="Void-Touched" title={`How many ${VOID_STEP}s you have to spend`} value={hand.touched} onPick={(onHand) => setMotes({ ...motes, onHand })} testId="gear-motes-onhand" />
       <HandPick label="Void Fragments" title={`How many ${BEYOND_STEP} you have to spend`} value={hand.beyond} onPick={(beyond) => setMotes({ ...motes, beyond })} testId="gear-motes-beyond" />
-      {(own.touched !== hand.touched || own.beyond !== hand.beyond) && (
-        <Button size="small" title="Use what your inventory export holds" onClick={() => setMotes({ ...motes, onHand: own.touched, beyond: own.beyond })} data-testid="gear-motes-own">
-          {voidHeldText(held)}
-        </Button>
-      )}
     </>
   )
 }
@@ -441,6 +451,7 @@ export default function VoidMotePanel({ compare, indexReady, indexRefused, class
         </Typography>
         <MoteControls motes={motes} setMotes={setMotes} held={held} disabled={list.length === 0} />
       </Stack>
+      <OwnHand motes={motes} setMotes={setMotes} held={held} />
       {list.length === 0 ? (
         <Typography variant="body2" data-testid="gear-motes-empty" sx={{ color: 'text.secondary', px: 1, pb: 1 }}>
           {moteEmptyText({
