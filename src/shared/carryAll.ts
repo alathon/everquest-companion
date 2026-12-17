@@ -67,6 +67,7 @@
 
 import {
   PRIMARY_ITEM_SECTION,
+  splitLocationPath,
   walkEntries,
   type ContainerKind,
   type InventoryDump,
@@ -177,6 +178,14 @@ export interface CarryRow {
   tierFromLog?: true
   /** set when the row sits in a SOCKET: the Name column of the item it sits in (see the header) */
   socketOf?: string
+}
+
+/** A row's location in words, for a list to walk along: `Bank4-Slot44` is "Bank 4, slot 44" (the tables keep the file's
+ *  own spelling, see the header). */
+export function slotText(location: string): string {
+  const { base, path } = splitLocationPath(location)
+  const at = base.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/([A-Za-z])(\d)/g, '$1 $2')
+  return [at, ...path.map((n) => `slot ${String(n)}`)].join(', ')
 }
 
 /** One filter chip: what it is called, and how many rows it holds. */

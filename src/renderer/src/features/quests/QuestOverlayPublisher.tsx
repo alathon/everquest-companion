@@ -35,6 +35,7 @@ import { useDontCareFactions } from '../factions/useDontCareFactions'
 import { useZoneGraph } from '../maps/useZoneTravel'
 import { useQuestData } from './questData'
 import { useRouteGraph } from './questGraphHooks'
+import { useQuestGrab } from './useQuestGrab'
 import type { QuestRoute } from './questHistory'
 import { useQuestTabProgress } from './questProgressSeam'
 import { useQuestEvidenceServed } from './useQuestEvidence'
@@ -92,6 +93,7 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
   const graph = useZoneGraph()
   const [recent, setRecent] = useState<readonly string[]>([])
   const rg = useRouteGraph(PLAN_ROUTE, data, prog, NO_PAGE_STATE)
+  const grab = useQuestGrab({ page: null, graph: rg?.graph ?? null, data, progress: prog.progress, evidence: prog.evidence })
   const here = questOverlayHere(zone)
   const { progress, loading, evidence, setTick } = prog
   const ignored = useDontCareFactions().keys
@@ -118,8 +120,8 @@ function Feed({ character, zone }: { character: string | undefined; zone: string
   // the tab's own note while the log's ticks are still coming, for the overlay's one quiet line
   const logNote = useStillReading(useQuestEvidenceServed())
   const raw = useMemo(
-    () => JSON.stringify(buildQuestOverlayPayload({ loaded: !loading && !data.loading, character, zone: here, plan: progress.plan.length, rows, tree, logNote })),
-    [loading, data.loading, character, here, progress.plan.length, rows, tree, logNote]
+    () => JSON.stringify(buildQuestOverlayPayload({ loaded: !loading && !data.loading, character, zone: here, plan: progress.plan.length, rows, tree, grab, logNote })),
+    [loading, data.loading, character, here, progress.plan.length, rows, tree, grab, logNote]
   )
   useEffect(() => {
     write(raw)

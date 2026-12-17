@@ -337,6 +337,9 @@ pub struct RespawnModule {
     /// apart (owner, 2026-11-03: "i'm in an INSTANCE +4 and the timer is showing the time from the
     /// previous kill in the +4 OPEN WORLD non instance"; `entered` in `respawn_places.rs`).
     place: PlaceTrack,
+    /// In a stay the zone line could not place (`PlaceTrack::is_unsure`): what each mob named in it had
+    /// on the instance's clock before, so the stay's kills can go to the open world's.
+    unsure: std::collections::BTreeMap<String, Option<MobHistory>>,
     /// When you were out of each place: a zone nobody is in runs its respawns slower (`respawn_away.rs`).
     away: Absences,
 }
@@ -354,6 +357,7 @@ impl RespawnModule {
             watch_index: std::collections::HashMap::new(),
             awaiting: std::collections::HashSet::new(),
             place: PlaceTrack::default(),
+            unsure: std::collections::BTreeMap::new(),
             away: Absences::default(),
             learned: LearnedStore::default(),
         };
@@ -401,6 +405,7 @@ impl RespawnModule {
         // Borrowed: the name is already its own key on nearly every line, and both refusals below
         // are lookups.
         let key = id_key_ref(name);
+        self.named_up(&key, ts);
         if self.watch_of(&key).is_none() {
             // Not watched: only the learned evidence wants this line, and only for a mob that died in
             // this stay and has not shown life yet. Nothing is published for it (owner, 2026-10-25:
@@ -492,6 +497,7 @@ impl RespawnModule {
     }
 
     fn record_death(&mut self, key: &str, display: &str, ts: i64) {
+        self.named_up(key, ts);
         let id = format!("{}::{}", id_key(&self.zone), key);
         let mut learned_gap: Option<i64> = None;
         let mut h = match self.history.take(&id) {
@@ -721,6 +727,7 @@ impl EqModule for RespawnModule {
         self.zone = String::new();
         self.zone_since = 0;
         self.place.clear();
+        self.unsure.clear();
         self.away.clear();
         // Re-read the "wall clock", which here is the pinned construction instant — see the
         // header. Over there this line is `Date.now()`.
@@ -739,6 +746,7 @@ impl EqModule for RespawnModule {
                 self.history.clear();
                 self.awaiting.clear();
                 self.learned.clear();
+                self.unsure.clear();
                 self.rev += 1;
             }
             Kind::InstanceCreate => self.instance_created(ev),
@@ -748,8 +756,13 @@ impl EqModule for RespawnModule {
                 self.away.on_login(ev.ts());
             }
             Kind::CrawlDone => self.place.on_done(),
+            Kind::CastBegin | Kind::OtherCastBegin => {
+                self.place.on_cast(ev.ts(), ev.str("spell").unwrap_or_default());
+            }
             Kind::Unknown | Kind::SelfWho => {
-                self.place.on_line(ev.ts(), message_text_of(ev.raw()));
+                if self.place.on_line(ev.ts(), message_text_of(ev.raw())) {
+                    self.was_open();
+                }
             }
             Kind::Death if is_counted_kill(ev) => {
                 let name = ev.str("name").unwrap_or_default();

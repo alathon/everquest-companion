@@ -124,6 +124,8 @@ pub mod owned_log;
 /// `/pet inventory check`: the pet's equipped items, published on `character`.
 pub mod pet_gear;
 pub mod pet_summons;
+/// The `/pickzone` lines that tell an open tier from your own instance (`loot_place.rs` reads them).
+pub mod pickzone;
 pub mod progression;
 pub mod progression_crawls;
 pub mod progression_ledger;

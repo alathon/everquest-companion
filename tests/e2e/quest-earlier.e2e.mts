@@ -1,8 +1,9 @@
 /**
  * Headless Electron test of a quest whose page leads through other quests (owner, 2026-12-16, the Monk Epic Quest): one
  * place per quest, the last box named by what it gives, no "Next" box pointing back; "Expand earlier quests" in the
- * Graph and the List, kept over a relaunch; a hovered box's lines lit. WIRING ONLY; the rules are
- * tests/questsPrereqPlace.test.mts, tests/questsEarlier.test.mts and tests/questsLinks.test.mts.
+ * Graph and the List, kept over a relaunch; a hovered box's lines lit; a step beside what it feeds with Group by zone and
+ * Hide complete on (owner, the same day); Grab from bank, in the tab and the overlay (owner, the same day). WIRING ONLY; the rules are tests/questsPrereqPlace.test.mts,
+ * tests/questsEarlier.test.mts, tests/questsLinks.test.mts and tests/questsRows.test.mts.
  *
  * Run: `npm run test:e2e -- quest-earlier`. Set `EQ_E2E_SHOTS=<folder>` for pictures at 2300 and 1280 px.
  */
@@ -15,6 +16,7 @@ import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs
 import { nodeSel, openQuest } from './questsSteps.mjs'
 import { stepLargest } from './questEarlierLargeSteps.mjs'
 import { capture, resize, type App } from './questEarlierShots.mjs'
+import { stepGrab, stepGrabOverlay } from './questGrabSteps.mjs'
 
 const MONK = 'Monk Epic Quest'
 const PLAN = [MONK, 'Monk Headband Quests', 'Monk Sash Quests', 'Monks of The Whistling Fist', 'The Lost Circle', 'Shaman Epic Quest', 'Scaled Mystic Armor Quests']
@@ -31,7 +33,7 @@ const comes = (page: Page, sel: string, there: boolean): Promise<boolean> => set
 /** An inventory export like the owner's: some of the way through the headbands, the Idol in the bank. */
 function stageInventory(log: FixtureLog): void {
   const row = (...cells: string[]): string => cells.join('\t')
-  const items: [string, string, number][] = [['General 1', 'Gnoll Pup Scalp', 2], ['General 2', "Dareb's Skull", 1], ['General 3', 'Head of Shen', 1], ['General 4', 'Head of Ghanex Drah', 1], ['General 5', 'Code of Zan Fi', 1], ['General 6', 'Immortals', 1], ['Bank 1', 'The Idol', 1], ['Bank 2', 'Silk Swatch', 92], ['Bank 3', 'Shadow Wolf Pelt', 3]]
+  const items: [string, string, number][] = [['General 1', 'Gnoll Pup Scalp', 2], ['General 2', "Dareb's Skull", 1], ['General 3', 'Head of Shen', 1], ['General 4', 'Head of Ghanex Drah', 1], ['General 5', 'Code of Zan Fi', 1], ['Bank1-Slot2', 'Immortals', 1], ['General 7', 'Charred Scale', 1], ['Bank 1', 'The Idol', 1], ['Bank4', 'Storage Trunk', 1], ['Bank4-Slot44', 'Silk Swatch', 92], ['Bank5', 'Shadow Wolf Pelt', 3], ['Hoard 12', "Song: Jonthan's Whistling Warsong", 1]]
   writeFileSync(join(log.installDir, 'Primitive_freeport-Inventory.txt'), [row('Location', 'Name', 'ID', 'Count', 'Slots'), ...items.map(([at, name, n], i) => row(at, name, String(1000 + i), String(n), '0'))].join('\n'))
 }
 
@@ -157,6 +159,31 @@ async function stepHover(app: App, page: Page): Promise<void> {
   console.log(`note: a hover over ${String(ms.boxes)} boxes takes ${ms.median.toFixed(2)} ms (median), ${ms.worst.toFixed(2)} ms at worst, style and layout included`)
 }
 
+/** The box whose first line reads `verb`: its place in the graph. */
+const boxAt = (page: Page, verb: string): Promise<{ left: number; top: number; right: number } | null> =>
+  page.evaluate((v) => {
+    const box = [...document.querySelectorAll('[data-testid="quest-node"]')].find((n) => n.querySelector('.qn-k')?.textContent?.includes(v))
+    const r = box?.getBoundingClientRect()
+    return r === undefined ? null : { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right) }
+  }, verb)
+
+/** The owner's view (2026-12-16): Group by zone and Hide complete on, earlier quests open, the Charred Scale looted: "why
+ *  stack this step way up at the top instead of directly to the left?" */
+async function stepBeside(app: App, page: Page): Promise<void> {
+  await page.click('[data-testid="quest-zones"]')
+  await page.click('[data-testid="quest-hide-done"]')
+  const hidden = await settle(() => boxAt(page, 'Kill Eejag'), (b) => b === null, { timeoutMs: 15_000 })
+  const [scale, gwan] = [await boxAt(page, 'Give to a presence'), await boxAt(page, 'Kill Gwan')]
+  check('the Charred Scale hand-in stands directly left of Kill Gwan', hidden === null && scale !== null && gwan !== null && Math.abs(scale.top - gwan.top) <= 1 && gwan.left - scale.right < 60, JSON.stringify([hidden, scale, gwan]))
+  await resize(app, 1900, 1500)
+  await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'nearest', inline: 'center' }), nodeSel('i:breath of gwan'))
+  await capture(app, page, 'monk-owner-view-1900')
+  await resize(app, 2300, 1500)
+  await page.click('[data-testid="quest-hide-done"]')
+  await page.click('[data-testid="quest-zones"]')
+  check('both off again: every step is back', await comes(page, nodeSel('i:charred scale'), true))
+}
+
 async function shots(app: App, page: Page): Promise<void> {
   for (const [w, h] of [[2300, 1500], [1280, 1300]] as const) {
     await resize(app, w, h)
@@ -184,14 +211,18 @@ async function firstRun(log: FixtureLog, userData: string): Promise<void> {
     await resize(app.app, 1280, 1300)
     await capture(app.app, page, 'monk-graph-1280')
     await resize(app.app, 2300, 1500)
+    await stepGrab(app.app, page)
     await stepExpand(page)
     await capture(app.app, page, 'monk-expanded-right-2300')
+    await stepBeside(app.app, page)
     await stepHover(app.app, page)
     await stepHandAndList(page)
     await page.click('[data-testid="quest-mode-graph"]')
     await shots(app.app, page)
     await resize(app.app, 2300, 1500)
     await stepLargest(app.app, page, log)
+    await openEpic(page)
+    await stepGrabOverlay(app.app, page)
     if ((process.env.EQ_E2E_SHOTS ?? '') !== '') await planShots(app.app, page)
     if (failures.length) await dumpArtifacts(page, 'quest-earlier-FAIL')
   } finally {
