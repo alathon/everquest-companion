@@ -223,8 +223,9 @@ where one exists.
   - Headers are centred; only the sorted column draws its arrow (`hideSortIcon`), in flow, so an
     unsorted label is exactly centred. The header DOM measure in a fit is the text alone (the arrow
     is an SVG, which `contentWidth` does not count); the floor pays for the arrow.
-  - Hide: `HIDEABLE_COLUMNS` (wish, owned, source, slot, classes) stored as the HIDDEN list at
+  - Hide: `HIDEABLE_COLUMNS` (wish, owned, source, slot, classes, zone, level, mob) stored as the HIDDEN list at
     `eq.gear.hiddenCols` (`sanitizeHiddenColumns`), so a new identity column is drawn by default.
+    The Drop columns chip is a shortcut over Zone, Level and Mob in that list (2026-12-16), never a flag of its own.
     `gearColumnIds(..., hidden)` is the roster the header renders from (GearHead takes `ids`), the
     body's `IdentityCells` follows it, and `sortWithin(..., hidden)` drops a sort on a hidden column.
     The Columns chip's count is still the stat columns; its menu has the identity group on top.

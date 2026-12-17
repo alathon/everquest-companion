@@ -24,6 +24,7 @@ import {
   statedColumnPx
 } from '../src/renderer/src/features/gear/gearHeaders'
 import {
+  DROP_COLUMNS,
   HIDEABLE_COLUMNS,
   PICKABLE_COLUMNS,
   columnLabel,
@@ -41,7 +42,7 @@ import {
 import type { GearSortKey } from '../src/renderer/src/features/gear/gearFilter'
 
 /** Every column id the table can draw: Item, the identity five, the drop trio, every stat. */
-const EVERY_ID: readonly string[] = [...gearColumnIds([], true, true), ...PICKABLE_COLUMNS]
+const EVERY_ID: readonly string[] = [...gearColumnIds([], true), ...PICKABLE_COLUMNS]
 
 test('the header labels map: FR CR MR DR PR VR, Wish, Own, ATK - and each keeps its full name as a hover title', () => {
   const short: Record<string, [string, string]> = {
@@ -174,19 +175,20 @@ test('a second double-click fit lands where the first did, in a table the pane s
 
 test('hiding a non-stat column: Slot leaves the roster, a sort on it falls to a drawn column, and the choice is stored as the HIDDEN list', () => {
   const cols = columnsFor(['AC', 'HP'], { key: 'AC', dir: 'desc' })
-  assert.deepEqual(gearColumnIds(cols, false, true), ['name', 'wish', 'owned', 'source', 'slot', 'classes', 'AC', 'HP'])
-  assert.deepEqual(gearColumnIds(cols, false, true, new Set(['slot'])), ['name', 'wish', 'owned', 'source', 'classes', 'AC', 'HP'])
+  const NO_DROPS = new Set<string>(DROP_COLUMNS)
+  assert.deepEqual(gearColumnIds(cols, true, NO_DROPS), ['name', 'wish', 'owned', 'source', 'slot', 'classes', 'AC', 'HP'])
+  assert.deepEqual(gearColumnIds(cols, true, new Set([...NO_DROPS, 'slot'])), ['name', 'wish', 'owned', 'source', 'classes', 'AC', 'HP'])
   // Every identity column can go; Item cannot (it is not in the vocabulary), nor can a stat this way.
-  assert.deepEqual(gearColumnIds(cols, true, true, new Set(HIDEABLE_COLUMNS)), ['name', 'zone', 'zoneLevel', 'mob', 'AC', 'HP'])
-  assert.deepEqual(gearColumnIds(cols, false, true, new Set(['name', 'AC'])), ['name', 'wish', 'owned', 'source', 'slot', 'classes', 'AC', 'HP'])
+  assert.deepEqual(gearColumnIds(cols, true, new Set(HIDEABLE_COLUMNS)), ['name', 'AC', 'HP'])
+  assert.deepEqual(gearColumnIds(cols, true, new Set([...NO_DROPS, 'name', 'AC'])), ['name', 'wish', 'owned', 'source', 'slot', 'classes', 'AC', 'HP'])
   // Owned without a witness was never drawn, hidden or not.
-  assert.deepEqual(gearColumnIds([], false, false, new Set(['wish'])), ['name', 'source', 'slot', 'classes'])
+  assert.deepEqual(gearColumnIds([], false, new Set([...NO_DROPS, 'wish'])), ['name', 'source', 'slot', 'classes'])
 
   // A sort on a hidden column falls to the first drawn stat, like a removed stat column's does.
   const slotSort = { key: 'slot' as GearSortKey, dir: 'asc' as const }
-  assert.deepEqual(sortWithin(slotSort, cols, false, new Set(['slot'])), { key: 'AC', dir: 'desc' })
-  assert.equal(sortWithin(slotSort, cols, false, new Set(['classes'])), slotSort, 'a drawn column keeps its sort, same object')
-  assert.deepEqual(sortWithin(slotSort, [], false, new Set(['slot'])), { key: 'name', dir: 'asc' })
+  assert.deepEqual(sortWithin(slotSort, cols, new Set(['slot'])), { key: 'AC', dir: 'desc' })
+  assert.equal(sortWithin(slotSort, cols, new Set(['classes'])), slotSort, 'a drawn column keeps its sort, same object')
+  assert.deepEqual(sortWithin(slotSort, [], new Set(['slot'])), { key: 'name', dir: 'asc' })
 
   // The stored list: draw order, known ids only, garbage degrades to nothing hidden.
   assert.deepEqual(sanitizeHiddenColumns(['classes', 'slot', 'slot', 'name', 'AC', 7]), ['slot', 'classes'])
