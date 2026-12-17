@@ -2,9 +2,12 @@
 // ceiling: the step fields copied from the tree, the droppers, the shared count of one item from several steps, and what
 // each quest ends in. Pure.
 
+import type { QuestEntry } from '../types'
 import type { QuestGraphInput, QuestGraphNode } from './questGraphTypes'
 import { questDropsToo, questKillSources } from './questKillSources'
+import { questNeedLeft } from './questHeld'
 import { questRaidMobs } from './questRaidMark'
+import { settles } from './questState'
 import { itemSourceWords } from './questText'
 import { questZoneList } from './questZoneWords'
 import type { TNode } from './questTemplate'
@@ -27,6 +30,30 @@ export function parentsFirst<T extends { key: string; kidKeys: readonly string[]
 /** The quests a step is the whole of, and whether it is the page's quicker way (questPrereqPlace.ts, questShortcut.ts). */
 export function placeFields(t: TNode): Pick<QuestGraphNode, 'folds' | 'shortcut'> {
   return { ...(t.folds === undefined ? {} : { folds: t.folds }), ...(t.shortcut === true ? { shortcut: true } : {}) }
+}
+
+/** A step this many feed is longer than the screen in page order. */
+const WIDE = 16
+
+/**
+ * The longest run first among the many steps of a wide box, so the graph's first column starts at the top of the screen:
+ * the Beastlord Epic's last step takes 36, and in page order the run it all leads to began 30 rows down, under an empty
+ * first screen (2026-12-16). Page order otherwise, and everywhere else.
+ */
+export function longestRunFirst(nodes: QuestGraphNode[]): QuestGraphNode[] {
+  const wide = nodes.filter((n) => n.kids.length > WIDE)
+  if (wide.length === 0) return nodes
+  const runs = new Map<string, number>()
+  // kids before parents: the nodes come parents first
+  for (const n of [...nodes].reverse()) runs.set(n.key, 1 + Math.max(0, ...n.kids.map((k) => runs.get(k) ?? 0)))
+  for (const n of wide) {
+    const top = n.kids.reduce((a, b) => ((runs.get(b) ?? 0) > (runs.get(a) ?? 0) ? b : a))
+    const i = n.kids.indexOf(top)
+    if (i <= 0) continue
+    n.kids = [top, ...n.kids.filter((k) => k !== top)]
+    n.kidCounts = [n.kidCounts[i], ...n.kidCounts.filter((_, j) => j !== i)]
+  }
+  return nodes
 }
 
 /** Whom the step spawns, and the steps spawning its NPC (by key, read once the tree is keyed). */
@@ -117,6 +144,34 @@ export function shareApart(groups: readonly (readonly string[])[], byKey: Readon
   }
 }
 
+/** Why a step is settled is the item itself, held: a second letter of the name further on covers the steps before it, and
+ *  proves nothing handed over. */
+function settledByHeld(p: QuestGraphNode, item: string, byKey: ReadonlyMap<string, QuestGraphNode>, seen = new Set<string>()): boolean {
+  if (p.state === 'held') return [p.item, ...(p.yields ?? [])].some((i) => i?.toLowerCase() === item.toLowerCase())
+  if (p.why !== 'parent' || seen.has(p.key)) return false
+  seen.add(p.key)
+  return p.parents.some((k) => { const x = byKey.get(k); return x !== undefined && settledByHeld(x, item, byKey, seen) })
+}
+
+/** The same once the states are known: a step whose item every taker has had asks for no copy any more, so the others read
+ *  held at what is still needed (a letter handed in left the other quest's at "1 / 2" for good, 2026-12-16). True when a
+ *  count moved, and the states are to be worked out again. */
+export function shareApartLeft(groups: readonly (readonly string[])[], byKey: ReadonlyMap<string, QuestGraphNode>): boolean {
+  let moved = false
+  for (const keys of groups) {
+    const all = keys.flatMap((k) => byKey.get(k) ?? [])
+    const used = (n: QuestGraphNode): boolean => (n.parents.length === 0 ? n.state === 'done' : n.parents.every((p) => { const x = byKey.get(p); return x !== undefined && settles(x) && !settledByHeld(x, n.item ?? '', byKey) }))
+    const open = all.filter((n) => !used(n))
+    const total = open.reduce((sum, n) => sum + questNeedLeft(n), 0)
+    for (const n of open) {
+      if (n.sameItemNeed === total) continue
+      n.sameItemNeed = total
+      moved = true
+    }
+  }
+  return moved
+}
+
 /** A get step's hover words for its other sources ("Dropped by X and 123 other mobs", questText.ts). */
 export function setSourceWords(n: QuestGraphNode, items: QuestItemIndex, npcs: QuestNpcIndex): void {
   const words = n.kind === 'item' ? itemSourceWords(n, items, npcs) : undefined
@@ -124,10 +179,19 @@ export function setSourceWords(n: QuestGraphNode, items: QuestItemIndex, npcs: Q
 }
 
 /** What each quest ends in: its last step's rewards, or each piece of a set (questFinalReward.ts). */
-export function finalsOf(rootKeys: Record<string, string[]>, byKey: ReadonlyMap<string, QuestGraphNode>): Record<string, string[]> {
+export function finalsOf(rootKeys: Record<string, string[]>, byKey: ReadonlyMap<string, QuestGraphNode>, quests: readonly QuestEntry[] = []): Record<string, string[]> {
+  const listed = (page: string): string[] => (quests.find((q) => q.page === page)?.rewards ?? []).map((r) => r.name)
   const rewards = (k: string): string[] => {
     const n = byKey.get(k)
     return n?.rewards ?? (n?.item === undefined ? [] : [n.item])
   }
-  return Object.fromEntries(Object.entries(rootKeys).map(([page, keys]) => [page, [...new Set(keys.flatMap(rewards))]]))
+  const given = (n: QuestGraphNode): string[] => [n.item, ...(n.yields ?? []), ...(n.rewards ?? [])].flatMap((i) => (i === undefined ? [] : [i.toLowerCase()]))
+  const ends = (page: string, keys: readonly string[]): string[] => {
+    const own = keys.flatMap(rewards)
+    if (keys.length < 2) return own
+    // several last steps name their own rewards; what the page pays and no step names (Mining Caps' gems) is an end too
+    const said = new Set([...byKey.values()].filter((n) => n.qs.includes(page)).flatMap(given))
+    return [...own, ...listed(page).filter((r) => !said.has(r.toLowerCase()))]
+  }
+  return Object.fromEntries(Object.entries(rootKeys).map(([page, keys]) => [page, [...new Set(ends(page, keys))]]))
 }

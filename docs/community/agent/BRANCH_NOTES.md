@@ -3551,6 +3551,18 @@ Laws
   hand-ins in a row as steps getting the item take a copy each (`questCopyTaken`, The Emissary). In a plan: two quests'
   steps giving the item from two people, or one given and one looted, are two nodes (`questGraphApart.ts`), ticked under
   the key each has on its own page; merged by name, the second quest lost its whole chain. Steps naming no NPC still merge.
+- NEVER FEWER THAN THE PAGE ASKS, the player sells the rest (2026-12-16, `questsShortCounts.test.mts`). A hand-in takes a
+  copy of its own; X came back from an earlier hand-in only for a reason in `questCameBack.ts` (Lore, the same things
+  shown to another NPC for nothing, an untradeable one given for nothing). A back edge is one run of that hand-in
+  (`TEdge.back`), however many things come back. `once` edges (a loose step, a player's own tradeskill kit, `carry`) are
+  asked once per run of the quest, not per repeat of the step over them.
+- `questGraphNeeds.ts` is the ONE place a need is worked out: `need` in all, `needLeft` what the steps still open ask. Held
+  reads, the Keep lines and the tables use `questNeedLeft` / `questHeldNeed`; a hand-in the log proves uses `need`. A
+  step's own inputs use `questEnoughFor`: one Dufrenite of eight makes the boots ready.
+- ONE ITEM STEP OF TWO PLANNED QUESTS keeps what each page hangs under it (`joinKids`): never drop the second page's kids.
+- NO STEP IS CUT: `DEFAULT_FAN_OUT` is a runaway guard (250). At 16 the Beastlord Epic lost 19 boxes and what hung on them.
+- Open: a second step of ONE quest giving an item of the same name reads held on the first one's copy, and the steps before
+  it read done (Steel Warrior Initiation's two "A Sealed Letter"). Older than this work.
 - A QUEST'S BOX GIVES ONE OR SEVERAL ITEMS: asked for two rewards of one quest it carries `yields`, one need row each
   (Shadow Knight Epic's three Darkforge pieces); in a plan each stands for the step giving it, and a reward no step of the
   planned quest gives stays a thing to get (`plannedBoxEdges`). Never sum two items into one count.
@@ -4624,6 +4636,12 @@ Traps
   THE RUN KEEPS ITS STEPS, `questPageWarnsPack.test.mts`). An override's own talk step that is a talk of a timed run is
   moved into the run, id kept. A reader's `say` may be a `; ` list (`questSayPhrases`, `questSaidMatches` split it).
   A "Quest for X" line receiving only X is still the sub-quest (`subQuestStep`).
+- A count the page says that no reading kept is put on the FINAL steps by `questStatedCounts.ts` (rules a to f in its header),
+  outside `rulesHash` (the review's corpus passes `statedCounts: false`). It fills only an entry with no count. Before a
+  new rule, list every step it moves and read each page. `QuestStep.carry`: a thing to have along and keep; it rides in the
+  step tuple's `extras`.
+- The count check of an override wants the number beside the item ("each piece" proves no seven bars): list the item that
+  many times in `needs` (Armor of Ro, Crest of the Fauns); the tree adds them up.
 - Open (owner's call): `questReviewCompare.ts pairSteps` breaks equal-likeness ties by raw index distance, so a reading
   with extra steps at the top mispairs. Shaman Epic 2026-12-09: the Sparkling Gem hand-in carries the diary's rule
   text and id ("Turn in the diary to Spirit Sentinel ..."), ahead of the advisor kill. Tie-break by relative place

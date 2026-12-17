@@ -191,7 +191,7 @@ test('the last box: rewards by class stay, a first pike does not name the end', 
   const finals = (page: string): string[] => graph([page]).questFinals[page]
   assert.deepEqual([...finals('The Spirit of Garzicor')].sort(), ['Ethereal Bladed Naginata', 'Pitted Iron Ring', "Sanctum Guardian's Earring"])
   assert.equal(finals('Warrior Pike Quests')[0], "Legionnaire's Mancatcher")
-  assert.equal(finals("Collier's Weapon Treatment")[0], 'Bloodclaw Battle Axe')
+  assert.equal(finals("Collier's Weapon Treatment").length, 6, 'each of the six forges is an end of its own')
 })
 
 test('Next: the brew Gharin takes under either spelling, never a parchment of another name', () => {

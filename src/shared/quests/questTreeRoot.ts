@@ -3,6 +3,7 @@
 // Pure.
 
 import type { QuestEntry } from '../types'
+import { questGotCount } from './questStatedCount'
 import { questEndsHere } from './questSwap'
 import { addEdge, addQuestExtras, giverName, leafNode, questTreeItems, rootKey, type TemplateCtx, type TNode } from './questTemplate'
 import type { QuestDetail, QuestItemNeed } from './types'
@@ -47,7 +48,7 @@ export function finalRoot(root: TNode, x: QuestIn, finals: readonly string[]): T
     return root
   }
   const wrap = syntheticRoot(x.q)
-  addEdge(wrap, root)
+  addEdge(wrap, root, questGotCount(root))
   addHandIns(wrap, missing, x)
   wrap.gives ??= []
   return wrap
@@ -63,22 +64,29 @@ function lateRoot(root: TNode, missing: readonly QuestItemNeed[], x: QuestIn, fi
   return root
 }
 
-/** The last step combines the one reward the quest ends in, and the page names nothing left to hand in: the quest ends
+/** The last step combines what the quest ends in (Armor of Ro: each piece from its mold), and the page names nothing left to hand in: the quest ends
  *  there, with no turn-in to the giver the page never states (Monks of The Whistling Fist: "Tailor the Silk, Song, Robe
  *  Pattern and Needle (to craft Robe of the Lost Circle)" drew a "Final: Brother Qwinn" after the robe, 2026-12-16). */
-const combineEnds = (root: TNode, finals: readonly string[], missing: readonly QuestItemNeed[]): boolean =>
-  root.kind === 'combine' && missing.length === 0 && finals.length === 1 && lower(finals[0]) === lower(root.item ?? '')
+const combineEnds = (root: TNode, finals: readonly string[], missing: readonly QuestItemNeed[]): boolean => {
+  const made = new Set((root.yields ?? [root.item ?? '']).map(lower))
+  return root.kind === 'combine' && missing.length === 0 && finals.length > 0 && finals.every((f) => made.has(lower(f)))
+}
 
 /**
  * A page with several pieces (an armour set): each final step that yields a DIFFERENT reward and feeds no
  * other step is a root of its own, named by its own piece; the quest is done when every root is.
  */
 export function markPieces(root: TNode, others: TNode[], x: QuestIn): void {
-  root.rewards = root.item ? [root.item] : root.rewards
+  const listed = new Set((x.q.rewards ?? []).map((r) => lower(r.name)))
+  // a piece's step may give two of the page's rewards (bone chips or a zombie skin for one mining cap)
+  const own = (t: TNode): string[] => [...new Set([t.item ?? '', ...(t.yields ?? []).filter((y) => listed.has(lower(y)))])]
+  root.rewards = root.item ? own(root) : root.rewards
   root.alsoRoots = others.map((t) => {
     addQuestExtras(t, x.q, x.detail)
+    // keyed by its item while it fed another step (a wrong chain of one armour piece to the next, questCameBack.ts): its ticks come along
+    t.alsoKeys = [...(t.alsoKeys ?? []), t.key]
     t.key = rootKey(x.q.page) + '#' + lower(t.item ?? t.stepId ?? '')
-    t.rewards = t.item ? [t.item] : undefined
+    t.rewards = t.item ? own(t) : undefined
     return t
   })
 }
