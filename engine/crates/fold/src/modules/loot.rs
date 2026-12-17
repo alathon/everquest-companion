@@ -172,8 +172,13 @@ impl EqModule for LootModule {
                     .on_create(ev.ts(), ev.str("zone").unwrap_or_default(), ev.int("instance"));
             }
             Kind::SessionStart => self.place.on_login(),
+            Kind::CastBegin | Kind::OtherCastBegin => {
+                self.place.on_cast(ev.ts(), ev.str("spell").unwrap_or_default());
+            }
             Kind::CrawlDone => self.place.on_done(),
-            Kind::Unknown | Kind::SelfWho => self.place.on_line(ev.ts(), message_text_of(ev.raw())),
+            Kind::Unknown | Kind::SelfWho => {
+                self.place.on_line(ev.ts(), message_text_of(ev.raw()));
+            }
             Kind::Loot => {
                 let here = self.place.here().filter(|_| self.zone.is_some());
                 self.loot.push(LootRow {
