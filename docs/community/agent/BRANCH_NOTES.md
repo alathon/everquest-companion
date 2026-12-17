@@ -704,11 +704,14 @@ where one exists.
     wiki's 2 x DMG benchmark (`BENCHMARK_HIT`). `AVG_HIT_MULTIPLIER` 17 is retired. UNCONFIRMED, NOT
     USED: the owner's log averages ~5 x DMG a punch (17,236 hits, Dec 9-11).
   - The corpus `DMG_BONUS` ("Dmg Bon") is NOT scored: it is the item window's bonus at the viewer's
-    level (the 66 pages fit the formula at 50). Shown as text; the DMG bonus chip stays on the board
+    level (MEASURED.md "The item window's damage bonus"). Shown as text; the DMG bonus chip stays on the board
     (text format) and no item fills it. It also follows the item's DMG at its tier once that passes the
     viewer's level (`max(level, DMG)`; Rod of Annihilation reads 36 at +4 and 52 at +10 for one level-55
     viewer, MEASURED.md). The score already uses the scaled DMG; the drawn page text does not move with the
-    tier (needs the viewer's level; not built, 2026-12-14).
+    tier.
+  - A page that states NONE (2026-12-16): the item window draws `meleeModel.windowDamageBonus`, floored, at the level the log
+    states and the drawn DMG, in italics, hover "Calculated, missing from the wiki". `ObservedItemWindow` passes the level, so
+    the overlays' own cards draw none. Nothing for bows, throwing, no known level, or below 28.
   - Off hand: plain ratio x weight, weight = DW skill / 400 (x 1.32 Ambidexterity, at most 1) x
     (1 + pDA) / (1 + pDA + pDA x pTA). Best picked class's cap (WAR/RNG/BRD/BST 210, ROG 210, MNK
     252 at 50; per-level L x 5 (6 ROG, 7 MNK) + 5). Berserker is NOT a dual wielder (wiki list; its

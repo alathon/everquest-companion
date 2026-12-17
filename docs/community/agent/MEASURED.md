@@ -377,6 +377,19 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
     pre-launch-page proxy fits 5 of 6 (it calls the Rod old: the wiki had Kunark pages since August, the Rod in the
     first committed items.json). Other fits, unlikely: "a Mana or INT penalty grows" fits 6 of 6 by chance.
     The app has no ID for an item nobody holds, so it keeps the name proxy plus `MEASURED_GROW`.
+- **The item window's damage bonus, for a page that states none** (checked 2026-12-16; `meleeModel.windowDamageBonus`:
+  the wiki's formula at the viewer's level and the drawn DMG, floored):
+  - The owner's own windows at level 55 (his `/who`, Dec 15): 10 of 10. Claw of the Savage Spirit, two versions a point
+    of delay apart (Base Dmg 13; Delay 22 reads 13, Delay 21 reads 12; only level 55 gives both), Wu's Fist, the Rod
+    (3), the Bo Staff (4).
+  - Pages that state one (73 in items.json): 38 fit at exactly level 50, 53 at 49 or 50, 68 at some level from 46 to
+    55: the page holds the bonus its editor saw. The five that fit none look like page errors (Flameweaver 35, The
+    Butcherblock Hammer 113, Torrid Corruptor, Silver Dagger of Destruction, Ornate Rune Falchion). Rounding fits 17
+    and the ceiling 12 at level 50, so it is the floor.
+  - The wiki's own generated line (`DMG Bonus: N @ lvl 50`, 87 in the rendered cache): 86 fit; Thelvorn's is hand-written.
+  - The class does not matter (4 of the 5 caster-only weapons fit). No bow or throwing page states one.
+  - Below level 46 nothing of ours checks it, and the wiki's table there is a point higher at delay 24 (level 32: 5, the
+    formula 4.9).
 - **When an in-game number disagrees with the app's upgrade math,** diff the live slider source
   (`https://eqlwiki.com/load.php?modules=ext.itemLevelSlider&only=scripts&debug=true`, one
   request) against `src/shared/itemUpgrade.ts` first. The slider has moved since the creator's
