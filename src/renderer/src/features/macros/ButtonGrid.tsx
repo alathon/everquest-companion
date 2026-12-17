@@ -1,19 +1,20 @@
-// macros/ButtonGrid.tsx — one page of a character's buttons. A click picks a button; a filled one
-// dragged onto another moves there, or the two swap; a row of the library beside the grid
-// (LibraryShelf.tsx) dropped on one goes there. Each carries its mark against the game's file.
+// macros/ButtonGrid.tsx — one page of a character's buttons. A click picks a button; a filled one is
+// dragged onto another, here or on the loadout beside it (buttonDrag.tsx); a row of the library beside
+// the grid (LibraryShelf.tsx) dropped on one goes there. Each carries its mark against the game's file.
 
-import { type DragEvent, type JSX, useRef, useState } from 'react'
+import type { JSX } from 'react'
 import { Box, Button, Chip, Stack, type SxProps, type Theme, Typography } from '@mui/material'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 import BoltIcon from '@mui/icons-material/Bolt'
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked'
-import type { GridButton } from '@shared/macros/buttons'
-import { type ShelfPick, parseShelfDrag } from '@shared/macros/shelf'
+import type { ButtonAt, GridButton } from '@shared/macros/buttons'
+import type { ShelfPick } from '@shared/macros/shelf'
 import { firstLine } from '@shared/macros/library'
 import type { HotbarSlots } from '@shared/macros/types'
 import { Tooltip } from '../../lib/Tooltip'
+import type { ButtonDrag, DragHandlers } from './buttonDrag'
 import { ColorMark } from './MacroColor'
-import { MARK_COLOR, MONO_SX, SHELF_DRAG_TYPE } from './macroParts'
+import { MARK_COLOR, MONO_SX } from './macroParts'
 
 interface CellProps {
   cell: GridButton
@@ -30,14 +31,6 @@ interface CellProps {
   onBar: boolean
   onPick: (anchor: HTMLElement) => void
   drag: DragHandlers
-}
-
-interface DragHandlers {
-  start: (e: DragEvent<HTMLElement>, slot: string) => void
-  over: (e: DragEvent<HTMLElement>, slot: string) => void
-  leave: (slot: string) => void
-  drop: (e: DragEvent<HTMLElement>, slot: string) => void
-  end: () => void
 }
 
 /** What a button says under its number: its macro, or that it is empty, or what the game still has there. */
@@ -147,6 +140,7 @@ function Cell({ cell, picked, lifted, target, clash, check, onBar, onPick, drag 
       aria-pressed={check ?? picked}
       data-testid="macro-slot"
       data-mark={mark ?? 'same'}
+      data-slot={slot}
       draggable={filled && check === null}
       onDragStart={(e) => {
         drag.start(e, slot)
@@ -175,6 +169,8 @@ function Cell({ cell, picked, lifted, target, clash, check, onBar, onPick, drag 
 }
 
 interface GridProps {
+  /** The layout these buttons are of. */
+  setId: string
   buttons: GridButton[]
   selected: string | null
   /** The slots changed both in the game and in the app. */
@@ -185,59 +181,15 @@ interface GridProps {
   hotbars: HotbarSlots
   /** A button was clicked; `anchor` is its element, for what opens on it. */
   onPick: (slot: string, anchor: HTMLElement) => void
-  /** A filled button was dropped on another button of the page. */
-  onMove: (from: string, to: string) => void
+  /** The drag the grids on screen share. */
+  drag: ButtonDrag
   /** A row of the library beside the grid was dropped on a button. Not taken while selecting. */
-  onDropMacro: (pick: ShelfPick, slot: string, anchor: HTMLElement) => void
+  onDropMacro: (pick: ShelfPick, at: ButtonAt, anchor: HTMLElement) => void
 }
 
-/** A library row is being dragged (only its type can be read until the drop). */
-function fromShelf(e: DragEvent<HTMLElement>): boolean {
-  return e.dataTransfer.types.includes(SHELF_DRAG_TYPE)
-}
-
-export function ButtonGrid({ buttons, selected, clashes, checked, hotbars, onPick, onMove, onDropMacro }: GridProps): JSX.Element {
-  // The slot being dragged is read by the drop handlers at once, so it is a ref; the two states
-  // only draw it.
-  const from = useRef<string | null>(null)
-  const [lifted, setLifted] = useState<string | null>(null)
-  const [over, setOver] = useState<string | null>(null)
-  const end = (): void => {
-    from.current = null
-    setLifted(null)
-    setOver(null)
-  }
-  const drag: DragHandlers = {
-    start: (e, slot) => {
-      from.current = slot
-      e.dataTransfer.effectAllowed = 'move'
-      e.dataTransfer.setData('text/plain', slot)
-      // After the browser has taken its picture of the button, so the picture is not the faded one.
-      setTimeout(() => {
-        if (from.current === slot) setLifted(slot)
-      }, 0)
-    },
-    over: (e, slot) => {
-      const shelf = from.current === null && checked === null && fromShelf(e)
-      if (!shelf && (from.current === null || from.current === slot)) return
-      e.preventDefault()
-      e.dataTransfer.dropEffect = shelf ? 'copy' : 'move'
-      setOver(slot)
-    },
-    leave: (slot) => {
-      setOver((current) => (current === slot ? null : current))
-    },
-    drop: (e, slot) => {
-      e.preventDefault()
-      const source = from.current
-      const anchor = e.currentTarget
-      end()
-      if (source !== null && source !== slot) onMove(source, slot)
-      const pick = source === null && checked === null ? parseShelfDrag(e.dataTransfer.getData(SHELF_DRAG_TYPE)) : null
-      if (pick !== null) onDropMacro(pick, slot, anchor)
-    },
-    end
-  }
+export function ButtonGrid({ setId, buttons, selected, clashes, checked, hotbars, drag, onPick, onDropMacro }: GridProps): JSX.Element {
+  const handlers = drag.on({ setId, selecting: checked !== null, onDropMacro })
+  const isAt = (at: ButtonAt | null | undefined, slot: string): boolean => at?.setId === setId && at.slot === slot
   return (
     <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 1, alignContent: 'start' }} data-testid="macro-slot-grid">
       {buttons.map((cell) => (
@@ -245,12 +197,12 @@ export function ButtonGrid({ buttons, selected, clashes, checked, hotbars, onPic
           key={cell.slot}
           cell={cell}
           picked={cell.slot === selected}
-          lifted={cell.slot === lifted}
-          target={cell.slot === over}
+          lifted={isAt(drag.now?.from, cell.slot)}
+          target={isAt(drag.over, cell.slot)}
           clash={clashes.includes(cell.slot)}
           check={checked === null ? null : checked.includes(cell.slot)}
           onBar={cell.slot in hotbars}
-          drag={drag}
+          drag={handlers}
           onPick={(anchor) => {
             onPick(cell.slot, anchor)
           }}

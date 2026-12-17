@@ -5,7 +5,7 @@
 // section. A macro button links to that button in the grid. What each kind of hotbar button holds
 // is decoded in shared/macros/hotbarEntries.ts. The header folds like the Library's (LibraryShelf.tsx).
 
-import { type JSX, useEffect, useState } from 'react'
+import { type JSX, useEffect, useId, useState } from 'react'
 import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
@@ -161,12 +161,12 @@ interface ViewProps {
 }
 
 /** Every hotbar of the character's file, as the game held them at the last read. */
-function HotbarsView({ file, bars, onGo }: ViewProps & { bars: HotbarBar[] }): JSX.Element {
+function HotbarsView({ file, bars, bodyId, onGo }: ViewProps & { bars: HotbarBar[]; bodyId: string }): JSX.Element {
   const entries = file.hotbarButtons
   const spells = useSpellNames(entries)
   const names: HotbarNames = { macros: file.macros, spells }
   return (
-    <Stack spacing={1.5} id="macro-hotbars-body" sx={{ mt: 0.5, px: 0.5, pb: 0.5 }}>
+    <Stack spacing={1.5} id={bodyId} sx={{ mt: 0.5, px: 0.5, pb: 0.5 }}>
       <Quiet>
         The game&apos;s hotbars for this loadout, as its file held them at the last read. The app never changes them. A macro button on a bar fires whatever macro sits on
         that page and button; click one to show it above.
@@ -197,6 +197,8 @@ interface PanelProps extends ViewProps {
 export function HotbarsPanel({ file, open, onOpen, onGo }: PanelProps): JSX.Element {
   const bars = hotbarBars(file.hotbarButtons)
   const none = bars.length === 0
+  // Side by side draws two of these, so the id is not a fixed one.
+  const bodyId = useId()
   const shown = open && !none
   return (
     <Paper variant="outlined" sx={{ p: 1, minWidth: 0 }} data-testid="macro-hotbars" aria-label="Hotbars">
@@ -207,7 +209,7 @@ export function HotbarsPanel({ file, open, onOpen, onGo }: PanelProps): JSX.Elem
             color="inherit"
             disabled={none}
             aria-expanded={shown}
-            aria-controls={shown ? 'macro-hotbars-body' : undefined}
+            aria-controls={shown ? bodyId : undefined}
             endIcon={none ? undefined : <Chevron open={shown} />}
             onClick={() => {
               onOpen(!open)
@@ -219,7 +221,7 @@ export function HotbarsPanel({ file, open, onOpen, onGo }: PanelProps): JSX.Elem
           </Button>
         </Box>
       </Tooltip>
-      {shown && <HotbarsView file={file} bars={bars} onGo={onGo} />}
+      {shown && <HotbarsView file={file} bars={bars} bodyId={bodyId} onGo={onGo} />}
     </Paper>
   )
 }

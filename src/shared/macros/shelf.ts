@@ -8,7 +8,7 @@ import { moveSlot } from './buttons'
 import { emptyButtons } from './groups'
 import { findMacro, systemMint } from './library'
 import { assignSlot, findSet } from './sets'
-import { parseSlotKey } from './socials'
+import { buttonText } from './socials'
 import { filterMacros } from './tags'
 import type { Macro, MacroLibrary, MacroSet, Mint } from './types'
 
@@ -104,16 +104,11 @@ export function canSwap(plan: DropPlan): boolean {
   return plan.holder !== null && !plan.same && (plan.from !== null || plan.free !== null)
 }
 
-function slotText(slot: string): string {
-  const at = parseSlotKey(slot)
-  return at === null ? slot : `page ${String(at.page)}, button ${String(at.button)}`
-}
-
 /** What Swap does, in a few words, under its menu item. */
 export function swapText(plan: DropPlan): string {
   const name = plan.holder === null || plan.holder.name === '' ? 'the old macro' : plan.holder.name
-  if (plan.from !== null) return `${name} goes to ${slotText(plan.from)}, where this one was`
-  if (plan.free !== null) return `${name} moves to ${slotText(plan.free)}, the first empty button`
+  if (plan.from !== null) return `${name} goes to ${buttonText(plan.from)}, where this one was`
+  if (plan.free !== null) return `${name} moves to ${buttonText(plan.free)}, the first empty button`
   return 'No empty button to move it to'
 }
 

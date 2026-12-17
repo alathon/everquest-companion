@@ -10721,3 +10721,11 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Left out, with reason: the Gaps tab (its item rows are the wiki's gaps, often the icon id itself); item names inside a
   sentence (quest step text, graph nodes: node boxes are measured from text; chat messages); the Event log overlay and the
   zone loot overlay (no item-marks bridge in the overlay preload); the item card itself (the item window draws the icon).
+
+## Macros side by side (2026-12-16, branch `macros-side-by-side-1216`; requirements/macro-editor.md, fork #32)
+
+- Every move, swap and copy between buttons is one `moveButton` call (`shared/macros/buttons.ts`), also across two loadouts, so
+  it is one Undo step. A message whose Undo is the page's own last step passes the library it made to `ui.notify`: the message
+  goes as soon as the library changes, or its Undo would take back a later change.
+- TRAP: a drag starts in one `ButtonGrid` and may end in the other: its state is one `useButtonDrag` over both
+  (`buttonDrag.tsx`), never per grid. Same for what is open on a button (`useShelfPlacing`).
