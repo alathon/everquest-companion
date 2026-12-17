@@ -17,7 +17,7 @@ import poskyJson from '../renderer/src/data/eqlegends/posky.json'
 import { committedSources } from './committedItemSources'
 import { heldKnowledge, itemDbRecords, itemMarks } from './itemLookup'
 import { itemKey } from './itemsDb'
-import spellsJson from './data/spells.json'
+import { loadSpellDb } from './data/spellDb'
 
 /** The most names one ask answers: several times the largest export seen (1,379 rows). */
 const MAX_NAMES = 10_000
@@ -54,7 +54,7 @@ const spellKey = (name: string): string => name.toLowerCase().replace(/`/g, "'")
 function knownScroll(name: string): boolean {
   const spell = scrollSpellName(name)
   if (spell === undefined) return false
-  SPELLS ??= new Set((spellsJson as { spells: { name: string }[] }).spells.map((s) => spellKey(s.name)))
+  SPELLS ??= new Set(loadSpellDb().spells.map((s) => spellKey(s.name)))
   return SPELLS.has(spellKey(spell))
 }
 
