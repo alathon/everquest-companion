@@ -21,17 +21,15 @@
 // only the files that changed (the live log, a new archive), plus one kept file again as the probe
 // (voidlingSeedLib.mts). The seed is the full run's, byte for byte. `--full` drops the cache and folds every file.
 
-import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { createReadStream, createWriteStream, existsSync, linkSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { pipeline } from 'node:stream/promises'
 import { fileURLToPath } from 'node:url'
-import { createGunzip } from 'node:zlib'
 import { buildSeed, type VoidlingVisit } from '../../src/shared/voidlingSeed'
 import { engineFormula, type FormulaPattern } from './parityFormula.mjs'
-import { readLines, readSources, type FoldedFile, type SeedSource } from './voidlingSeedLib.mjs'
+import { foldFile, historyOf, parityBinary, type HistoryFile } from './seedFold.mjs'
+import { readLines, readSources, type FoldedFile } from './voidlingSeedLib.mjs'
 
 /** The engine sources that decide a file's voidling visits: the parser and its data, the fold's own files (the event
  *  plumbing, the message table reader, announce, persist; not the other modules), the `voidlings` module and the
@@ -51,61 +49,29 @@ const arg = (name: string): string | undefined => {
 }
 
 const logs = arg('--logs') ?? 'C:/Users/Public/Daybreak Game Company/Installed Games/EverQuest Legends/Logs'
-// the repo root is two folders above this file; a worktree with no engine build falls back to the main clone's
-// (the worktree's own .git file points at it: <main>/.git/worktrees/<name>)
-const root = resolve(import.meta.dirname, '../..')
-const exe = 'engine/target/release/parity' + (process.platform === 'win32' ? '.exe' : '')
-const mainClone = (): string | undefined => {
-  const g = join(root, '.git')
-  if (!existsSync(g) || statSync(g).isDirectory()) return undefined
-  const m = /gitdir:\s*(.+?)[\\/]\.git[\\/]worktrees/i.exec(readFileSync(g, 'utf8'))
-  return m === null ? undefined : m[1]
-}
-const main = mainClone()
-const parity = arg('--parity') ?? [join(root, exe), ...(main === undefined ? [] : [join(main, exe)])].find((p) => existsSync(p)) ?? join(root, exe)
+const parity = parityBinary(arg('--parity'))
 const out = arg('--out') ?? resolve('src/shared/voidlingSeed.json')
-if (!existsSync(parity)) throw new Error(`no parity binary at ${parity}: build it with \`cargo build --release -p parity\` in engine/`)
-// a binary older than the engine's sources would fold with stale rules: stop rather than write a stale seed
-const newestSource = (dir: string): number =>
-  readdirSync(dir, { withFileTypes: true }).reduce((m, d) => (d.name === 'target' ? m : Math.max(m, d.isDirectory() ? newestSource(join(dir, d.name)) : d.name.endsWith('.rs') ? statSync(join(dir, d.name)).mtimeMs : 0)), 0)
-const engineDir = join(parity.includes('target') ? resolve(parity, '../../..') : join(root, 'engine'), 'crates')
-if (!arg('--parity') && existsSync(engineDir) && newestSource(engineDir) > statSync(parity).mtimeMs) {
-  throw new Error(`${parity} is older than the engine sources in ${engineDir}: run \`cargo build --release -p parity\` in engine/ first (there is no build script)`)
-}
 
 const who = arg('--char') ?? 'Drywrought_oggok' // <Name>_<server>: the log files are eqlog_<Name>_<server>*
 const live = `eqlog_${who}.txt`
 if (!existsSync(join(logs, live))) throw new Error(`no ${live} in ${logs}`)
-const archive = join(logs, 'companion-archive')
-const sources: SeedSource[] = [
-  ...(existsSync(archive) ? readdirSync(archive).filter((f) => f.startsWith(`eqlog_${who}_`) && f.endsWith('.log.gz')).sort().map((f) => ({ path: join(archive, f), gz: true })) : []),
-  ...readdirSync(logs).filter((f) => f.endsWith('.bak') && f.startsWith(`eqlog_${who}`)).sort().map((f) => ({ path: join(logs, f), gz: false })),
-  { path: join(logs, live), gz: false }
-]
+const sources = historyOf(logs, who)
 
 const t0 = performance.now()
 const tmp = mkdtempSync(join(tmpdir(), 'voidling-seed-'))
-let part = 0
 /** One history file through the engine on its own: its time zone and the `voidlings` module's visits. */
-async function fold(s: SeedSource): Promise<FoldedFile> {
-  const named = join(tmp, `eqlog_${who}.part${String(part++)}.txt`)
-  if (s.gz) await pipeline(createReadStream(s.path), createGunzip(), createWriteStream(named))
-  else linkSync(s.path, named)
-  const r = spawnSync(parity, [named, '--snapshots'], { encoding: 'utf8', maxBuffer: 1 << 30 })
-  rmSync(named, { force: true })
-  if (r.status !== 0) throw new Error(`parity failed on ${s.path}: ${r.stderr.slice(0, 300)}`)
-  const snap = JSON.parse(r.stdout) as { meta: { tz: string }; modules: Record<string, { id: string; snapshot: { state: unknown } }> }
-  const mod = Object.values(snap.modules).find((m) => m.id === 'voidlings')
-  return { tz: snap.meta.tz, rows: (mod?.snapshot.state ?? []) as VoidlingVisit[] }
+async function fold(s: HistoryFile): Promise<FoldedFile> {
+  const { tz, stateOf } = await foldFile(parity, tmp, s)
+  return { tz, rows: (stateOf('voidlings') ?? []) as VoidlingVisit[] }
 }
 
 /** What the kept folds depend on; another value folds every file again. */
 const own = (rel: string): string => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
 const version = createHash('sha256')
-  .update(JSON.stringify({ script: own('./voidling-seed.mts'), lib: own('./voidlingSeedLib.mts'), who, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, engine: engineFormula(parity, FORMULA) }))
+  .update(JSON.stringify({ script: own('./voidling-seed.mts'), lib: own('./voidlingSeedLib.mts'), seedFold: own('./seedFold.mts'), who, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, engine: engineFormula(parity, FORMULA) }))
   .digest('hex')
 const cache = arg('--cache') ?? join(process.env.LOCALAPPDATA ?? join(homedir(), '.cache'), 'everquest-companion-voidling-seed', who)
-let result: Awaited<ReturnType<typeof readSources>>
+let result: Awaited<ReturnType<typeof readSources<VoidlingVisit>>>
 try {
   result = await readSources({ sources, cache, version, fold, full: process.argv.includes('--full') })
 } finally {
