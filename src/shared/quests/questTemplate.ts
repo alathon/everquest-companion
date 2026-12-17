@@ -186,8 +186,32 @@ export function addEdge(parent: TNode, t: TNode, n = 1, sum = true): void {
   if (parent === t) return
   const old = parent.kids.find((e) => e.t.key === t.key)
   if (!old) parent.kids.push({ t, n })
+  else if (boxGivesMore(old, t, n)) old.n = Math.max(old.n, n)
   else if (sum && t.kind !== 'gate' && t.kind !== 'coin') old.n += n
 }
+
+/**
+ * A quest's box asked for another of its rewards: the one box gives them all, each edge saying what it takes (`items`),
+ * as a step yielding several does, and the quest is done once (Shadow Knight Epic Quest hands Kurron Ni the Darkforge
+ * Breastplate, Greaves and Helm: 2026-12-16, the box asked for five Breastplates and never named the other two).
+ */
+function boxGivesMore(old: TEdge, t: TNode, n: number): boolean {
+  const [box, item] = [old.t, t.item]
+  if (t.kind !== 'quest' || n === 0 || item === undefined || box.item === undefined || itemKey(item) === itemKey(box.item)) return false
+  const had = (old.items ??= [{ item: box.item, count: old.n }])
+  if (had.some((g) => itemKey(g.item) === itemKey(item))) return false
+  had.push({ item, count: n })
+  addBoxItems(box, t)
+  return true
+}
+
+/** What box `t` of the same quest gives joins `box`'s. */
+export function addBoxItems(box: TNode, t: TNode): void {
+  const out = new Map([...boxItems(box), ...boxItems(t)].reverse().map((i) => [itemKey(i), i]))
+  if (out.size > 1) box.yields = [...out.values()].reverse()
+}
+
+const boxItems = (t: TNode): string[] => t.yields ?? (t.item === undefined ? [] : [t.item])
 
 /** Every item a tree names (its nodes' items, every item a step yields, and the rewards its quest nodes stand for). */
 export function questTreeItems(root: TNode): Set<string> {

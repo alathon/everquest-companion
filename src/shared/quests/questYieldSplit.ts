@@ -65,6 +65,21 @@ export function questYieldsNeed(
   return Math.max(0, ...asked.values())
 }
 
+/** How many of each item a step yields its takers use up, each edge's count of it times that step's need; an item nobody
+ *  takes is asked as often as the step runs (`runs`). Undefined for a step yielding one item. */
+export function questYieldsAsked(
+  n: Pick<QuestGraphNode, 'yields' | 'parents'>,
+  byKey: ReadonlyMap<string, Pick<QuestGraphNode, 'need'>>,
+  takes: ReadonlyMap<string, readonly QuestItemNeed[]> | undefined,
+  runs: number
+): number[] | undefined {
+  if (n.yields === undefined || n.yields.length < 2 || takes === undefined) return undefined
+  return n.yields.map((y) => {
+    const asked = n.parents.reduce((sum, pk) => sum + (takes.get(pk) ?? []).filter((g) => lower(g.item) === lower(y)).reduce((a, g) => a + (g.count ?? 1), 0) * (byKey.get(pk)?.need ?? 1), 0)
+    return asked > 0 ? asked : runs
+  })
+}
+
 /** The items an edge takes, once each, lower-cased; an order edge (none) counts as the one item ''. */
 function takenItems(items: readonly QuestItemNeed[] | undefined): string[] {
   const out = new Set((items ?? []).map((g) => lower(g.item)))
@@ -97,7 +112,7 @@ function parentEdges(all: readonly TNode[]): Map<TNode, ParentEdge[]> {
 /** The items of `c` drawn apart in split mode (nothing for a step that stays one node). `keyed`: node keys steps hold. */
 export function itemsApart(c: TNode, ps: readonly ParentEdge[], keyed: ReadonlySet<string>): string[] {
   const ys = c.yields ?? []
-  if (!several(c) || c.stepId === undefined || c.key.startsWith('r:') || ps.length === 0) return []
+  if (!several(c) || c.kind === 'quest' || c.stepId === undefined || c.key.startsWith('r:') || ps.length === 0) return []
   const taken = new Set(ps.flatMap(({ e }) => (e.items ?? []).map((g) => lower(g.item))))
   const seen = new Set([lower(ys[0])])
   const out: string[] = []

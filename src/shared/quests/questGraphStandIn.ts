@@ -9,14 +9,72 @@
 // One path, the planned sub-quest's own: its page is the one that names its pieces.
 
 import type { QuestGraphNode } from './questGraphTypes'
-import type { QuestItemIndex, QuestItemInfo } from './types'
-import { rootKey, type TNode } from './questTemplate'
+import type { QuestItemIndex, QuestItemInfo, QuestItemNeed } from './types'
+import { questTreeNodes } from './questFinalReward'
+import { addBoxItems, itemKey, rootKey, type TEdge, type TNode } from './questTemplate'
 
 /** Of a quest's roots (an armour set has one per piece), the one yielding `item`, else the first. */
 export function pieceOf(root: TNode, item: string | undefined): TNode {
   if (item === undefined) return root
   const want = item.toLowerCase()
   return [root, ...(root.alsoRoots ?? [])].find((r) => r.item?.toLowerCase() === want) ?? root
+}
+
+/**
+ * The step of planned quest `root` a quest box for `item` stands for: the last step giving it, else the step on the way
+ * that does (Duster Models takes the Daily Log Jogl Doobraugh gives halfway through Series C Black Boxes, never the last
+ * talk of that quest: 2026-12-16), else the first root.
+ */
+export const boxStandsFor = (root: TNode, item: string | undefined): TNode => (item === undefined ? root : (giving(root, item) ?? root))
+
+/** An item as two pages spell it: the Sleepers Key is the Sleeper's Key. */
+export const standInName = (s: string): string => s.toLowerCase().replace(/['`]/g, '')
+const folded = (s: string | undefined): string | undefined => (s === undefined ? undefined : standInName(s))
+
+/** The step of a quest's tree that gives `item`, a last step before one on the way; undefined when none is written. */
+function giving(root: TNode, item: string): TNode | undefined {
+  const is = (t: TNode): boolean => folded(t.item) === folded(item)
+  return [root, ...(root.alsoRoots ?? [])].find(is) ?? questTreeNodes(root).filter((t) => t.stepId !== undefined && t.kind !== 'quest' && is(t)).at(-1)
+}
+
+/** A quest's box met again, asked for another of its rewards: one box giving both. One that is only to do first (its item
+ *  names it, no step takes it) gives way. */
+export function boxWith(box: TNode, t: TNode): TNode {
+  if (box === t || t.prereq === true) return box
+  if (box.prereq === true) return t
+  const both = { ...box }
+  addBoxItems(both, t)
+  return both
+}
+
+/** What an edge to a quest's box takes: its one item, unless it is an order. */
+export const boxTakes = (e: TEdge): QuestItemNeed[] => (e.n > 0 && e.t.item !== undefined ? [{ item: e.t.item, count: e.n }] : [])
+
+/** What an opened quest box shows: the quest's last step, or of an armour set the piece (or pieces) the box is asked for,
+ *  never the set's last one (Custom Plate Helms' Resonant Helm opened on another piece, 2026-12-16). */
+export function boxRoots(root: TNode, box: TNode): TNode[] {
+  const pieces = [root, ...(root.alsoRoots ?? [])]
+  const asked = new Set((box.yields ?? [box.item]).map(folded))
+  const hits = box.prereq === true ? [] : pieces.filter((r) => r.item !== undefined && asked.has(folded(r.item)))
+  return hits.length > 0 ? hits : [root]
+}
+
+/**
+ * An edge to the box of a quest that is in the plan too, one per reward it takes: each stands for the step giving that
+ * reward (six pieces of a planned armour set are six of its hand-ins), and a reward no step of the planned quest gives
+ * stays a thing to get (the Darkforge Breastplate: that page's steps name no hand-in for it), so the plan still asks for
+ * it. `root`: the planned quest's tree.
+ */
+export function plannedBoxEdges(e: TEdge, root: TNode): TEdge[] {
+  const item = e.t.item
+  if (e.n === 0 || item === undefined) return [e]
+  const takes = e.items ?? [{ item, count: e.n }]
+  if (takes.length === 1 && giving(root, item) !== undefined) return [e]
+  return takes.map((g, i) => {
+    const key = i === 0 ? e.t.key : itemKey(g.item)
+    const t: TNode = giving(root, g.item) === undefined ? { kind: 'item', key: itemKey(g.item), page: e.t.page, item: g.item, alsoKeys: i === 0 ? [e.t.key] : [], kids: [] } : { ...e.t, key, item: g.item, yields: undefined }
+    return { t, n: g.count ?? 1 }
+  })
 }
 
 const same = (x: string | undefined, y: string | undefined): boolean => x !== undefined && x.toLowerCase() === y?.toLowerCase()
@@ -105,16 +163,26 @@ export class StandIns {
     if (!plainAsk(t)) return undefined
     this.givers ??= this.giversOf()
     const giver = this.givers.get(t.item.toLowerCase())
-    return giver?.page === t.page ? undefined : giver
+    return giver === undefined || giver.page === t.page || this.ownKind(t.page, t.item) ? undefined : giver
   }
 
-  /** Every planned quest's last step (each piece of a set) giving such an item, the first in plan order. */
+  /** The page's own steps get it under its longer name: "Torn Parchment (Letter to Hyrill Pon)" from Yiz Pon is the Torn
+   *  Parchment the Hollow Skull Quest hands over, never the one another quest pays. */
+  private ownKind(page: string, item: string): boolean {
+    const root = this.template(page)
+    const long = item.toLowerCase() + ' ('
+    return root !== undefined && questTreeNodes(root).some((x) => x.item?.toLowerCase().startsWith(long) === true)
+  }
+
+  /** Every planned quest's last step (each piece of a set) giving such an item, the first in plan order. Not a step that
+   *  hands the item over and gets it back (the Tome of Order and Discord, the Prayer Beads recharged: no new one), nor an
+   *  optional one (a small chance of a Rat Shaped Ring). */
   private giversOf(): Map<string, TNode> {
     const out = new Map<string, TNode>()
     const roots = [...this.inPlan].flatMap((page) => this.template(page) ?? []).flatMap((r) => [r, ...(r.alsoRoots ?? [])])
     for (const r of roots) {
       const key = r.item?.toLowerCase()
-      if (r.item === undefined || key === undefined || out.has(key)) continue
+      if (r.item === undefined || key === undefined || out.has(key) || r.optional === true || r.gives?.some((g) => same(g.item, r.item)) === true) continue
       if (r.kind === 'combine' || oneOfAKind(this.items[r.item])) out.set(key, r)
     }
     return out
@@ -148,8 +216,10 @@ export function takenBy(stood: TNode): Set<string> {
 /**
  * A node's need over its parent edges, each the edge's count times that parent's need. A quest's link to a
  * planned quest ("do The Lost Circle") and that quest's copied hand-ins for its reward ask for the same
- * completions: per page, the hand-ins' sum or the link, whichever is more (Monk Epic: one Lost Circle). Plain
- * edges and different quests add up (Fiery Avenger and Torrid Corruptor each take a SoulFire).
+ * completions: per page, the hand-ins' sum or the links', whichever is more (Monk Epic: one Lost Circle). A link is an
+ * order (a count of 0) or a step taking the quest's item, so links add up: Warrior Pike Quests' four combines each use
+ * up a Geozite Tool (2026-12-16: with the Geozite Tool Quest planned too they asked for one). Plain edges and different
+ * quests add up (Fiery Avenger and Torrid Corruptor each take a SoulFire).
  */
 export function parentsNeed(n: QuestGraphNode, byKey: ReadonlyMap<string, QuestGraphNode>): number {
   const merged = new Map((n.mergedParents ?? []).map((m) => [m.parent, m]))
@@ -165,7 +235,7 @@ export function parentsNeed(n: QuestGraphNode, byKey: ReadonlyMap<string, QuestG
       continue
     }
     const at = perPage.get(m.page) ?? { link: 0, hands: 0 }
-    if (m.via === 'quest') at.link = Math.max(at.link, asks)
+    if (m.via === 'quest') at.link += asks
     else at.hands += asks
     perPage.set(m.page, at)
   }

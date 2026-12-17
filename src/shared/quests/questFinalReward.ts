@@ -34,6 +34,10 @@ function otherChoice(t: TNode, last: TNode): boolean {
   return t.kind === last.kind && (t.npc ?? '') === (last.npc ?? '') && (t.gives ?? []).some((g) => mine.has(lower(g.item)))
 }
 
+/** "... to receive Sanctum Guardian's Earring (CLR DRU MNK SHM)": the page gives that reward to those classes, so it is
+ *  where their quest ends even when the next line trades it on for other classes (The Spirit of Garzicor, 2026-12-16). */
+const FOR_CLASSES = /\((?:(?:WAR|CLR|PAL|RNG|SHD|SK|DRU|MNK|BRD|ROG|SHM|NEC|WIZ|MAG|ENC|BST|BER)\b[ ,/]*)+\)/
+
 /** What step `t` shows to be on the way to the last one: all it hands over, the thing it stands for getting, and what it
  *  gives itself when it is an earlier step of a page that writes its last one. */
 function onTheWay(t: TNode, last: TNode): string[] {
@@ -50,8 +54,10 @@ function onTheWay(t: TNode, last: TNode): string[] {
 export function questFinalRewards(last: TNode, rewards: readonly string[]): string[] {
   if (rewards.length < 2) return [...rewards]
   const own = new Set(last.stepId === undefined ? [] : yieldsOf(last).map(lower))
-  const passed = new Set(questTreeNodes(last).flatMap((t) => onTheWay(t, last)).map(lower))
-  const left = rewards.filter((r) => own.has(lower(r)) || !passed.has(lower(r)))
+  const nodes = questTreeNodes(last)
+  const passed = new Set(nodes.flatMap((t) => onTheWay(t, last)).map(lower))
+  const ends = new Set([...own, ...nodes.filter((t) => FOR_CLASSES.test(t.text ?? '')).flatMap(yieldsOf).map(lower)])
+  const left = rewards.filter((r) => ends.has(lower(r)) || !passed.has(lower(r)))
   const first = left.filter((r) => own.has(lower(r)))
   return left.length === 0 ? [...rewards] : [...first, ...left.filter((r) => !first.includes(r))]
 }

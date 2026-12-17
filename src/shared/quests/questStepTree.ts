@@ -20,7 +20,7 @@ import {
   type TNode
 } from './questTemplate'
 import { foldProse, questLendMarks } from './questProse'
-import { questMadeSince, questLaterNeed, questMergedGives, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked, questWordedOtherWay } from './questSameItem'
+import { questCopyTaken, questMadeSince, questLaterNeed, questMergedGives, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked, questWordedOtherWay } from './questSameItem'
 import { questSpawnPairs } from './questSpawn'
 import { foldAdvice } from './questStepRole'
 import { questForItem, startedSubQuests, subQuestOf, subQuestTakes } from './questSubQuest'
@@ -251,6 +251,13 @@ class StepTree {
    * copy or another way to the one copy (questSameItem.ts); one source is `source`'s, as before.
    */
   sources(item: string, consumer: QuestStep, n: number): [TNode, number][] {
+    // as many hand-ins of X in a row as steps getting it: a copy each
+    const own = questCopyTaken(this.steps, item, consumer, this.drawn)
+    const copy = own && this.nodes.get(own.id)
+    if (own !== undefined && copy !== undefined) {
+      this.parented.add(own.id)
+      return [[copy, n]]
+    }
     const made = questMadeSince(this.steps, item, consumer, this.drawn)
     if (made.length < 2) return [[this.source(item, consumer), n]]
     const counts = questSameItemCounts(made, consumer, n)
@@ -550,8 +557,10 @@ function endTree(first: TNode, pieces: TNode[] | undefined, x: QuestIn): TNode {
   const root = pieces !== undefined ? first : finalRoot(first, x, finals)
   addQuestExtras(root, x.q, x.detail)
   // Keyed by page only now the tree is wired (edges hold the node itself, not its key).
-  // a turn-in the builder adds gives them in the page's order: only a step of the page gives one of its own
-  markRoot(root, x.q, root === first ? finals : listed.filter((r) => finals.includes(r)))
+  // a turn-in the builder adds gives them in the page's order, unless some were on the way: then the last step's own
+  // first (Warrior Pike Quests ends in the Legionnaire's Mancatcher, not the Militia's Pike of its first steps)
+  markRoot(root, x.q, root === first || finals.length < listed.length ? finals : listed)
+  if (root !== first && pieces === undefined && root.item !== undefined) root.item = root.rewards?.[0] ?? root.item
   if (pieces !== undefined) markPieces(root, pieces, x)
   return root
 }
