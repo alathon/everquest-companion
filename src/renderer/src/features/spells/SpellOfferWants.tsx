@@ -84,7 +84,7 @@ export function SpellOfferWants(): JSX.Element {
         />
       </Stack>
       <Tick label="Exclude spells I already own or have scribed" checked={prefs.missingOnly} testId="spell-wants-missing" onChange={(missingOnly) => { setSpellOfferPrefs({ missingOnly }) }} />
-      <Tick label="Include offers in ordinary chat: WTS, selling, free, anyone need" checked={prefs.chat} testId="spell-wants-chat" onChange={(chat) => { setSpellOfferPrefs({ chat }) }} />
+      <Tick label="Include ordinary chat (WTS, selling, free, anyone need)" checked={prefs.chat} testId="spell-wants-chat" onChange={(chat) => { setSpellOfferPrefs({ chat }) }} />
       <Tick label="Write it in the Event log" checked={prefs.log} testId="spell-wants-log" onChange={(log) => { setSpellOfferPrefs({ log }) }} />
       <Tick
         label={alert === null ? 'Alert me too (you deleted this alert on the Alerts tab)' : 'Alert me too (its sound and banner are on the Alerts tab)'}
