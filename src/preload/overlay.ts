@@ -16,6 +16,7 @@ import type {
 import { OVERLAY_KINDS } from '../shared/types'
 import { mapsBridge } from './maps'
 import { lootFrameBridge } from './lootFrame'
+import { moteScreenBridge } from './moteScreen'
 import { createModuleWatch, listenModuleChanged } from './moduleCursors'
 import { zoneLootBridge } from './zoneLoot'
 import type { OverlayTextSizePrefs } from '../shared/overlayTextScale'
@@ -100,6 +101,7 @@ const overlayApi = {
   getModuleSnapshot: <S>(id: string): Promise<ModuleSnapshot<S> | null> =>
     ipcRenderer.invoke(IPC.getModuleSnapshot, id),
   ...lootFrameBridge,
+  ...moteScreenBridge,
   /**
    * Subscribe to `module:changed` pushes — the SERVED world's dirty bit (JOS-493); the caller
    * filters by moduleId. Naming the module (`moduleId`) also tells main this window reads it, so

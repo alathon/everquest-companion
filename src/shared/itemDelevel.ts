@@ -285,6 +285,18 @@ export function delevel(statsblock: string, tier: number, fraction?: number, pen
  */
 const TIER_BAR = /\b[Tl]ier\W{0,2}\s*(\d{1,2})\s+(\d{1,4})\s*\/\s*(\d{1,4})\b/i
 
+/** The bar on its own, for a reader with no name to hold it to (moteScreen.ts): the tier and progress when they agree,
+ *  `y` being that tier's `2^N`; null when no line is one. At +10 it counts to 1,024. */
+export function tierBar(lines: readonly string[]): { tier: number; fraction: number } | null {
+  for (const l of lines) {
+    const m = TIER_BAR.exec(l)
+    if (m === null) continue
+    const [tier, fraction, y] = [Number(m[1]), Number(m[2]), Number(m[3])]
+    if (tier <= ITEM_MERGE_MAX_TIER && y === 2 ** tier && fraction < y) return { tier, fraction }
+  }
+  return null
+}
+
 /**
  * The merge progress the window's Tier bar shows, when its numbers hold together: its tier the name's,
  * its `y` that tier's `2^N` and its `x` below it. A bar that does not is not used, and the player is told.

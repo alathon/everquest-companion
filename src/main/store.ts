@@ -512,6 +512,8 @@ export const DEFAULT_OVERLAY_CONFIG: Record<OverlayKind, OverlayConfig> = {
   quests: { open: false, locked: false, bgAlpha: 0.84, bounds: undefined, drill: null },
   // The Dungeon Crawl kill tracker (owner, 2026-12-04). Default off, no migration, as above.
   crawl: { open: false, locked: false, bgAlpha: 0.72, bounds: undefined, drill: null },
+  // The mote calculator (Malkil, relayed by the owner, 2026-12-16). Default off, no migration, as above.
+  motes: { open: false, locked: false, bgAlpha: 0.88, bounds: undefined, drill: null },
   // THE ALERT BANNER (JOS-378). `locked: true` is the resting state that makes it a notifier
   // rather than a window — the celebration toast's arrangement, and for the same reason: locked
   // is click-through, and the overlay flips capture on only while a line is actually on screen.

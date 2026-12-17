@@ -61,6 +61,7 @@ import { registerCrawlMarksIpc } from './crawlMarks'
 import { registerGapVerdictsIpc } from './gapVerdicts'
 import { registerGapsCharactersIpc } from '../gapsCharacters'
 import { registerShotIpc } from './shotIpc'
+import { registerMoteScreenIpc } from './moteScreen'
 import { registerShotCaptureIpc } from './shotCapture'
 import { registerOverlayRecoverIpc } from '../overlayRecover'
 import { registerHotkeysIpc } from '../hotkeys'
@@ -156,6 +157,7 @@ export function registerIpc(): void {
   registerGapsCharactersIpc()
   registerShotIpc()
   registerShotCaptureIpc()
+  registerMoteScreenIpc()
   registerOverlayRecoverIpc()
   registerHotkeysIpc()
   registerInstalledFontsIpc()

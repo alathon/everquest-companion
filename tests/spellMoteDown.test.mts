@@ -31,7 +31,7 @@ test('on, at 50: Talisman of Kragg takes the Talisman gem at +10, Altuna is gone
   assert.ok(!s.gems.some((g) => g.name === 'Talisman of Altuna'), 'the newer rung of the line replaces it')
   assert.ok(!kragg.why.includes('seen'), 'the needed rank is not called a rank the log saw')
   assert.equal(kragg.rank, undefined)
-  assert.match(moteDownText(kragg.needs, 50), /^needs \+10 to use at 50 · \d+ motes$/)
+  assert.match(moteDownText(kragg.needs, 50), /^needs \+10 to use at 50 · \d+ mote points$/)
   const line = suggestedSetText(s, MSW, 50).split('\n').find((l) => l.includes('Talisman of Kragg')) ?? ''
   assert.ok(line.includes('Talisman of Kragg (L55 (50))') && line.includes('(needs +10 to use at 50 · '), line)
   const off = suggestSpellSet(REAL, MSW, 50, { kind: 'buff' })

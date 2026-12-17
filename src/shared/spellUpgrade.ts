@@ -449,7 +449,10 @@ export function rankNeedsRaidIngredient(tier: number): boolean {
 }
 
 /**
- * Motes to advance FROM tier `t - 1` TO tier `t`: `2^(t-1)`.
+ * Mote POINTS to advance FROM tier `t - 1` TO tier `t`: `2^(t-1)`.
+ *
+ * Points, not motes (2026-12-16): a mote gives 1 to 512 of them by its grade, a Major 16, so rank X is 32 Majors, not
+ * 512 (`moteCalc.ts` turns points into motes). The names here say motes and count points.
  *
  * The doubling is the whole reason this feature is worth building. Tier 1 costs one mote and tier 10
  * costs 512, so the last rung of a ladder costs more than the first nine put together - which makes
@@ -466,7 +469,7 @@ export function motesToReach(tier: number): number {
 }
 
 /**
- * Motes spent in total to STAND at tier `t`: `2^t - 1`, the sum of every rung below it. A rank past X
+ * Mote points spent in total to STAND at tier `t`: `2^t - 1`, the sum of every rung below it. A rank past X
  * stands on the same 1,023 motes plus the raid ingredient, which this count does not price.
  */
 export function motesSpentAt(tier: number): number {

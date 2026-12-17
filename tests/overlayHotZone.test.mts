@@ -83,6 +83,8 @@ test('every kind gets the zone style its own renderer sensor implies', () => {
     quests: 'chrome',
     // The Dungeon Crawl kill tracker: the header strip wakes it, like the swing timer.
     crawl: 'chrome',
+    // The mote calculator: the header strip wakes it, like the crawl tracker.
+    motes: 'chrome',
     // The LIST kinds hold capture over their whole window while hovered (`onMouseEnter={onEnter}`
     // on the root) — overlayScale.tsx calls it the same trade taken at the other extreme.
     events: 'window',

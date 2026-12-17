@@ -80,6 +80,7 @@ import { dropObsBridge } from './dropObs'
 import { wikiPublishBridge } from './wikiPublish'
 import { wikiDropsBridge } from './wikiDrops'
 import { lootFrameBridge } from './lootFrame'
+import { moteScreenBridge } from './moteScreen'
 import { listenModuleChanged } from './moduleCursors'
 import { questProgressBridge } from './questProgress'
 import { gapsCharactersBridge } from './gapsCharacters'
@@ -211,6 +212,7 @@ const api = {
   ...wikiPublishBridge,
   ...wikiDropsBridge,
   ...lootFrameBridge,
+  ...moteScreenBridge,
   ...questProgressBridge,
   ...gapsCharactersBridge,
   ...macrosBridge,

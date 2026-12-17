@@ -65,7 +65,7 @@ test('a buff above your level at the rank you hold needs motes; the rank that br
   const low = trio({}, { book: bookWithout(), level: 53 })
   const kragg = low.skipped.find((b) => b.name === 'Talisman of Kragg')
   assert.equal(kragg?.reason.why, 'needs-motes', JSON.stringify(kragg?.reason))
-  assert.match(kragg?.because ?? '', /^needs motes: rank IV to use at 53 \(\d+ motes\)$/)
+  assert.match(kragg?.because ?? '', /^needs motes: rank IV to use at 53 \(\d+ mote points\)$/)
   assert.ok(!low.counted.some((b) => b.name === 'Talisman of Kragg'))
   const held = trio({ 'Talisman of Kragg': 4 }, { book: bookWithout(), level: 53 })
   const counted = held.counted.find((b) => b.name === 'Talisman of Kragg')
