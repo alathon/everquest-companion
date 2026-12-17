@@ -4,7 +4,7 @@
 import { isGearStatKey, type GearRow, type GearStatKey } from '../../../../shared/planner/gear'
 import { boardStats, chipGroup, chipLabel, isManaChip, isRatioChip, isSplitResist, laneOf, lowerMana, scoredChips, MANA_CHIPS, RANKED_TIERS, type BoardStat, type FoldedStat, type ScoredChip, type TierBoard, type TierChip, type TierSetup } from '../../../../shared/planner/tierChips'
 import { onBoard, statOnBoard, type ChipValues, type Conversions, type ItemBudget, type TierModel, type TierTerm } from '../../../../shared/planner/tierWeights'
-import { BENCHMARK_HIT, BONUS_FROM_LEVEL, HAND_MODIFIER, type OffHand, type WeaponSkillGap } from '../../../../shared/planner/meleeModel'
+import type { OffHand } from '../../../../shared/planner/meleeModel'
 import { planSlotLabel, type PlanSlotId } from '../../../../shared/planner/types'
 import type { CapRules } from '../../../../shared/planner/bisCaps'
 import { notCountedText, type OutsideStats } from '../../../../shared/planner/statOutside'
@@ -15,7 +15,10 @@ import { skillModsText, type SkillMod } from '../../../../shared/planner/skillMo
 import { isSkillModMeasured, skillModScoreText } from '../../../../shared/planner/skillModWorth'
 import { skillModPairs, type SkillModPart } from '../../../../shared/planner/bisSkillMods'
 import type { GearOwnershipMap } from './gearOwnership'
-import { bothManaHint, manaAttribute, manaHint, manaParts, manaRowName, manaStats } from './bisManaText'
+import { bothManaHint, manaAttribute, manaHint, manaParts, manaRowName, manaStats, type ManaSides } from './bisManaText'
+import { mainHandText, offHandText } from './bisWeaponText'
+
+export { mainHandText, offHandText, weaponSkillText } from './bisWeaponText'
 
 /** The reference image's lane colours (sampled, plan "The images"); Off is the app's grey. */
 export const LANE_COLOUR: Readonly<Record<string, string>> = {
@@ -95,13 +98,13 @@ export function skillModLabel(parts: readonly SkillModPart[]): string | undefine
   return parts.map((p) => `${modName(p)} ${skillModAmountText(p.amount, p.chip)}${isSkillModMeasured(p.mod.skill) ? '' : ' (est.)'}`).join(', ')
 }
 
-/** One reason in a cell: `HP +69 (STA 7)`, `Mana +338 (WIS 15, INT 15)` (one attribute per Mana chip when they are in lanes of their own: `Mana +248 (INT 15)`, `WIS inside Mana +90 (WIS 15)`), `DEX +9`, `1H ratio 0.80 (0.55 + 0.25 damage bonus)`. */
-export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'counted' | 'mods' | 'attributeOnly'>): string {
+/** One reason in a cell: `HP +69 (STA 7)`, `Mana +248 (INT 15)` (only the attribute that gives mana, `TierTerm.mana`; `WIS inside Mana +90 (WIS 15)` for a Mana chip in the lower lane), `DEX +9`, `1H ratio 0.80 (0.55 + 0.25 damage bonus)`. */
+export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'counted' | 'mods' | 'attributeOnly' | 'mana'>): string {
   return `${statedText(row, term)}${term.counted === undefined ? '' : `, counts ${String(Math.round(term.counted))}`}`
 }
 
 /** The reason without its cap note. */
-function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'mods' | 'attributeOnly'>): string {
+function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'mods' | 'attributeOnly' | 'mana'>): string {
   // The Skill mods chip states no number of its own: the mods themselves, marked as an estimate where one is.
   if (term.chip === 'SKILL_MOD') return `${skillModsText(term.mods)}${term.mods?.every((m) => isSkillModMeasured(m.skill)) === true ? '' : ' (estimate)'}`
   // A target's stat stands on its own: `STA +15`, not the HP it gives.
@@ -110,42 +113,8 @@ function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | '
   if (isRatioChip(term.chip)) return `${base}${ratioParts(term)}`
   const { STA } = row.stats
   if (term.chip === 'HP' && STA !== undefined && STA !== 0) return `${base} (STA ${String(STA)})`
-  const parts = manaParts(row.stats, term.chip)
+  const parts = manaParts(row.stats, term.chip, term.mana)
   return parts.length > 0 ? `${base} (${parts.join(', ')})` : base
-}
-
-/** What the damage bonus adds to a ratio at `level` for a weapon of DMG at most the level and delay at most 50: `hand x level^2 / 4000 / 2`. */
-function bonusShare(hand: '1h' | '2h', level: number): string {
-  return (level < BONUS_FROM_LEVEL ? 0 : (HAND_MODIFIER[hand] * level * level) / 4000 / BENCHMARK_HIT).toFixed(2)
-}
-
-/** The main hand's and a two-hander's damage bonus, in words (eqlwiki's working model). */
-export function mainHandText(level: number): string {
-  if (level < BONUS_FROM_LEVEL) return `No damage bonus below level ${String(BONUS_FROM_LEVEL)} (eqlwiki's Damage Bonus model).`
-  return `Primary and a two-hander add the damage bonus every weapon gets (eqlwiki's working model: 0.8 one-hand, 1.1 two-hand x max(level, DMG) x min(delay, 50)/40 x level/100, weighed at 2 x DMG a hit): at level ${String(level)} about +${bonusShare('1h', level)} to a 1H ratio, +${bonusShare('2h', level)} to a 2H.`
-}
-
-const SKILL_SOURCE_TEXT: Readonly<Record<OffHand['source'], string>> = {
-  log: 'from your log',
-  wiki: 'eqlwiki Skill Dual Wield',
-  measured: 'measured in game at level 55',
-  unconfirmed: "the wiki's level-50 cap; above 50 it is unconfirmed"
-}
-
-/** How much the off hand counts and why: `Off hand counts 52%: dual wield 210/400 at level 50 (eqlwiki Skill Dual Wield), ...`. */
-export function offHandText(o: OffHand): string {
-  if (o.weight === 0) return 'Off hand counts nothing: no picked class dual wields (eqlwiki Skill Dual Wield).'
-  const ambi = o.ambidexterity ? ' x 1.32 Ambidexterity' : ''
-  const who = o.from === null ? ', no class picked so a 210 cap is assumed' : ''
-  const attacks = o.attacksFromLog ? ', double and triple attack from your log' : ''
-  const lost = o.roundFactor < 0.995 ? `, and it never triple attacks (x ${o.roundFactor.toFixed(2)}${attacks})` : ''
-  const skill = o.source === 'log' ? `Dual Wield ${String(o.skill)} from your log, /400${ambi}` : `dual wield ${String(o.skill)}/400${ambi} at level ${String(o.level)} (${SKILL_SOURCE_TEXT[o.source]}${who})`
-  return `Off hand counts ${String(Math.round(o.weight * 100))}%: ${skill}. It gets no damage bonus${lost}.`
-}
-
-/** The untrained-weapon warning (`meleeModel.weaponSkillGap`): it changes no score. */
-export function weaponSkillText(gap: WeaponSkillGap): string {
-  return `Your ${gap.skill} is ${String(gap.value)} (your best weapon skill is ${String(gap.best)}): you would miss a lot until you train it. Not counted in the score.`
 }
 
 /** After the HP and Mana hints when main read the game's own class table (`hpPools` set): which HP pools count, and the credit. */
@@ -326,9 +295,9 @@ export function compareRows(
   /**
    * `ratioShown`: the does-it-swing-here verdict. `best`/`worn`: the two items, so HP and Mana cells carry the `(STA 15)` /
    * `(WIS 24, INT 24)` the cards do. `mods`: each side's skill mods on this board (`skillModParts`), drawn as rows at the
-   * Skill mods chip's lane.
+   * Skill mods chip's lane. `mana`: the attribute that gives these classes mana (`TierTerm.mana`).
    */
-  items: { ratioShown: (chip: ScoredChip) => boolean; best?: Pick<GearRow, 'stats'>; worn?: Pick<GearRow, 'stats'>; mods?: { best: readonly SkillModPart[]; worn: readonly SkillModPart[] } }
+  items: { ratioShown: (chip: ScoredChip) => boolean; best?: Pick<GearRow, 'stats'>; worn?: Pick<GearRow, 'stats'>; mods?: { best: readonly SkillModPart[]; worn: readonly SkillModPart[] }; mana?: TierTerm['mana'] }
 ): CompareRow[] {
   const ratioShown = items.ratioShown
   const low = lowerMana(setup.board)
@@ -343,7 +312,7 @@ export function compareRows(
     const value = chipValueText(chip, v)
     if (item === undefined) return value
     // termText is the one place the annotation is worded; what it adds after the plain value is the suffix
-    const full = termText(item, { chip, value: v })
+    const full = termText(item, { chip, value: v, mana: items.mana })
     const plain = `${shortLabel(chip)} ${value}`
     return full.startsWith(plain) ? `${value}${full.slice(plain.length)}` : value
   }
@@ -422,11 +391,11 @@ export function outsideText(attr: Attribute, o: OutsideStats): string {
 /** THE AC ROW'S UNIT (owner, 2026-12-14): AC as an item or a spell states it, not the inventory window's. */
 export const ITEM_AC_NOTE = 'AC here is item AC, the "AC: N" an item and the "Increase AC by N" a buff state, not the AC your inventory window shows.'
 
-/** The stat a capped chip's surplus sits in: HP's is STA, Mana's WIS or INT. */
-function surplusLabel(chip: ScoredChip): string {
+/** The stat a capped chip's surplus sits in: HP's is STA, Mana's the attribute that gives it. */
+function surplusLabel(chip: ScoredChip, rules: CapRules): string {
   if (chip === 'HP') return 'STA'
   if (isManaChip(chip)) return manaAttribute(chip)
-  return chip === 'MANA' ? 'WIS/INT' : shortLabel(chip)
+  return chip === 'MANA' ? (rules.folded?.find((f) => f.chip === 'MANA')?.attr ?? 'WIS/INT') : shortLabel(chip)
 }
 
 /** 28.5 -> "28.5", 10 -> "10": a counted amount to one place. */
@@ -441,7 +410,7 @@ export function pastCapText(name: string, terms: readonly Pick<TierTerm, 'chip' 
   const over = terms.filter((t) => t.counted !== undefined)
   if (over.length === 0 || rules === undefined) return undefined
   const rate = (chip: ScoredChip): number => rules.caps.get(chip)?.over ?? rules.folded?.find((f) => f.chip === chip)?.cap.over ?? 0
-  const words = over.map((t) => `${countedText(t.counted ?? 0)} of its ${countedText(t.value)} ${countedLabel(t.chip, t.attributeOnly)} (${surplusLabel(t.chip)} past your cap ${rate(t.chip) > 0 ? `counts ${String(Math.round(rate(t.chip) * 100))}%` : 'counts nothing'})`)
+  const words = over.map((t) => `${countedText(t.counted ?? 0)} of its ${countedText(t.value)} ${countedLabel(t.chip, t.attributeOnly)} (${surplusLabel(t.chip, rules)} past your cap ${rate(t.chip) > 0 ? `counts ${String(Math.round(rate(t.chip) * 100))}%` : 'counts nothing'})`)
   return `${name}: the sheet counts ${words.join(', ')}.`
 }
 
@@ -477,6 +446,8 @@ export interface TotalsRow {
   label: string
   /** the stat's own hover: on AC, that it is item AC (`ITEM_AC_NOTE`) */
   labelWhy?: string
+  /** a few words under the stat: which attribute gives the mana, and why */
+  labelNote?: string
   tier: string
   best: string
   worn: string
@@ -545,17 +516,19 @@ export interface TotalsCaps {
   buffs?: Partial<Record<BoardStat, number>>
   /** what a point past a default cap is worth (the soft cap's fifth); 0 = nothing */
   over?: number
+  /** classes that cast from both INT and WIS: which one gives the mana, on the best gear and on the worn */
+  mana?: ManaSides
 }
 
 /** A totals row's name and its hover. */
-function rowName(stat: BoardStat, board: TierBoard): Pick<TotalsRow, 'label' | 'labelWhy'> {
-  return stat === 'MANA' ? manaRowName(board) : { label: chipLabel(stat), ...(stat === 'AC' ? { labelWhy: ITEM_AC_NOTE } : {}) }
+function rowName(stat: BoardStat, board: TierBoard, mana: ManaSides | undefined): Pick<TotalsRow, 'label' | 'labelWhy' | 'labelNote'> {
+  return stat === 'MANA' ? manaRowName(board, mana) : { label: chipLabel(stat), ...(stat === 'AC' ? { labelWhy: ITEM_AC_NOTE } : {}) }
 }
 
 /** The item stats a board stat is made of: which buffs' names go with it. */
-function statsOfChip(chip: StatKey, board?: TierBoard): readonly GearStatKey[] {
+function statsOfChip(chip: StatKey, board?: TierBoard, mana?: ManaSides): readonly GearStatKey[] {
   if (chip === 'HP') return ['HP', 'STA']
-  if (chip === 'MANA') return manaStats(board)
+  if (chip === 'MANA') return manaStats(board, mana)
   if (chip === 'RESISTS') return ['SV_ALL', 'SV_FIRE', 'SV_COLD', 'SV_MAGIC', 'SV_DISEASE', 'SV_POISON']
   return isGearStatKey(chip) ? [chip] : []
 }
@@ -572,11 +545,11 @@ export function buffWords(keys: readonly GearStatKey[] | undefined, chip: StatKe
 }
 
 /** The points beside the gear for one row, with their words: a row no counted buff gives still names the skipped ones. */
-function besideGear(chip: BoardStat, board: TierBoard, { outside, buffs }: Pick<TotalsCaps, 'outside' | 'buffs'>): { n: number; why?: string } {
+function besideGear(chip: BoardStat, board: TierBoard, { outside, buffs, mana }: Pick<TotalsCaps, 'outside' | 'buffs' | 'mana'>): { n: number; why?: string } {
   if (outside === undefined) return chip === 'AC' ? { n: 0, why: ITEM_AC_NOTE } : { n: 0 }
   if (isAttribute(chip)) return { n: Math.round(outside.total[chip] ?? 0), why: outsideText(chip, outside) }
   const n = buffs?.[chip] ?? 0
-  const why = buffWords(statsOfChip(chip, board), chip, outside)
+  const why = buffWords(statsOfChip(chip, board, mana), chip, outside)
   return why === '' ? { n } : { n, why }
 }
 
@@ -595,7 +568,7 @@ export function totalsRows(
   best: Partial<Record<BoardStat, number>>,
   worn: Partial<Record<BoardStat, number>>,
   setup: TierSetup,
-  { defaults = {}, outside, buffs, over = 0 }: TotalsCaps = {}
+  { defaults = {}, outside, buffs, over = 0, mana }: TotalsCaps = {}
 ): TotalsRow[] {
   const chips = boardStats(setup.split).filter(
     (c) => !isRatioChip(c) && laneOf(setup.board, c) !== 'Off' && (best[c] !== undefined || worn[c] !== undefined || buffs?.[c] !== undefined || setup.caps[c] !== undefined)
@@ -604,13 +577,13 @@ export function totalsRows(
   chips.sort((a, b) => rank(a) - rank(b))
   return chips.map((chip) => {
     const cap = setup.caps[chip] ?? defaults[chip]
-    const { n, why } = besideGear(chip, setup.board, { outside, buffs })
+    const { n, why } = besideGear(chip, setup.board, { outside, buffs, mana })
     const reaches = (gear: number | undefined): boolean => cap !== undefined && (gear ?? 0) + (isAttribute(chip) ? n : 0) >= cap
     const capped = reaches(best[chip])
     const rule = ruleOf(chip, cap, cap === defaults[chip] ? over : 0)
     return {
       chip,
-      ...rowName(chip, setup.board),
+      ...rowName(chip, setup.board, mana),
       tier: laneOf(setup.board, chip),
       best: totalText(chip, best[chip]),
       worn: totalText(chip, worn[chip]),

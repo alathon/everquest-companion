@@ -24,12 +24,15 @@ import {
 } from '@shared/planner/tierChips'
 import { chipUnit, modelOffHand, type TierModel } from '@shared/planner/tierWeights'
 import { LANE_COLOUR, LANE_INK, LANE_TRAY, chipFamily, chipHint, unitText } from './bisText'
-import { noManaText } from './bisManaText'
+import type { ManaVerdict } from '@shared/planner/bisMana'
+import { manaBoardNote, noManaText } from './bisManaText'
 
 export interface TierBoardProps {
   setup: TierSetup
   model: TierModel
   level: number
+  /** classes that cast from both INT and WIS: which one gives the sheet's mana */
+  mana?: ManaVerdict
   /** chips some item the player could wear states; the rest are drawn faded */
   stated: ReadonlySet<TierChip>
   onLane: (chip: TierChip, tier: Tier) => void
@@ -200,8 +203,12 @@ export default function TierBoard(props: TierBoardProps): JSX.Element {
   const [menu, setMenu] = useState<{ chip: TierChip; anchor: HTMLElement } | null>(null)
   const open = (anchor: HTMLElement, chip: TierChip): void => setMenu({ chip, anchor })
   const { setup } = props
+  const mana = manaBoardNote(setup.board, props.mana)
   return (
     <Stack spacing={1} data-testid="bis-board">
+      {mana !== undefined && (
+        <Typography variant="caption" title={mana.why} data-testid="bis-mana-note" sx={{ color: mana.warn ? 'warning.main' : 'text.secondary' }}>{mana.text}</Typography>
+      )}
       <Box sx={{ border: '2px solid #000', bgcolor: '#000', display: 'flex', flexDirection: 'column', gap: '2px' }}>
         {TIERS.map((t) => (
           <Lane key={t} tier={t} props={props} onOpen={open} />

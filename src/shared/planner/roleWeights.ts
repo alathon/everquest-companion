@@ -151,8 +151,11 @@ interface LiveGate {
 
 const UNKNOWN_GATE: LiveGate = { manaStats: new Set<ManaStat>(['INT', 'WIS']), charisma: true, backstab: true, endurance: true }
 
-function liveGate(classes: readonly ClassAbbr[]): LiveGate {
-  if (classes.length === 0) return UNKNOWN_GATE
+/** Only the character's higher one of INT and WIS gives mana where the classes cast from both (owner, 2026-12-16; `manaStat.ts`). */
+const higherOf = (live: ReadonlySet<ManaStat>, higher: ManaStat | undefined): ReadonlySet<ManaStat> => (live.size > 1 && higher !== undefined ? new Set([higher]) : live)
+
+function liveGate(classes: readonly ClassAbbr[], higher?: ManaStat): LiveGate {
+  if (classes.length === 0) return { ...UNKNOWN_GATE, manaStats: higherOf(UNKNOWN_GATE.manaStats, higher) }
   const manaStats = new Set<ManaStat>()
   let charisma = false
   let backstab = false
@@ -164,7 +167,7 @@ function liveGate(classes: readonly ClassAbbr[]): LiveGate {
     backstab ||= facts.backstab
     endurance ||= facts.endurance
   }
-  return { manaStats, charisma, backstab, endurance }
+  return { manaStats: higherOf(manaStats, higher), charisma, backstab, endurance }
 }
 
 /**
@@ -559,6 +562,8 @@ export interface RoleContext {
   ownedHaste?: number
   /** the picked classes; EMPTY is unknown and gates nothing (law 1), not "nobody" */
   classes?: readonly ClassAbbr[]
+  /** the one of INT and WIS that gives this character mana, for classes that cast from both (`manaStat.ts`); absent is not known */
+  manaStat?: ManaStat
   /** the dps focuses' defense dial, 0 "Glass Cannon" to 1 "Wooden Sword" (`readsSurvivability`);
    *  absent is `SURVIVABILITY_DEFAULT` (damage-leaning, by ruling), 0.5 IS the table above, and
    *  every other focus ignores it entirely. */
@@ -588,7 +593,7 @@ function standInWeight({ weights, gate }: Pick<Scorer, 'weights' | 'gate'>, stan
 }
 
 /** The hover's "estimated" note for a row's skill mods under this focus; `undefined` when they add nothing. */
-export function skillModEstimate(mods: readonly SkillMod[] | undefined, role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability'> = {}): string | undefined {
+export function skillModEstimate(mods: readonly SkillMod[] | undefined, role: GearRole, ctx: Pick<RoleContext, 'classes' | 'manaStat' | 'survivability'> = {}): string | undefined {
   if (mods === undefined || mods.length === 0) return undefined
   const scorer = scorerOf(role, ctx)
   return skillModEstimateNote(mods, role, (s) => standInWeight(scorer, s))
@@ -670,7 +675,7 @@ export type RoleAt = Pick<RoleContext, 'slot' | 'ownedHaste' | 'skillMods' | 'sk
  * plan fold priced ~7k rows per pool and rebuilt the weights, the gate and the stat key list for
  * every one). The same number as `roleValue(stats, role, { ...ctx, ...at })`.
  */
-export function roleValuer(role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability' | 'level' | 'ambidexterity'> = {}): (stats: GearStats, at?: RoleAt) => number {
+export function roleValuer(role: GearRole, ctx: Pick<RoleContext, 'classes' | 'manaStat' | 'survivability' | 'level' | 'ambidexterity'> = {}): (stats: GearStats, at?: RoleAt) => number {
   const scorer = scorerOf(role, ctx)
   return (stats, at = {}) => valueOf(stats, scorer, at)
 }
@@ -688,10 +693,10 @@ interface Scorer {
   ambidexterity: boolean
 }
 
-function scorerOf(role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability' | 'level' | 'ambidexterity'>): Scorer {
+function scorerOf(role: GearRole, ctx: Pick<RoleContext, 'classes' | 'manaStat' | 'survivability' | 'level' | 'ambidexterity'>): Scorer {
   const weights = focusWeights(role, ctx.survivability)
   const keys = (Object.keys(weights.stats) as GearStatKey[]).filter((key) => key !== 'HASTE')
-  return { role, weights, gate: liveGate(ctx.classes ?? []), keys, classes: ctx.classes, level: ctx.level ?? MELEE_REFERENCE_LEVEL, ambidexterity: ctx.ambidexterity === true }
+  return { role, weights, gate: liveGate(ctx.classes ?? [], ctx.manaStat), keys, classes: ctx.classes, level: ctx.level ?? MELEE_REFERENCE_LEVEL, ambidexterity: ctx.ambidexterity === true }
 }
 
 function valueOf(stats: GearStats, scorer: Scorer, at: RoleAt): number {
@@ -750,14 +755,10 @@ export function hasteCredit(stated: number, ownedHaste: number): number {
   return ownedHaste > 0 ? 0 : stated
 }
 
-/** The mana-stat row, landed on whichever attribute(s) the trio casts from. */
+/** The mana-stat row, landed on the attribute the trio casts from: never two added up, the item's larger one while which gives the mana is not known. */
 function manaTotal(stats: GearStats, weights: RoleWeights, gate: LiveGate): number {
-  let total = 0
-  for (const manaStat of gate.manaStats) {
-    const stated = stats[manaStat]
-    if (stated !== undefined) total += stated * weights.manaStat
-  }
-  return total
+  const stated = [...gate.manaStats].flatMap((s) => stats[s] ?? [])
+  return stated.length === 0 ? 0 : Math.max(...stated) * weights.manaStat
 }
 
 /** Saves and effective HP — the class gates neither. (The ratio is `roleValue`'s own term now:

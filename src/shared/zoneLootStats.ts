@@ -5,6 +5,7 @@ import type { ClassAbbr } from './classCombo'
 import { sourceItemKey } from './itemSources'
 import { isAcquisition } from './lootDisposition'
 import { laneOf, type ScoredChip, type Tier, type TierBoard } from './planner/tierChips'
+import type { ManaStat } from './planner/roleWeights'
 import { MANA_STAT } from './planner/tierWeights'
 import type { LootEvent } from './types'
 import { ZONE_LOOT_TIERS, type ZoneLootDrop, type ZoneLootStat } from './zoneLoot'
@@ -74,15 +75,16 @@ export function lootCounts(loot: readonly LootEvent[]): Map<string, number> {
 /** What the board needs to rank an item's stat: the class's mana stat and the resists split. */
 export interface TierLens {
   board: TierBoard
-  /** The mana stats of every picked class (both when none is picked), as the BiS sheet's conversionsFor
-   *  counts them; empty when no picked class has mana. */
-  manaStats: readonly ('INT' | 'WIS')[]
+  /** The mana stat the picked classes cast from, as the BiS sheet counts it; empty when no picked class has mana. For
+   *  classes that cast from both (or none picked) only the character's higher one gives mana (owner, 2026-12-16;
+   *  `planner/manaStat.ts`): that one alone once a sheet has said which, both while it is not known. */
+  manaStats: readonly ManaStat[]
   split: boolean
 }
 
-function manaStatsOf(classes: readonly ClassAbbr[]): readonly ('INT' | 'WIS')[] {
+function manaStatsOf(classes: readonly ClassAbbr[]): readonly ManaStat[] {
   if (classes.length === 0) return ['INT', 'WIS']
-  const out = new Set<'INT' | 'WIS'>()
+  const out = new Set<ManaStat>()
   for (const c of classes) {
     const s = MANA_STAT[c]
     if (s !== undefined) out.add(s)
@@ -90,9 +92,10 @@ function manaStatsOf(classes: readonly ClassAbbr[]): readonly ('INT' | 'WIS')[] 
   return [...out]
 }
 
-/** The lens for a class list: every class's mana stat, both stats when no class is picked. */
-export function tierLens(board: TierBoard, classes: readonly ClassAbbr[], split: boolean): TierLens {
-  return { board, manaStats: manaStatsOf(classes), split }
+/** The lens for a class list; `higher` is the one of INT and WIS that gives the mana where the classes cast from both. */
+export function tierLens(board: TierBoard, classes: readonly ClassAbbr[], split: boolean, higher?: ManaStat): TierLens {
+  const casts = manaStatsOf(classes)
+  return { board, manaStats: casts.length > 1 && higher !== undefined ? [higher] : casts, split }
 }
 
 const PLAIN: Readonly<Record<string, ScoredChip>> = {

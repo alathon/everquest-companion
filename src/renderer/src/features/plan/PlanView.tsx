@@ -78,6 +78,7 @@ import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { Tooltip } from '../../lib/Tooltip'
 import type { OwnedUpgrade } from './planOwned'
+import { useManaSide } from '../gear/manaSide'
 import { useRemembered } from '../gear/useAreaMemory'
 import { EMPTY_PROGRESSION } from '../leveling/progressionDelta'
 import { useStatedLevel, type StatedLevel } from '../leveling/useStatedLevel'
@@ -328,6 +329,8 @@ export interface PlanViewProps {
 export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanViewProps = {}): JSX.Element {
   const { rows, ready } = useGearIndex()
   const classes = useGearClasses()
+  // Classes that cast from both INT and WIS: the one that gives the mana, as the Best in slot sheet found it.
+  const manaStat = useManaSide(classes.classes)
   const ownership = useGearOwnership()
   const wishes = usePlanWishes()
   const [eraOnly, setEraOnly] = useEraOnly()
@@ -353,13 +356,13 @@ export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanV
   // switching role re-reads what you have rather than merely re-sorting what you might get. The
   // wish list goes to the ROUTE and not the corpora (planData's header): a wish click re-cuts the
   // brackets, never re-scores the corpus.
-  const corpora = usePlanCorpora(rows, ownership.map, { role, classes: classes.classes, survivability, era })
+  const corpora = usePlanCorpora(rows, ownership.map, { role, classes: classes.classes, manaStat, survivability, era })
   const god = usePlanDeity()
   const deity = god.deity
-  const ownedUps = useOwnedUpgrades(rows, ownership.map, { role, classes: classes.classes, survivability, deity })
+  const ownedUps = useOwnedUpgrades(rows, ownership.map, { role, classes: classes.classes, manaStat, survivability, deity })
   const picks = useMemo(
-    () => ({ classes: classes.classes, role, reach, era, survivability, deity }),
-    [classes.classes, role, reach, era, survivability, deity]
+    () => ({ classes: classes.classes, manaStat, role, reach, era, survivability, deity }),
+    [classes.classes, manaStat, role, reach, era, survivability, deity]
   )
   const route = usePlanRoute(stated.level, picks, corpora, wishes.list)
   const deityHidden = usePlanDeityHidden(picks, corpora)
@@ -389,7 +392,7 @@ export default function PlanView({ onOpenLoot, onOpenMapZone, onOpenMob }: PlanV
         data-testid="plan-blurb"
         sx={{ color: 'text.secondary', mb: 1, px: 0.5, flexShrink: 0 }}
       >
-        {planBlurb(role, classes.classes)}
+        {planBlurb(role, classes.classes, manaStat)}
       </Typography>
       <PlanHiddenLine god={god} deityHidden={deityHidden} era={eraHidden} setEraOnly={setEraOnly} onShowReleases={showAllEras} />
 

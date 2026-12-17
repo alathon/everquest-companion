@@ -139,6 +139,7 @@ import {
   skillModEstimate,
   type ClassFacts,
   type GearRole,
+  type ManaStat,
   type RoleContext,
   type WeaponSlotPolicy
 } from './roleWeights'
@@ -166,6 +167,8 @@ export interface PlanInputs {
   /** the class trio (detected or pinned). EMPTY means "no trio stated", which gates nothing. */
   classes: readonly ClassAbbr[]
   role: GearRole
+  /** the one of INT and WIS that gives the mana (`RoleContext.manaStat`) */
+  manaStat?: ManaStat
   /**
    * THE CEILING on how hard a target's fight may be: solo tops out at even ("blue and white" in the
    * ask), group at risky. Anything EASIER always qualifies — see `SOLO_GATE`.
@@ -847,7 +850,7 @@ function upgradeSlot(row: GearRow, gate: AdmitGate): EquipSlot | undefined {
 }
 
 /** The pool's inputs — everything in `PlanInputs` except the level and the reach. */
-export type PlanScope = Pick<PlanInputs, 'classes' | 'role' | 'eraOnly' | 'survivability' | 'deity'>
+export type PlanScope = Pick<PlanInputs, 'classes' | 'manaStat' | 'role' | 'eraOnly' | 'survivability' | 'deity'>
 
 /**
  * THE ROW'S SCORE IN EACH SLOT IT FITS, and the best of them (rule 12).
@@ -875,7 +878,7 @@ function scoresOf(row: GearRow, value: RoleValuer, owned: Pick<PlanCorpora, 'own
 }
 
 /** The candidate's `estimate` field: the skill-mod note, or nothing when the mods add nothing. */
-function estimateOf(row: GearRow, role: GearRole, ctx: Pick<RoleContext, 'classes' | 'survivability'>): { estimate?: string } {
+function estimateOf(row: GearRow, role: GearRole, ctx: Pick<RoleContext, 'classes' | 'manaStat' | 'survivability'>): { estimate?: string } {
   const estimate = skillModEstimate(row.skillMods, role, ctx)
   return estimate === undefined ? {} : { estimate }
 }
@@ -907,7 +910,7 @@ function eligible(row: GearRow, scope: PlanScope, corpora: PlanCorpora): boolean
 export function candidatePool(scope: PlanScope, corpora: PlanCorpora): PlanCandidate[] {
   const out: PlanCandidate[] = []
   const policy = ROLE_WEAPON_POLICY[scope.role]
-  const roleCtx = { classes: scope.classes, survivability: scope.survivability }
+  const roleCtx = { classes: scope.classes, manaStat: scope.manaStat, survivability: scope.survivability }
   const value = roleValuer(scope.role, roleCtx)
   const era = eraViewOf(scope.eraOnly)
   for (const row of corpora.gear) {

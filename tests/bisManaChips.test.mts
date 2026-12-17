@@ -18,7 +18,7 @@ import { skillModParts } from '../src/shared/planner/bisSkillMods'
 import type { GearRow } from '../src/shared/planner/gear'
 import { BOARD_STATS, activeChips, boardFromText, boardToText, chipLabel, laneOf, scoredChips, tierWeight, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
 import { TIER_PRESETS, defaultBoard } from '../src/shared/planner/tierDefaults'
-import { buildTierModel, conversionsFor, deriveChips, round3, tierScore, tierTerms, type TierModel } from '../src/shared/planner/tierWeights'
+import { buildTierModel, conversionsFor, deriveChips, round3, tierScore, tierTerms, withMana, type TierModel } from '../src/shared/planner/tierWeights'
 import { tierLens, tieredStats } from '../src/shared/zoneLootStats'
 
 const setup = (lanes: Partial<Record<TierChip, Tier>>, over: Partial<TierSetup> = {}): TierSetup => ({ board: { ...uniformBoard('Off'), ...lanes }, step: 4, split: false, caps: {}, ...over })
@@ -35,6 +35,9 @@ function row(name: string, stats: GearRow['stats'], over: Partial<GearRow> = {})
 
 const ITEM = row('Circlet', { MP: 100, INT: 4, WIS: 8 }) // INT 45 mana, WIS 90
 
+/** The flat model with `stat` as the one that gives mana: classes that cast from both never add the two (manaHighest.test.mts). */
+const sided = (stat: 'INT' | 'WIS'): TierModel => withMana(flatModel(), stat)
+
 test('the board draws two Mana chips, and scores one Mana while they share a lane', () => {
   assert.deepEqual(activeChips(false).filter((c) => c.startsWith('MANA')).map(chipLabel), ['Mana (with INT)', 'Mana (with WIS)', 'Mana regen'])
   const mana = (s: TierSetup): string[] => scoredChips(s).filter((c) => c.startsWith('MANA') && c !== 'MANA_REGEN')
@@ -43,21 +46,22 @@ test('the board draws two Mana chips, and scores one Mana while they share a lan
 })
 
 test('FLAT MANA COUNTS ONCE: at the higher lane, the other chip adds only its attribute', () => {
-  const model = flatModel()
-  const score = (int: Tier, wis: Tier): number => tierScore(ITEM, { model, setup: setup({ MANA_INT: int, MANA_WIS: wis }) })
-  assert.equal(score('S', 'S'), 64 * (100 + 45 + 90))
-  assert.equal(score('S', 'C'), 64 * (100 + 45) + 90)
-  assert.equal(score('C', 'S'), 64 * (100 + 90) + 45)
-  assert.equal(score('S', 'Off'), 64 * (100 + 45))
-  assert.equal(score('Off', 'A'), 16 * (100 + 90))
-  assert.equal(score('Off', 'Off'), 0)
+  const model = sided('WIS')
+  const score = (int: Tier, wis: Tier, side: 'INT' | 'WIS'): number => tierScore(ITEM, { model: sided(side), setup: setup({ MANA_INT: int, MANA_WIS: wis }) })
+  // Only the attribute that gives mana is in a score, whatever tier the other's chip is in.
+  assert.deepEqual([score('S', 'S', 'INT'), score('S', 'S', 'WIS')], [64 * (100 + 45), 64 * (100 + 90)])
+  assert.deepEqual([score('S', 'C', 'INT'), score('S', 'C', 'WIS')], [64 * (100 + 45), 64 * 100 + 90])
+  assert.deepEqual([score('C', 'S', 'INT'), score('C', 'S', 'WIS')], [64 * 100 + 45, 64 * (100 + 90)])
+  assert.deepEqual([score('S', 'Off', 'INT'), score('S', 'Off', 'WIS')], [64 * (100 + 45), 64 * 100])
+  assert.deepEqual([score('Off', 'A', 'INT'), score('Off', 'A', 'WIS')], [16 * 100, 16 * (100 + 90)])
+  assert.equal(score('Off', 'Off', 'INT'), 0)
   const flat = row('Flat', { MP: 100 })
   for (const [int, wis] of [['S', 'S'], ['S', 'C'], ['C', 'S'], ['S', 'Off'], ['Off', 'S']] as const) {
     const terms = tierTerms(flat, { model, setup: setup({ MANA_INT: int, MANA_WIS: wis }) })
     assert.deepEqual(terms.map((t) => [t.value, t.points]), [[100, 6400]], `${int}/${wis}: one term, once`)
   }
   // Only INT on it, and WIS in the higher lane: no phantom plain Mana.
-  assert.deepEqual(tierTerms(row('Int', { INT: 4 }), { model, setup: setup({ MANA_INT: 'C', MANA_WIS: 'S' }) }).map((t) => [t.chip, t.value]), [['MANA_INT', 45]])
+  assert.deepEqual(tierTerms(row('Int', { INT: 4 }), { model: sided('INT'), setup: setup({ MANA_INT: 'C', MANA_WIS: 'S' }) }).map((t) => [t.chip, t.value]), [['MANA_INT', 45]])
 })
 
 const corpus = buildGearIndex(itemsJson as unknown as ItemDbFile).rows
@@ -200,11 +204,15 @@ test('Channeling counts at the Mana chip of the attribute the classes cast from'
 
 test('the words name the right attribute', () => {
   const s = setup({ MANA_INT: 'S', MANA_WIS: 'C' })
-  const model = flatModel()
+  const model = sided('INT')
   const { terms } = cellScore(ITEM, 'HEAD', { otherHaste: 0 }, { setup: s, model, classes: [] })
-  assert.deepEqual(terms.map((t) => termText(ITEM, t)), ['Mana +145 (INT 4)', 'WIS inside Mana +90 (WIS 8)'])
-  const rows = compareRows(model.valuesOf(ITEM), model.valuesOf(row('Bare', { MP: 10 })), s, { ratioShown: () => false, best: ITEM })
-  assert.deepEqual(rows.map((r) => [r.label, r.best, r.worn, r.diff]), [['Mana', '+145 (INT 4)', '+10', '+135'], ['WIS inside Mana', '+90 (WIS 8)', '-', '+90']])
+  assert.deepEqual(terms.map((t) => termText(ITEM, t)), ['Mana +145 (INT 4)'], 'WIS gives nothing here, so no reason names it')
+  const compare = (m: TierModel, mana: 'INT' | 'WIS'): string[][] =>
+    compareRows(m.valuesOf(ITEM), m.valuesOf(row('Bare', { MP: 10 })), s, { ratioShown: () => false, best: ITEM, mana }).map((r) => [r.label, r.best, r.worn, r.diff])
+  assert.deepEqual(compare(model, 'INT'), [['Mana', '+145 (INT 4)', '+10', '+135']])
+  const wis = sided('WIS')
+  assert.deepEqual(cellScore(ITEM, 'HEAD', { otherHaste: 0 }, { setup: s, model: wis, classes: [] }).terms.map((t) => termText(ITEM, t)), ['Mana +100', 'WIS inside Mana +90 (WIS 8)'])
+  assert.deepEqual(compare(wis, 'WIS'), [['Mana', '+100', '+10', '+90'], ['WIS inside Mana', '+90 (WIS 8)', '-', '+90']])
   const wiz = conversionsFor(['WIZ'], 60)
   assert.equal(noManaText('MANA_INT', wiz), undefined)
   assert.equal(noManaText('MANA_WIS', wiz), "Your classes get no mana from WIS: this counts an item's plain Mana only.")

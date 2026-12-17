@@ -497,7 +497,8 @@ wiki.project1999.com refused the fetch (403).
 - Mana from WIS (CLR DRU SHM PAL RNG BST) or INT (NEC WIZ MAG ENC SHD BRD): S' = S, or 200 +
   (S-200)/2 above 200, plus 1.5*(S'-100) above 100; Mana = S'*15L/200 + 15L. Per point at 60: 4.5
   below 100, 11.25 from 100 to 200 (Legends wiki observed 11.27), 5.6 above 200. Hybrids get none
-  before level 9. Multiclass rule: unpublished (eqlegendstools says INT and/or WIS by class mix).
+  before level 9. Multiclass rule: unpublished (eqlegendstools says INT and/or WIS by class mix); the app builds the
+  owner's statement, only the higher of the two counts ("INT or WIS for a mix that casts from both" below).
 - STR: melee offense, skill + ATK + (2*STR-150)/3 at STR 75+; raises the average hit, not the max.
   No effect on archery in Legends: eqlwiki Skill_Archery test, STR 199 to 299 gave no gain (the P99
   wiki says otherwise for P99).
@@ -595,6 +596,18 @@ nothing of theirs is copied, and their "best 2 of 3" was not taken on their word
 - `Resources/skillcaps.txt` (no header; `class ^ skill ^ level ^ cap ^ 0`, 16 classes x 78 skills x 130 levels; WAR
   Defense, skill 15, 230 at 50 and 250 at 55): backed up, not read.
 
+- **INT or WIS for a mix that casts from both: the owner's statement, NOT MEASURED** (2026-12-16: "NOTE the game
+  supposedly uses your best highest state for mana, so if you have 300 int and 200 wis, it uses the int and the wis does
+  nothing"). Looked for the same day, nothing found that confirms or contradicts it: the client's attribute texts
+  (`eqstr_us.txt` 3336 and 3337) say only which classes each is "the primary spell-casting attribute" for and that it
+  "affects how much mana these classes have"; `dbstr_us.txt` has no text on it; `basedata.txt` has one row per class, no
+  combining rule; the cached wiki (Statistics, the class pages, the patch notes) has only the same class lists; the Game
+  Mechanics page itself is not in the cache. eqlegendstools' "INT and/or WIS by class mix" is the one other voice, and
+  it can be read either way. The one window with a maximum mana on record (`spellUpgrade.ts`, 2026-09-10: WIS 163 to 168,
+  mana 2208 to 2287, 15.8 a point where the file x 2.5 gives 11.3 at 50) states neither the classes nor the INT.
+  TO MEASURE: a character whose classes cast from both, the Stats window with and without an item or buff that adds only
+  to the LOWER of the two. Maximum mana that does not move proves it.
+
 **Built** (branch `sheet-pools-1215`): Best in slot's HP and Mana chips (and the Gear tab's BEST, same board) read
 the file when main finds it in the install: 1 STA = the two largest class pools' HP per STA, added (WAR/MNK/SHM at
 55: 5.833 + 4.958 = 10.8, was 5.5 by the classic F); 1 WIS or INT = the best class of that stat's mana per point x
@@ -602,7 +615,8 @@ the file when main finds it in the install: 1 STA = the two largest class pools'
 classic formulas, as before. **Client-file formula, not yet checked against a window**: no owner window states HP,
 mana or endurance with known stats (the only stat windows on record read attributes, Attack and Velocity).
 
-**Not built, not known:** how mana pools combine for two casters of one stat (one pool kept, as before); the
+**Not built, not known:** how mana pools combine for two casters of one stat (one pool kept, as before; INT against WIS is
+the statement above, built 2026-12-16 on branch `mana-highest-stat-1216`); the
 WIS/INT bands (2.5 kept from classic; the file states one factor); endurance's inputs; the constant and the STA
 knee at 255 the emulators use; Natural Durability's percent in the score (known for the owner's rank, not wired);
 whole-character HP, mana and endurance totals (they need all of those, so the Character tab still shows gear only);
