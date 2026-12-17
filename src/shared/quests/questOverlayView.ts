@@ -21,6 +21,7 @@
 import { caredHurts, marksLoud, type QuestNodeMarks } from './questMarks'
 import type { QuestOverlayRow } from './questOverlay'
 import { questWarnShort } from './questPageWarns'
+import { questZonesShort } from './questZoneWords'
 import { questStepReady, type QuestLack } from './questReady'
 
 export type QuestOverlaySort = 'next' | 'zone'
@@ -58,10 +59,17 @@ export interface QuestOverlayView {
 const fold = (z: string | undefined): string => (z ?? '').trim().toLowerCase()
 
 /** A row in the player's zone: the publisher's hop count says 0 (the map tables' names through
- *  `zoneEntryFor`, so "Mistmoore" and "Castle Mistmoore" are one), else the zone names agree. An item
- *  row's zone is where the item is got (its drop or vendor), so a source here counts as here. */
-export function questRowHere(row: Pick<QuestOverlayRow, 'zone' | 'hops'>, here: string): boolean {
-  return row.hops === 0 || (row.zone !== undefined && fold(row.zone) === fold(here))
+ *  `zoneEntryFor`, so "Mistmoore" and "Castle Mistmoore" are one), else the zone names agree, any of
+ *  them for a step of several zones. An item row's zones are where the item is got (its drops and
+ *  vendors), so a source here counts as here. */
+export function questRowHere(row: Pick<QuestOverlayRow, 'zone' | 'zones' | 'hops'>, here: string): boolean {
+  return row.hops === 0 || [row.zone, ...(row.zones ?? [])].some((z) => z !== undefined && fold(z) === fold(here))
+}
+
+/** The row's place under its words: its zone, the nearest of several first ("Blackburrow, Qeynos Hills and 2 more"), with
+ *  how the item is got there when the words name no source of it there ("Misty Thicket and 7 more · drops from A bat"). */
+export function questOverlayPlaceLine(row: Pick<QuestOverlayRow, 'zone' | 'zones' | 'zonesMore' | 'at'>): string {
+  return row.at === undefined ? questZonesShort(row) : `${questZonesShort(row, 1)} · ${row.at}`
 }
 
 /** Shown under Ready: nothing known to be missing (an unknown alone does not hide it). */

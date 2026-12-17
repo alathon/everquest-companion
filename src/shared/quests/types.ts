@@ -261,7 +261,11 @@ export interface QuestItemSourceRow {
   kind: QuestItemSourceKind
   /** the mob, the vendor, the tradeskill, or the quest page */
   from?: string
+  /** as stated: one zone, or the page's own word for many ("Various") */
   zone?: string
+  /** every zone the mob's page names, when `zone` does not say it all (a mob of several zones, or "Various" with the
+   *  zones its page is filed under). Read both through questZone.ts `questSourceZones` */
+  zones?: string[]
   /** a mob's level text as stated ("36-40") */
   level?: string
   loc?: QuestLoc

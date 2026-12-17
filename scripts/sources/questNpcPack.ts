@@ -168,9 +168,14 @@ function pickByZone(pages: readonly MobEntry[], uses: readonly Use[]): MobEntry 
   return picks.size === 1 ? [...picks][0] : undefined
 }
 
+/** Every zone a mob's page names, its `|zone` first, then its categories'; the word "Various" is no zone. */
+export function mobHomeZones(m: Pick<MobEntry, 'zones' | 'categoryZones'>): string[] {
+  return [...(m.zones ?? []), ...(m.categoryZones ?? []).filter((z) => !(m.zones ?? []).includes(z))].filter((z) => !/^various$/i.test(z))
+}
+
 function infoOf(m: MobEntry): QuestNpcInfo {
   const info: QuestNpcInfo = {}
-  const zones = [...(m.zones ?? []), ...(m.categoryZones ?? []).filter((z) => !(m.zones ?? []).includes(z))].filter((z) => !/^various$/i.test(z))
+  const zones = mobHomeZones(m)
   if (zones.length > 0) info.zones = zones
   if (m.level) info.level = m.level
   const l = m.loc?.[0]

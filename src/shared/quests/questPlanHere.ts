@@ -3,8 +3,8 @@
 // zone thing???"). Pure, the same for the plan's graph and one quest's: the graph and the player's zone in, the graph of only the steps in that zone out, plus the nearest zone with
 // open steps for the empty state.
 //
-// THE SAME ZONE RULE AS THE OVERLAY: a step's zone is the node's own, else its NPC's main zone
-// (questOverlay.ts `rowOf`), and it is "here" when both names resolve to one map stem through the zone
+// THE SAME ZONE RULE AS THE OVERLAY: a step's zones are the node's own, every one it can be done in, else its NPC's
+// (questZone.ts `questStepZones`, as questOverlay.ts `rowOf` takes them), and it is "here" when for one of them both names resolve to one map stem through the zone
 // table (questOverlayZones.ts `questZoneHere`, the overlay's hop count of 0: "Firiona Vie" and "Tomar's
 // Terrorfields", "Cabilis East" and "Cabilis" are one zone), else when the names agree.
 //
@@ -20,12 +20,12 @@ import { questHideGraph } from './questHide'
 import { questNodeFinished } from './questLegend'
 import { QUEST_OVERLAY_MAX_HOPS, questZoneHere } from './questOverlayZones'
 import { questHereEmptyWords } from './questOverlayTree'
-import { npcZone } from './questZone'
+import { questStepPlace, questStepZones } from './questZone'
 import type { QuestNpcIndex } from './types'
 
-/** Where a step happens, as the overlay's row says it: the node's zone, else its NPC's main zone. */
+/** The one zone a step is filed under: the node's zone, else its NPC's main zone. */
 export function questStepZone(n: Pick<QuestGraphNode, 'zone' | 'npc'>, npcs: QuestNpcIndex): string | undefined {
-  return n.zone ?? npcZone(n.npc, npcs)
+  return questStepPlace(n, npcs).zone
 }
 
 export interface QuestPlanHere {
@@ -42,9 +42,9 @@ export function questPlanHere(g: QuestGraph, here: string, npcs: QuestNpcIndex):
   const away = new Set<string>()
   let noZone = 0
   for (const n of g.nodes) {
-    const zone = questStepZone(n, npcs)
-    if (zone === undefined) noZone++
-    if (zone === undefined || !questZoneHere(zone, here)) away.add(n.key)
+    const zones = questStepZones(n, npcs)
+    if (zones.length === 0) noZone++
+    if (!zones.some((z) => questZoneHere(z, here))) away.add(n.key)
   }
   const cut = questHideGraph(g, away)
   if (cut === g) return { graph: g, shown: g.nodes.length, noZone }
@@ -62,10 +62,11 @@ export function questPlanNearestZone(g: Pick<QuestGraph, 'nodes'>, here: string,
   let best: { zone: string; d: number } | undefined
   for (const n of g.nodes) {
     if (questNodeFinished(n.state)) continue
-    const zone = questStepZone(n, npcs)
-    const stem = zone === undefined ? null : zoneShortName(zone)
-    const d = stem === null ? undefined : dist.get(stem)
-    if (zone !== undefined && d !== undefined && d > 0 && (best === undefined || d < best.d)) best = { zone, d }
+    for (const zone of questStepZones(n, npcs)) {
+      const stem = zoneShortName(zone)
+      const d = stem === null ? undefined : dist.get(stem)
+      if (d !== undefined && d > 0 && (best === undefined || d < best.d)) best = { zone, d }
+    }
   }
   return best?.zone
 }

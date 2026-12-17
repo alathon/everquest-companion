@@ -7,7 +7,8 @@
 import type { QuestGraph, QuestGraphNode, QuestNodeKind } from './questGraphTypes'
 import { questItemShownName, questNodeItems } from './questItemCard'
 import { itemSourceLine } from './questText'
-import { zoneDisplay } from './questZone'
+import { questStepPlace } from './questZone'
+import { questZonesShort } from './questZoneWords'
 import { questFetchWords } from './questAway'
 import { questNodeSays } from './questSay'
 import type { QuestItemIndex, QuestLoc, QuestNpcIndex } from './types'
@@ -46,8 +47,9 @@ const READY_LABEL: Partial<Record<QuestNodeKind, QuestNextLabel>> = { kill: 'Kil
 /** The NPC's main zone (else the node's zone) and its loc. */
 function npcPlace(n: QuestGraphNode, npcs: QuestNpcIndex): { zone: string; loc?: QuestLoc } {
   const npc = n.npc ? npcs[n.npc] : undefined
-  const zone = n.zone ?? zoneDisplay(npc?.zones?.[0]) ?? ''
-  return npc?.loc ? { zone, loc: npc.loc } : { zone }
+  const at = questStepPlace(n, npcs)
+  // a stated spot is in the one main zone; with none, every zone it can be in
+  return npc?.loc ? { zone: at.zone ?? '', loc: npc.loc } : { zone: questZonesShort(at) }
 }
 
 /** "West Freeport (120, -340)": the NPC's main zone and loc, else the node's zone. */
@@ -100,7 +102,7 @@ function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
       return npcTile(n, n.kind === 'talk' ? 'Talk' : 'Hand in', r, [n.verb, ctx.npcs])
     case 'other':
       // a free-text step ranks below every item, kill and hand-in (it is often prose)
-      return tile(n, 'Do', Math.max(r, 1.95), [n.verb, n.zone ?? ''])
+      return tile(n, 'Do', Math.max(r, 1.95), [n.verb, questZonesShort(n)])
     default:
       return tile(n, 'Get', r, [shown(ctx.items, n.item ?? '') + times(n.need), itemSourceLine(n, ctx.items)])
   }

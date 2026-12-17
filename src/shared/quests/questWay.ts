@@ -34,7 +34,7 @@ import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import type { QuestOverlayRow } from './questOverlay'
 import { questGivers } from './questPageView'
 import { questSameNpc, questSpawnSays } from './questSpawn'
-import { zoneDisplay } from './questZone'
+import { questStepPlace, zoneDisplay } from './questZone'
 import type { QuestDetailIndex, QuestItemIndex, QuestLoc, QuestNpcIndex } from './types'
 import { questRowOutOfEra } from './questSourceEra'
 
@@ -159,12 +159,17 @@ export function questLogWay(who: string, zone: string | undefined, mobLocs: Ques
   return { who, y: point[0], x: point[1], ...(isNum(point[2]) ? { z: point[2] } : {}), from: 'log' }
 }
 
+/** A step of several zones: a spot the quest page states is in the step's main zone, and the row says the nearest. */
+function inAnotherZone(n: QuestGraphNode, way: QuestWay, r: QuestOverlayRow, d: QuestWayData): boolean {
+  return r.zones !== undefined && (way.from === 'step' || way.from === 'giver') && r.zone !== questStepPlace(n, d.npcs).zone
+}
+
 /** The overlay rows with `way` set from the quest data (the publisher's pass after the hops). */
 export function withQuestOverlayWays(rows: readonly QuestOverlayRow[], graph: QuestGraph, d: QuestWayData): QuestOverlayRow[] {
   return rows.map(({ way: _drop, ...r }) => {
     const n = graph.byKey.get(r.key)
     const way = n === undefined ? undefined : questNodeWay(n, d, r.zone)
-    return way === undefined ? r : { ...r, way }
+    return way === undefined || (n !== undefined && inAnotherZone(n, way, r, d)) ? r : { ...r, way }
   })
 }
 

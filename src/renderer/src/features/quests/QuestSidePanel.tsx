@@ -22,6 +22,7 @@ import { Box, Button, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { formatQuestLoc, questItemSourceGroups, questLocNumbers, type QuestSourceGroup } from '@shared/quests/questPageView'
 import { questRowOutOfEra } from '@shared/quests/questSourceEra'
+import { questSourceZones } from '@shared/quests/questZone'
 import { CopyLoc } from '../../components/CopyLoc'
 import { questItemTags } from '@shared/quests/questItemTags'
 import { questItemShownName } from '@shared/quests/questItemCard'
@@ -37,7 +38,7 @@ import { useMapsEra } from '../maps/useMapData'
 import { useQuestStepView } from './questStepContext'
 import { questNpcPin } from './questNpcPin'
 import { zoneBandFor, zoneShortFor, type QuestLinks } from './questPlaces'
-import { ItemTag, NameLink, QuestViewOnWiki, WitnessNote, ZoneNameLink } from './questUi'
+import { ItemTag, NameLink, QuestViewOnWiki, WitnessNote, ZoneNameLinks } from './questUi'
 import { QuestSpawnLine } from './QuestSpawnLine'
 import { DockModeButtons, DockPanel } from '../../lib/DockPanel'
 import { setQuestDock, useQuestViewPrefs } from './questViewPrefs'
@@ -109,13 +110,14 @@ function SourceRow({ kind, row, p }: { kind: QuestSourceGroup['kind']; row: Ques
   if (from !== undefined && kind === 'questReward') name = <QuestName page={from} p={p} />
   else if (from !== undefined && (kind === 'dropped' || kind === 'purchased')) name = <NameLink text={from} onOpen={() => p.links.onOpenNpc(from)} />
   const out = questRowOutOfEra(row)
+  const at = questSourceZones(row)
   return (
     <Box component="li" sx={{ opacity: out ? 0.6 : 1 }}>
       {name}
-      {row.zone !== undefined && (
+      {at.zone !== undefined && (
         <>
           {' · '}
-          <ZoneNameLink zone={row.zone} onOpen={() => p.links.onOpenZone(row.zone ?? '')} />
+          <ZoneNameLinks at={at} onOpen={p.links.onOpenZone} />
         </>
       )}
       <SourceExtra row={row} />
