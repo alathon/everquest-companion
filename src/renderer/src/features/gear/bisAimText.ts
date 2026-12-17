@@ -4,7 +4,7 @@
 // short, never more: CHA 553 cannot be had at all, and the table says so beside it.
 
 import type { GearRow } from '../../../../shared/planner/gear'
-import { aimGear, aimLabel, aimShort, aimStats, aimTotal, laneChip, reaches, type AimReading, type AimTargets } from '../../../../shared/planner/aimStats'
+import { aimGear, aimLabel, aimShort, aimLane, aimStats, aimTotal, reaches, type AimReading, type AimTargets } from '../../../../shared/planner/aimStats'
 import type { OutsideStats } from '../../../../shared/planner/statOutside'
 import { WORN_CAPS, isAttribute } from '../../../../shared/planner/statCaps'
 import { RANKED_TIERS, type AimStat, type TierSetup } from '../../../../shared/planner/tierChips'
@@ -24,7 +24,7 @@ function ceiling(stat: AimStat, target: number, most: MostPossible): string | un
 }
 
 /** The targets set on stats the board has Unassigned: they are not aimed for. */
-const unassigned = (setup: TierSetup, targets: AimTargets): AimStat[] => aimStats(setup.split).filter((s) => (targets[s] ?? 0) > 0 && setup.board[laneChip(s)] === 'Off')
+const unassigned = (setup: TierSetup, targets: AimTargets): AimStat[] => aimStats(setup.split).filter((s) => (targets[s] ?? 0) > 0 && aimLane(s, setup) === 'Off')
 
 /**
  * The line above the cards: `Reaches 4 of 6 targets. Short: AGI 18, CHA 344 (most possible 492).` and, for a
@@ -76,7 +76,7 @@ function targetOf(stat: AimStat, total: number, worn: number, { targets, setup, 
   const target = targets[stat]
   if (target === undefined) return { cap: '', capped: false, wornReached: false }
   const reached = reaches(total, target)
-  const idle = setup.board[laneChip(stat)] === 'Off'
+  const idle = aimLane(stat, setup) === 'Off'
   const top = idle ? undefined : ceiling(stat, target, most)
   const note = idle ? 'not aimed for' : reached ? 'reached' : `${missing(total, target)} short`
   return { cap: String(target), capped: reached, capValue: target, wornReached: reaches(worn, target), ...fillOf(total, target), aim: { reached, idle, note, ...(top === undefined ? {} : { most: `most possible: ${top}` }) } }
@@ -90,7 +90,7 @@ const END_REGEN_WHY = `Worn gear counts up to ${String(WORN_CAPS.END_REGEN?.valu
  */
 export function aimRows(best: readonly Pick<GearRow, 'stats'>[], worn: readonly Pick<GearRow, 'stats'>[], table: AimTable): TotalsRow[] {
   const { setup, targets, beside, outside, model, hasteCap } = table
-  const rank = (s: AimStat): number => (RANKED_TIERS as readonly string[]).indexOf(setup.board[laneChip(s)])
+  const rank = (s: AimStat): number => (RANKED_TIERS as readonly string[]).indexOf(aimLane(s, setup))
   const laneOrder = (s: AimStat): number => (rank(s) < 0 ? RANKED_TIERS.length : rank(s))
   const rows = aimStats(setup.split).flatMap((stat): TotalsRow[] => {
     const gear = { best: aimGear(best, stat, model, hasteCap), worn: aimGear(worn, stat, model, hasteCap) }
@@ -104,7 +104,7 @@ export function aimRows(best: readonly Pick<GearRow, 'stats'>[], worn: readonly 
         chip: stat,
         label: rowLabel(stat),
         ...(stat === 'AC' ? { labelWhy: ITEM_AC_NOTE } : {}),
-        tier: setup.board[laneChip(stat)],
+        tier: aimLane(stat, setup),
         best: totalText(stat, gear.best),
         worn: totalText(stat, gear.worn),
         ...(n === 0 ? {} : { outside: `${n > 0 ? '+' : ''}${totalText(stat, n)}`, outsideN: n }),

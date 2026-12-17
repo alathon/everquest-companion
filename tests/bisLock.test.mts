@@ -11,7 +11,7 @@ import type { GearRow } from '../src/shared/planner/gear'
 import { alignPairsToWorn, buildBisSheet, type BisOptions, type BisSheet } from '../src/shared/planner/bisSheet'
 import { arrangementApplies, canSwap, type BisArrangement } from '../src/shared/planner/bisArrange'
 import { lockable, lockList, lockMarks, locksFromMarks, withLock, withoutItem, withoutLock, type BisLocks } from '../src/shared/planner/bisLocks'
-import { CHIP_KEYS, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
 import type { PlanSlotId } from '../src/shared/planner/types'
 
@@ -26,7 +26,7 @@ function setup(lanes: Partial<Record<TierChip, Tier>>, over: Partial<TierSetup> 
 /** Units of 1, so points read as lane weight x value (S 64, C 1). */
 function flatModel(classes: readonly ClassAbbr[] = []): TierModel {
   const conv = conversionsFor(classes, 60)
-  return { conv, melee: { level: 60, classes, ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
+  return { conv, melee: { level: 60, classes, ambidexterity: false }, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
 }
 
 function sheet(rows: GearRow[], s: TierSetup, extra: Partial<BisOptions> = {}): BisSheet {

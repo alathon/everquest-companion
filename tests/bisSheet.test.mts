@@ -11,7 +11,7 @@ import { eraHides, eraUnconfirmed } from '../src/renderer/src/features/planner/p
 import type { ClassAbbr } from '../src/shared/classCombo'
 import type { GearRow } from '../src/shared/planner/gear'
 import { DAMAGE_FIRST, alignPairsToWorn, bisAdmits, buildBisSheet, cellScore, defaultChipCaps, hasteCounted, isLoreRow, itemHasteCap, type BisOptions, type BisSheet } from '../src/shared/planner/bisSheet'
-import { CHIP_KEYS, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, laneOf, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
 import { defaultBoard } from '../src/shared/planner/tierDefaults'
 import { buildTierModel, conversionsFor, deriveChips, round3, type TierModel } from '../src/shared/planner/tierWeights'
 import type { PlanSlotId } from '../src/shared/planner/types'
@@ -29,7 +29,7 @@ function setup(lanes: Partial<Record<TierChip, Tier>>, over: Partial<TierSetup> 
 /** Units of 1, so points read as lane weight x value (S 64, C 1). */
 function flatModel(classes: readonly ClassAbbr[] = []): TierModel {
   const conv = conversionsFor(classes, 60)
-  return { conv, melee: { level: 60, classes, ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
+  return { conv, melee: { level: 60, classes, ambidexterity: false }, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
 }
 
 function pickOf(sheet: BisSheet, cell: PlanSlotId): string | undefined {
@@ -91,10 +91,10 @@ test('the class picks limit the sheet; an item stating no classes is kept', () =
 
 test("INT counts only for INT classes: a warrior's INT ring earns nothing, a wizard's does", () => {
   const rows = [row('Int Ring', { stats: { INT: 15 } }), row('Str Ring', { stats: { STR: 3 } })]
-  const lanes = setup({ MANA: 'S', STR: 'C' })
+  const lanes = setup({ MANA_INT: 'S', MANA_WIS: 'S', STR: 'C' })
   assert.equal(pickOf(sheet(rows, lanes, { classes: ['WAR'] }), 'FINGER'), 'Str Ring')
   assert.equal(pickOf(sheet(rows, lanes, { classes: ['WIZ'] }), 'FINGER'), 'Int Ring')
-  assert.equal(defaultBoard('classes', ['WAR']).MANA, 'Off', "and the warrior's board starts mana Off")
+  assert.equal(laneOf(defaultBoard('classes', ['WAR']), 'MANA'), 'Off', "and the warrior's board starts mana Off")
 })
 
 test('haste is counted once per loadout: a second haste item is worth only its other stats', () => {
@@ -331,7 +331,7 @@ const inEra = corpus.filter((r) => !eraHides(r as never, true))
 
 test("Malkil's ranger board puts a DEX helm on HEAD, not the Wizard cap (his first report)", () => {
   const classes: ClassAbbr[] = ['RNG', 'MAG', 'WIZ']
-  const board = { ...uniformBoard('Off'), DEX: 'S', ATTACK: 'S', HASTE: 'S', RATIO_RANGED: 'S', AGI: 'B', HP_REGEN: 'B', AC: 'C', HP: 'C', MANA: 'C', MANA_REGEN: 'C', END_REGEN: 'C', RESISTS: 'C', SV_VOID: 'C', DMG_BONUS: 'F' } as const
+  const board = { ...uniformBoard('Off'), DEX: 'S', ATTACK: 'S', HASTE: 'S', RATIO_RANGED: 'S', AGI: 'B', HP_REGEN: 'B', AC: 'C', HP: 'C', MANA_INT: 'C', MANA_WIS: 'C', MANA_REGEN: 'C', END_REGEN: 'C', RESISTS: 'C', SV_VOID: 'C', DMG_BONUS: 'F' } as const
   const model = buildTierModel(inEra, classes, 60)
   const s = buildBisSheet({ rows: inEra, setup: { board, step: 4, split: false, caps: {} }, model, classes })
   assert.equal(pickOf(s, 'HEAD'), 'Executioners Hood')

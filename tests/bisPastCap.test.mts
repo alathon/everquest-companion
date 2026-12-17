@@ -13,7 +13,7 @@ import { buildBisSheet, cellScore, type BisOptions, type BisSheet } from '../src
 import type { GearRow } from '../src/shared/planner/gear'
 import { attributeCaps, countedAmount } from '../src/shared/planner/statCaps'
 import { outsideStats, ownAttributes, roomFor } from '../src/shared/planner/statOutside'
-import { CHIP_KEYS, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
 import type { PlanSlotId } from '../src/shared/planner/types'
 import { HALF_ELF_AA, PLANAR_POWER_AA, statCapOf } from '../src/shared/reincarnationCap'
@@ -30,7 +30,7 @@ const setup = (lanes: Partial<Record<TierChip, Tier>>, caps: TierSetup['caps'] =
 
 function model(classes: readonly ClassAbbr[] = []): TierModel {
   const conv = conversionsFor(classes, 55)
-  return { conv, melee: { level: 55, classes, ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 55) }
+  return { conv, melee: { level: 55, classes, ambidexterity: false }, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 55) }
 }
 
 function sheet(rows: GearRow[], s: TierSetup, extra: Partial<BisOptions> = {}): BisSheet {
@@ -169,7 +169,7 @@ test('best with buffs: the gear plus what the buffs give, every stat, and what c
   const sta = { key: 'STA' as const, amount: 10, percent: false, from: ['Stamina'] }
   const outside = outsideStats({ race: 'Iksar', classes: TRIO, eminence: 7 }, [{ points: [...buffs({ STR: 118 }).points, ac, sta], percents: [haste, speed], rows: [] }])
   const m = model(['WAR'])
-  const given = loadoutTotals([{ stats: outside.buffStats }], m, false)
+  const given = loadoutTotals([{ stats: outside.buffStats }], m, { board: uniformBoard('C'), split: false })
   const rows = totalsRows({ STR: 406, AC: 700, HP: 2000 }, {}, setup({ STR: 'S', AC: 'S', HP: 'S', HASTE: 'A', ATTACK: 'B' }), { defaults: { STR: 553 }, outside, buffs: given, over: 0.2 })
   const of = (chip: TierChip): (string | undefined)[] => {
     const x = rows.find((y) => y.chip === chip)

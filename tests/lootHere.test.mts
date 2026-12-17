@@ -7,7 +7,7 @@ import { buildLootHere, marksOf, notableOf, upgradeText, upgradeTitle, type Loot
 import { buildBisSheet, cellScore } from '../src/shared/planner/bisSheet'
 import { MIN_GAIN, sheetUpgrade, wornUpgrade, type SheetGate, type UpgradeAsk } from '../src/shared/planner/bisUpgrade'
 import type { GearRow } from '../src/shared/planner/gear'
-import { CHIP_KEYS, uniformBoard, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, uniformBoard, type TierSetup } from '../src/shared/planner/tierChips'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
 import type { PlanSlotId } from '../src/shared/planner/types'
 import type { ZoneLootDrop, ZoneLootMob, ZoneLootSection } from '../src/shared/zoneLoot'
@@ -102,7 +102,7 @@ function row(name: string, over: Partial<GearRow> = {}): GearRow {
 
 function flatModel(): TierModel {
   const conv = conversionsFor([], 60)
-  return { conv, melee: { level: 60, classes: [], ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
+  return { conv, melee: { level: 60, classes: [], ambidexterity: false }, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
 }
 
 const SETUP: TierSetup = { board: { ...uniformBoard('Off'), STR: 'S' }, step: 4, split: false, caps: {} }

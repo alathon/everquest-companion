@@ -22,7 +22,7 @@ import type { ItemStatBlock } from '../src/shared/itemStats'
 import type { GearRow } from '../src/shared/planner/gear'
 import { sumGear } from '../src/shared/characterSheet'
 import { buildBisSheet, cellScore } from '../src/shared/planner/bisSheet'
-import { CHIP_KEYS, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
 import { conversionsFor, deriveChips, tierScore, type TierModel } from '../src/shared/planner/tierWeights'
 import { candidatePool, ownedWornOf, wornHeldOutside, type PlanCorpora } from '../src/shared/planner/progressionPlan'
 import { gearWornOf, statsWithWorn, withWornSocket, wornLine, wornRepeats, wornSource, wornStats } from '../src/shared/planner/wornEffect'
@@ -153,7 +153,7 @@ function setup(lanes: Partial<Record<TierChip, Tier>>): TierSetup {
 /** Units of 1, so points read as lane weight x value (B 4). */
 function flatModel(classes: readonly ClassAbbr[] = []): TierModel {
   const conv = conversionsFor(classes, 60)
-  return { conv, melee: { level: 60, classes, ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
+  return { conv, melee: { level: 60, classes, ambidexterity: false }, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
 }
 
 // Lore Item, so each is worn once (the Any slots host any item: without it a copy would fill them too).

@@ -25,9 +25,9 @@
 import type { ClassAbbr } from '../classCombo'
 import { isObtainable, isTemporary, type GearRow } from './gear'
 import { arrowRank, isArrow, isBow } from './bisArrows'
-import { aimReadings, aimTerms, aimsInForce, type AimReading, type AimRest, type AimTargets } from './aimStats'
+import { aimReadings, aimSetup, aimTerms, aimsInForce, type AimReading, type AimRest, type AimTargets } from './aimStats'
 import { aimLoadout, mostOfEach, type AimAnswer, type AimProblem } from './bisAims'
-import { countedBeside, othersHaste, restOfEach, wornPart, wornRepeatCells, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
+import { countedBeside, manaPair, othersHaste, restOfEach, wornPart, wornRepeatCells, type CapRules, type FoldedCap, type LoadoutRest } from './bisCaps'
 import { chooseLoadout, searchOrder, type Scored } from './bisLoadout'
 import type { BisLocks } from './bisLocks'
 import { lockedLists, markLocked, onLists } from './bisLockSearch'
@@ -37,8 +37,8 @@ import { gearHandedness, isPureCaster } from './roleWeights'
 import { roomFor, type AttributeSum } from './statOutside'
 import { HARD_STAT_CAPS, WORN_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
 import { unusableReasons } from './usability'
-import { CHIP_KEYS, RATIO_CHIPS, activeChips, isRatioChip, tierWeight, type AimStat, type TierChip, type TierSetup } from './tierChips'
-import { cellRatio, chipUnit, round3, tierTerms, type Conversions, type TierModel, type TierTerm } from './tierWeights'
+import { BOARD_STATS, RATIO_CHIPS, activeChips, boardStat, boardStats, isRatioChip, laneOf, lowerMana, scoredChips, tierWeight, type AimStat, type BoardStat, type ScoredChip, type TierChip, type TierSetup } from './tierChips'
+import { cellRatio, chipUnit, round3, statOnBoard, tierTerms, type Conversions, type TierModel, type TierTerm } from './tierWeights'
 import { PLAN_SLOTS, equipSlotOf, isAnyCell, type PlanSlotId } from './types'
 import { statsWithWorn, withoutWorn } from './wornEffect'
 
@@ -131,8 +131,8 @@ export interface BisSheet {
   cells: BisCell[]
   /** the loadout's points, haste counted once, caps applied */
   total: number
-  /** the loadout's value per chip (HASTE is the best single haste; ratios left out) */
-  totals: Partial<Record<TierChip, number>>
+  /** the loadout's value per stat (HASTE is the best single haste; ratios left out) */
+  totals: Partial<Record<BoardStat, number>>
   /** how many cells have an item */
   filled: number
   /** how the loadout does on each target it aimed for, best lane first; absent on a sheet by tier */
@@ -216,9 +216,9 @@ export interface CellScore {
 export type CellBeside = Pick<BisCell, 'otherHaste' | 'rest' | 'aim'>
 
 /** A term as it counts beside the rest of the loadout: past a cap, at the cap's `over` rate. */
-function besideRest(term: TierTerm, row: GearRow, rest: LoadoutRest | undefined): TierTerm {
+function besideRest(term: TierTerm, row: GearRow, rest: LoadoutRest | undefined, item: readonly TierTerm[]): TierTerm {
   if (rest === undefined || term.value === 0) return term
-  const counted = countedBeside(term, statsWithWorn(row), rest)
+  const counted = countedBeside(term, statsWithWorn(row), rest, item)
   return Math.abs(counted - term.value) < 1e-6 ? term : { ...term, counted, points: (term.points * counted) / term.value }
 }
 
@@ -234,7 +234,7 @@ export function cellScore(row: GearRow, cell: PlanSlotId, beside: CellBeside, op
   const { otherHaste, rest } = beside
   if (cell === 'AMMO') return { score: 0, hasteCounted: 0, terms: [] } // no worn stats count in Ammo (owner, 2026-12-13)
   if (beside.aim !== undefined) return aimScore(row, beside.aim, otherHaste, opts)
-  const terms = tierTerms(row, { model: opts.model, setup: opts.setup, slot: cell, classes: opts.classes, skipHaste: true }).map((t) => besideRest(t, row, rest))
+  const terms = tierTerms(row, { model: opts.model, setup: opts.setup, slot: cell, classes: opts.classes, skipHaste: true }).map((t, _i, item) => besideRest(t, row, rest, item))
   const counted = hasteCounted(statsWithWorn(row).HASTE ?? 0, otherHaste, itemHasteCap(opts))
   const rate = hastePerPercent(opts)
   if (counted !== 0 && rate !== 0) terms.push({ chip: 'HASTE', value: counted, points: counted * rate })
@@ -343,40 +343,43 @@ function admitted(opts: BisOptions): GearRow[] {
 }
 
 /** Points one value unit of a chip is worth on the board (lane weight / unit). */
-function chipRate(opts: Pick<BisOptions, 'setup' | 'model'>, chip: TierChip): number {
-  return tierWeight(opts.setup.board[chip], opts.setup.step) / chipUnit(opts.model.units, chip)
+function chipRate(opts: Pick<BisOptions, 'setup' | 'model'>, chip: ScoredChip): number {
+  return tierWeight(laneOf(opts.setup.board, chip), opts.setup.step) / chipUnit(opts.model.units, chip)
 }
 
 /** The default caps as plain numbers, for the totals table: the attribute chips' (STA, INT and WIS count inside HP and Mana) and the worn ones. */
-export function defaultChipCaps(statCaps: StatCaps = HARD_STAT_CAPS): Partial<Record<TierChip, number>> {
-  const out: Partial<Record<TierChip, number>> = {}
-  for (const chip of CHIP_KEYS) if (isAttribute(chip) && statCaps[chip] !== undefined) out[chip] = statCaps[chip].value
-  for (const [chip, cap] of Object.entries(WORN_CAPS)) out[chip as TierChip] = cap.value
+export function defaultChipCaps(statCaps: StatCaps = HARD_STAT_CAPS): Partial<Record<BoardStat, number>> {
+  const out: Partial<Record<BoardStat, number>> = {}
+  for (const chip of BOARD_STATS) if (isAttribute(chip) && statCaps[chip] !== undefined) out[chip] = statCaps[chip].value
+  for (const [chip, cap] of Object.entries(WORN_CAPS)) out[chip as BoardStat] = cap.value
   return out
 }
 
 /** The attributes that count inside a chip, and the conversion that turns a point into it. */
 const FOLDED: readonly { attr: Attribute; chip: TierChip; per: Exclude<keyof Conversions, 'hpPools'> }[] = [
   { attr: 'STA', chip: 'HP', per: 'hpPerSta' },
-  { attr: 'WIS', chip: 'MANA', per: 'manaPerWis' },
-  { attr: 'INT', chip: 'MANA', per: 'manaPerInt' }
+  { attr: 'WIS', chip: 'MANA_WIS', per: 'manaPerWis' },
+  { attr: 'INT', chip: 'MANA_INT', per: 'manaPerInt' }
 ]
 
 /** STA's cap inside HP, INT's and WIS's inside Mana, for the classes that convert them; their chips get a rate. */
-function foldedCaps(opts: BisOptions, statCaps: StatCaps, perValue: Map<TierChip, number>): FoldedCap[] {
+function foldedCaps(opts: BisOptions, statCaps: StatCaps, perValue: Map<ScoredChip, number>): FoldedCap[] {
   const out: FoldedCap[] = []
+  const joined = lowerMana(opts.setup.board) === undefined
   for (const f of FOLDED) {
     const cap = statCaps[f.attr]
     const perPoint = opts.model.conv[f.per]
     if (cap === undefined || perPoint === 0 || opts.setup.board[f.chip] === 'Off') continue
-    perValue.set(f.chip, chipRate(opts, f.chip))
-    out.push({ attr: f.attr, chip: f.chip, cap, perPoint })
+    // The chip as it is scored: one MANA while the two Mana chips share a lane.
+    const chip = joined ? boardStat(f.chip) : f.chip
+    perValue.set(chip, chipRate(opts, chip))
+    out.push({ attr: f.attr, chip, cap, perPoint })
   }
   return out
 }
 
 /** A cap on the gear alone: the player's own number or the game's worn cap, the lower. */
-function wornCap(chip: TierChip, own: number | undefined): StatCap | undefined {
+function wornCap(chip: ScoredChip, own: number | undefined): StatCap | undefined {
   const game = chip === 'END_REGEN' ? WORN_CAPS.END_REGEN : undefined
   return own === undefined || (game !== undefined && game.value <= own) ? game : { value: own, over: 0 }
 }
@@ -401,19 +404,19 @@ function capRules(opts: BisOptions): CapRules | undefined {
   const { setup } = opts
   const whole = opts.statCaps ?? HARD_STAT_CAPS
   const statCaps = opts.outside === undefined ? whole : roomFor(whole, opts.outside)
-  const caps = new Map<TierChip, StatCap>()
-  const perValue = new Map<TierChip, number>()
-  for (const chip of activeChips(setup.split)) {
-    const own = setup.caps[chip]
+  const caps = new Map<ScoredChip, StatCap>()
+  const perValue = new Map<ScoredChip, number>()
+  for (const chip of scoredChips(setup)) {
+    const own = setup.caps[boardStat(chip)]
     const cap = isAttribute(chip) ? attributeRoom(chip, own, whole, opts.outside) : wornCap(chip, own)
     // The Skill mods chip is an estimate with no total of its own: never capped (`bisSkillMods.ts`).
-    if (cap === undefined || isRatioChip(chip) || chip === 'SKILL_MOD' || setup.board[chip] === 'Off') continue
+    if (cap === undefined || isRatioChip(chip) || chip === 'SKILL_MOD' || laneOf(setup.board, chip) === 'Off') continue
     if (chip !== 'HASTE') caps.set(chip, cap)
     perValue.set(chip, chipRate(opts, chip))
   }
   const folded = foldedCaps(opts, statCaps, perValue)
   if (perValue.size === 0) return undefined
-  return { caps, perValue, folded, prioWeight: DAMAGE_FIRST, hastePerPercent: hastePerPercent(opts), hasteCap: itemHasteCap(opts) }
+  return { caps, perValue, folded, ...manaPair(setup.board, caps), prioWeight: DAMAGE_FIRST, hastePerPercent: hastePerPercent(opts), hasteCap: itemHasteCap(opts) }
 }
 
 /** How far down a cell's list the runners-up are re-scored against the loadout's haste before the top five are kept. */
@@ -474,11 +477,11 @@ function takenElsewhere(order: readonly PlanSlotId[], picks: readonly (Scored | 
 }
 
 /** What one picked item gives, added into the loadout's totals (a worn effect another pick gives, nothing). */
-function addTotals(totals: Partial<Record<TierChip, number>>, pick: BisPick, opts: BisOptions, cell?: PlanSlotId): void {
+function addTotals(totals: BisSheet['totals'], pick: BisPick, opts: BisOptions, cell?: PlanSlotId): void {
   if (cell === 'AMMO') return // an item in Ammo gives no stats (owner, 2026-12-13)
   const values = opts.model.valuesOf(pick.wornElsewhere === true ? withoutWorn(pick.row) : pick.row)
-  for (const chip of activeChips(opts.setup.split)) {
-    const v = values[chip]
+  for (const chip of boardStats(opts.setup.split)) {
+    const v = statOnBoard(values, chip, opts.setup.board)
     if (v === undefined || isRatioChip(chip)) continue
     totals[chip] = chip === 'HASTE' ? Math.max(totals.HASTE ?? v, v) : (totals[chip] ?? 0) + v
   }
@@ -528,7 +531,7 @@ const withFloor = (rules: CapRules, floor: number): CapRules => (floor > 0 ? { .
 /** The targets as a problem for `bisAims.ts`; undefined when the sheet is by tier. */
 function aimProblem(opts: BisOptions, c: Candidates, rules: CapRules | undefined): AimProblem | undefined {
   const { order, search: lists, arrows } = c
-  const aims = opts.aims === undefined ? [] : aimsInForce(opts.setup, opts.aims.targets, opts.aims.beside)
+  const aims = opts.aims === undefined ? [] : aimsInForce(aimSetup(opts.setup, opts.model.conv), opts.aims.targets, opts.aims.beside)
   return aims.length === 0 ? undefined : { order, lists, arrow: arrows.at(0), aims, model: opts.model, rules: rules ?? withFloor(uncapped(opts), c.hasteFloor) }
 }
 
@@ -701,14 +704,14 @@ export function readBisSheet(plan: BisPlan, placed?: BisPlacement): BisSheet {
 }
 
 /** Every cell read back around the items the loadout (or the player's rearrangement of it) puts in the others, and the totals they add up to. */
-function readCells({ opts, candidates, chosen }: BisPlan, moved: Rearranged | undefined): { byCell: Map<PlanSlotId, BisCell>; totals: Partial<Record<TierChip, number>> } {
+function readCells({ opts, candidates, chosen }: BisPlan, moved: Rearranged | undefined): { byCell: Map<PlanSlotId, BisCell>; totals: BisSheet['totals'] } {
   const { order, lists, arrows } = candidates
   const [ammo, range] = [order.indexOf('AMMO'), order.indexOf('RANGE')]
   const choice = moved?.choice ?? chosen.choice
   const { surplus, rules, aimed } = chosen
   const bowUp = choice[range] >= 0 && lists[range][choice[range]].bow === true
   const byCell = new Map<PlanSlotId, BisCell>()
-  const totals: Partial<Record<TierChip, number>> = {}
+  const totals: BisSheet['totals'] = {}
   const planned = order.map((_, i) => (choice[i] >= 0 ? lists[i][choice[i]] : undefined))
   const other = othersHaste(planned)
   const taken = takenElsewhere(order, planned, opts)

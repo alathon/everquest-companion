@@ -13,12 +13,12 @@ import { aimRows, aimSummary, pastTargetText } from '../src/renderer/src/feature
 import { aimsFor, defaultBisPrefs, presetAims, sanitizeBisPrefs, withAims, withSplit } from '../src/renderer/src/features/gear/bisPrefs'
 import { termText } from '../src/renderer/src/features/gear/bisText'
 import type { ClassAbbr } from '../src/shared/classCombo'
-import { aimBeside, aimGear, aimPoints, aimStats, aimTotal, aimsInForce, type AimTargets } from '../src/shared/planner/aimStats'
+import { aimBeside, aimGear, aimPoints, aimStats, aimSetup, aimTotal, aimsInForce, type AimTargets } from '../src/shared/planner/aimStats'
 import { buildBisSheet, isLoreRow, mostPossible, wornBySheet, type BisOptions, type BisSheet } from '../src/shared/planner/bisSheet'
 import type { GearRow } from '../src/shared/planner/gear'
 import { scaleGearRow } from '../src/shared/planner/gearScale'
 import { outsideStats } from '../src/shared/planner/statOutside'
-import { CHIP_KEYS, boardToText, uniformBoard, type AimStat, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, boardToText, uniformBoard, type AimStat, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
 import { defaultBoard } from '../src/shared/planner/tierDefaults'
 import { buildTierModel, conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
 import type { PlanSlotId } from '../src/shared/planner/types'
@@ -33,7 +33,7 @@ const setup = (lanes: Partial<Record<TierChip, Tier>>, over: Partial<TierSetup> 
 
 function model(classes: readonly ClassAbbr[] = []): TierModel {
   const conv = conversionsFor(classes, 55)
-  return { conv, melee: { level: 55, classes, ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 55) }
+  return { conv, melee: { level: 55, classes, ambidexterity: false }, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 55) }
 }
 
 function aimed(rows: GearRow[], s: TierSetup, targets: AimTargets, extra: Partial<BisOptions> & { beside?: AimTargets } = {}): BisSheet {
@@ -171,7 +171,7 @@ test('over the corpus, a level 55 WAR/MNK/SHM at +11: closer than the tier sheet
   const board = defaultBoard('classes', TRIO)
   const base: BisOptions = { rows, setup: { board, step: 4, split: false, caps: {} }, model: m, classes: TRIO, admit: (r) => !eraUnconfirmed(r as never, true), hasteRoom: 85 }
   const tier = buildBisSheet(base)
-  const aims = (targets: AimTargets) => aimsInForce(base.setup, targets, beside)
+  const aims = (targets: AimTargets) => aimsInForce(aimSetup(base.setup, m.conv), targets, beside)
   const worth = (s: BisSheet, targets: AimTargets): number => aims(targets).reduce((sum, a) => sum + aimPoints(a, aimGear(wornBySheet(s), a.stat, m, 85)), 0)
   for (const preset of ['everything', 'melee', 'tank'] as const) {
     const targets = presetAims(preset, { cap: 553, split: false })

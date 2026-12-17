@@ -10,6 +10,7 @@ import type { ClassAbbr } from '@shared/classCombo'
 import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { bisHidden } from '@shared/planner/bisHidden'
 import { alignPairsToWorn, defaultChipCaps, itemHasteCap, planBisSheet, readBisSheet, wornBySheet, type BisOptions, type BisPlan, type BisSheet } from '@shared/planner/bisSheet'
+import { aimSetup } from '@shared/planner/aimStats'
 import { arrangementApplies, placementOf, type BisArrangement } from '@shared/planner/bisArrange'
 import type { GearRow } from '@shared/planner/gear'
 import type { BisLocks } from '@shared/planner/bisLocks'
@@ -128,10 +129,10 @@ export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes
   const { sheet, applied } = useArranged(plan, chosen, prefs.arrangement)
   const hasteCap = itemHasteCap({ setup: ranked, hasteRoom })
   const totals = useMemo(() => {
-    if (aims !== null) return aimRows(wornBySheet(sheet), worn.rows, { setup, outside, model, hasteCap, most, ...aims })
-    return totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup.split, hasteCap), setup, { defaults: defaultChipCaps(statCaps), outside, buffs: loadoutTotals([{ stats: outside.buffStats }], model, setup.split), over: statCaps.STR?.over })
+    if (aims !== null) return aimRows(wornBySheet(sheet), worn.rows, { setup: aimSetup(setup, model.conv), outside, model, hasteCap, most, ...aims })
+    return totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup, hasteCap), setup, { defaults: defaultChipCaps(statCaps), outside, buffs: loadoutTotals([{ stats: outside.buffStats }], model, setup), over: statCaps.STR?.over })
   }, [sheet, worn, model, setup, hasteCap, statCaps, outside, aims, most])
-  const summary = aims === null ? null : aimSummary(sheet.aim, setup, aims.targets, most)
+  const summary = aims === null ? null : aimSummary(sheet.aim, aimSetup(setup, model.conv), aims.targets, most)
   return { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach, scaled, options: base, hasDump: compare.hasDump, hidden }
 }
 

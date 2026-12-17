@@ -19,7 +19,7 @@ import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { withSwap } from '@shared/planner/bisArrange'
 import type { GearRow } from '@shared/planner/gear'
 import { skillModWorth } from '@shared/planner/skillModWorth'
-import { activeChips, type TierChip, type TierSetup } from '@shared/planner/tierChips'
+import { boardStat, laneOf, scoredChips, type BoardStat, type Tier, type TierChip, type TierSetup } from '@shared/planner/tierChips'
 import { GUIDE_CREDIT } from '@shared/planner/tierDefaults'
 import type { TierModel } from '@shared/planner/tierWeights'
 import { classDisplayName } from '@shared/spellLevels'
@@ -327,7 +327,7 @@ function useLocks(rows: readonly GearRow[], excluded: ExcludedItems): { locks: S
 function summaryText(sheet: BisSheet, setup: TierSetup): string {
   const delta = sheet.arranged?.delta ?? 0
   const moved = delta === 0 ? '' : ` (your arrangement ${delta > 0 ? '+' : ''}${delta.toFixed(1)}: a weapon's ratio counts in the hands and Range, never in an Any slot)`
-  const stats = activeChips(setup.split).filter((c) => setup.board[c] !== 'Off').length
+  const stats = scoredChips(setup).filter((c) => laneOf(setup.board, c) !== 'Off').length
   return `${String(sheet.filled)}/${String(sheet.cells.length)} slots filled · ${sheet.aim === undefined ? 'board total' : 'towards your targets'} ${sheet.total.toFixed(1)}${moved} · ${String(stats)} stats count`
 }
 
@@ -344,10 +344,11 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   const lockedKeys = useDeferredValue(locks.locks)
   const { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote, reach, hidden } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys, locked: lockedKeys })
   const stated = useStated(rows, model, classes.classes, { admit, listed, held: owned, deity, excluded: excludedKeys })
-  const lane = (chip: TierChip, tier: TierSetup['board'][TierChip]): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
+  const lane = (chip: TierChip, tier: Tier): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
-    const caps: Partial<Record<TierChip, number>> = Object.fromEntries(Object.entries(prefs.caps).filter(([k]) => k !== chip))
-    if (value !== undefined) caps[chip] = value
+    const stat = boardStat(chip)
+    const caps: Partial<Record<BoardStat, number>> = Object.fromEntries(Object.entries(prefs.caps).filter(([k]) => k !== stat))
+    if (value !== undefined) caps[stat] = value
     setPrefs({ ...prefs, caps, board: setup.board })
   }
 

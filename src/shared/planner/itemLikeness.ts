@@ -7,7 +7,7 @@
 // breastplate, then whichever shares the most of its stats. Pure.
 
 import type { GearRow } from './gear'
-import { activeChips, isRatioChip } from './tierChips'
+import { boardStats, isRatioChip } from './tierChips'
 import { weaponKindOf, type TierModel } from './tierWeights'
 
 type LikeRow = Pick<GearRow, 'skill' | 'slots' | 'stats'>
@@ -26,7 +26,7 @@ function statOverlap(a: LikeRow, b: LikeRow, model: TierModel): number {
   const [x, y] = [model.valuesOf(a), model.valuesOf(b)]
   let shared = 0
   let all = 0
-  for (const chip of activeChips(false)) {
+  for (const chip of boardStats(false)) {
     if (isRatioChip(chip)) continue
     const [p, q] = [Math.max(0, x[chip] ?? 0), Math.max(0, y[chip] ?? 0)]
     shared += Math.min(p, q) / model.units[chip]
