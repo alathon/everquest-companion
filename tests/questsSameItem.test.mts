@@ -4,7 +4,7 @@
 // loot A Metal Pipe (Fi). Kill a drolvarg pawbuster in Karnor's Castle and loot A Metal Pipe (Zan). Turn in the two pipes
 // and Robe of the Lost Circle to Brother Balatin". The step tree chained them (`linked`: an item both name) and the
 // hand-in took the pipe from the pawbuster's kill only. Now each kill is one copy for the hand-in, the held count (by
-// name, it cannot tell Fi from Zan) proves neither kill until both pipes are held, and the hand-in takes "A Metal Pipe ×2".
+// name, it cannot tell Fi from Zan) proves neither kill until both pipes are held. The hand-in takes three things, each pipe named with its mob (2026-12-16).
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -51,8 +51,8 @@ test('two kills looting the same item: side by side under the hand-in, neither w
     [1, 1],
     'one pipe from each kill'
   )
-  assert.deepEqual(give.takes?.map((t) => [t.label, t.done]), [[PIPE + ' ×2', false], ['Robe of the Lost Circle', false]])
-  assert.equal(questInHand(give), '0 of 2 in hand')
+  assert.deepEqual(give.takes?.map((t) => [t.label, t.done]), [[PIPE + ' from an iksar betrayer', false], [PIPE + ' from a drolvarg pawbuster', false], ['Robe of the Lost Circle', false]])
+  assert.equal(questInHand(give), '0 of 3 in hand')
 })
 
 test('the held count cannot tell the pipes apart: one pipe proves neither kill, two prove both', () => {
@@ -64,12 +64,12 @@ test('the held count cannot tell the pipes apart: one pipe proves neither kill, 
     assert.equal(questNodeHave(n), '1 / 2')
   }
   const give = must(one.byKey, 'r:' + Q)
-  assert.equal(questInHand(give), '0 of 2 in hand')
+  assert.equal(questInHand(give), '0 of 3 in hand')
   const f = questFocus(give, { byKey: one.byKey, standings: {} })
   assert.deepEqual(f.inputs.map((i) => [i.name, i.tally, i.done]), [[PIPE + ' ×2', '1 of 2', false], ['Robe of the Lost Circle', '0 of 1', false]])
   const two = build(pipes(TWO), { 'a metal pipe': 2 })
   assert.deepEqual(['fi', 'zan'].map((id) => stepNode(two, id).state), ['held', 'held'])
-  assert.equal(questInHand(must(two.byKey, 'r:' + Q)), '1 of 2 in hand')
+  assert.equal(questInHand(must(two.byKey, 'r:' + Q)), '2 of 3 in hand')
 })
 
 test("each kill's name line keeps the page's mark telling the copies apart: (Fi), (Zan)", () => {
@@ -189,12 +189,12 @@ test('the real Monk Epic Quest: Brother Balatin takes both pipes and Robe of the
   assert.deepEqual(zan.kids, [], 'no "Can\'t yet: needs A Metal Pipe from: Kill an iksar betrayer"')
   assert.ok(!fi.parents.includes(zan.key) && !zan.parents.includes(fi.key))
   assert.ok(balatin.kids.includes(fi.key) && balatin.kids.includes(zan.key))
-  assert.deepEqual(balatin.takes?.map((t) => t.label), [PIPE + ' ×2', 'Robe of the Lost Circle'])
-  assert.equal(questInHand(balatin), '0 of 2 in hand', 'one pipe held: the pipes are not in hand yet')
+  assert.deepEqual(balatin.takes?.map((t) => t.label), [PIPE + ' from an iksar betrayer', PIPE + ' from a drolvarg pawbuster', 'Robe of the Lost Circle'])
+  assert.equal(questInHand(balatin), '0 of 3 in hand', 'one pipe held: the pipes are not in hand yet')
   assert.deepEqual([fi.lines[1], zan.lines[1]], [PIPE + ' (Fi)', PIPE + ' (Zan)'])
   assert.deepEqual([fi.state, zan.state], ['todo', 'todo'])
   const both = must(run({ 'a metal pipe': 2, 'robe of the lost circle': 1 }).byKey, balatin.key)
-  assert.equal(questInHand(both), '2 of 2 in hand')
+  assert.equal(questInHand(both), '3 of 3 in hand')
 })
 
 test('the real Weapons Delivery: Larn Brugal takes three looted swords and the fourth from the weaponsmith', () => {

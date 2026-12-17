@@ -11,7 +11,7 @@ import { questOptionalWords, questTakeWay, questWayLines, questWayNotes, type Qu
 import { WAY_LINE } from '@shared/quests/questLayout'
 import { useQuestStepView } from './questStepContext'
 
-type WayNode = Pick<QuestGraphNode, 'key' | 'ways' | 'optionalFor'>
+type WayNode = Pick<QuestGraphNode, 'key' | 'ways' | 'optionalFor' | 'state'>
 
 const LINE = { display: 'block', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' } as const
 
