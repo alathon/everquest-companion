@@ -3,6 +3,7 @@
 // Pure.
 
 import type { QuestEntry } from '../types'
+import { questGotCount } from './questStatedCount'
 import { questEndsHere } from './questSwap'
 import { addEdge, addQuestExtras, giverName, leafNode, questTreeItems, rootKey, type TemplateCtx, type TNode } from './questTemplate'
 import type { QuestDetail, QuestItemNeed } from './types'
@@ -47,7 +48,7 @@ export function finalRoot(root: TNode, x: QuestIn, finals: readonly string[]): T
     return root
   }
   const wrap = syntheticRoot(x.q)
-  addEdge(wrap, root)
+  addEdge(wrap, root, questGotCount(root))
   addHandIns(wrap, missing, x)
   wrap.gives ??= []
   return wrap
@@ -77,6 +78,8 @@ export function markPieces(root: TNode, others: TNode[], x: QuestIn): void {
   root.rewards = root.item ? [root.item] : root.rewards
   root.alsoRoots = others.map((t) => {
     addQuestExtras(t, x.q, x.detail)
+    // keyed by its item while it fed another step (a wrong chain of one armour piece to the next, questCameBack.ts): its ticks come along
+    t.alsoKeys = [...(t.alsoKeys ?? []), t.key]
     t.key = rootKey(x.q.page) + '#' + lower(t.item ?? t.stepId ?? '')
     t.rewards = t.item ? [t.item] : undefined
     return t

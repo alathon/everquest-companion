@@ -219,16 +219,15 @@ export function takenBy(stood: TNode): Set<string> {
  * completions: per page, the hand-ins' sum or the links', whichever is more (Monk Epic: one Lost Circle). A link is an
  * order (a count of 0) or a step taking the quest's item, so links add up: Warrior Pike Quests' four combines each use
  * up a Geozite Tool (2026-12-16: with the Geozite Tool Quest planned too they asked for one). Plain edges and different
- * quests add up (Fiery Avenger and Torrid Corruptor each take a SoulFire).
+ * quests add up (Fiery Avenger and Torrid Corruptor each take a SoulFire). `runs`: a parent edge's ask
+ * (questGraphNeeds.ts).
  */
-export function parentsNeed(n: QuestGraphNode, byKey: ReadonlyMap<string, QuestGraphNode>): number {
+export function parentsNeed(n: Pick<QuestGraphNode, 'parents' | 'mergedParents'>, runs: (parent: string) => number): number {
   const merged = new Map((n.mergedParents ?? []).map((m) => [m.parent, m]))
   let need = 0
   const perPage = new Map<string, { link: number; hands: number }>()
   for (const pk of n.parents) {
-    const p = byKey.get(pk)
-    if (p === undefined) throw new Error(`questGraph: no node ${pk}`)
-    const asks = (p.kidCounts[p.kids.indexOf(n.key)] ?? 1) * p.need
+    const asks = runs(pk)
     const m = merged.get(pk)
     if (m === undefined) {
       need += asks

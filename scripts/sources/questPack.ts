@@ -23,6 +23,7 @@ import { titleKey } from './questPage'
 import { applyQuestReviews, withReadingRoles, type QuestReview } from './questReviewStore'
 import { receiptBlocks, withMobFactions, withPageFacts } from './questStepFacts'
 import { spawnLines, withSpawnNotes } from './questSpawnNotes'
+import { withStatedCounts } from './questStatedCounts'
 import type { SpawnLine } from './questSpawnNotes'
 import type { PageFacts } from './questStepFacts'
 import { ZONES, zoneDisplayName, zoneEntryFromCatalog } from '../../src/shared/zones'
@@ -56,8 +57,8 @@ function questTitles(inp: QuestPackInputs): (name: string) => string | undefined
 
 /** What the step-fact rules (questStepFacts.ts) need of each page, kept so they run again on overridden steps;
  *  `stated`: the factions the page's requirement sentences name (questGateFaction.ts rule a); `spawn`: its prose
- *  lines that state a spawn fact (questSpawnNotes.ts). */
-type FactsOf = Map<string, PageFacts & { stated: string[]; giver?: string; spawn: SpawnLine[] }>
+ *  lines that state a spawn fact (questSpawnNotes.ts); `wikitext`: the page, for its counts (questStatedCounts.ts). */
+type FactsOf = Map<string, PageFacts & { stated: string[]; giver?: string; spawn: SpawnLine[]; wikitext: string }>
 
 function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): QuestDetailIndex {
   const idOf = new Map(inp.members.map((m) => [m.title, m.pageid]))
@@ -85,7 +86,7 @@ function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): Que
       else delete detail.prereqQuests
     }
     const pageFacts: PageFacts = { catalog: q, blocks: receiptBlocks(wikitext, inp.names), key: (name) => nameCore(inp.names.redirect(name)) }
-    facts.set(q.page, { ...pageFacts, giver: q.giver, stated: pageGateFactions(wikitext, (name) => inp.names.isFaction(name)), spawn: spawnLines(wikitext, (name) => inp.names.isNpc(name)) })
+    facts.set(q.page, { ...pageFacts, giver: q.giver, stated: pageGateFactions(wikitext, (name) => inp.names.isFaction(name)), spawn: spawnLines(wikitext, (name) => inp.names.isNpc(name)), wikitext })
     if (detail.steps) detail.steps = withPageFacts(detail.steps, pageFacts)
     if (Object.keys(detail).length > 0) out[q.page] = detail
   }
@@ -149,6 +150,16 @@ function withSpawnTips(details: QuestDetailIndex, facts: FactsOf): QuestDetailIn
   for (const [page, d] of Object.entries(details)) {
     const lines = facts.get(page)?.spawn ?? []
     out[page] = d.steps && lines.length > 0 ? { ...d, steps: withSpawnNotes(d.steps, lines) } : d
+  }
+  return out
+}
+
+/** questStatedCounts.ts on the FINAL steps: a count the page says that no reading kept. */
+function withPageCounts(details: QuestDetailIndex, facts: FactsOf): QuestDetailIndex {
+  const out: QuestDetailIndex = {}
+  for (const [page, d] of Object.entries(details)) {
+    const f = facts.get(page)
+    out[page] = f ? withStatedCounts(d, f.wikitext, f.catalog.requiredItems ?? []) : d
   }
   return out
 }
@@ -337,6 +348,9 @@ export interface QuestPackOptions {
   /** a spawn tip the page states for an NPC a step meets becomes that step's note (questSpawnNotes.ts); default true.
    *  The review's corpus passes false: a note on a rule step would change what a reading's warn is compared with. */
   spawnNotes?: boolean
+  /** a count the page says with an item that no field carries (questStatedCounts.ts); default true. The review's corpus
+   *  passes false: a reading is compared with what the rules read, and no stored hash moves. */
+  statedCounts?: boolean
 }
 
 /** A combine's ingredients are its needs on an override's own steps too (questCombine.ts `withRecipeNeeds`): the rule-read steps took them in `detailsOf`. */
@@ -364,7 +378,8 @@ export function buildQuestPack(inp: QuestPackInputs, where: ItemWhereFile, revie
   const labelled = withOverrideRecipes(withReadingRoles(applied.details, reviews, inp.revs), applied.applied, recipes)
   // the spelling step again: an override's steps may write names the rule-read steps did not
   const settledSteps = settleOverridden(labelled, applied.applied, new Set(inp.quests.map((q) => q.page)), facts)
-  const tipped = opts.spawnNotes === false ? settledSteps : withSpawnTips(settledSteps, facts)
+  const summed = opts.statedCounts === false ? settledSteps : withPageCounts(settledSteps, facts)
+  const tipped = opts.spawnNotes === false ? summed : withSpawnTips(summed, facts)
   const spelt = withSpellings(withResolvedNames(tipped, fold), inp, itemIx)
   const fixed = spellingTables(spelt)
   const settled = opts.fixSpellings === false ? spelt : withFixedNames(spelt, inp, fold)

@@ -46,23 +46,36 @@ export function noteYieldEdge(parent: TNode, src: TNode, item: string, n: number
  * (owner 2026-12-10, Shaman Epic Quest with the combine switch on: "Take Envy, Woe, and Marr's Promise to the Wandering
  * Spirit" yields Shield of Falsehood and Sparkling Gem, one step took each, and the 1 + 2 = 3 tripled Envy, Woe, Marr's
  * Promise and A Small Gem). An edge's item counts are not runs (one buy of "a Pick and two Dwarven Ales" yields both
- * ales). `takes`: parent key -> the items that parent's edge takes (`TEdge.items`). Undefined for a node yielding one
- * item, or reached through a planned quest's stand-in (questGraphStandIn.ts `parentsNeed` counts those).
+ * ales). A hand-in that gave an item back (questCameBack.ts) yields it beside its own: Crusader's Tests shows Hierophant
+ * Oxyn the Chunk of Tynnonium once, for his note and for the Chunk. `takes`: parent key -> the items that parent's edge
+ * takes (`TEdge.items`); `runs`: a parent edge's ask. Undefined for any other node yielding one item, or one reached
+ * through a planned quest's stand-in (questGraphStandIn.ts `parentsNeed` counts those).
  */
 export function questYieldsNeed(
-  n: Pick<QuestGraphNode, 'key' | 'yields' | 'parents' | 'mergedParents'>,
+  n: Pick<QuestGraphNode, 'key' | 'item' | 'gives' | 'yields' | 'parents' | 'mergedParents'>,
   byKey: ReadonlyMap<string, Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'need'>>,
-  takes: ReadonlyMap<string, readonly QuestItemNeed[]> | undefined
+  takes: ReadonlyMap<string, readonly QuestItemNeed[]> | undefined,
+  runs: (parent: string) => number = (pk) => edgeRuns(n.key, byKey.get(pk))
 ): number | undefined {
-  if ((n.yields?.length ?? 0) < 2 || (n.mergedParents?.length ?? 0) > 0) return undefined
+  const several = (n.yields?.length ?? 0) > 1
+  if ((!several && !gaveBack(n, takes)) || (n.mergedParents?.length ?? 0) > 0) return undefined
+  // a step yielding one item: an edge naming none takes that one
+  const own = several ? '' : lower(n.item ?? '')
   const asked = new Map<string, number>()
   for (const pk of n.parents) {
-    const p = byKey.get(pk)
-    if (p === undefined) return undefined
-    const runs = (p.kidCounts[p.kids.indexOf(n.key)] ?? 1) * p.need
-    for (const item of takenItems(takes?.get(pk))) asked.set(item, (asked.get(item) ?? 0) + runs)
+    if (!byKey.has(pk)) return undefined
+    for (const item of takenItems(takes?.get(pk)).map((i) => (i === '' ? own : i))) asked.set(item, (asked.get(item) ?? 0) + runs(pk))
   }
   return Math.max(0, ...asked.values())
+}
+
+/** A parent edge's ask: how many it takes times how often that parent is done. */
+export const edgeRuns = (key: string, p: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'need'> | undefined): number => (p === undefined ? 0 : (p.kidCounts[p.kids.indexOf(key)] ?? 1) * p.need)
+
+/** A later step takes an item this hand-in took and gave back. */
+function gaveBack(n: Pick<QuestGraphNode, 'gives'>, takes: ReadonlyMap<string, readonly QuestItemNeed[]> | undefined): boolean {
+  const gives = new Set((n.gives ?? []).map((g) => lower(g.item)))
+  return gives.size > 0 && [...(takes?.values() ?? [])].some((items) => items.some((g) => gives.has(lower(g.item))))
 }
 
 /** How many of each item a step yields its takers use up, each edge's count of it times that step's need; an item nobody

@@ -16,8 +16,14 @@ export interface TEdge {
   t: TNode
   n: number
   /** the items this edge takes from a step yielding several (each with its count), so split mode can move it to
-   *  that item's own node (questYieldSplit.ts); unset for an order edge or a one-item producer */
+   *  that item's own node (questYieldSplit.ts), or from a hand-in that gave one back (questCameBack.ts); unset for an order
+   *  edge or a one-item producer */
   items?: QuestItemNeed[]
+  /** asked once per run of its quest, however often the step over it is repeated there (questGraphNeeds.ts): a step that
+   *  only comes before, and a player's own tradeskill kit */
+  once?: true
+  /** some of it is an item the step took and gave back (questCameBack.ts): the step is done once for all the edge takes */
+  back?: true
 }
 
 export interface TNode {

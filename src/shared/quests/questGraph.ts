@@ -20,7 +20,7 @@ import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { questApartKey, questChainOnly, questGivenApart, questTicksApart } from './questGraphApart'
 import { boxRoots, boxStandsFor, boxTakes, boxWith, pieceOf, plannedBoxEdges, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
-import { multiplyNeeds } from './questGraphOptions'
+import { QuestNeeds } from './questGraphNeeds'
 import { nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
@@ -28,7 +28,10 @@ import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from './types'
 import type { QuestItemNeed } from './types'
 
 export const DEFAULT_DEPTH_LIMIT = 3
-export const DEFAULT_FAN_OUT = 16
+/** A guard against a runaway page, never a limit a real one meets: at 16 the Beastlord Epic's last 19 steps, the Coldain
+ *  shawls' last 65 and 80 of The Worldly Path's were in no graph, no list and no Keep line, and nothing brought them back
+ *  (2026-12-16). The largest page has 96. */
+export const DEFAULT_FAN_OUT = 250
 
 /** The renderer's `itemCountKey` rule (lower-cased, a trailing ` +N` variant folded); pass the real one. */
 export const defaultCountKey = (name: string): string => name.replace(/ \+\d+$/, '').toLowerCase()
@@ -49,6 +52,8 @@ interface Acc {
   mergedFrom: Map<string, { page: string; via: 'quest' | 'hand' }>
   /** parent key -> the items that parent takes from this node, when it yields several (`TEdge.items`) */
   takes: Map<string, QuestItemNeed[]>
+  /** parent key -> the quest that edge is asked once per run of (`TEdge.once`) */
+  once: Map<string, string>
   /** the copies of this step other pages wrote, already lent to it (`lendCopy`) */
   lent: Set<TNode>
   need: number
@@ -269,7 +274,7 @@ class Walker {
   }
 
   fresh(key: string, t: TNode): Acc {
-    const n: Acc = { key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), notTicks: new Set(), mergedFrom: new Map(), takes: new Map(), lent: new Set(), need: 0 }
+    const n: Acc = { key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), notTicks: new Set(), mergedFrom: new Map(), takes: new Map(), once: new Map(), lent: new Set(), need: 0 }
     this.map.set(key, n)
     if (key !== t.key) this.apart.set(t.key, [...(this.apart.get(t.key) ?? []), n])
     return n
@@ -313,6 +318,7 @@ class Walker {
         kn.parentKeys.push(n.key)
         const items = e.items ?? (kn.t.kind === 'quest' ? boxTakes(e) : [])
         if (items.length > 0) kn.takes.set(n.key, items)
+        if (e.once === true) kn.once.set(n.key, n.t.page)
       }
       kn.need += e.n
     }
@@ -485,7 +491,8 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const nodes = order.map((a) => toNode(a, w))
   const byKey = new Map(nodes.map((n) => [n.key, n]))
   const questOptions = optionQuests(input, questRootKeys)
-  multiplyNeeds(nodes, byKey, (key) => w.map.get(key)?.takes, new Set(questOptions.flatMap((p) => questRootKeys[p])))
+  const needs = new QuestNeeds(byKey, (key) => w.map.get(key), new Set(questOptions.flatMap((p) => questRootKeys[p])))
+  needs.fill(nodes)
   shareSameItem(nodes, byKey)
   shareApart([...w.apart].map(([key, list]) => [key, ...list.map((a) => a.key)]), byKey)
   const progress = input.progress ?? EMPTY_QUEST_PROGRESS
