@@ -10,7 +10,7 @@
 // The empty background pans the graph by dragging, both ways, like grabbing a map (owner, 2026-12-10;
 // lib/useDragScroll.ts): sideways the pane, up and down the page; the boxes are stops (DRAG_SCROLL_STOP).
 
-import { type JSX, type RefObject, memo, useEffect, useMemo, useRef } from 'react'
+import { type JSX, type RefObject, memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { Box } from '@mui/material'
 import { DRAG_SCROLL_STOP, DRAG_SCROLL_SX } from '../../lib/dragScroll'
 import { useDragScroll } from '../../lib/useDragScroll'
@@ -19,7 +19,7 @@ import { layoutQuestGraph, type QuestLayout, type QuestLayoutEdge, type QuestLay
 import type { QuestNextLink } from '@shared/quests/questNextChain'
 import { QuestItemCardOn } from './QuestItemText'
 import { QuestPlanToggle } from './QuestPlanButton'
-import { planDots, questTabOrder, scrollToShow } from '@shared/quests/questGraphView'
+import { planDots, questKeepPlace, questTabOrder, scrollToShow } from '@shared/quests/questGraphView'
 import type { QuestColors } from './questColors'
 import { QuestGraphBubbles } from './QuestGraphBubbles'
 import { QuestGraphNodeBox } from './QuestGraphNode'
@@ -145,6 +145,28 @@ function useKeepInView(pane: RefObject<HTMLDivElement | null>, lay: QuestLayout,
   }, [pane, lay, nodeKey, room])
 }
 
+/**
+ * The player's place kept when steps come or go (a quest box opened or folded, "Expand earlier quests", Hide complete): the
+ * new columns come in on the LEFT, so the pane would show other steps under the same scroll. The step box last clicked
+ * stays where it is on screen, across and down; else the step nearest the pane's middle keeps its column, and the page
+ * does not move (the button pressed is above the graph). Before paint, so nothing jumps.
+ */
+function useKeepPlace(pane: RefObject<HTMLDivElement | null>, lay: QuestLayout): void {
+  const last = useRef<QuestLayout>(lay)
+  useLayoutEffect(() => {
+    const was = last.current
+    last.current = lay
+    const el = pane.current
+    if (el === null || was === lay || (was.nodes.length === lay.nodes.length && was.nodes.every((n) => lay.byKey.has(n.key)))) return
+    const clicked = document.activeElement?.closest<HTMLElement>('[data-testid="quest-node"]')
+    const held = clicked !== null && clicked !== undefined && el.contains(clicked) ? clicked.dataset.key : undefined
+    const move = questKeepPlace(was, lay, { held, middle: el.scrollLeft + el.clientWidth / 2 })
+    el.scrollLeft += move.dx
+    const page = el.closest<HTMLElement>('[data-testid="app-content"]')
+    if (page !== null) page.scrollTop += move.dy
+  }, [pane, lay])
+}
+
 export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartProps): JSX.Element {
   const { graph, width, grouped, next, colors: c } = p
   const lay = useMemo(() => layoutQuestGraph(graph, { availWidth: width > 0 ? width - 2 : 1000, grouped, next }), [graph, width, grouped, next])
@@ -156,6 +178,7 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
   const markColors = useQuestMarkColors()
   // the step a Wiki guide Checklist line rang (questGuideFocus.ts), when no step panel is open
   const guideKey = useQuestGuideFocusKey()
+  useKeepPlace(pane, lay)
   useKeepInView(pane, lay, panel.nodeKey ?? guideKey, panel.room)
   // with the panel open on the right, room so the last column can scroll clear of it (its width as dragged)
   const room = panel.open && panel.room > 0 && lay.width > width - panel.room ? panel.room : 0

@@ -4,6 +4,7 @@
 import type { QuestEntry } from '../types'
 import type { QuestKillSources } from './questKillSources'
 import type { QuestAway, QuestAwayPlace } from './questAway'
+import type { QuestEarlier } from './questEarlier'
 import type { QuestTakes } from './questWaitTime'
 import type {
   QuestCon,
@@ -245,6 +246,8 @@ export interface QuestGraph {
   questFinals: Record<string, string[]>
   /** the quests (pages) that are a list of options: done when any root is, a shared leaf asked the most one root asks */
   questOptions?: string[]
+  /** a quest page: the unfinished quests before it, shut and open ("Expand earlier quests", questEarlier.ts) */
+  earlier?: QuestEarlier
   maxDepth: number
   /** true when any quest in view was built from its item list only */
   sparse: boolean

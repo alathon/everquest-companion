@@ -23,13 +23,14 @@ import { type JSX, useCallback, useMemo, useRef, useState } from 'react'
 import { Box, Link, Typography } from '@mui/material'
 import type { QuestEntry } from '@shared/types'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
+import { questEarlierPress, questHandToggle, type QuestEarlier } from '@shared/quests/questEarlier'
 import { questNextSteps } from '@shared/quests/questNext'
 import { questRewardItem } from '@shared/quests/questItemCard'
 import { questNextInChain, questNextUndrawn, questsBefore, type QuestNextLink } from '@shared/quests/questNextChain'
 import { questOutOfEra } from '@shared/questEra'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { QuestNextList } from './QuestNextList'
-import { expandsOnClick, questStepCount, questViewMode, readQuestGraphState, toggledOpen, type QuestViewMode } from '@shared/quests/questGraphView'
+import { expandsOnClick, questStepCount, questViewMode, readQuestGraphState, type QuestGraphPageState, type QuestViewMode } from '@shared/quests/questGraphView'
 import type { QuestTabData } from './questData'
 import { useQuestColors, type QuestColors } from './questColors'
 import { useHideComplete } from './useHideComplete'
@@ -40,7 +41,7 @@ import { QuestFactionsCard } from './QuestFactCards'
 import { QuestGraphChart } from './QuestGraphChart'
 import { QuestStepList } from './QuestStepList'
 import { QuestGraphLegend } from './QuestGraphLegend'
-import { QuestModeToggles, QuestNextTiles, QuestOldSteps } from './QuestStepsParts'
+import { QuestModeToggles, QuestNextTiles, QuestOldSteps, type QuestEarlierControl } from './QuestStepsParts'
 import { QUEST_TICKS_PENDING, useQuestStepView } from './questStepContext'
 import { QuestHereEmpty, QuestHereLine, useQuestPlanHere } from './QuestPlanHere'
 import { questZoneChoice, questZoneChoiceWrite, type QuestZoneChoice } from '@shared/quests/questViewPrefs'
@@ -94,14 +95,15 @@ function useNextInChain(p: QuestWhatToDoProps): { links: QuestNextLink[]; expand
 }
 
 /** Click on a node: the panel opens on it; a sub-quest also folds open or shut in place (a recipe opens from the panel). */
-function useNodeClick(p: QuestWhatToDoProps, open: Record<string, boolean>): (key: string) => void {
+function useNodeClick(p: QuestWhatToDoProps, st: Pick<QuestGraphPageState, 'open' | 'shut'>): (key: string) => void {
   const { graph, onOpenNode, onPageState } = p
   return useCallback(
     (key: string) => {
       onOpenNode(key)
-      if (expandsOnClick(graph.byKey.get(key))) onPageState({ open: toggledOpen(open, key) })
+      const n = graph.byKey.get(key)
+      if (expandsOnClick(n)) onPageState(questHandToggle(st, key, n?.open === true))
     },
-    [graph, open, onOpenNode, onPageState]
+    [graph, st, onOpenNode, onPageState]
   )
 }
 
@@ -163,6 +165,22 @@ function useZoneChoice(zones: boolean, thisZone: boolean, onPageState: (patch: R
   return { grouped: value === 'group', here: value === 'here', pair: { value, onChange } }
 }
 
+/** "Expand earlier quests" (questEarlier.ts), only where the quest has unfinished ones; one choice for every quest page,
+ *  remembered like Hide complete. */
+function useEarlierQuests(e: QuestEarlier | undefined, open: Readonly<Record<string, boolean>>, onPageState: (patch: Record<string, unknown>) => void): QuestEarlierControl | undefined {
+  return useMemo(() => {
+    if (e === undefined || e.shut.length + e.open.length === 0) return undefined
+    return {
+      shut: e.shut.length,
+      onPress: () => {
+        const next = questEarlierPress(e, open)
+        onPageState({ open: next.open, shut: next.shut })
+        setQuestViewPrefs({ expandEarlier: next.expand })
+      }
+    }
+  }, [e, open, onPageState])
+}
+
 /** "N finished steps hidden · show", at the end of the Graph / List row. */
 function HiddenLine({ hidden }: { hidden: number }): JSX.Element | null {
   if (hidden === 0) return null
@@ -185,11 +203,12 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const { mode, graphAllowed } = questViewMode(st.mode, width)
   const count = questStepCount(p.graph)
   const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
-  const onNode = useNodeClick(p, st.open)
+  const onNode = useNodeClick(p, st)
   const next = useNextInChain(p)
   const { onPageState, data } = p
   const usedByName = useCallback((page: string) => data.byPage.get(page)?.name ?? page, [data])
   const usedByReward = useCallback((page: string) => questRewardItem(data.byPage.get(page)), [data])
+  const earlier = useEarlierQuests(p.graph.earlier, st.open, onPageState)
   const { shown, hidden } = useHideComplete(p.graph, hideDone)
   const zone = useZoneChoice(st.zones, thisZone, onPageState)
   const zoned = useQuestPlanHere(shown, zone.here, data.npcs)
@@ -212,6 +231,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
           {...(p.graph.combinable > 0 ? { combine: { on: combineYields, onToggle: (on: boolean) => setQuestViewPrefs({ combineYields: on }) } } : {})}
           zoneChoice={zone.pair}
+          {...(earlier === undefined ? {} : { earlier })}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}

@@ -36,6 +36,9 @@ export interface QuestViewPrefs {
   /** the plan page's "This zone": only the steps in the character's current zone (owner 2026-12-08: "need a ZONE
    *  I'M in filter here also"; questPlanHere.ts); off by default */
   thisZone: boolean
+  /** "Expand earlier quests": every unfinished quest before the one on the page is open in its graph and list (owner
+   *  2026-12-16, "we need a "expand all prior uncompleted quests" type of button too"; questEarlier.ts); off by default */
+  expandEarlier: boolean
   /** each fold open (true) or folded; folded by default, one choice per fold for every quest / plan */
   open: Record<QuestFactPanel, boolean>
   /** the epic keep list: on by default, every epic kept; the player takes off what they don't want */
@@ -49,13 +52,14 @@ export const DEFAULT_QUEST_VIEW_PREFS: QuestViewPrefs = {
   hideComplete: false,
   combineYields: false,
   thisZone: false,
+  expandEarlier: false,
   open: { factions: false, zones: false, npcs: false, planOrder: false, planFactions: false, stepBefore: false, stepPage: false, stepRaise: false, planEpics: false },
   epicKeep: DEFAULT_EPIC_KEEP_PREFS,
   dock: { guide: DOCK_DEFAULT, detail: DOCK_DEFAULT }
 }
 
 /** One stored on/off switch, or its default when it is not a boolean. */
-function switchOf(r: Record<string, unknown>, k: 'hideComplete' | 'combineYields' | 'thisZone'): boolean {
+function switchOf(r: Record<string, unknown>, k: 'hideComplete' | 'combineYields' | 'thisZone' | 'expandEarlier'): boolean {
   const v = r[k]
   return typeof v === 'boolean' ? v : DEFAULT_QUEST_VIEW_PREFS[k]
 }
@@ -78,6 +82,7 @@ export function readQuestViewPrefs(raw: string | null): QuestViewPrefs {
     hideComplete: switchOf(r, 'hideComplete'),
     combineYields: switchOf(r, 'combineYields'),
     thisZone: switchOf(r, 'thisZone'),
+    expandEarlier: switchOf(r, 'expandEarlier'),
     open: Object.fromEntries(PANELS.map((k) => [k, flag(k)])) as Record<QuestFactPanel, boolean>,
     epicKeep: readEpicKeepPrefs(r.epicKeep),
     dock: { guide: readDockLayout(dock.guide), detail: readDockLayout(dock.detail) }

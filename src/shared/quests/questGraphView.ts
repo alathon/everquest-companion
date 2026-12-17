@@ -23,6 +23,8 @@ export const QUEST_NARROW_WIDTH = 900
 /** The section's own part of the page state, which Back / Forward restores. */
 export interface QuestGraphPageState {
   open: Record<string, boolean>
+  /** quest boxes shut by hand under "Expand earlier quests" (questEarlier.ts) */
+  shut: Record<string, boolean>
   /** absent = the width decides */
   mode?: QuestViewMode
   zones: boolean
@@ -39,14 +41,7 @@ function readOpen(raw: unknown): Record<string, boolean> {
 /** The page state read back: anything malformed is the default. */
 export function readQuestGraphState(ps: Readonly<Record<string, unknown>>): QuestGraphPageState {
   const mode = ps.mode === 'graph' || ps.mode === 'list' ? ps.mode : undefined
-  return { open: readOpen(ps.open), zones: ps.zones === true, ...(mode === undefined ? {} : { mode }) }
-}
-
-/** `open` with one node folded open or shut (shut nodes leave no key behind). */
-export function toggledOpen(open: Readonly<Record<string, boolean>>, key: string): Record<string, boolean> {
-  const next = Object.fromEntries(Object.entries(open).filter(([k]) => k !== key))
-  if (!open[key]) next[key] = true
-  return next
+  return { open: readOpen(ps.open), shut: readOpen(ps.shut), zones: ps.zones === true, ...(mode === undefined ? {} : { mode }) }
 }
 
 /** The view a width shows: the saved pick, else list when narrow; only the list on a phone. 0 = not measured yet. */
@@ -295,6 +290,20 @@ export function scrollToShow(f: ScrollFit, gap = 12): number {
   if (nodeRight > right) return Math.max(0, f.scrollLeft + (nodeRight - right))
   if (nodeLeft < f.paneLeft + gap) return Math.max(0, f.boxX - gap)
   return f.scrollLeft
+}
+
+type Placed = Pick<QuestLayout, 'nodes' | 'byKey'>
+
+/** How far the pane and the page must scroll so a step keeps its place from one layout to the next: the step `held` (both
+ *  ways), else the one whose middle is nearest `middle` (across only). Nothing in both layouts: no move. */
+export function questKeepPlace(was: Placed, now: Placed, at: { held?: string | undefined; middle: number }): { dx: number; dy: number } {
+  const shared = was.nodes.filter((n) => now.byKey.has(n.key))
+  const off = (n: { x: number; w: number }): number => Math.abs(n.x + n.w / 2 - at.middle)
+  const held = shared.find((n) => n.key === at.held)
+  const anchor = held ?? shared.reduce<(typeof shared)[number] | undefined>((b, n) => (b === undefined || off(n) < off(b) ? n : b), undefined)
+  const to = anchor === undefined ? undefined : now.byKey.get(anchor.key)
+  if (anchor === undefined || to === undefined) return { dx: 0, dy: 0 }
+  return { dx: to.x - anchor.x, dy: held === undefined ? 0 : to.y - anchor.y }
 }
 
 /** Node keys in reading order for the keyboard: do-first column first, top to bottom. */
