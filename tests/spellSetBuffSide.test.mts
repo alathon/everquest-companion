@@ -155,7 +155,7 @@ test('the Loadout view is retired: no tab, and a stored spellLoadout opens Spell
   const src = readFileSync(new URL('../src/renderer/src/appViews.ts', import.meta.url), 'utf8')
   assert.match(src, /RETIRED_VIEWS[^=]*= \{[^}]*spellLoadout: 'spellLines'/, 'a stored spellLoadout lands on spellLines')
   assert.doesNotMatch(src, /\| 'spellLoadout'/, 'not a View any more')
-  assert.match(src, /\['spells', 'spellUpgrades', 'spellLines'\] as const/, 'the tab bar: Spellbook, Upgrades, Spell sets')
+  assert.match(src, /\['spells', 'spellUpgrades', 'spellLines', 'spellCopytext'\] as const/, 'the tab bar: Spellbook, Upgrades, Spell sets, Spell copytext')
   assert.match(src, /RETIRED_VIEWS\[stored\]/, 'the remembered Spells tab is mapped too')
 })
 

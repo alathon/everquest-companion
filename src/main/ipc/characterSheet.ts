@@ -24,6 +24,9 @@
 // they typed the command. No dump ⇒ `null`, which is the instructions card, never an error.
 
 import { ipcMain } from 'electron'
+import { appSpellDb } from '../appSpellDb'
+import { idsBySpellName } from '../spellIds'
+import { isSpellCopytextFilters, spellCopytextRows, type SpellCopytextResult } from '../../shared/spellCopytext'
 import { IPC } from '../../shared/ipc'
 import { carryAll } from '../../shared/carryAll'
 import {
@@ -89,7 +92,23 @@ function wornOf(cell: SheetCellView): WornItemBlock {
 }
 
 
+/** The spell scrolls the active character carries, from the latest /outputfile inventory, with the game's ids (PR #35). */
+async function currentSpellCopytext(filters: unknown): Promise<SpellCopytextResult> {
+  if (!isSpellCopytextFilters(filters)) return { status: 'error', rows: [], loadedAt: null }
+  try {
+    const character = getActiveCharacter()
+    const loaded = character ? loadInventoryDump(character.name, character.server) : null
+    if (!loaded) return { status: 'missing', rows: [], loadedAt: null }
+    const rows = spellCopytextRows(carryAll(loaded.dump).rows, appSpellDb().spells, filters)
+    const ids = await idsBySpellName(rows.map((r) => r.name))
+    return { status: 'ready', rows: rows.map((r) => (ids[r.name] === undefined ? r : { ...r, id: ids[r.name] })), loadedAt: Date.now() }
+  } catch {
+    return { status: 'error', rows: [], loadedAt: null }
+  }
+}
+
 export function registerCharacterSheetIpc(): void {
+  ipcMain.handle(IPC.spellCopytext, (_e, filters: unknown) => currentSpellCopytext(filters))
   ipcMain.handle(IPC.characterSheet, (): CharacterSheet | null => {
     const character = getActiveCharacter()
     const loaded = loadInventoryDump(character?.name, character?.server)

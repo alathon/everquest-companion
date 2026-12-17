@@ -76,7 +76,7 @@ test('alias keys: every per-character key off the character snapshot goes throug
     'features/pets/usePetSockets.ts',
     'features/maps/useMoveSpeeds.ts',
     'components/ExportsMenu.tsx',
-    'features/quests/QuestItemWatcher.tsx'
+    'features/quests/questItemLogCharacter.ts'
   ]) {
     const s = src(p)
     assert.match(s, /useAliasAware\(/, p)

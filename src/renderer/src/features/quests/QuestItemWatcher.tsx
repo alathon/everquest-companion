@@ -33,7 +33,7 @@
 // so it asks main for no faction evidence: it takes whatever report the window already holds.
 
 import { type JSX, useEffect, useRef, useState } from 'react'
-import type { CharacterSnap, LootSnap, TurnInSnap } from '@shared/types'
+import type { LootSnap, TurnInSnap } from '@shared/types'
 import { questItemAlertFor, questItemLogEntry } from '@shared/quests/questItemLog'
 import { questCountKey } from '@shared/quests/questEvidence'
 import { itemNeedOf, type EpicKeepIndex } from '@shared/quests/questEpicKeep'
@@ -51,14 +51,13 @@ import {
   type TailMark
 } from '@shared/quests/questLootWarn'
 import { useModule } from '../../lib/useModule'
-import { useAliasAware } from '../../lib/activeAliases'
-import { primaryName } from '@shared/characterAliases'
 import { currentDefs, fireAppSignal } from '../alerts/player'
 import { factionRowsNow } from '../factions/useFactionRows'
 import { useHeldProgress } from '../posky/progressStore'
 import { useOwnedProgress } from '../posky/ownedProgress'
 import { useCountSource } from '../posky/useCountSource'
-import { resetQuestItemLogFor, writeQuestItemLine } from './questItemLogStore'
+import { writeQuestItemLine } from './questItemLogStore'
+import { logCharacterNow } from './questItemLogCharacter'
 import { loadQuestData, questDataNow, type QuestTabData } from './questData'
 import { epicIndexOf } from './questEpicKeepData'
 import { questEvidenceOf } from './questEvidenceStore'
@@ -82,8 +81,6 @@ interface Needs {
   sinceExport: boolean
 }
 
-/** The character the lines belong to (`name|server`), read when a line is written. */
-let who: string | undefined
 let seq = 0
 
 function warn(ev: QuestItemEvent, needs: Needs): void {
@@ -93,19 +90,8 @@ function warn(ev: QuestItemEvent, needs: Needs): void {
   const alert = questItemAlertFor(currentDefs(), w.signal)
   if (alert === null) return
   const now = Date.now()
-  writeQuestItemLine(questItemLogEntry(w, alert, now, seq++), who)
+  writeQuestItemLine(questItemLogEntry(w, alert, now, seq++), logCharacterNow())
   fireAppSignal(w.signal, w.text, w.captures)
-}
-
-/** Keep `who` on the log's character, and empty the list when it changes. */
-function useLogCharacter(): void {
-  // The alias group's primary: playing an alias of the same character is no character switch.
-  const c = useAliasAware(useModule<CharacterSnap>('character')?.character)
-  const key = c === null ? undefined : `${primaryName(c)}|${c.server}`
-  useEffect(() => {
-    who = key
-    if (key !== undefined) resetQuestItemLogFor(key)
-  }, [key])
 }
 
 /** What the plan's needs are built from, as the last render held it. */
@@ -163,7 +149,6 @@ function useFreshRows<T extends { ts: number }>(rows: readonly T[] | null, toEve
 }
 
 function QuestItemWatcher(): null {
-  useLogCharacter()
   const loot = useModule<LootSnap>('loot')
   const sales = useQuestSales()
   const stored = useQuestProgress().state

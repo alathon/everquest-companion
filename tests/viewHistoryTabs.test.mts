@@ -63,6 +63,7 @@ const EXPECTED: Record<string, readonly string[]> = {
   loot: ['currencySearch', 'epicOnly', 'inventoryOnly', 'item', 'questOnly', 'scroll', 'search', 'section', 'zone'],
   spells: ['query', 'scroll', 'tier'],
   spell: ['name'],
+  spellCopytext: ['classes', 'levels'],
   spellLines: ['find'],
   // the workbench's or the planner's place, and the screen itself (open workbench, plan, pick)
   tradeskills: ['return', 'screen'],

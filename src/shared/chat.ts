@@ -3,7 +3,8 @@
 //
 // The rows come from the engine's `chat` module (engine/crates/fold/src/modules/chat.rs): which lines are chat is
 // its parser's call (chat_parse.rs), and only the player's own `You say` counts as a say. The text is other
-// players' words: it is shown as text only, never as markup, and nothing in the app acts on what it says.
+// players' words: it is shown as text only, never as markup, and nothing in the app acts on what it says. The one
+// exception is a spell offer in this app's own message form (shared/spellOffers.ts, owner 2026-12-16), read outside this module.
 
 /** The engine module that serves the rows. */
 export const CHAT_MODULE = 'chat'

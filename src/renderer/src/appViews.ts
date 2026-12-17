@@ -112,6 +112,7 @@ export type View =
   // Spells > Spell sets (fork #13; once "Lines"): the suggested set, the reference under it, and
   // the sets the game has saved. Since 2026-11-30 also everything the Loadout tab had.
   | 'spellLines'
+  | 'spellCopytext'
 
 export const VIEW_KEY = 'eq.view'
 export const DEFAULT_VIEW: View = 'overview'
@@ -181,7 +182,8 @@ export const VIEW_LABELS: Record<View, string> = {
   // both be right.
   spells: 'Spellbook',
   spellUpgrades: 'Upgrades',
-  spellLines: 'Spell sets'
+  spellLines: 'Spell sets',
+  spellCopytext: 'Spells to share'
 }
 
 /** The Spells nav row's own name, which is the AREA's name and not its first tab's. */
@@ -239,7 +241,8 @@ const KNOWN_VIEWS: View[] = [
   // THE SPELLS AREA. `SPELL_AREA_VIEWS` below derives its roster from THIS list.
   'spells',
   'spellUpgrades',
-  'spellLines'
+  'spellLines',
+  'spellCopytext'
 ]
 
 /**
@@ -370,7 +373,7 @@ export const DEFAULT_SPELL_TAB: View = 'spells'
  * exactly when the build can draw the view behind it.
  */
 export const SPELL_AREA_VIEWS: readonly View[] = (
-  ['spells', 'spellUpgrades', 'spellLines'] as const
+  ['spells', 'spellUpgrades', 'spellLines', 'spellCopytext'] as const
 ).filter((v) => (KNOWN_VIEWS as readonly View[]).includes(v))
 
 /** Is this view drawn inside the Spells area? (=> the nav row reads selected, the tab bar is up.) */
