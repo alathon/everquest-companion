@@ -59,7 +59,7 @@ test('a destroyed copy is no drop, and a line with no mob joins nothing', () => 
 
 test('WIRING: the Loot tab hands the drill-down the whole ledger for the chance, and the body uses it', () => {
   const view = readFileSync('src/renderer/src/features/loot/LootView.tsx', 'utf8')
-  assert.match(view, /const itemHistory = history\.filter\(/, 'the item\'s whole record is cut from the unsliced ledger')
+  assert.match(view, /const itemHistory = lootOf\(history, item\)/, 'the item\'s whole record is cut from the unsliced ledger')
   assert.match(view, /events=\{whole \? itemHistory : sliceLedger\(itemHistory, slice, ledgerSpan\(itemHistory\)\)\}/, 'the counts read the slice, by the shared rule')
   assert.match(view, /chanceEvents=\{whole \? undefined : itemHistory\}/, 'LootView no longer passes the whole record for the chance')
   assert.match(view, /events: sliced, history, slice/, 'the takeover lost the whole ledger')
