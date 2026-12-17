@@ -63,6 +63,7 @@ const EXPECTED: Record<string, readonly string[]> = {
   loot: ['currencySearch', 'epicOnly', 'inventoryOnly', 'item', 'questOnly', 'scroll', 'search', 'section', 'zone'],
   spells: ['query', 'scroll', 'tier'],
   spell: ['name'],
+  spellCopytext: ['classes', 'levels'],
   spellLines: ['find'],
   // the workbench's or the planner's place, and the screen itself (open workbench, plan, pick)
   tradeskills: ['return', 'screen'],
@@ -79,12 +80,13 @@ const EXPECTED: Record<string, readonly string[]> = {
   // Raid Targets
   bosses: ['byLoadout', 'defeatedOnly', 'query', 'showHidden'],
   timers: ['query', 'scope'],
+  inventory: ['place', 'query', 'scroll', 'use'],
   bazaar: ['controls', 'pick', 'sort'],
   chat: ['hidden', 'mine', 'q', 'quick', 'source', 'who'],
   gaps: ['folded', 'open'],
   aa: ['maxLevel', 'open', 'query', 'scope', 'summarySort', 'tab'],
   buffs: ['conflictsOpen', 'query'],
-  macros: ['libraryQuery', 'libraryTags', 'macro', 'spot'],
+  macros: ['besideSpot', 'libraryQuery', 'libraryTags', 'macro', 'spot'],
   alerts: ['query'],
   preferences: ['query']
 }

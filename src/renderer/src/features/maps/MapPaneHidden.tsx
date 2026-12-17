@@ -1,29 +1,26 @@
-// MapPaneHidden.tsx — the Maps mob list's "Hide unnamed" switch and its "N hidden: <reason> · Show" lines (owner,
+// MapPaneHidden.tsx — the Maps mob list's "Hide unnamed" chip and its "N hidden: <reason> · Show" lines (owner,
 // 2026-12-15: nothing is hidden without a way back). The rules and the counts are paneHidden.ts; the counts reach
 // here through `ZonePlaceContext` (useMapPane.ts), the pane's other verdicts' road.
 
 import { useCallback, useContext, type JSX } from 'react'
-import { Chip, Stack } from '@mui/material'
+import { Stack } from '@mui/material'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { useEraShowAll } from '../../lib/useEraFilter'
 import { NO_PANE_HIDDEN, saveHideUnnamed, useHideUnnamed } from './paneHidden'
 import { saveTravelEra } from './useMapData'
 import { ZonePlaceContext } from './zonePlace'
+import { FilterChip } from '../../components/FilterChip'
 
-/** The pane's "Hide unnamed" switch (a chip, filled when on, the default). */
+/** The pane's "Hide unnamed" chip (on by default). */
 export function HideUnnamedChip(): JSX.Element {
   const on = useHideUnnamed()
   return (
-    <Chip
-      size="small"
-      variant={on ? 'filled' : 'outlined'}
-      data-testid="maps-hide-unnamed"
-      data-on={on ? 'true' : 'false'}
+    <FilterChip
       label="Hide unnamed"
+      on={on}
+      onChange={saveHideUnnamed}
       title={`${on ? 'On' : 'Off'}: leave "a ..." and "an ..." mobs off the list and the map; one that drops a wish-list item stays`}
-      onClick={() => {
-        saveHideUnnamed(!on)
-      }}
+      testId="maps-hide-unnamed"
     />
   )
 }

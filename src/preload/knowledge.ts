@@ -13,8 +13,11 @@
 
 import { ipcRenderer } from 'electron'
 import { IPC } from '../shared/ipc'
+import type { SpellOffer } from '../shared/spellOffers'
+import type { SpellCopytextFilters, SpellCopytextResult } from '../shared/spellCopytext'
 import type { ItemKnowledge, MobKnowledge, SpellCatalog } from '../shared/types'
 import type { ItemMarks } from '../shared/itemKnowledge'
+import type { ItemRowFacts } from '../shared/itemUse'
 import type { ItemSpan } from '../shared/itemTextMatch'
 import type { MentionSpan } from '../shared/chatMentions'
 import type { TradeskillBookPayload } from '../shared/tradeskillBook'
@@ -29,6 +32,14 @@ import type { StackSource } from '../shared/spellStack'
 import type { GapVerdicts } from '../shared/gaps'
 
 export const knowledgeBridge = {
+  spellCopytext: (filters: SpellCopytextFilters): Promise<SpellCopytextResult> =>
+    ipcRenderer.invoke(IPC.spellCopytext, filters),
+  /** Another player offered spell scrolls in chat, live. Returns the unsubscribe. */
+  onSpellOffer: (cb: (o: SpellOffer) => void): (() => void) => {
+    const listener = (_e: unknown, o: SpellOffer): void => cb(o)
+    ipcRenderer.on(IPC.onSpellOffer, listener)
+    return () => ipcRenderer.removeListener(IPC.onSpellOffer, listener)
+  },
   /** Suggested-alerts wizard (Task #38): the searchable spell catalog + live usage. */
   getSpellCatalog: (): Promise<SpellCatalog> => ipcRenderer.invoke(IPC.spellsCatalog),
   /**
@@ -92,6 +103,8 @@ export const knowledgeBridge = {
   lookupItem: (name: string): Promise<ItemKnowledge> => ipcRenderer.invoke(IPC.itemsLookup, name),
   /** The list-row marks for many item names in one call: `{ [name]: ItemMarks }` for the names the DB knows. */
   itemMarks: (names: string[]): Promise<Record<string, ItemMarks>> => ipcRenderer.invoke(IPC.itemsMarks, names),
+  /** What every item of an inventory export is for (the Inventory tab): `{ [name]: ItemRowFacts }`, every name answered. */
+  itemRowFacts: (names: string[]): Promise<Record<string, ItemRowFacts>> => ipcRenderer.invoke(IPC.itemsRowFacts, names),
   /** The item names inside each text, one list per text (the Chat tab's links, for the rows on screen only). */
   itemsInText: (texts: string[]): Promise<ItemSpan[][]> => ipcRenderer.invoke(IPC.itemsInText, texts),
   /** The Chat tab's quick filters: the name bits (item, NPC, zone) of each text, at most 2,000 a call. */

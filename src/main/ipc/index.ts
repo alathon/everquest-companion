@@ -68,6 +68,7 @@ import { registerHotkeysIpc } from '../hotkeys'
 import { registerInstalledFontsIpc } from '../installedFonts'
 import { registerWhoWatchIpc } from '../whoWatch'
 import { registerQuestLootWatchIpc } from '../questLootWatch'
+import { registerSpellOfferWatch } from '../spellOfferWatch'
 import { registerGapQuestLiveIpc } from '../gapQuestLive'
 import { registerGapCopyLookupIpc } from '../gapCopyLookup'
 // The celebration toast's producer channel. It lives beside the window it feeds (src/main/toast.ts)
@@ -163,6 +164,7 @@ export function registerIpc(): void {
   registerInstalledFontsIpc()
   registerWhoWatchIpc()
   registerQuestLootWatchIpc()
+  registerSpellOfferWatch()
   registerGapQuestLiveIpc()
   registerGapCopyLookupIpc()
   registerReleaseNotesIpc()

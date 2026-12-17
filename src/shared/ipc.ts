@@ -184,6 +184,10 @@ export const IPC = {
   // renderer -> main: the game's saved spell sets, every character file's [SpellLoadouts] section
   // with names for the spell ids (fork #13, P0). Reads only; no argument. Returns SpellSetFiles.
   spellSetFiles: 'spells:setFiles',
+  // renderer -> main: the spell scrolls carried, with the filters. Payload: SpellCopytextFilters. Resolves to SpellCopytextResult (PR #35).
+  spellCopytext: 'spells:copytext',
+  // main -> the main window: another player offered spell scrolls in chat, live. Payload: SpellOffer (main/spellOfferWatch.ts).
+  onSpellOffer: 'spells:offer',
   // renderer -> main: the active character's saved /advl loot filters, the names set to Sell
   // (userdata/LF_<Character>_<server>.ini; main/lootFilters.ts). Reads only; no argument; one stat,
   // the file re-read only when it changed. Returns LootFilterResult (PR #21).
@@ -628,6 +632,9 @@ export const IPC = {
   // item names at once, from the committed DB plus the local quest sources (the Loot rows, one
   // call per paint). Returns Record<name, ItemMarks> for the names the DB knows.
   itemsMarks: 'items:marks',
+  // renderer -> main: what each item of an inventory export is for and its column facts (the Inventory tab, one ask
+  // for the whole list), from committed data only. Returns Record<name, ItemRowFacts> (shared/itemUse.ts).
+  itemsRowFacts: 'items:rowFacts',
   // renderer -> main: the item names inside each of the given texts (the Chat tab's links, only for the rows it is
   // drawing; at most 200 texts of 2,000 characters). Returns ItemSpan[][] (shared/itemTextMatch.ts), one list per text.
   itemsInText: 'items:inText',

@@ -18,12 +18,10 @@ import { type JSX, type ReactNode, useCallback, useEffect, useMemo, useState } f
 import {
   Alert,
   Box,
-  FormControlLabel,
   IconButton,
   Link,
   MenuItem,
   Stack,
-  Switch,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -43,7 +41,7 @@ import { useTabLine } from '../../components/LogReadInline'
 import { formatDateTime, formatTime } from '../../lib/formatDate'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { useModule } from '../../lib/useModule'
-import { useRawPref } from '../combat/useCombatPrefs'
+import { useBoolPref, useRawPref } from '../combat/useCombatPrefs'
 import { COUNT_SOURCE_OPTIONS } from '../inventory/countSource'
 import type { GroupRow } from './lootGrouping'
 import { LootZoneSelect, type LootZoneSelectProps } from './LootZoneSelect'
@@ -51,10 +49,12 @@ import { LOOT_RATE_TITLE, lootRateText } from './lootRateText'
 import { DEFAULT_LOOT_SORT, isLootSortKey, naturalDir, nextLootSort, type LootSort, type LootSortKey } from './lootSort'
 import { useLootServed } from './useLootHistory'
 import { useAliasAware } from '../../lib/activeAliases'
-import { useFilterState } from '../../lib/useViewHistory'
+import { useFilterState, useResettable } from '../../lib/useViewHistory'
 import type { EraView } from '@shared/eraView'
 import { useEraView } from '../../lib/useEraFilter'
 import { EraFilterChip } from '../../components/EraFilterChip'
+import { FilterChip, FilterChips } from '../../components/FilterChip'
+import { ViewToggle } from '../../components/ViewToggle'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 
 // The grouped table's order survives restarts, the way the Quests tab's does (useQuestList's
@@ -98,27 +98,52 @@ export function useGroupByItem(): [boolean, (on: boolean) => void] {
   return [characterFlag(flags, me, true), set]
 }
 
-/** The toolbar's two kind switches, Plane of Sky items and epic items: each rides the history entry a
- *  link leaves and is remembered like the search (lib/useViewHistory.ts). */
-export interface LootKindSwitches {
+const ROWS_OPTIONS = [
+  { value: 'item', label: 'By item', title: 'One row per item, with how often you looted it', testId: 'loot-group-item' },
+  { value: 'each', label: 'Every loot', title: 'Every loot line as it happened, newest first', testId: 'loot-group-each' }
+] as const
+
+// "Hide tradeskill items". The key is the old strip switch's ("show tradeskill", which hid them in Notable pickups
+// alone), so a choice somebody made there carries over: '1' shows them, '0' hides them, now on the whole tab with the
+// chip filled and the count said. ABSENT SHOWS THEM: the old default hid them, and that default on the table would
+// take rows off everybody's ledger.
+const SHOW_TRADESKILL_KEY = 'eq.loot.showTradeskill'
+
+function useHideTradeskill(): [boolean, (hide: boolean) => void] {
+  const [show, setShow] = useBoolPref(SHOW_TRADESKILL_KEY, true)
+  const set = useCallback((hide: boolean) => setShow(!hide), [setShow])
+  useResettable('loot', 'hideTradeskill', { value: !show, defaults: false, reset: () => setShow(true) })
+  return [!show, set]
+}
+
+/** The toolbar's kind chips. Plane of Sky items and epic items each ride the history entry a link
+ *  leaves and are remembered like the search (lib/useViewHistory.ts); Hide tradeskill items is stored. */
+export interface LootKindFilters {
   questOnly: boolean
   setQuestOnly: (v: boolean) => void
   epicOnly: boolean
   setEpicOnly: (v: boolean) => void
+  hideTradeskill: boolean
+  setHideTradeskill: (v: boolean) => void
+  /** "+N in inventory only": the held-but-never-looted tail, while nothing else asks for it. */
+  showInventoryOnly: boolean
+  setShowInventoryOnly: (v: boolean) => void
   /** The tab's Era chip (lib/useEraFilter.ts): the releases it lists; "only Kunark" unticks the base game. */
   era: EraView
 }
 
-export function useLootKindSwitches(): LootKindSwitches {
+export function useLootKindFilters(): LootKindFilters {
   const [questOnly, setQuestOnly] = useFilterState('loot', 'questOnly', false)
   const [epicOnly, setEpicOnly] = useFilterState('loot', 'epicOnly', false)
+  const [showInventoryOnly, setShowInventoryOnly] = useFilterState('loot', 'inventoryOnly', false)
+  const [hideTradeskill, setHideTradeskill] = useHideTradeskill()
   const era = useEraView('loot', false)
-  return { questOnly, setQuestOnly, epicOnly, setEpicOnly, era }
+  return { questOnly, setQuestOnly, epicOnly, setEpicOnly, hideTradeskill, setHideTradeskill, showInventoryOnly, setShowInventoryOnly, era }
 }
 
-/** What the row derivation reads off the toolbar's kind switches (useLootRows). */
-export function pickKinds(k: LootKindSwitches): { questOnly: boolean; epicOnly: boolean; era: EraView } {
-  return { questOnly: k.questOnly, epicOnly: k.epicOnly, era: k.era }
+/** What the row derivation reads off the toolbar's kind chips (useLootRows). */
+export function pickKinds(k: LootKindFilters): Pick<LootKindFilters, 'questOnly' | 'epicOnly' | 'hideTradeskill' | 'showInventoryOnly' | 'era'> {
+  return { questOnly: k.questOnly, epicOnly: k.epicOnly, hideTradeskill: k.hideTradeskill, showInventoryOnly: k.showInventoryOnly, era: k.era }
 }
 
 /** When main's chokidar watch last re-read the `*-Inventory.txt` underneath us — surfaced quietly
@@ -183,7 +208,7 @@ export function LootSourceToggle({
   )
 }
 
-export interface LootToolbarProps extends LootKindSwitches, LootZoneSelectProps {
+export interface LootToolbarProps extends LootKindFilters, LootZoneSelectProps {
   /** The search box: its chips, the text still in it, and Any / All (components/ChipTermSearch). */
   search: TermSearch
   setSearch: (v: TermSearch) => void
@@ -192,8 +217,8 @@ export interface LootToolbarProps extends LootKindSwitches, LootZoneSelectProps 
   invOnlyCount: number
   /** Items, looted or held, the Era chip alone keeps off the list (useLootRows `eraHidden`). */
   eraHidden: number
-  showInventoryOnly: boolean
-  onToggleInventoryOnly: () => void
+  /** Items the Hide tradeskill items chip alone keeps off the list. */
+  tradeskillHidden: number
   countSource: CountSource
   setCountSource: (s: CountSource) => void
   onReload: () => void
@@ -201,8 +226,8 @@ export interface LootToolbarProps extends LootKindSwitches, LootZoneSelectProps 
   pin?: ReactNode
 }
 
-// The filter bar: search, the two view switches, the opt-in
-// inventory-only chip, and the count-source select that decides what "In inventory" is counting.
+// The filter bar: search, which rows, the filter chips (kinds, the opt-in inventory-only tail, era),
+// and the count-source select that decides what "In inventory" is counting.
 export function LootToolbar({
   search,
   setSearch,
@@ -212,13 +237,16 @@ export function LootToolbar({
   setQuestOnly,
   epicOnly,
   setEpicOnly,
+  hideTradeskill,
+  setHideTradeskill,
   zone,
   setZone,
   history,
   invOnlyCount,
   eraHidden,
+  tradeskillHidden,
   showInventoryOnly,
-  onToggleInventoryOnly,
+  setShowInventoryOnly,
   countSource,
   setCountSource,
   onReload,
@@ -231,41 +259,31 @@ export function LootToolbar({
           `/outputfile inventory` export knows about (useLootRows / ownedItems.ts). Several words:
           Enter makes a chip, and Any / All shows from the second word (shared/searchTerms.ts). */}
       <ChipTermSearch label="Search looted item" value={search} onChange={setSearch} testId="loot-search" />
-      <FormControlLabel
-        control={
-          // The testid is on the SWITCH rather than the label because a spec clicks the control
-          // (JOS-484's row-parity e2e turns grouping off to reach the flat ledger — the shape
-          // `loot.ledger` serves). MUI puts the input inside; clicking this element toggles it.
-          <Switch
-            checked={groupByItem}
-            onChange={(e) => setGroupByItem(e.target.checked)}
-            data-testid="loot-group"
-          />
-        }
-        label="Group by item"
-      />
-      <FormControlLabel
-        control={<Switch checked={questOnly} onChange={(e) => setQuestOnly(e.target.checked)} />}
-        label="Only Plane of Sky items"
-      />
-      <FormControlLabel
-        control={<Switch checked={epicOnly} onChange={(e) => setEpicOnly(e.target.checked)} data-testid="loot-epic-only" />}
-        label="Only epic items"
-      />
-      <EraFilterChip tab="loot" later={false} />
+      {/* WHICH TABLE, not a filter: one row per item, or every loot line as it happened, with other columns. Two
+          named views, so a joined pair; a lone "Group by item" chip would read as a filter that is off. */}
+      <ViewToggle label="Rows" value={groupByItem ? 'item' : 'each'} options={ROWS_OPTIONS} onChange={(v) => setGroupByItem(v === 'item')} testId="loot-group" />
+      <FilterChips>
+        <FilterChip label="Only Plane of Sky items" on={questOnly} onChange={setQuestOnly} testId="loot-sky-only" />
+        <FilterChip label="Only epic items" on={epicOnly} onChange={setEpicOnly} testId="loot-epic-only" />
+        <FilterChip
+          label="Hide tradeskill items"
+          on={hideTradeskill}
+          onChange={setHideTradeskill}
+          title="Leave out recipe ingredients no quest or epic takes, here and in Notable pickups. Gear and lore items stay."
+          testId="loot-hide-tradeskill"
+        />
+        {zone === '' && groupByItem && invOnlyCount > 0 && (
+          <FilterChip label={`+${invOnlyCount.toLocaleString()} in inventory only`} on={showInventoryOnly} onChange={setShowInventoryOnly} testId="loot-inventory-only" />
+        )}
+        <EraFilterChip tab="loot" later={false} />
+      </FilterChips>
       <HiddenByFiltersNote
         count={eraHidden}
         title="Items you looted or hold that the Era chip leaves out. Tick their expansion there to list them."
         testId="loot-era-hidden"
       />
+      <HiddenByFiltersNote count={tradeskillHidden} reason="tradeskill items" onShow={() => setHideTradeskill(false)} testId="loot-tradeskill-hidden" />
       <LootZoneSelect zone={zone} setZone={setZone} history={history} />
-      {zone === '' && groupByItem && invOnlyCount > 0 && (
-        // a lone on/off filter is a switch, like the three beside it (the visual review, 2026-12-12)
-        <FormControlLabel
-          control={<Switch checked={showInventoryOnly} onChange={onToggleInventoryOnly} data-testid="loot-inventory-only" />}
-          label={`+${invOnlyCount.toLocaleString()} in inventory only`}
-        />
-      )}
       {pin}
       <Box sx={{ flexGrow: 1 }} />
       {/* Still NO tooltip (JOS-127): this select is one of the controls the removed poppers were
@@ -326,13 +344,18 @@ function LootRateLine({ rates }: { rates: WindowLootRates | null }): JSX.Element
  *  shows it. */
 export function LootSummary({
   eventCount,
+  listedCount,
   uniqueCount,
   inventoryInfo,
   slice,
   totalCount,
   rates
 }: {
+  /** Loot lines in the slice. */
   eventCount: number
+  /** Those the search and the filter chips list: said as "N of M" when they leave some out, so the line and the
+   *  table under it count the same rows. */
+  listedCount: number
   uniqueCount: number
   inventoryInfo?: { path: string; loadedAt: string }
   /** The slice in force. It words the counts, and it is the reason the total is also stated. */
@@ -352,6 +375,7 @@ export function LootSummary({
     // gutter between a sentence and its own footnote.
     <Box>
       <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="loot-summary">
+        {listedCount === eventCount ? '' : `${listedCount.toLocaleString()} of `}
         {eventCount.toLocaleString()} loot events
         {slice.id === 'all' ? '' : ` in ${slice.caption} of ${totalCount.toLocaleString()} all time`} ·{' '}
         {uniqueCount.toLocaleString()} unique items · click a row for mob/zone/drop-rate breakdown ·{' '}
@@ -436,7 +460,7 @@ function OwnedNotLootedNotice({
         </span>
       ))}
       {rest > 0 ? ` and ${String(rest)} more` : ''}, never looted on this character - so no row in
-      this ledger. Turn on Group by item to list them beside your loot.
+      this ledger. Switch to By item to list them beside your loot.
     </Alert>
   )
 }

@@ -153,7 +153,7 @@ function CampPlaces({ row, placeOf }: { row: FarmRow; placeOf: ((mob: string) =>
   if (at === null || at.places.length === 0) return null
   return (
     <Typography variant="caption" component="div" noWrap sx={{ ml: -0.5 }}>
-      <PlaceChips places={at.places} titles={at.titles} />
+      <PlaceChips places={at.places} titles={at.titles} openGuess={at.openGuess} />
     </Typography>
   )
 }

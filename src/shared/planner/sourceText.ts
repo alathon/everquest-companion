@@ -4,9 +4,11 @@
 // runs per row: both are called by an open hover.
 
 import type { ItemMarks } from '../itemKnowledge'
-import type { ItemSource } from '../itemSources'
+import { itemSourceOutOfEra, witnessedItemSources, type DropWitness, type ItemSource } from '../itemSources'
+import type { ItemDropSource, ItemSoldBy } from '../types'
 import { ITEM_SOURCE_TITLE } from '../quests/questItemTags'
 import type { QuestItemSourceKind } from '../quests/types'
+import { currentEra, ERA_LABEL, eraFromTag, eraRank, eraVerdict, zoneEra, type Era } from './era'
 import type { GearRow } from './gear'
 
 /** One dropper: `Lower Guk · the froglok king (lvl 47)`, the parts nobody stated left out. */
@@ -69,6 +71,79 @@ export function sourceUnknown(row: SourceFields, looted = false): boolean {
   return !looted && (row.dropMobs?.length ?? 0) === 0 && (row.wikiSources?.length ?? 0) === 0 && sourceText(row) === SOURCE_NOT_STATED
 }
 
+/** The item card's droppers (PR #36): each one's line and mob (for its place chips), and how many are left out. */
+export interface CardDrops {
+  lines: { text: string; mob: string }[]
+  total: number
+}
+
+/** Zones a card names for one dropper: a black wolf has eight. */
+const CARD_ZONES = 3
+
+/** The expansion something not in the game yet waits for: the first of `named` still to come (a revamp of a Classic zone
+ *  names none: `a later expansion`). */
+function laterWord(named: readonly (Era | null)[]): string {
+  const era = named.find((e) => e !== null && eraRank(e) > eraRank(currentEra()))
+  return era ? ERA_LABEL[era] : 'a later expansion'
+}
+
+/** The expansion a dropper waits for (`Velious`), undefined for one in the game today (the app's own era verdicts). */
+function laterEra(s: ItemSource): string | undefined {
+  if (!itemSourceOutOfEra(s) && eraVerdict(s.zones) !== 'out-of-era') return undefined
+  return laterWord([s.eraTag === undefined ? null : eraFromTag(s.eraTag), ...s.zones.map(zoneEra)])
+}
+
+/**
+ * The droppers an item card has room for, the surest first: both the item's page and the mob's name it, then the item's
+ * page alone, then a mob page the item's page does not back (`DropWitness`; owner, 2026-12-08: "WHY DOES IT SAY A RHINO
+ * HOOF DROPS FROM A SUCCULENT?"). Same order within each. A dropper not in the game yet comes after every one that is and
+ * names its expansion: a Jacinth's list opened with Kael Drakkel.
+ */
+export function cardDrops(catalog: readonly ItemSource[], wiki: readonly ItemDropSource[] | undefined, max: number): CardDrops {
+  const rank: Record<DropWitness, number> = { both: 0, itemPage: 1, mobPage: 2 }
+  const sources = witnessedItemSources(catalog, wiki)
+  const ranked = sources.map((s) => ({ s, later: laterEra(s) }))
+  ranked.sort((a, b) => Number(a.later !== undefined) - Number(b.later !== undefined) || rank[a.s.witness ?? 'both'] - rank[b.s.witness ?? 'both'])
+  const zonesText = (zones: readonly string[]): string =>
+    zones.length > CARD_ZONES ? `${zones.slice(0, CARD_ZONES).join(', ')} +${String(zones.length - CARD_ZONES)}` : zones.join(', ')
+  // Two pages of one mob read the same: one line.
+  const lines = new Map(ranked.map(({ s, later }) => [`${dropText(zonesText(s.zones), s.mob, s.levelText)}${later === undefined ? '' : ` (${later})`}`, s.mob]))
+  return { lines: [...lines].slice(0, max).map(([text, mob]) => ({ text, mob })), total: lines.size }
+}
+
+/** One merchant, `Klok Ixmid (East Cabilis)`: the zone once, and without the page title's own `(NPC)`. */
+function sellerText(s: ItemSoldBy): string {
+  const zone = s.zone === undefined ? '' : ` (${s.zone})`
+  const name = s.vendor.replace(/ \((?:NPC|Merchant)\)$/, '')
+  return zone !== '' && name.endsWith(zone) ? name : `${name}${zone}`
+}
+
+/** The item card's merchants: their lines, and how many there are in all. */
+export interface CardSellers {
+  lines: string[]
+  total: number
+}
+
+/**
+ * The merchants an item card has room for (owner, 2026-12-16: "if we know who an item is sold by yes give say 2-3
+ * options"). Options are places: one merchant of each zone before a second in any, in the wiki's order. One not in the
+ * game yet (`later`: tradeskillSellers.ts `sellerOutOfEra`) comes after every one that is and names its expansion. A
+ * "merchant" that is itself a zone is a heading in the page's list, left out.
+ */
+export function cardSellers(rows: readonly ItemSoldBy[] | undefined, later: (row: ItemSoldBy) => boolean, max: number): CardSellers {
+  const perZone = new Map<string, number>()
+  const placed = (rows ?? []).filter((row) => row.zone !== undefined || zoneEra(row.vendor) === null).map((row) => {
+    const turn = perZone.get(row.zone ?? '') ?? 0
+    perZone.set(row.zone ?? '', turn + 1)
+    const out = later(row)
+    const wait = out ? ` (${laterWord([row.velious === true ? 'velious' : null, row.zone === undefined ? null : zoneEra(row.zone)])})` : ''
+    return { text: `${sellerText(row)}${wait}`, out, turn }
+  })
+  placed.sort((a, b) => Number(a.out) - Number(b.out) || a.turn - b.turn)
+  const lines = [...new Set(placed.map((p) => p.text))]
+  return { lines: lines.slice(0, max), total: lines.length }
+}
+
 /** How many sources of one kind the list names before "and N more". */
 export const SOURCES_SHOWN = 8
 
@@ -107,6 +182,6 @@ export function sourceGroups(
   const drops = group('dropped', [...dropLines.keys()]).map((g) => ({ ...g, mobs: g.lines.map((l) => dropLines.get(l) ?? '') }))
   const quests = group('questReward', row.rewardedBy ?? [])
   const crafted = group('crafted', marks?.madeBy ?? (row.playerCrafted ? [PLAYER_CRAFTED] : []))
-  const sold = group('purchased', (marks?.soldBy ?? []).map((s) => (s.zone === undefined ? s.vendor : `${s.vendor} (${s.zone})`)))
+  const sold = group('purchased', (marks?.soldBy ?? []).map(sellerText))
   return row.source === 'EPIC' ? [...quests, ...drops, ...crafted, ...sold] : [...drops, ...quests, ...crafted, ...sold]
 }

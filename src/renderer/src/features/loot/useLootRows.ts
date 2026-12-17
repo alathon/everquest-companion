@@ -2,6 +2,7 @@ import { useDeferredValue, useEffect, useMemo } from 'react'
 import type { LootEvent } from '@shared/types'
 import { epicOwnersOf } from '../../../../shared/quests/questEpicKeep'
 import { useEpicOwners } from '../quests/questEpicKeepData'
+import { isTradeskillOnlyMarks } from '../../../../shared/itemKnowledge'
 import { marksReleases, releaseRowFilter } from '../../../../shared/itemEra'
 import type { EraView } from '../../../../shared/eraView'
 import { fetchItemMarks, useItemMarksSettledReader } from '../../lib/itemMarks'
@@ -12,7 +13,7 @@ import { characterEpoch } from '../../lib/characterEpoch'
 import type { InventoryRow } from '../inventory/reconcile'
 import { buildInvOnlyRows, filterLootEvents, groupLootRows, type GroupRow, type KeyedLoot } from './lootGrouping'
 import { selectInvOnly, showsInvOnly } from './ownedItems'
-import { eraHiddenCount } from './lootFilter'
+import { eraHiddenCount, leftOutCount } from './lootFilter'
 import type { LootSort, SortableLootRow } from './lootSort'
 
 export interface LootRowsInput {
@@ -27,6 +28,8 @@ export interface LootRowsInput {
   /** The tab's Era chip (shared/itemEra.ts `releaseRowFilter`), read off the item marks it asks for every
    *  listed name while it limits; a name whose marks have not landed yet is left out. */
   era: EraView
+  /** "Hide tradeskill items": leaves out what `isTradeskill` names, everywhere on the tab. */
+  hideTradeskill: boolean
   showInventoryOnly: boolean
   /** Inventory exports cannot prove where an item dropped. */
   zoneRestricted: boolean
@@ -52,6 +55,11 @@ export interface LootRows {
   invByKey: Map<string, InventoryRow>
   /** Items, looted or held, that the Era chip alone keeps off the list (`eraHiddenCount`); 0 while it limits nothing. */
   eraHidden: number
+  /** Items listed but for the "Hide tradeskill items" chip; 0 while it is off. */
+  tradeskillHidden: number
+  /** A recipe ingredient and nothing else, by the item marks, and no epic takes it. The Notable pickups strip asks this
+   *  too, so the strip and the table can never disagree. False while the marks are on their way: not known, not hidden. */
+  isTradeskill: (item: string) => boolean
 }
 
 // THE LEDGER FOLDS OUTLIVE THE VIEW (lib/kept.ts, the 2026-11-06 renderer pass). The Loot tab
@@ -81,6 +89,7 @@ export function useLootRows({
   questOnly,
   epicOnly,
   era,
+  hideTradeskill,
   showInventoryOnly,
   zoneRestricted,
   sort
@@ -120,16 +129,26 @@ export function useLootRows({
   const epicOwners = useEpicOwners()
   const isEpicItem = useMemo(() => (item: string): boolean => epicOwnersOf(epicOwners, item).length > 0, [epicOwners])
   const readMarks = useItemMarksSettledReader()
-  const eraNames = useMemo(
-    () => (era.off.size === 0 ? [] : [...new Set([...keyed.map((e) => e.item), ...invOnlySource.map((r) => r.name)])]),
-    [era, keyed, invOnlySource]
+  // Asked for every listed name while a filter reads them: the Era chip limits, or tradeskill items are hidden.
+  const asksMarks = era.off.size > 0 || hideTradeskill
+  const markNames = useMemo(
+    () => (asksMarks ? [...new Set([...keyed.map((e) => e.item), ...invOnlySource.map((r) => r.name)])] : []),
+    [asksMarks, keyed, invOnlySource]
   )
   useEffect(() => {
-    if (eraNames.length > 0) void fetchItemMarks(eraNames)
-  }, [eraNames])
+    if (markNames.length > 0) void fetchItemMarks(markNames)
+  }, [markNames])
+  const isTradeskill = useMemo(
+    () => (item: string): boolean => {
+      const m = readMarks(item)
+      return m != null && isTradeskillOnlyMarks(m) && !isEpicItem(item)
+    },
+    [readMarks, isEpicItem]
+  )
+  const leaveOut = hideTradeskill ? isTradeskill : undefined
   const inEra = useMemo(() => releaseRowFilter(era, (item) => marksReleases(readMarks(item))), [era, readMarks])
-  const events = kept(eventsSlot, [keyed, searchKey, questOnly, epicOnly, epicOwners, inEra], () =>
-    filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem, inEra })
+  const events = kept(eventsSlot, [keyed, searchKey, questOnly, epicOnly, epicOwners, inEra, leaveOut], () =>
+    filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem, inEra, leaveOut })
   )
   // Re-sorting is the ONLY thing a sort change costs: the filter above it is memoized on the
   // query, so switching to "last looted" never re-runs the per-keystroke work.
@@ -143,12 +162,10 @@ export function useLootRows({
   // table (the toolbar chip says how many are hiding) — but a SEARCH always reaches it, because a
   // search asks whether the app knows this item at all (JOS-160, `showsInvOnly`). So does the era
   // filter: "which Kunark items do I have" means the held ones too.
+  const showsHeld = !zoneRestricted && (showsInvOnly(showInventoryOnly, match) || inEra !== undefined)
   const invOnlyRows = useMemo<GroupRow[]>(
-    () =>
-      !zoneRestricted && (showsInvOnly(showInventoryOnly, match) || inEra !== undefined)
-        ? buildInvOnlyRows({ source: invOnlySource, questOnly, match, epicOnly, isEpicItem, inEra })
-        : [],
-    [zoneRestricted, showInventoryOnly, invOnlySource, questOnly, match, epicOnly, isEpicItem, inEra]
+    () => (showsHeld ? buildInvOnlyRows({ source: invOnlySource, questOnly, match, epicOnly, isEpicItem, inEra, leaveOut }) : []),
+    [showsHeld, invOnlySource, questOnly, match, epicOnly, isEpicItem, inEra, leaveOut]
   )
 
   const groupRows = useMemo(
@@ -160,10 +177,18 @@ export function useLootRows({
   // the same filters without it, looted and held, minus what it lists. Only while the chip limits.
   const eraHidden = useMemo(() => {
     if (inEra === undefined) return 0
-    const looted = filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem })
-    const held = zoneRestricted ? [] : buildInvOnlyRows({ source: invOnlySource, questOnly, match, epicOnly, isEpicItem })
+    const looted = filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem, leaveOut })
+    const held = zoneRestricted ? [] : buildInvOnlyRows({ source: invOnlySource, questOnly, match, epicOnly, isEpicItem, leaveOut })
     return eraHiddenCount([...looted, ...held], inEra, (item) => readMarks(item) !== undefined)
-  }, [inEra, keyed, questOnly, match, epicOnly, isEpicItem, zoneRestricted, invOnlySource, readMarks])
+  }, [inEra, keyed, questOnly, match, epicOnly, isEpicItem, zoneRestricted, invOnlySource, readMarks, leaveOut])
 
-  return { events, grouped, groupRows, invOnlySource, invOnlyRows, invByKey, eraHidden }
+  // The same for the tradeskill chip: every other filter's rows, the held tail only while it is on screen.
+  const tradeskillHidden = useMemo(() => {
+    if (leaveOut === undefined) return 0
+    const looted = filterLootEvents({ keyed, questOnly, match, epicOnly, isEpicItem, inEra })
+    const held = showsHeld ? buildInvOnlyRows({ source: invOnlySource, questOnly, match, epicOnly, isEpicItem, inEra }) : []
+    return leftOutCount([...looted, ...held], leaveOut)
+  }, [leaveOut, keyed, questOnly, match, epicOnly, isEpicItem, inEra, showsHeld, invOnlySource])
+
+  return { events, grouped, groupRows, invOnlySource, invOnlyRows, invByKey, eraHidden, tradeskillHidden, isTradeskill }
 }

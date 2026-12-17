@@ -16,7 +16,7 @@
 // `spells_us.txt` giving one spell id both names in two snapshots: `client-files-diff.mts`). Never a guess from the
 // naming pattern. Each pair works both ways, so it stays right after the wiki catches up. Pure.
 
-import { spellCanonKey } from './spellKey'
+import { foldName, spellCanonKey } from './spellKey'
 
 export interface SpellRename {
   /** the name before the patch (the wiki's, and the corpus's until the page moves) */
@@ -52,4 +52,10 @@ const PARTNER: ReadonlyMap<string, string> = new Map(
 export function spellNameVariants(name: string): string[] {
   const other = PARTNER.get(spellCanonKey(name))
   return other === undefined ? [name] : [name, other]
+}
+
+/** Spells by folded name, a renamed one under both its names; a spell's own name wins over another's old one. */
+export function spellsByAnyName<T extends { name: string }>(spells: readonly T[]): Map<string, T> {
+  const renamed = spells.flatMap((s) => spellNameVariants(s.name).slice(1).map((n): [string, T] => [foldName(n), s]))
+  return new Map([...renamed, ...spells.map((s): [string, T] => [foldName(s.name), s])])
 }

@@ -35,6 +35,37 @@ const THELVORN_NAME = `[data-testid="gear-row"][data-item-key="${THELVORN_KEY}"]
 
 const until = (fn: () => Promise<boolean>, ms: number): Promise<boolean> => settle(fn, (ok) => ok, { timeoutMs: ms })
 
+/**
+ * ZONE, LEVEL AND MOB IN THE COLUMNS PICKER TOO (owner, 2026-12-16), one state with the chip: unticking Level in the
+ * picker takes one header; the chip then hides the other two, the picker shows all three unticked, and the chip draws
+ * all three again.
+ */
+async function stepDropsInPicker(page: Page, trio: () => Promise<number>): Promise<void> {
+  const option = (id: string): string => `[data-testid="gear-columns-option-${id}"]`
+  const ticked = (): Promise<string> =>
+    page.evaluate(() => ['zone', 'zoneLevel', 'mob'].map((id) => String(document.querySelector<HTMLInputElement>(`[data-testid="gear-columns-option-${id}"] input`)?.checked)).join(' '))
+  const inPicker = async (step: () => Promise<void>): Promise<void> => {
+    await page.click('[data-testid="gear-columns-toggle"]', { timeout: 15_000 })
+    await page.waitForSelector(option('zone'), { timeout: 10_000 })
+    await step()
+    await page.keyboard.press('Escape')
+    await until(async () => (await countOf(page, option('zone'))) === 0, 10_000)
+  }
+  await inPicker(async () => {
+    check('the Columns picker lists Zone, Level and Mob, ticked while drawn', (await ticked()) === 'true true true', await ticked())
+    await page.click(option('zoneLevel'), { timeout: 10_000 })
+  })
+  const one = await until(async () => (await trio()) === 2 && (await countOf(page, LEVEL_HEADER)) === 0, 10_000)
+  check('unticking Level there takes only its column off', one, `${String(await trio())} drop headers`)
+  await page.click(DROPS_TOGGLE, { timeout: 15_000 })
+  check('the Drop columns chip then hides the rest', await until(async () => (await trio()) === 0, 10_000))
+  await inPicker(async () => {
+    check('and the picker shows all three unticked: one state', (await ticked()) === 'false false false', await ticked())
+  })
+  await page.click(DROPS_TOGGLE, { timeout: 15_000 })
+  check('the chip draws all three again', await until(async () => (await trio()) === 3, 10_000), `${String(await trio())} headers`)
+}
+
 /** 1. THE DROP COLUMNS CHIP takes the Zone / Level / Mob trio off as one, and puts it back as one. */
 export async function stepGearDropsToggle(page: Page): Promise<void> {
   const trio = async (): Promise<number> =>
@@ -48,6 +79,7 @@ export async function stepGearDropsToggle(page: Page): Promise<void> {
   await page.click(DROPS_TOGGLE, { timeout: 15_000 })
   const back = await until(async () => (await trio()) === 3, 15_000)
   check('…and switching it on draws all three again', back, `${String(await trio())} headers`)
+  await stepDropsInPicker(page, trio)
 }
 
 function nameWidth(page: Page): Promise<number> {

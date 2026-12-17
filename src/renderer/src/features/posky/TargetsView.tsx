@@ -45,7 +45,7 @@
 // reachable when it has.
 
 import type { JSX } from 'react'
-import { Box, Checkbox, Chip, FormControlLabel, Link, Stack, Typography } from '@mui/material'
+import { Box, Chip, Link, Stack, Typography } from '@mui/material'
 import type { CountSource } from '@shared/types'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { ItemIcon } from '../../lib/ItemIcon'
@@ -55,6 +55,7 @@ import { DropperName } from './DropperCell'
 import { InventorySource } from './QuestFilterBar'
 import { groupTargetsByIsland, type NeededItem, type SkyTargetsModel, type TargetMob } from './skyTargets'
 import type { MobTarget } from '../mobs/mobTarget'
+import { FilterChip } from '../../components/FilterChip'
 
 /** Selector-safe row handle: `sky-target-row-the-spiroc-lord`. */
 function rowSlug(page: string): string {
@@ -236,20 +237,7 @@ function TargetsFirstTimeToggle({
   onFirstTimeOnly: (v: boolean) => void
 }): JSX.Element {
   return (
-    <FormControlLabel
-      control={
-        <Checkbox
-          size="small"
-          checked={firstTimeOnly}
-          data-testid="posky-targets-first-time"
-          onChange={(e) => {
-            onFirstTimeOnly(e.target.checked)
-          }}
-        />
-      }
-      label="Only quests I have never turned in"
-      sx={{ whiteSpace: 'nowrap' }}
-    />
+    <FilterChip label="Only quests I have never turned in" on={firstTimeOnly} onChange={onFirstTimeOnly} testId="posky-targets-first-time" />
   )
 }
 

@@ -274,6 +274,17 @@ test("reuse timer groups the page states: the window's number, no mark (the corr
   }
 })
 
+// Owner, 2026-12-16: the Unbound rows' `?`, from his own `/alt list` blocks and only those.
+test("UNBOUND VALUES: the ranks the owner's lists print are filled, every other `?` stays", () => {
+  const values = (name: string, cls: string): string => /\d+(?:\/[\d?]+)+/.exec(row(name, cls).text)?.[0] ?? ''
+  assert.deepEqual([values('Unbound Wrath', 'Warrior'), values('Unbound Cascade', 'Shaman'), values('Unbound Alacrity', 'Monk')], ['10/20/30/40', '10/20/30/40', '3/6/10/12'])
+  assert.equal(values('Unbound Companion', 'Magician'), '2/4/?')
+  for (const [name, cls, want] of [['Unbound Boon', 'Cleric', '2/4/6/?'], ['Unbound Strikethrough', 'Ranger', '10/20/30/?'], ['Unbound Lethality', 'Rogue', '10/15/20/?'], ['Unbound Versatility', 'Bard', '5/10/15/?'], ['Unbound Destruction', 'Wizard', '2/4/6/?']] as const) assert.equal(values(name, cls), want, name)
+  // The page states a value: it stands, nothing is marked.
+  const page: AaTableRow[] = [{ section: 'class', class: 'Warrior', name: 'Unbound Wrath', ranks: 4, cost: '0', text: 'by 10/20/30/45%. Requirements: Level 12/30/50/55.' }]
+  assert.deepEqual(applyAaCorrections(page).find((x) => x.name === 'Unbound Wrath'), page[0])
+})
+
 test("KUNARK (2026-12-08): the window's tops and new rows the page lacks, its prices the page leaves out; no value or price guessed", () => {
   // 26 raised tops and 10 new rows on 2026-12-08. The page's rev 205653 states 18 of those tops (11 with
   // the window's price too, retired) and has Planar Power and Radiant Cure, without their descriptions;
@@ -300,11 +311,11 @@ test("KUNARK (2026-12-08): the window's tops and new rows the page lacks, its pr
   // Rank 4 of the Unbound rows: the page's `Rank 4 Granted at level 55 for 0 AA points.` (rev 207093) joins the
   // level list, and the log's grant at the level-55 ding agrees; the window's Cost 5 was not what it charged.
   const wrath = row('Unbound Wrath', 'Warrior')
-  assert.deepEqual([wrath.ranks, wrath.cost, aaRankCosts(wrath), wrath.marks], [4, '0', [0, 0, 0, 0], undefined])
-  assert.match(wrath.text, /10\/20\/30\/\?%\. Requirements: Level 12\/30\/50\/55\. Rank 4 Granted at level 55 for 0 AA points\.$/)
+  assert.deepEqual([wrath.ranks, wrath.cost, aaRankCosts(wrath), wrath.marks?.map((m) => m.field)], [4, '0', [0, 0, 0, 0], ['text']])
+  assert.match(wrath.text, /10\/20\/30\/40%\. Requirements: Level 12\/30\/50\/55\. Rank 4 Granted at level 55 for 0 AA points\.$/)
   const alacrity = row('Unbound Alacrity', 'Monk')
   assert.deepEqual([alacrity.ranks, alacrity.cost, aaMarks(alacrity, 'ranks')[0].date], [4, '0/0/0/0', '2026-12-09'])
-  assert.match(alacrity.text, /3\/6\/10\/\?% .*Requirements: Level 12\/30\/50\/55\.$/)
+  assert.match(alacrity.text, /3\/6\/10\/12% .*Requirements: Level 12\/30\/50\/55\.$/)
   for (const [r, cls] of [[wrath, 'WAR'], [row('Unbound Cascade', 'Shaman'), 'SHM'], [alacrity, 'MNK'], [row('Unbound Versatility', 'Bard'), 'BRD']] as const) {
     const at = (level: number): number => aaGrantedRank(r, { level, classes: [cls] }, () => 0)
     assert.deepEqual([at(50), at(54), at(55)], [3, 3, 4], r.name)

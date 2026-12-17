@@ -223,8 +223,9 @@ where one exists.
   - Headers are centred; only the sorted column draws its arrow (`hideSortIcon`), in flow, so an
     unsorted label is exactly centred. The header DOM measure in a fit is the text alone (the arrow
     is an SVG, which `contentWidth` does not count); the floor pays for the arrow.
-  - Hide: `HIDEABLE_COLUMNS` (wish, owned, source, slot, classes) stored as the HIDDEN list at
+  - Hide: `HIDEABLE_COLUMNS` (wish, owned, source, slot, classes, zone, level, mob) stored as the HIDDEN list at
     `eq.gear.hiddenCols` (`sanitizeHiddenColumns`), so a new identity column is drawn by default.
+    The Drop columns chip is a shortcut over Zone, Level and Mob in that list (2026-12-16), never a flag of its own.
     `gearColumnIds(..., hidden)` is the roster the header renders from (GearHead takes `ids`), the
     body's `IdentityCells` follows it, and `sortWithin(..., hidden)` drops a sort on a hidden column.
     The Columns chip's count is still the stat columns; its menu has the identity group on top.
@@ -320,14 +321,15 @@ where one exists.
   - SKILL MODS CHIP (owner, 2026-12-13: "maybe add it as a item to drag between the tiers? F->S", in place of a "use
     skill mods" button). `SKILL_MOD` is the last chip in `CHIP_KEYS` (board text one letter longer; an older line leaves
     it where it was). ONE MODEL WITH THE PLAN TAB, the owner-asked exception to the "nothing reads roleWeights" law:
-    `skillModWorth.skillModWorth` gives a mod's stand-in points (Offense 5% = 3.75 ATK); the Plan prices them at its focus's
+    `skillModWorth.skillModWorth` gives a mod's stand-in points (Offense 5% = 11 ATK, measured since 2026-12-16 and never worded as an
+    estimate, `isSkillModMeasured`; every other skill keeps the 0.3 share and its "(est.)"); the Plan prices them at its focus's
     weight on the stand-in, `planner/bisSkillMods.ts` at the board's lane for the stand-in (ATTACK, AC, BACKSTAB, DEX, or
     MANA through the casting-stat conversion) times the chip's lane (C = 1). The Plan's gates read off the board: a
     stand-in in Unassigned scores 0, Archery/Throwing need `RATIO_RANGED` in a tier, Channeling a mana class. It has no
     value in `deriveChips` (so no unit, budget, totals, cap or target; its compare rows are its own, below: `aimStats` and `CAP_KEYS` leave it
     out, `capRules` skips it); `tierTerms` adds its term after the stat chips (after the Ammo return, so Ammo still
     counts nothing). `BisPick.skillMods` carries the counted mods for the card's note (`bisText.skillModNote`, the
-    Plan hover's words via `skillModEstimateText`). Starts in `SKILL_MOD_DEFAULT_TIER` (C) in `defaultBoard`; a stored
+    Plan hover's words via `skillModScoreText`). Starts in `SKILL_MOD_DEFAULT_TIER` (C) in `defaultBoard`; a stored
     or saved board without it gets C in `bisPrefs.sanitizeBoard`, never wiped. Hit my targets: card scores are
     `aimTerms` (no mod); mods only rank what the targets leave open (`spendTheRest`). Tests: `bisSkillMods.test.mts`.
   - WHAT A SKILL MOD COUNTS AS, IN WORDS (owner, 2026-12-14, CHEST hover: "i don't see what the skill mod is doing,
@@ -703,11 +705,14 @@ where one exists.
     wiki's 2 x DMG benchmark (`BENCHMARK_HIT`). `AVG_HIT_MULTIPLIER` 17 is retired. UNCONFIRMED, NOT
     USED: the owner's log averages ~5 x DMG a punch (17,236 hits, Dec 9-11).
   - The corpus `DMG_BONUS` ("Dmg Bon") is NOT scored: it is the item window's bonus at the viewer's
-    level (the 66 pages fit the formula at 50). Shown as text; the DMG bonus chip stays on the board
+    level (MEASURED.md "The item window's damage bonus"). Shown as text; the DMG bonus chip stays on the board
     (text format) and no item fills it. It also follows the item's DMG at its tier once that passes the
     viewer's level (`max(level, DMG)`; Rod of Annihilation reads 36 at +4 and 52 at +10 for one level-55
     viewer, MEASURED.md). The score already uses the scaled DMG; the drawn page text does not move with the
-    tier (needs the viewer's level; not built, 2026-12-14).
+    tier.
+  - A page that states NONE (2026-12-16): the item window draws `meleeModel.windowDamageBonus`, floored, at the level the log
+    states and the drawn DMG, in italics, hover "Calculated, missing from the wiki". `ObservedItemWindow` passes the level, so
+    the overlays' own cards draw none. Nothing for bows, throwing, no known level, or below 28.
   - Off hand: plain ratio x weight, weight = DW skill / 400 (x 1.32 Ambidexterity, at most 1) x
     (1 + pDA) / (1 + pDA + pDA x pTA). Best picked class's cap (WAR/RNG/BRD/BST 210, ROG 210, MNK
     252 at 50; per-level L x 5 (6 ROG, 7 MNK) + 5). Berserker is NOT a dual wielder (wiki list; its
@@ -849,6 +854,11 @@ where one exists.
   of the page's `2/4/6`. The next `/alt list` on a Wizard combo settles the value. `levelAt` sets one rank's
   level in the `Requirements: Level` list (`withRankLevel`, `aaRankLists.ts`, which the parser's `Rank 4
   Granted at level 55` uses too).
+- UNBOUND VALUES FROM THE LISTS (owner, 2026-12-16, branch `small-fixes-1216`): `valueAt` fills one rank's `?` in the
+  effect list (`withRankValue`), from the owner's `/alt list` blocks only: Wrath 4 = 40, Cascade 4 = 40, Alacrity 4 = 12,
+  Companion 2 = 4. Every rank he was granted cost 0 in the log; the list's `Cost per Level: 5` for rank 4 is never
+  charged. NOT in the table: Unbound Drain has a rank 4 (the 12-08 10:33:29 SHD list: 8%, Cost 5) the page lacks, with no
+  purchase or grant line yet.
 - TIMER = A REUSE GROUP ID, NOT A TIME (2026-12-01). The Description's `Ability Timer(s): <n>` is the
   shared cooldown group (AAs with one number share a cooldown); `Refresh Time` is the duration. A
   `timer` entry (`WINDOW_TIMERS`, field `timer`) rewrites the number in `text`, so the row detail's
@@ -1175,6 +1185,8 @@ where one exists.
   the open world, or a catalog mob with a zone that is no raid target (not when the player only ever looted it in
   raids); Dungeon Crawl = own loot in a completed crawl. Non-crawl instance loot places nothing here. The renderer
   hook is `lib/mobPlaces.tsx` (`useMobPlaces`, `MobPlaceChips`; corpse map folded once per history and runs).
+  The wiki's zone alone is a GUESS (owner, 2026-12-16): `openGuess`, chip `Open world ?`. `open` stays in `places`, so the
+  Normal view and the card face (never Raid loot beside a guess) read it as before; nothing in main reads `mobPlaces`.
 - ONE LOOK: `lib/PlaceChips.tsx` (MUI-free pills, the SpellCard era pill's shape, identity hues, not good / bad
   tokens), hover `placeTitle` or the evidence sentence. Drawn on: "You looted it" (`lootedByYou.tsx`, one line per
   place), "Where to get it" (`BisParts.SourceLine` `mob` = `sourceMob(row)`, BiS and Pet Den), the Gear Source card
@@ -8812,6 +8824,14 @@ what a later change must know. Each fix has a unit test that failed before it.
     fold time, medians 6.92 s against 6.96 s over 1.76 million lines). The model has no shortest
     duration to filter on, and an instant spell draws nothing because it states none. Left out until
     the owner wants those rows or a rule against short ones.
+- DOT TIMERS, THE PASS (2026-12-16, a player's report on Pox of Bertoxxulous): 76 of the installed game's
+  85 player dots (to level 60) open a counting row. The nine that do not: the four ranger arrows (above),
+  and five with no wiki page, so no catalog row (Anathema, Ancient: Scourge of Nife, Imprecation,
+  Zevfeer's Theft of Vitae, Fire Swarm); no log has any of the five, so whether they are in the game is
+  not known, and a delta brings each in with its page. Five were silent until the wording corrections of
+  release 0.1.73 (Pox, Funeral Pyre of Kelador, Winged Death, Selo's Chords of Cessation, Fufil's
+  Diminishing Dirge). Guard: `fold/tests/dot_timers.rs`; its ignored half reads the install
+  (CLIENT_FILES.md step 4). A bard's song under Symphonic Aura prints no cast line, so no row opens.
 - The pointer to Spells > Spell sets > Buffs (fork #19) is a chip in the header row since
   2026-12-05 (`SpellSetsPointer`, testid `buffs-spellsets-link`; owner: "more obvious, maybe put it
   as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
@@ -9016,7 +9036,7 @@ test that failed before the fix.
   Versions are plain 0.1.N from 0.1.55. The first CE release bridges the previous blockmap to its
   `-ce-` name.
 - **Loot order.** The flat ledger is newest first within a second, on append and full read (measured).
-  A character switch remounts the Loot tab and Group by item returns to on, so a spec reading rows
+  A character switch remounts the Loot tab and By item returns to on, so a spec reading rows
   after a switch reads the grouped table, where ties sort A to Z. That was the "oldest first" report.
 - **Gaps save on leaving.** `switchController.ts leaveLog` runs the one `setBeforeSwitch` slot;
   `gapsSaver.leaving(ms)` is bounded at 2 s, never rejects, and a timed-out attempt is dropped so it
@@ -10637,10 +10657,15 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - A page title is `components/AreaTitle.tsx` (h6 as h1, help caption beside it, extras after). A page whose top is a
   tab bar has no title row.
 - Toolbars are MUI `small` throughout; the theme makes every `Switch` small by default. Kinds of control by meaning: an
-  action is an outlined button (gold); a lone on/off filter is a `Switch` in a `FormControlLabel`; a row of several
-  flags, presets or multi-picks is chips (EraFilterChip, ChipTermSearch, Quests' FlagChip row, Chat's quick filters);
-  an exclusive mode is a ToggleButtonGroup. A switch's `data-testid` lands on the span holding the input, so
-  `[data-testid=x] input` and `.click()` work as they did on a Checkbox.
+  action is an outlined button (gold); every on/off list filter, lone or not, is `components/FilterChip.tsx` (owner,
+  2026-12-16; it was a `Switch` when lone); a few named views are `components/ViewToggle.tsx`; a `Switch` is a setting.
+  The rule: AGENTS.md "WHICH CONTROL". `FilterChip`'s hover is a native `title`, so it may sit on the Loot and Sky
+  toolbars (JOS-127, JOS-143). In a spec a chip is pressed by its own test id and read by `aria-pressed`
+  (`tests/e2e/chips.mts`), never by an `input`.
+- LOOT "Hide tradeskill items": one rule (`shared/itemKnowledge.ts isTradeskillOnlyMarks`, minus what an epic takes,
+  handed out by `useLootRows isTradeskill`) for the table, the held-only tail and Notable pickups. Off by default; the
+  stored key is the old strip switch's (`eq.loot.showTradeskill`, now absent = show), so a stored '0' hides on the whole
+  tab. Marks on their way hide nothing. Something with an equip slot is never "tradeskill-only" (rusty weapons smelt).
 - The shared time-slice strip (timeslice/SliceBar.tsx: All / Zone / Custom, New session) keeps its compact 11 px buttons
   on purpose: the same strip sits inside Leveling's and Alt. Adv.'s cards.
 - A page whose sub-tabs differ in height puts `data-stable-gutter` on its root (Pet Den does); `app-content`
@@ -10736,3 +10761,43 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Left out, with reason: the Gaps tab (its item rows are the wiki's gaps, often the icon id itself); item names inside a
   sentence (quest step text, graph nodes: node boxes are measured from text; chat messages); the Event log overlay and the
   zone loot overlay (no item-marks bridge in the overlay preload); the item card itself (the item window draws the icon).
+
+## Spells to share (PR #35, requirements/spell-copytext.md)
+
+- Law: what another player typed is never shown. A line is read only when its message OPENS with `Spells available: ` or
+  `EQLCE:SpellsAvail - `, and only spell names the app's own list holds come out (`shared/spellOffers.ts`,
+  `main/spellOfferWatch.ts`). Both markers are a wire format other installs read: never change them, add a new one.
+- Law: the message is cut at `LINE_MAX` (255), the marker repeated on every line, so each line reads alone.
+- Trap: a fire's `message` is the whole log line, timestamp first. The unit tests passed without it and the app heard nothing
+  (2026-12-16); the test lines carry the stamp now.
+- The Event log switch is `SpellOfferPrefs.log` (localStorage `eq.spellOffers`), the alert's is the Alerts tab's own def
+  (`spell-offer`). They are independent: the quest item warning's "no enabled alert, no line" is not the rule here.
+- The lines share the quest item warning's list (`eq.questItemLog`); `questStatusLines` leaves them out of the Quests overlay.
+  `useLogCharacter` is mounted by `SpellOfferWatcher`, always, for both.
+- Trap (review, 2026-12-16): an alert seeded on its own needs its `with...Alert` in `resetAlerts` (store.ts) too, or Reset
+  alerts loses it for good, since its stamp is set. `tests/spellOffers.test.mts` compares the two lists for every such alert.
+- Spells are looked up with `spellsByAnyName` (shared/spellRenames.ts): the game writes the new name, the app's list the old.
+- Offers hold at most `SPELL_OFFER_LOG_MAX` of the shared list's 30 lines, so other players never push quest items out.
+- Nothing is read until an offer arrives: `Judge` mounts the spellbook and held-count readers for that offer only.
+- Not seen on screen by the owner. Not built: `Song:` scrolls, offers typed by hand or as item links.
+
+## Inventory tab (2026-12-16, branch `inventory-tab-1216`, fork #34; requirements/inventory.md)
+
+- One table, two screens: `features/inventory/CarryTable.tsx` draws the Inventory tab and Gear > Character's "Everything you
+  carry"; `CountChips.tsx` is the button row of both. A new column is an entry in `heldItems.ts` `HELD_COLUMNS`.
+- "No known use" is a claim an item is destroyed on (`shared/itemUse.ts usesOf`): said only when nothing the app holds gives
+  the item a job. The item page alone is not enough: it often lists no recipe while the pages of what it makes name it
+  (`main/itemRowFacts.ts usedIn`), and an effect, bag space, a scroll or a wiki note is a job too (the page's quests, recipes
+  and slot alone called the owner's unlock tokens, keys, potions and bags useless).
+- An item page's `|relatedquests` says nothing about which side of the quest the item is on, and files zones there too:
+  `questSides` drops zones and reads a Plane of Sky test's reward as a reward. A quest that only hands it out is not a use.
+- `Hoard <n>` is the `hoard` lane of `shared/carryAll.ts` since real exports showed it (base token, `Location` table). A row
+  in a socket carries `socketOf`; the Inventory tab gives those a place of their own.
+
+## Macros side by side (2026-12-16, branch `macros-side-by-side-1216`; requirements/macro-editor.md, fork #32)
+
+- Every move, swap and copy between buttons is one `moveButton` call (`shared/macros/buttons.ts`), also across two loadouts, so
+  it is one Undo step. A message whose Undo is the page's own last step passes the library it made to `ui.notify`: the message
+  goes as soon as the library changes, or its Undo would take back a later change.
+- TRAP: a drag starts in one `ButtonGrid` and may end in the other: its state is one `useButtonDrag` over both
+  (`buttonDrag.tsx`), never per grid. Same for what is open on a button (`useShelfPlacing`).

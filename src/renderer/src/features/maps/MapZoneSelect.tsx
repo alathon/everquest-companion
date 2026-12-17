@@ -20,10 +20,11 @@
 // `Current zone` is the labelled way back to following the log.
 
 import type { HTMLAttributes, JSX, Key } from 'react'
-import { Autocomplete, Checkbox, FormControlLabel, Stack, TextField, Typography } from '@mui/material'
+import { Autocomplete, Stack, TextField, Typography } from '@mui/material'
 import type { ZoneShort } from '@shared/maps'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { filterPickerZones, zoneLabel, zoneOptions } from './zoneOptions'
+import { FilterChip } from '../../components/FilterChip'
 
 /** Wide enough for the long names the table actually carries; never shrinks, never grows. */
 const SELECT_W = 232
@@ -93,12 +94,7 @@ export default function ZoneSelect({ zones, zone, onPick, hidden, showAll, onSho
       )}
     />
     {hidden.size > 0 && (
-      <FormControlLabel
-        sx={{ m: 0, flexShrink: 0 }}
-        data-testid="maps-zone-show-all"
-        control={<Checkbox size="small" checked={showAll} onChange={(e) => onShowAll(e.target.checked)} />}
-        label={<Typography variant="caption">{`Show all maps (${String(hidden.size)} more)`}</Typography>}
-      />
+      <FilterChip label={`Show all maps (${String(hidden.size)} more)`} on={showAll} onChange={onShowAll} testId="maps-zone-show-all" />
     )}
     {eraHidden !== undefined && <HiddenByFiltersNote count={eraHidden.count} reason="unticked releases" onShow={eraHidden.onShow} testId="maps-zone-era-hidden" title="Show ticks every release in the Era chip" />}
   </>)

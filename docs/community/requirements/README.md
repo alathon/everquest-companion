@@ -112,7 +112,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | sky-rune-count.md | Sky item count sources | `posky` |
 | sky-rune-names.md | How a wind rune is named on screen | `posky`, `loot`, `overview`, `mobs`, `quests`, `overlays` |
 | slayer-tab.md | Slayer tab | `slayer` |
-| spell-copytext.md | Sharing carried spell scrolls: the copied list, app codes and alerts (PR #35) | `spells` |
+| spell-copytext.md | Spells > Spells to share: the message made from carried scrolls, and other players' offers (PR #35) | `spells` |
 | spell-sets.md | Spells > Spell sets (includes the old Loadout) | `spells` |
 | spell-upgrades.md | Upgrades, Spellbook, New at this level | `spells` |
 | test-hygiene.md | Test census floors | - (tests) |

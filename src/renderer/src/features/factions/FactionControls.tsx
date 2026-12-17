@@ -7,11 +7,9 @@ import {
   Box,
   Button,
   Collapse,
-  FormControlLabel,
   Link,
   MenuItem,
   Stack,
-  Switch,
   TableCell,
   TableHead,
   TableRow,
@@ -23,6 +21,7 @@ import { CLASS_ABBRS, type ClassAbbr } from '@shared/classCombo'
 import { classDisplayName } from '@shared/spellLevels'
 import { EQUIP_SLOTS } from '@shared/planner/types'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
+import { FilterChip } from '../../components/FilterChip'
 import type { RowSort, SortKey } from './factionDerive'
 import type { SlotFilter } from './factionFilters'
 import { useUnlockLink } from '../../lib/unlockLink'
@@ -78,7 +77,7 @@ export interface WorkFilterProps {
   onFavoritesOnly: (on: boolean) => void
   cleanOnly: boolean
   onCleanOnly: (on: boolean) => void
-  /** how many factions carry the don't-care mark — the clean switch's label says it */
+  /** how many factions carry the don't-care mark — the clean chip's label says it */
   dontCareCount: number
 }
 
@@ -124,75 +123,38 @@ function WorkFilterControls({
       </TextField>
       {/* The pure DONATION quests — a stated coin turn-in and nothing to farm first: the
           walk-up-with-2-gold faction work the guard quests are famous for. */}
-      <FilterSwitch
+      <FilterChip
         label="Gold only"
-        checked={coinOnly}
+        on={coinOnly}
         onChange={onCoinOnly}
         testId="factions-coin-only"
       />
-      <FilterSwitch
+      <FilterChip
         label="Repeatable only"
-        checked={repeatableOnly}
+        on={repeatableOnly}
         onChange={onRepeatableOnly}
         testId="factions-repeatable-only"
       />
       {/* The player's own marks (owner, 2026-12-04): the quests starred on their lines here or in the
           Quests tab, one stored list (shared/quests/questFavorites.ts). */}
-      <Box title="Only the quests you starred as favorites, here or in the Quests tab">
-        <FilterSwitch
-          label="Favorites only"
-          checked={favoritesOnly}
-          onChange={onFavoritesOnly}
-          testId="factions-favorites-only"
-        />
-      </Box>
+      <FilterChip
+        label="Favorites only"
+        on={favoritesOnly}
+        onChange={onFavoritesOnly}
+        title="Only the quests you starred as favorites, here or in the Quests tab"
+        testId="factions-favorites-only"
+      />
       {/* THE EASY-RAISE HUNT (owner ask, 2026-10-12): only quests whose every stated loss lands
           on a faction marked don't-care. Marks are made by clicking a faction on any quest's
           receipt, or on an expanded faction's own line. */}
-      <Box title="Only quests and kills whose losses all cost you nothing: factions you marked don't care, factions not in your faction export, and factions already at -2000. Click a faction on a quest's receipt to mark it.">
-        <FilterSwitch
-          label={`No loss I care about (${String(dontCareCount)} don't care)`}
-          checked={cleanOnly}
-          onChange={onCleanOnly}
-          testId="factions-clean-only"
-        />
-      </Box>
+      <FilterChip
+        label={`No loss I care about (${String(dontCareCount)} don't care)`}
+        on={cleanOnly}
+        onChange={onCleanOnly}
+        title="Only quests and kills whose losses all cost you nothing: factions you marked don't care, factions not in your faction export, and factions already at -2000. Click a faction on a quest's receipt to mark it."
+        testId="factions-clean-only"
+      />
     </>
-  )
-}
-
-/** One filter switch: a small labelled toggle with its own count. A `disabledHint` renders it
- *  inert with the reason on hover — a control that cannot work says why, never just (0). */
-function FilterSwitch({
-  label,
-  checked,
-  onChange,
-  disabledHint,
-  testId
-}: {
-  label: string
-  checked: boolean
-  onChange: (on: boolean) => void
-  disabledHint?: string
-  testId: string
-}): JSX.Element {
-  return (
-    <FormControlLabel
-      title={disabledHint}
-      disabled={disabledHint !== undefined}
-      control={
-        <Switch
-          size="small"
-          checked={checked}
-          onChange={(e) => {
-            onChange(e.target.checked)
-          }}
-          data-testid={testId}
-        />
-      }
-      label={label}
-      slotProps={{ typography: { variant: 'caption', sx: { color: 'text.secondary' } } }}
-    />
   )
 }
 
@@ -223,8 +185,8 @@ function OtherUnlocksNote(): JSX.Element {
   )
 }
 
-/** The race-gate controls: the hunt switch (the gates are the rulebook's, so it works before any
- *  achievements dump) and — only while it is on — its two refinements: the still-needed switch
+/** The race-gate controls: the hunt chip (the gates are the rulebook's, so it works before any
+ *  achievements dump) and — only while it is on — its two refinements: the still-needed chip
  *  that drops settled gates (which needs the dump, and says so), and the race picker that keeps
  *  only the picked races' gates. Split out of `FilterBar` at the 100-line function ceiling. */
 function RaceGateSwitches({
@@ -247,9 +209,10 @@ function RaceGateSwitches({
 }): JSX.Element {
   return (
     <>
-      <FilterSwitch
-        label={`Unlocks a race (${String(unlockers)})`}
-        checked={toggles.unlocksOnly}
+      <FilterChip
+        label="Unlocks a race"
+        count={unlockers}
+        on={toggles.unlocksOnly}
         onChange={toggles.onUnlocksOnly}
         testId="factions-unlocks-only"
       />
@@ -257,15 +220,12 @@ function RaceGateSwitches({
           has already settled (the ✓ ones stay visible by default for the friend case). Which
           gates are settled is the achievements dump's knowledge and nothing else's. */}
       {toggles.unlocksOnly && (
-        <FilterSwitch
+        <FilterChip
           label="Still needed"
-          checked={toggles.unlocksPending}
+          on={toggles.unlocksPending}
           onChange={toggles.onUnlocksPending}
-          disabledHint={
-            unlocksKnown
-              ? undefined
-              : 'Needs your achievements: type /outputfile achievements in game.'
-          }
+          disabled={!unlocksKnown}
+          title={unlocksKnown ? undefined : 'Needs your achievements: type /outputfile achievements in game.'}
           testId="factions-unlocks-pending"
         />
       )}
@@ -312,14 +272,14 @@ function RecentSwitch({
 }): JSX.Element {
   return (
     <>
-      <Box title="Only factions that moved in this time. Each shows how many times and by how much.">
-        <FilterSwitch
-          label={`Moved recently (${String(count)})`}
-          checked={toggles.recentOnly}
-          onChange={toggles.onRecentOnly}
-          testId="factions-recent-only"
-        />
-      </Box>
+      <FilterChip
+        label="Moved recently"
+        count={count}
+        on={toggles.recentOnly}
+        onChange={toggles.onRecentOnly}
+        title="Only factions that moved in this time. Each shows how many times and by how much."
+        testId="factions-recent-only"
+      />
       {toggles.recentOnly && (
         <TextField
           select
@@ -429,7 +389,7 @@ export function FilterBar({ work, ...bar }: FilterBarProps & { work: WorkFilterP
   const hiddenOn = moreWorkActive(work) + Number(toggles.rewardsOnly) + Number(toggles.recentOnly)
   return (
     <Box sx={{ mb: 1 }}>
-      <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <TextField
           size="small"
           placeholder="Search factions, quests, items…"
@@ -450,18 +410,18 @@ export function FilterBar({ work, ...bar }: FilterBarProps & { work: WorkFilterP
           minWidth={200}
           testId="factions-class-filter"
         />
-        <FilterSwitch label={`Hide maxed (${String(counts.maxed)})`} checked={toggles.hideMaxed} onChange={toggles.onHideMaxed} testId="factions-hide-maxed" />
-        <FilterSwitch label={`Hide untouched (${String(counts.untouched)})`} checked={toggles.hideUntouched} onChange={toggles.onHideUntouched} testId="factions-hide-untouched" />
+        <FilterChip label="Hide maxed" count={counts.maxed} on={toggles.hideMaxed} onChange={toggles.onHideMaxed} testId="factions-hide-maxed" />
+        <FilterChip label="Hide untouched" count={counts.untouched} on={toggles.hideUntouched} onChange={toggles.onHideUntouched} testId="factions-hide-untouched" />
         {/* Only the factions still GATING a race unlock — each row's chip says which race. */}
         <RaceGateSwitches toggles={toggles} unlockers={counts.unlockers} unlocksKnown={bar.unlocksKnown} raceOptions={bar.raceOptions} />
         <MoreToggle open={more} onOpen={(on) => setRawMore(on ? 'on' : null)} active={hiddenOn} />
         <BarEnd counts={counts} expandedCount={bar.expandedCount} onCollapseAll={bar.onCollapseAll} />
       </Stack>
       <Collapse in={more} unmountOnExit>
-        <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', pt: 1 }} data-testid="factions-more-row">
+        <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', pt: 1 }} data-testid="factions-more-row">
           <WorkFilterControls {...work} />
           {/* The search's SCOPE: rewards-only finds the quest that GRANTS an item instead of everything that consumes one. */}
-          <FilterSwitch label="Rewards only" checked={toggles.rewardsOnly} onChange={toggles.onRewardsOnly} testId="factions-rewards-only" />
+          <FilterChip label="Rewards only" on={toggles.rewardsOnly} onChange={toggles.onRewardsOnly} testId="factions-rewards-only" />
           <RecentSwitch toggles={toggles} count={counts.recent} />
         </Stack>
       </Collapse>

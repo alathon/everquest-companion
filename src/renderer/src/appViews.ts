@@ -42,6 +42,9 @@ export type View =
   // already in the title bar's menu and in Preferences, drawn from the same components.
   | 'overlays'
   | 'loot'
+  // INVENTORY (fork #34, 2026-12-16; the owner: "I think inventory as a tab"): what the newest inventory
+  // export lists, what each item is for, and the player's keep and junk marks.
+  | 'inventory'
   // BAZAAR (2026-10-06): what trade chat asked and offered per item, per day.
   | 'bazaar'
   // CHAT (owner, 2026-12-06, after upstream PR #42's idea): every chat message the log holds, searchable.
@@ -112,6 +115,7 @@ export type View =
   // Spells > Spell sets (fork #13; once "Lines"): the suggested set, the reference under it, and
   // the sets the game has saved. Since 2026-11-30 also everything the Loadout tab had.
   | 'spellLines'
+  | 'spellCopytext'
 
 export const VIEW_KEY = 'eq.view'
 export const DEFAULT_VIEW: View = 'overview'
@@ -144,6 +148,7 @@ export const VIEW_LABELS: Record<View, string> = {
   macros: 'Macros',
   overlays: 'Overlays',
   loot: 'Loot',
+  inventory: 'Inventory',
   bazaar: 'Bazaar',
   chat: 'Chat',
   // "Wiki Gaps" (owner, 2026-10-19): what the tab lists is what the WIKI lacks. Label only; the view id stays `gaps`.
@@ -181,7 +186,8 @@ export const VIEW_LABELS: Record<View, string> = {
   // both be right.
   spells: 'Spellbook',
   spellUpgrades: 'Upgrades',
-  spellLines: 'Spell sets'
+  spellLines: 'Spell sets',
+  spellCopytext: 'Spells to share'
 }
 
 /** The Spells nav row's own name, which is the AREA's name and not its first tab's. */
@@ -222,6 +228,7 @@ const KNOWN_VIEWS: View[] = [
   'macros',
   'overlays',
   'loot',
+  'inventory',
   'bazaar',
   'chat',
   'gaps',
@@ -239,14 +246,16 @@ const KNOWN_VIEWS: View[] = [
   // THE SPELLS AREA. `SPELL_AREA_VIEWS` below derives its roster from THIS list.
   'spells',
   'spellUpgrades',
-  'spellLines'
+  'spellLines',
+  'spellCopytext'
 ]
 
 /**
  * A stored view id this build no longer draws, and where it lands instead. The Loadout tab folded
- * into Spell sets on 2026-11-30; the Inventory feature into Loot (Task #55).
+ * into Spell sets on 2026-11-30. (`inventory` was one, Loot's since Task #55, until it became a tab
+ * again on 2026-12-16.)
  */
-const RETIRED_VIEWS: Readonly<Partial<Record<string, View>>> = { inventory: 'loot', spellLoadout: 'spellLines' }
+const RETIRED_VIEWS: Readonly<Partial<Record<string, View>>> = { spellLoadout: 'spellLines' }
 
 /** The remembered tab, or null when none is remembered or this build no longer draws it. Where the
  *  app then goes is `landingView` (appLanding.ts): the front door, which a hidden Overview moves. */
@@ -370,7 +379,7 @@ export const DEFAULT_SPELL_TAB: View = 'spells'
  * exactly when the build can draw the view behind it.
  */
 export const SPELL_AREA_VIEWS: readonly View[] = (
-  ['spells', 'spellUpgrades', 'spellLines'] as const
+  ['spells', 'spellUpgrades', 'spellLines', 'spellCopytext'] as const
 ).filter((v) => (KNOWN_VIEWS as readonly View[]).includes(v))
 
 /** Is this view drawn inside the Spells area? (=> the nav row reads selected, the tab bar is up.) */

@@ -192,7 +192,9 @@ RANGED category) and leaves both hands open. Pinned in `tests/planRolePolicy.tes
 owner: "do what we can with assumptions on the stats").** Combat skill mods now score
 (`shared/planner/skillModWorth.ts`, wired through `roleWeights.ts`): Pawbusting Gloves (Offense
 5%), Chardoki Golem Frame (Block 3%), Boots of Concentration (Channeling 3%), a waist item (Dodge
-5%). Until 2026-12-11 `SKILL_MOD_WEIGHTS` was empty and they scored 0.
+5%). Until 2026-12-11 `SKILL_MOD_WEIGHTS` was empty and they scored 0. **Offense is measured since 2026-12-16** (5% is
+about 5% more melee damage, priced as 11 ATK, no estimate share): the numbers for Offense below are the old guess, the
+working is in `skillModWorth.ts` and docs/community/agent/MEASURED.md.
 
 - **Assumed model (EQEmu's, not measured in Legends).** A mod multiplies the skill by
   (100 + mod) / 100, capped at the item's "(N Max)" figure when it states one. Offense feeds

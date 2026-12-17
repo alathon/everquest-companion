@@ -56,7 +56,7 @@ import {
 } from '../../../../shared/planner/gear'
 import type { GearDerivedOpts } from '../../../../shared/planner/gearScale'
 import { skillModsText, skillModsTitle } from '../../../../shared/planner/skillMod'
-import { isDropSortKey, isListSortKey, sortValue, type GearListSortKey, type GearSort, type GearSortKey } from './gearFilter'
+import { isDropSortKey, isListSortKey, sortValue, type GearDropSortKey, type GearHideableKey, type GearSort, type GearSortKey } from './gearFilter'
 
 /**
  * The columns that are always there: armour, the two pools every class reads, and the weapon
@@ -121,10 +121,13 @@ export function numericUnits(columns: readonly GearColumn[]): number {
 
 /**
  * THE IDENTITY COLUMNS THE COLUMNS PICKER CAN HIDE (owner, 2026-12-10: every column but Item), in
- * draw order. The stat columns hide through the picker's own list and the Zone / Level / Mob trio
- * through the Drop columns chip, so these five are the rest. Item is not here: it is what a row IS.
+ * draw order. The stat columns hide through the picker's own list. Item is not here: it is what a
+ * row IS. Zone, Level and Mob joined on 2026-12-16 (owner: in the picker as well as on the Drop
+ * columns chip): the chip is a shortcut over these three entries (`gearPrefs.dropColsShown` /
+ * `withDropCols`), never a flag of its own.
  */
-export const HIDEABLE_COLUMNS: readonly GearListSortKey[] = ['wish', 'owned', 'source', 'slot', 'classes']
+export const DROP_COLUMNS: readonly GearDropSortKey[] = ['zone', 'zoneLevel', 'mob']
+export const HIDEABLE_COLUMNS: readonly GearHideableKey[] = ['wish', 'owned', 'source', 'slot', 'classes', ...DROP_COLUMNS]
 
 const NONE_HIDDEN: ReadonlySet<string> = new Set()
 
@@ -132,18 +135,16 @@ const NONE_HIDDEN: ReadonlySet<string> = new Set()
  * EVERY COLUMN THE TABLE DRAWS, IN DRAW ORDER — the one statement of the roster, so the header's
  * render order, the body's colspan, the pixel-mode width sum and the width sanitizer's allowlist
  * cannot drift apart (the same quiet-drift class the `NUMERIC_BUDGET` re-budget was bitten by).
- * The identity trio's presence follows the same two flags the layout reads, and an identity column
- * the user hid (`hidden`, the Columns picker since 2026-12-10) is not drawn.
+ * Owned is drawn only with a witness, and a column the user hid (`hidden`, the Columns picker since
+ * 2026-12-10) is not drawn.
  */
 export function gearColumnIds(
   columns: readonly GearColumn[],
-  showDrops: boolean,
   hasOwned: boolean,
   hidden: ReadonlySet<string> = NONE_HIDDEN
 ): GearSortKey[] {
   const identity = HIDEABLE_COLUMNS.filter((id) => !hidden.has(id) && (id !== 'owned' || hasOwned))
-  const trio: GearSortKey[] = showDrops ? ['zone', 'zoneLevel', 'mob'] : []
-  return ['name', ...identity, ...trio, ...columns.map((c) => c.key)]
+  return ['name', ...identity, ...columns.map((c) => c.key)]
 }
 
 /**
@@ -248,7 +249,7 @@ export const PICKABLE_COLUMNS: readonly GearSortKey[] = [
  */
 export function visibleColumns(sort: GearSort): GearColumn[] {
   const keys: GearSortKey[] = [...CORE_COLUMNS]
-  // A drop-trio sort names no NUMERIC column — its three columns are the `showDrops` trio, drawn
+  // A drop-trio sort names no NUMERIC column — its three columns are identity columns, drawn
   // by the table itself — so it seeds nothing here.
   // Nor does a two-unit column: core plus it is past the percentage line, and the seed never is.
   // It is drawn when picked; a sort on it with nothing picked falls to a drawn column (`sortWithin`).
@@ -277,25 +278,17 @@ export function columnsFor(chosen: readonly GearSortKey[] | null, sort: GearSort
  *
  * IDENTITY-PRESERVING when the sort is already on a drawn column, so the memo chain downstream
  * re-runs when the sort MOVES and never merely because it rendered.
- *
- * `showDrops` DEFAULTS TO FALSE, and the default is the safe direction: a caller that does not
- * say whether the trio is drawn gets a drop sort confined exactly as a removed numeric column is,
- * never a lit header on a column that may not exist. (It grew as a required third parameter on
- * 2026-08-18 and the unit test kept calling it with two, which is `undefined` - falsy by luck.)
  */
 export function sortWithin(
   sort: GearSort,
   columns: readonly GearColumn[],
-  showDrops = false,
   hidden: ReadonlySet<string> = NONE_HIDDEN
 ): GearSort {
-  // A HIDDEN identity column (2026-12-10) takes its sort down the way a removed stat column does.
-  if (isListSortKey(sort.key)) {
+  // A HIDDEN identity column (2026-12-10), Zone / Level / Mob included, takes its sort down the way
+  // a removed stat column does.
+  if (isListSortKey(sort.key) || isDropSortKey(sort.key)) {
     if (!hidden.has(sort.key)) return sort
   } else if (sort.key === 'name' || columns.some((c) => c.key === sort.key)) return sort
-  // A drop-trio sort's column is the trio itself — valid exactly while the trio is drawn, and it
-  // falls with the trio for the same reason a removed numeric column takes its sort down.
-  if (isDropSortKey(sort.key) && showDrops) return sort
   const first = columns[0]
   return first === undefined ? { key: 'name', dir: 'asc' } : { key: first.key, dir: 'desc' }
 }

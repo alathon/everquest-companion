@@ -42,6 +42,7 @@ import { QuickFilterChips } from './QuickFilterChips'
 import { useChatNameBits } from './useChatMentions'
 import { Tooltip } from '../../lib/Tooltip'
 import { CHAT_GAP_CHOICES, chatGapChoiceLabel, readChatGap, type ChatGapMinutes } from '@shared/chatGroups'
+import { FilterChip } from '../../components/FilterChip'
 
 const NO_HIDDEN: string[] = []
 
@@ -202,7 +203,8 @@ export default function ChatView(): JSX.Element {
             Noise filter
             {quiet.hidden > 0 ? ` (${quiet.hidden.toLocaleString()} hidden)` : ''}
           </Button>
-          <FormControlLabel control={<Switch size="small" checked={hideMine} onChange={(e) => setHideMine(e.target.checked)} data-testid="chat-hide-mine" />} label="Hide mine" />
+          <FilterChip label="Hide mine" on={hideMine} onChange={setHideMine} title="Leave out the lines you wrote" testId="chat-hide-mine" />
+          {/* a setting, not a filter: it masks words and leaves no line out, so it is a switch */}
           <FormControlLabel control={<Switch size="small" checked={clean} onChange={(e) => setClean(e.target.checked)} data-testid="chat-profanity" />} label="Profanity filter" />
           <GapPicker gap={gap} onGap={setGap} />
           <Button size="small" variant="outlined" startIcon={<StarIcon />} onClick={(e) => people.edit('', e.currentTarget)} data-testid="chat-people-open">

@@ -1,9 +1,9 @@
-// planner/bisSkillMods.ts — AN ITEM'S SKILL MODS ON THE BEST IN SLOT BOARD, AS AN ESTIMATE (owner,
+// planner/bisSkillMods.ts — AN ITEM'S SKILL MODS ON THE BEST IN SLOT BOARD, AN ESTIMATE BUT FOR OFFENSE (owner,
 // 2026-12-13: *"maybe add it as a item to drag between the tiers? F->S"*; the chip is
 // `tierChips.SKILL_MOD_DEFAULT_TIER`'s, the model is the Plan tab's, issue #27).
 //
 // NO SECOND MODEL: `skillModWorth.skillModWorth` says what a mod is worth in points of the stat it
-// stands in for (Offense 5% = 3.75 ATK). The Plan tab prices those points at its focus's weight on that
+// stands in for (Offense 5% = 11 ATK). The Plan tab prices those points at its focus's weight on that
 // stat; this file prices them at the BOARD'S lane for that stat, the stat chip's own arithmetic (lane
 // weight x value / unit). The Skill mods chip's lane then scales the whole: in C (x1) a mod counts
 // exactly as that many points of its stand-in, in B four times that (step 4), in Unassigned nothing,

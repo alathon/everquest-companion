@@ -26,6 +26,7 @@ import assert from 'node:assert/strict'
 import { GEAR_STAT_KEYS, type GearRow, type GearStats } from '../src/shared/planner/gear'
 import {
   CORE_COLUMNS,
+  HIDEABLE_COLUMNS,
   PICKABLE_COLUMNS,
   columnsFor,
   gearColumnIds,
@@ -46,16 +47,20 @@ import { columnMaxPx, headerMinPx } from '../src/renderer/src/features/gear/gear
 import type { GearViewRow } from '../src/renderer/src/features/gear/gearData'
 import { fitColumns } from '../src/renderer/src/lib/columnFit'
 import {
+  DEFAULT_HIDDEN_COLUMNS,
   GEAR_CONTROLS,
   GEAR_CONTROL_LABEL,
   controlsVisible,
+  dropColsShown,
   inertFilters,
   keepHiddenFilters,
   sanitizeColumns,
   sanitizeControls,
-  sanitizeDropCols,
+  storedHidden,
   toggleColumn,
-  toggleControl
+  toggleControl,
+  toggleHiddenColumn,
+  withDropCols
 } from '../src/renderer/src/features/gear/gearPrefs'
 
 // =================================================================================
@@ -231,10 +236,10 @@ test('the sort is confined to what is DRAWN - removing the sorted column moves t
   // parameter DEFAULTS to "not drawn" - this test called the two-argument form for a day while the
   // signature had already grown, and passed only because `undefined` is falsy.
   const byZone: GearSort = { key: 'zone', dir: 'asc' }
-  assert.equal(sortWithin(byZone, shown, true), byZone, 'a drop sort stands while the trio is drawn - same object')
-  assert.deepEqual(sortWithin(byZone, shown, false), { key: 'STR', dir: 'desc' }, 'and falls to the first numeric column without it')
-  assert.deepEqual(sortWithin(byZone, shown), sortWithin(byZone, shown, false), 'the default is the trio NOT drawn')
-  assert.deepEqual(sortWithin({ key: 'mob', dir: 'desc' }, [], false), { key: 'name', dir: 'asc' })
+  assert.equal(sortWithin(byZone, shown), byZone, 'a drop sort stands while its column is drawn - same object')
+  assert.equal(sortWithin(byZone, shown, new Set(['mob'])), byZone, 'another drop column hidden does not move it')
+  assert.deepEqual(sortWithin(byZone, shown, new Set(['zone'])), { key: 'STR', dir: 'desc' }, 'and falls to the first numeric column without its own')
+  assert.deepEqual(sortWithin({ key: 'mob', dir: 'desc' }, [], new Set(['mob'])), { key: 'name', dir: 'asc' })
 })
 
 // =================================================================================
@@ -244,7 +249,7 @@ test('the sort is confined to what is DRAWN - removing the sorted column moves t
 test('every drawn column fits its widest cell, never under its header and never over its max', () => {
   // A stub measure: 7px a character at any size, so the arithmetic is visible.
   const measure = (text: string): number => text.length * 7
-  const ids = gearColumnIds(columnsFor(['AC', 'SKILL_MOD'], { key: 'AC', dir: 'desc' }), true, false, new Set())
+  const ids = gearColumnIds(columnsFor(['AC', 'SKILL_MOD'], { key: 'AC', dir: 'desc' }), false, new Set())
   const cols = gearFitColumns(ids, null, {})
   const wide = {
     ...row('A'.repeat(80), { AC: 12345 }),
@@ -273,25 +278,36 @@ test('every drawn column fits its widest cell, never under its header and never 
 // 3b. THE ROSTER AND THE TRIO'S FLAG
 // =================================================================================
 
-test('gearColumnIds is the roster in draw order, and the trio and Owned come and go as one each', () => {
+test('gearColumnIds is the roster in draw order, and Owned comes and goes with its witness', () => {
   const two = columnsFor(['STR', 'CHA'], DEFAULT_GEAR_SORT)
-  assert.deepEqual(gearColumnIds(two, true, true), ['name', 'wish', 'owned', 'source', 'slot', 'classes', 'zone', 'zoneLevel', 'mob', 'STR', 'CHA'])
-  assert.deepEqual(gearColumnIds(two, false, false), ['name', 'wish', 'source', 'slot', 'classes', 'STR', 'CHA'])
-  assert.deepEqual(gearColumnIds([], true, false), ['name', 'wish', 'source', 'slot', 'classes', 'zone', 'zoneLevel', 'mob'])
+  assert.deepEqual(gearColumnIds(two, true), ['name', 'wish', 'owned', 'source', 'slot', 'classes', 'zone', 'zoneLevel', 'mob', 'STR', 'CHA'])
+  assert.deepEqual(gearColumnIds(two, false, new Set(withDropCols([], false))), ['name', 'wish', 'source', 'slot', 'classes', 'STR', 'CHA'])
+  assert.deepEqual(gearColumnIds([], false), ['name', 'wish', 'source', 'slot', 'classes', 'zone', 'zoneLevel', 'mob'])
   // Every id is unique, so a width map and a `data-col` handle name exactly one column.
-  const all = gearColumnIds(columnsFor(null, DEFAULT_GEAR_SORT), true, true)
+  const all = gearColumnIds(columnsFor(null, DEFAULT_GEAR_SORT), true)
   assert.equal(new Set(all).size, all.length)
 })
 
-test('the Drop columns flag ships ON, and only a stored false turns it off', () => {
-  assert.equal(sanitizeDropCols(null), true, 'nothing stored is the shipped default')
-  assert.equal(sanitizeDropCols(undefined), true)
-  assert.equal(sanitizeDropCols(false), false, 'the one value that switches the trio off')
-  assert.equal(sanitizeDropCols(true), true)
-  // An unreadable store degrades to ON, never to a silently missing trio (the eraOnly precedent).
-  assert.equal(sanitizeDropCols('false'), true)
-  assert.equal(sanitizeDropCols(0), true)
-  assert.equal(sanitizeDropCols({ on: false }), true)
+// Owner, 2026-12-16: Zone, Level and Mob in the Columns picker as well as on the Drop columns chip, "never two states".
+test('the Drop columns chip and the picker read and write one hidden list', () => {
+  for (const k of ['zone', 'zoneLevel', 'mob'] as const) assert.ok(HIDEABLE_COLUMNS.includes(k), `${k} is in the picker`)
+  assert.equal(dropColsShown([]), true)
+  assert.deepEqual(withDropCols(['source'], false), ['source', 'zone', 'zoneLevel', 'mob'], 'the chip off hides all three, the rest as it was')
+  assert.deepEqual(withDropCols(['source', 'zone', 'zoneLevel', 'mob'], true), ['source'])
+  // Unticked one by one in the picker, the chip follows: lit while any is drawn, off with the last.
+  let hidden = toggleHiddenColumn([], 'zone')
+  assert.equal(dropColsShown(hidden), true)
+  hidden = toggleHiddenColumn(toggleHiddenColumn(hidden, 'mob'), 'zoneLevel')
+  assert.equal(dropColsShown(hidden), false)
+  assert.deepEqual(withDropCols(hidden, true), [], 'and the chip draws all three again')
+})
+
+test('the old Drop columns flag: a stored false still hides the trio, anything else shows it', () => {
+  assert.deepEqual(storedHidden(null, null), [...DEFAULT_HIDDEN_COLUMNS], 'nothing stored is the shipped default')
+  assert.deepEqual(storedHidden(null, false), ['source', 'classes', 'zone', 'zoneLevel', 'mob'])
+  assert.deepEqual(storedHidden(['slot'], false), ['slot', 'zone', 'zoneLevel', 'mob'])
+  // An unreadable flag degrades to shown, never to a silently missing trio (the eraOnly precedent).
+  for (const raw of [undefined, true, 'false', 0, { on: false }]) assert.deepEqual(storedHidden([], raw), [])
 })
 
 // =================================================================================

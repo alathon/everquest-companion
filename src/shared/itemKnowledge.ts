@@ -42,6 +42,8 @@ export interface ItemMarks {
   crafted?: true
   /** The stats block says NO DROP / NO TRADE (the Bazaar's keep rule). */
   noTrade: boolean
+  /** It has an equip slot: something to wear or wield, whatever recipe takes it (`isTradeskillOnlyMarks`). */
+  worn?: true
   /** The merchants the page says sell it (`|soldby`); absent when it lists none (the Factions tab's "buyable"). */
   soldBy?: ItemSoldBy[]
   /** Some recipe in the item data sources it "Bought" (not "Bought + Enchanted"): `boughtIngredientKeys`. */
@@ -59,6 +61,15 @@ function folded(skills: readonly (Tradeskill | undefined)[]): Tradeskill[] {
   return [...new Set(skills.filter((t): t is Tradeskill => t !== undefined))]
 }
 
+/** The item's window names an equip slot. */
+const hasSlot = (k: Pick<ItemKnowledge, 'stats'>): boolean => (k.stats?.slot ?? '') !== ''
+
+/** The marks that are plain yes or no on the page: crafted, worn. */
+const pageMarks = (k: Pick<ItemKnowledge, 'playerCrafted' | 'stats'>): Pick<ItemMarks, 'crafted' | 'worn'> => ({
+  ...(k.playerCrafted === true ? { crafted: true as const } : {}),
+  ...(hasSlot(k) ? { worn: true as const } : {})
+})
+
 export function marksOf(k: Omit<ItemKnowledge, 'cached'>): ItemMarks {
   const skills = [...(k.recipes ?? []), ...(k.craftedBy ?? [])].map((r) => tradeskillOf(r.tradeskill))
   const madeBy = folded((k.craftedBy ?? []).map((r) => tradeskillOf(r.tradeskill)))
@@ -71,7 +82,7 @@ export function marksOf(k: Omit<ItemKnowledge, 'cached'>): ItemMarks {
     recipes: k.recipes?.length ?? 0,
     tradeskills: folded(skills),
     ...(madeBy.length === 0 ? {} : { madeBy }),
-    ...(k.playerCrafted === true ? { crafted: true as const } : {}),
+    ...pageMarks(k),
     noTrade: (k.stats?.flags ?? []).some((f) => NO_TRADE.has(f.toLowerCase())),
     ...(k.soldBy === undefined || k.soldBy.length === 0 ? {} : { soldBy: k.soldBy })
   }
@@ -95,6 +106,23 @@ export function boughtIngredientKeys(records: Iterable<{ craftedBy?: readonly It
 /** The same rule as `isNotableKnowledge`, read off the marks. */
 export function isNotableMarks(m: ItemMarks): boolean {
   return m.lore || m.quest || m.questUses > 0
+}
+
+/**
+ * TRADESKILL-ONLY: a recipe ingredient and nothing else. At least one recipe takes it, no known quest does (a Plane of
+ * Sky test is a quest use), it is not lore, and it is nothing to wear or wield. Why it needs saying: an item page often
+ * carries the QUEST ITEM flag on things no quest uses (Gnome Meat, Spider Legs), so `isNotableKnowledge` admits them
+ * to the push surfaces. Those (the event feed, Overview's drops) leave it out; the Loot tab's "Hide tradeskill items"
+ * chip leaves it off the whole tab, and is off until the player presses it (owner, 2026-12-16: "it should filter
+ * everything, why would it filter only notable pickups?").
+ */
+export function isTradeskillOnly(k: Pick<ItemKnowledge, 'lore' | 'questUses' | 'recipes' | 'stats'>): boolean {
+  return !k.lore && k.questUses.length === 0 && (k.recipes ?? []).length > 0 && !hasSlot(k)
+}
+
+/** The same rule as `isTradeskillOnly`, read off the marks. */
+export function isTradeskillOnlyMarks(m: Pick<ItemMarks, 'lore' | 'questUses' | 'recipes' | 'worn'>): boolean {
+  return !m.lore && m.questUses === 0 && m.recipes > 0 && m.worn !== true
 }
 
 /** ONE spelling of a recipe use: `Gnome Kabobs (Baking 56)`. Degrades as the page does —

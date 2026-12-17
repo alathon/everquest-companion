@@ -206,7 +206,9 @@ const CELEBRATED_SIGNAL: Record<AppSignal, boolean> = {
   // moment that comes BEFORE the loss. The row toggle still turns any of the three on or off.
   questItemKeep: true,
   questItemOffer: false,
-  questItemLost: true
+  questItemLost: true,
+  // A spell scroll offered in chat: the alert itself ships off, so one turned on is asked to be seen.
+  spellOffer: false
 }
 
 const isCelebrated = (t: AlertTriggerPrimitive): boolean => t.type === 'app' && CELEBRATED_SIGNAL[t.signal]

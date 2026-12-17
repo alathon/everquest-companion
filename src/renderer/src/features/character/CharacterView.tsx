@@ -79,6 +79,7 @@ import { indexDonors, useDonors } from '../planner/plannerData'
 import { indexGear, type WishIndices } from '../wishlist/wishFarm'
 import { useWishlist } from '../wishlist/useWishlist'
 import { GameCommand } from '../../lib/GameCommand'
+import type { View } from '../../appViews'
 
 /** The dump this tab is fed by, as the registry states it. */
 const INVENTORY = outputKind('inventory')
@@ -116,7 +117,7 @@ function Unplaced({ cells }: { cells: SheetCellView[] }): JSX.Element | null {
   )
 }
 
-export default function CharacterView(): JSX.Element {
+export default function CharacterView({ onOpenView }: { onOpenView: (view: View) => void }): JSX.Element {
   const { sheet, ready } = useCharacterSheet()
   const wishes = useWishlist()
   const gear = useGearIndex()
@@ -205,7 +206,7 @@ export default function CharacterView(): JSX.Element {
       {/* …and the rest of the same dump (JOS-327). It is the one panel here that GROWS with what
           the player owns, so it is the one that takes the leftover height and scrolls inside
           itself; everything above is `flexShrink: 0` and sizes to its content. */}
-      {sheet && <CarryAll carry={sheet.carry} />}
+      {sheet && <CarryAll carry={sheet.carry} onOpenInventory={() => onOpenView('inventory')} />}
     </Box>
   )
 }

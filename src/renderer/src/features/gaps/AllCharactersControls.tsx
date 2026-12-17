@@ -4,7 +4,7 @@
 // which are older than two months.
 
 import { useMemo, type JSX } from 'react'
-import { CircularProgress, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material'
+import { CircularProgress, Stack, TextField, Typography } from '@mui/material'
 import { MAX_GAP_DAYS, type CharacterGaps } from '@shared/gapsAllCharacters'
 import { charactersLineEnd, savedWords } from '@shared/gapsOthersLine'
 import { Tooltip } from '../../lib/Tooltip'
@@ -13,6 +13,7 @@ import type { GapRow } from '@shared/gaps'
 import type { PlayerNames } from '@shared/gapPlayers'
 import type { GapView } from '@shared/gapPlayersHidden'
 import { daysHiddenRows, daysToShow } from '@shared/gapsDaysHidden'
+import { FilterChip } from '../../components/FilterChip'
 
 // Screen text is one short sentence (owner, 2026-10-21: "we just hit them with so much text to read").
 const WARNING = "Joins every character's saved Gaps across accounts and servers: can be a lot of data."
@@ -29,7 +30,7 @@ function Working(): JSX.Element {
   )
 }
 
-/** The box, the day window, and a spinner while the join is being made. */
+/** The chip, the day window, and a spinner while the join is being made. */
 export function AllCharactersBox({
   on,
   onChange,
@@ -45,13 +46,7 @@ export function AllCharactersBox({
 }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-      <Tooltip title={WARNING}>
-        <FormControlLabel
-          sx={{ mr: 0 }}
-          control={<Switch checked={on} onChange={(e) => onChange(e.target.checked)} data-testid="gaps-all-characters" />}
-          label={<Typography variant="caption">All characters</Typography>}
-        />
-      </Tooltip>
+      <FilterChip label="All characters" on={on} onChange={onChange} title={WARNING} testId="gaps-all-characters" />
       <Tooltip title="Only rows seen in this many days; a release can change older sightings.">
         <TextField
           size="small"

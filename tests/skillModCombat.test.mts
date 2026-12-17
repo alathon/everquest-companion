@@ -10,7 +10,7 @@
 //   3. THE ITEM WINDOW's split: a readable skill mod comes off the flag line; `Skill Mod: ?` stays a flag.
 //   4. THE SCORE prices a skill mod per focus as an ESTIMATE (issue #27, owner 2026-12-11: "do what we can
 //      with assumptions on the stats"; `skillModWorth.ts`): a melee focus counts Offense, a focus that
-//      weighs ATK at 0 does not, Channeling counts for the casting focuses only, and no mod ever outbids
+//      weighs ATK at 0 does not, Channeling counts for the casting focuses only, and no estimated mod ever outbids
 //      the same number of points of the real stat it stands in for.
 
 import { test } from 'node:test'
@@ -84,8 +84,8 @@ function credit(mods: SkillMod[], role: GearRole, ctx: { classes?: ('WAR' | 'WIZ
 
 test('Offense 5% (Pawbusting Gloves) scores above nothing for every melee focus, and 0 for Ranged', () => {
   for (const role of ['dps', 'dps1h', 'dps2h', 'dualwield', 'tank', 'balanced'] as const) assert.ok(credit(OFFENSE, role) > 0, role)
-  // 5% of 250 is 12.5 skill points, at 0.3 of an ATK each, times the dps focuses' ATTACK weight of 2.
-  assert.equal(Math.round(credit(OFFENSE, 'dps') * 1000) / 1000, 7.5)
+  // Measured (2026-12-12): 5% is worth 11 ATK, times the dps focuses' ATTACK weight of 2.
+  assert.equal(Math.round(credit(OFFENSE, 'dps') * 1000) / 1000, 22)
   // Ranged weighs ATK at 0 (players report it moves no bow), so Offense is worth nothing there.
   assert.equal(credit(OFFENSE, 'range'), 0)
 })
@@ -106,9 +106,8 @@ test('a skill no focus uses scores 0, and the cap holds the points', () => {
   assert.equal(credit([{ skill: 'Backstab', percent: 5 }], 'dps', { classes: ['WAR'] }), 0)
 })
 
-test('no skill mod outbids the same number of points of the real stat it stands in for', () => {
+test('no ESTIMATED skill mod outbids the same number of points of the real stat it stands in for', () => {
   const standIns: [string, Record<string, number>][] = [
-    ['Offense', { ATTACK: 5 }],
     ['1H Slashing', { ATTACK: 5 }],
     ['Defense', { AC: 5 }],
     ['Dodge', { AC: 5 }],
@@ -128,11 +127,12 @@ test('no skill mod outbids the same number of points of the real stat it stands 
   }
 })
 
-test('the hover note marks skill-mod credit as an estimate, and is absent when it adds nothing', () => {
+test('the hover note says which skill-mod credit is tested and which an estimate, and is absent when it adds nothing', () => {
   assert.equal(
     skillModEstimate(OFFENSE, 'dps'),
-    'score includes Offense +5% as an estimate (skill mods are assumed until tested in game)'
+    'score includes Offense +5% as about 5% more melee damage (tested in game)'
   )
+  assert.equal(skillModEstimate([{ skill: 'Dodge', percent: 5 }, ...OFFENSE], 'dps'), 'score includes Offense +5% as about 5% more melee damage (tested in game); score includes Dodge +5% as an estimate (assumed until tested in game)')
   assert.equal(skillModEstimate(OFFENSE, 'range'), undefined)
   assert.equal(skillModEstimate([{ skill: 'Fishing', percent: 5 }], 'dps'), undefined)
   assert.equal(skillModEstimate(undefined, 'dps'), undefined)

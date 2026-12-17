@@ -1,5 +1,5 @@
 import { type JSX, useCallback, useEffect, useMemo, useState } from 'react'
-import { Alert, Box, Checkbox, FormControlLabel, Stack, Tab, Typography } from '@mui/material'
+import { Alert, Box, Stack, Tab, Typography } from '@mui/material'
 import { SectionTabs } from '../../components/SectionTabs'
 import type { CountSource, ItemCountOverride } from '@shared/types'
 import { OverrideSummaryChip } from './ItemOverrides'
@@ -25,6 +25,7 @@ import ChipMultiSelect from '../../components/ChipMultiSelect'
 import { filterReadyByClass, useReadyClasses } from './readyClasses'
 import FavoriteAllToggle from './FavoriteAllToggle'
 import { SkyHeldExportNotice } from './SkyHeldExportNotice'
+import { FilterChip } from '../../components/FilterChip'
 
 // The one-line status under the filters. It states which of three situations you are in —
 // there is no Sky data at all, there is data but you ignored every quest, or here are the
@@ -85,7 +86,7 @@ function CountsLine({
 /**
  * The Ready tab's ONE control (JOS-155): show only the quests you have never handed in.
  *
- * It ships TICKED, which is the owner's direction rather than a guess - the default
+ * It ships ON, which is the owner's direction rather than a guess - the default
  * walk-the-islands list is first-time turn-ins, and untickng it is how you ask for the refarms you
  * have already completed. The stored sense is inverted to match (useQuestList's `useStoredFlag`
  * argues it); nothing about that is visible here, where the box is simply on until you turn it off.
@@ -98,19 +99,9 @@ function CountsLine({
  */
 function ReadyFirstTimeToggle({ list }: { list: QuestListState }): JSX.Element {
   return (
-    <FormControlLabel
-      control={
-        <Checkbox
-          // The stable handle for tests/e2e/sky-turnin.e2e.mts, which drives the whole arc: a
-          // refarmed quest is absent under the default and present the moment this is unticked.
-          data-testid="posky-ready-first-time"
-          checked={list.readyFirstTimeOnly}
-          onChange={(e) => list.setReadyFirstTimeOnly(e.target.checked)}
-        />
-      }
-      label="Only quests I have never turned in"
-      sx={{ whiteSpace: 'nowrap' }}
-    />
+    // The stable handle for tests/e2e/sky-turnin.e2e.mts, which drives the whole arc: a refarmed
+    // quest is absent under the default and present the moment this is switched off.
+    <FilterChip label="Only quests I have never turned in" on={list.readyFirstTimeOnly} onChange={list.setReadyFirstTimeOnly} testId="posky-ready-first-time" />
   )
 }
 
