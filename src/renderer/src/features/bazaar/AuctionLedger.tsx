@@ -91,10 +91,11 @@ function ItemCell({ r, iconId, narrow, onPick }: Omit<RowProps, 'shown'>): JSX.E
     <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }}>
       <ItemIcon iconId={iconId} />
       <Box sx={{ minWidth: 0 }}>
-        <Box sx={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        {/* A long name is cut before the count, never over it. */}
+        <Stack direction="row" spacing={0.5}>
           <PickName item={r.item} tier={r.tier} onPick={onPick} />
-          {narrow && (r.count ?? 1) > 1 && ` x${String(r.count)}`}
-        </Box>
+          {narrow && (r.count ?? 1) > 1 && <span>x{r.count}</span>}
+        </Stack>
         {under !== null && (
           <Typography variant="caption" component="div" noWrap title={under} sx={{ color: 'text.secondary', lineHeight: 1.3 }}>
             {under}
