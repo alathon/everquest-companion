@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseInventoryDump } from '../src/main/outputs/inventoryParse.ts'
 import { carryAll } from '../src/shared/carryAll.ts'
-import { isSpellCopytextFilters, spellCopytextRows } from '../src/shared/spellCopytext.ts'
+import { carriedSpells, isSpellCopytextFilters, spellCopytextRows } from '../src/shared/spellCopytext.ts'
 
 // Synthetic inventory rows use the graduated output format to exercise storage boundaries.
 const dump = parseInventoryDump([
@@ -52,6 +52,16 @@ test('exact names preserve spell numerals and unknown class levels never satisfy
   assert.equal(spellCopytextRows(carried, spells, { minLevel: 1 }).some((r) => r.name === 'Unknown'), false)
   assert.equal(spellCopytextRows(carried, spells, {})[0].classLevels, 'CLR 10, DRU 30')
   assert.deepEqual(spellCopytextRows(carried, spells, { classes: ['CLR', 'ENC'] }).map((r) => r.name), ['Alpha', 'Rune I', 'Rune II'], 'several classes at once')
+})
+
+test("a spell the wiki lacks takes its classes from the player's own spell file; the wiki's come first", () => {
+  assert.deepEqual(carriedSpells(carried).sort(), ['Alpha', 'Rune I', 'Rune II', 'Unknown'])
+  const client = [{ name: 'Unknown', classes: 'SHM 44, ENC 60' }, { name: 'Alpha', classes: 'WIZ 1' }]
+  const rows = spellCopytextRows(carried, spells, {}, client)
+  assert.equal(rows.find((r) => r.name === 'Unknown')?.classLevels, 'ENC 60, SHM 44')
+  assert.equal(rows.find((r) => r.name === 'Alpha')?.classLevels, 'CLR 10, DRU 30')
+  assert.deepEqual(spellCopytextRows(carried, spells, { classes: ['ENC'], minLevel: 60 }, client).map((r) => r.name), ['Unknown'])
+  assert.equal(spellCopytextRows(carried, [...spells, { name: 'Unknown', classes: 'No eligible class' }], {}, client).find((r) => r.name === 'Unknown')?.classLevels, 'ENC 60, SHM 44', 'a wiki page with no class')
 })
 
 test('IPC filters reject invalid shapes, classes and level ranges', () => {

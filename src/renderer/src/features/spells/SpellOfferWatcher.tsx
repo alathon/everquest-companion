@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useMemo, useState, type JSX } from 'react'
 import { scrollSpellName } from '@shared/scrollSpell'
 import { spellOfferLogEntry } from '@shared/quests/questItemLog'
-import { isNewOffer, spellKeysOf, SPELL_OFFER_ALERT_ID, spellOfferCaptures, spellOfferLine, wantedSpells, type SpellOffer } from '@shared/spellOffers'
+import { newSpellOfferMemory, spellKeysOf, SPELL_OFFER_ALERT_ID, spellOfferCaptures, spellOfferLine, tellOffer, wantedSpells, type SpellOffer } from '@shared/spellOffers'
 import { useSpellbookDump } from '../../lib/useSpellbookDump'
 import { currentDefs, fireAppSignal } from '../alerts/player'
 import { useOwnedProgress } from '../posky/ownedProgress'
@@ -14,7 +14,7 @@ import { logCharacterNow, useLogCharacter } from '../quests/questItemLogCharacte
 import { writeQuestItemLine } from '../quests/questItemLogStore'
 import { spellOfferPrefsNow } from './spellOfferPrefs'
 
-const seen = new Map<string, number>()
+const memory = newSpellOfferMemory()
 let seq = 0
 
 const listening = (): boolean => spellOfferPrefsNow().log || currentDefs().some((d) => d.enabled && d.trigger.type === 'app' && d.trigger.signal === 'spellOffer')
@@ -23,11 +23,12 @@ const listening = (): boolean => spellOfferPrefsNow().log || currentDefs().some(
 function report(offer: SpellOffer, have: ReadonlySet<string>): void {
   const prefs = spellOfferPrefsNow()
   const wanted = wantedSpells(offer, prefs, have)
-  if (wanted.length === 0 || !isNewOffer(seen, offer, wanted)) return
+  const { news, alert } = tellOffer(memory, logCharacterNow(), offer, wanted)
+  if (!news) return
   const captures = spellOfferCaptures(offer, wanted, prefs)
   const line = spellOfferLine(captures)
   if (prefs.log) writeQuestItemLine(spellOfferLogEntry(line, currentDefs().find((d) => d.id === SPELL_OFFER_ALERT_ID), offer.ts, seq++), logCharacterNow())
-  fireAppSignal('spellOffer', line, captures)
+  if (alert) fireAppSignal('spellOffer', line, captures)
 }
 
 /** Waits for the book and the held counts, reports the offers, and is done. No export of either is "nothing known to be had". */

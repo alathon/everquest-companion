@@ -12,7 +12,7 @@ import { aimLabel } from '../../../../shared/planner/aimStats'
 import { countedAmount, isAttribute, type Attribute, type StatCap } from '../../../../shared/planner/statCaps'
 import { ITEM_MERGE_MAX_TIER } from '../../../../shared/itemStats'
 import { skillModsText, type SkillMod } from '../../../../shared/planner/skillMod'
-import { skillModEstimateText } from '../../../../shared/planner/skillModWorth'
+import { isSkillModMeasured, skillModScoreText } from '../../../../shared/planner/skillModWorth'
 import { skillModPairs, type SkillModPart } from '../../../../shared/planner/bisSkillMods'
 import type { GearOwnershipMap } from './gearOwnership'
 
@@ -58,12 +58,12 @@ function ratioParts(term: Pick<TierTerm, 'ratio'>): string {
  * own tier on this board (`planner/bisSkillMods.ts`).
  */
 const SKILL_MOD_HINT =
-  'An estimate, the one the Plan tab uses: a combat skill mod counts as points of the stat it stands in for (Offense 5% as about 4 Attack; Defense, Dodge, Parry, Block and Riposte as AC; a melee weapon skill as Attack; Archery and Throwing as DEX while Ranged ratio is in a tier; Channeling as Mana; Backstab as Backstab), at that stat\'s own tier. In C it counts exactly that; each tier up or down scales it as it does any stat. Unassigned leaves skill mods out. Assumed until tested in game.'
+  'A combat skill mod counts as points of the stat it stands in for, as on the Plan tab (Offense 5% as 11 Attack, about 5% more melee damage, tested in game; Defense, Dodge, Parry, Block and Riposte as AC; a melee weapon skill as Attack; Archery and Throwing as DEX while Ranged ratio is in a tier; Channeling as Mana; Backstab as Backstab), at that stat\'s own tier. In C it counts exactly that; each tier up or down scales it as it does any stat. Unassigned leaves skill mods out. All but Offense are estimates until tested in game.'
 
 /** A card's note when its score counts skill mods: the Plan hover's words, capitalised. Undefined when none count. */
 export function skillModNote(mods: readonly SkillMod[] | undefined): string | undefined {
   if (mods === undefined || mods.length === 0) return undefined
-  const text = skillModEstimateText(mods)
+  const text = skillModScoreText(mods)
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
@@ -83,13 +83,12 @@ const modName = (p: Pick<SkillModPart, 'mod'>): string => `${p.mod.skill} ${Stri
 
 /**
  * THE CARD'S AND THE RUNNER-UP'S SKILL MOD LINE (owner, 2026-12-14, on a runner-up that said only "skill mods est.":
- * *"i don't see what the skill mod is doing"*): each mod with the stand-in points it counts as at the Skill mods
- * chip's tier, `Block 3% ≈ +1 AC (est.)`; several joined. Undefined when none counts (the chip in Unassigned, the
- * stand-in there), so the card says nothing.
+ * *"i don't see what the skill mod is doing"*): each mod with the stand-in points it counts as at the Skill mods chip's
+ * tier, `Block 3% ≈ +1 AC (est.)` (no `est.` on the measured Offense), joined. Undefined when none counts.
  */
 export function skillModLabel(parts: readonly SkillModPart[]): string | undefined {
   if (parts.length === 0) return undefined
-  return `${parts.map((p) => `${modName(p)} ${skillModAmountText(p.amount, p.chip)}`).join(', ')} (est.)`
+  return parts.map((p) => `${modName(p)} ${skillModAmountText(p.amount, p.chip)}${isSkillModMeasured(p.mod.skill) ? '' : ' (est.)'}`).join(', ')
 }
 
 /** One reason in a cell: `HP +69 (STA 7)`, `Mana +338 (WIS 15, INT 15)`, `DEX +9`, `1H ratio 0.80 (0.55 + 0.25 damage bonus)`. */
@@ -99,8 +98,8 @@ export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip
 
 /** The reason without its cap note. */
 function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'mods'>): string {
-  // The Skill mods chip states no number of its own: the mods themselves, marked as the estimate they are.
-  if (term.chip === 'SKILL_MOD') return `${skillModsText(term.mods)} (estimate)`
+  // The Skill mods chip states no number of its own: the mods themselves, marked as an estimate where one is.
+  if (term.chip === 'SKILL_MOD') return `${skillModsText(term.mods)}${term.mods?.every((m) => isSkillModMeasured(m.skill)) === true ? '' : ' (estimate)'}`
   // A target's stat stands on its own: `STA +15`, not the HP it gives.
   if (term.stat !== undefined) return `${aimLabel(term.stat)} ${chipValueText(term.chip, term.value)}`
   const base = `${shortLabel(term.chip)} ${chipValueText(term.chip, term.value)}`
@@ -283,7 +282,7 @@ export interface CompareRow {
   ahead: 'best' | 'worn' | 'same'
   /** the table's row key when `chip` is not one (a skill mod's row) */
   key?: string
-  /** a skill mod's row: an estimate, drawn as one */
+  /** a skill mod's row that is an estimate, drawn as one (every skill but Offense) */
   estimate?: boolean
   /** the row's hover */
   title?: string
@@ -296,25 +295,24 @@ function modPercent(side: { percent: number } | undefined): string {
 }
 
 /**
- * THE HOVER'S SKILL MOD ROWS (owner, 2026-12-14): one per skill either item states, `Block (est.)` with each
- * side's percent, the Diff in the stand-in's points at the Skill mods chip's tier (`≈ +1 AC`). The amounts are
- * `skillModParts`', whose points are the score's Skill mods term, so the row agrees with the cards' scores.
+ * THE HOVER'S SKILL MOD ROWS (owner, 2026-12-14): one per skill either item states, `Block (est.)` (`Offense`, measured), each
+ * side's percent and the Diff in stand-in points at the Skill mods chip's tier (`≈ +1 AC`): `skillModParts`' amounts, the score's own.
  */
 export function skillModRows(best: readonly SkillModPart[], worn: readonly SkillModPart[]): CompareRow[] {
   return skillModPairs(best, worn).map((pair) => {
     const d = (pair.best?.amount ?? 0) - (pair.worn?.amount ?? 0)
     const same = Math.abs(d) < 0.05
+    const measured = isSkillModMeasured(pair.skill)
     const counts = pair.parts.map((p) => `${modName(p)} counts as ${countedText(p.amount)} ${shortLabel(p.chip)}`)
     return {
       chip: 'SKILL_MOD',
       key: `SKILL_MOD:${pair.skill.toLowerCase()}`,
-      label: `${pair.skill} (est.)`,
+      ...(measured ? { label: pair.skill } : { label: `${pair.skill} (est.)`, estimate: true }),
       best: modPercent(pair.best),
       worn: modPercent(pair.worn),
       diff: same ? '=' : skillModAmountText(d, pair.chip),
       ahead: same ? 'same' : d > 0 ? 'best' : 'worn',
-      estimate: true,
-      title: `Estimate: ${[...new Set(counts)].join('; ')}`
+      title: `${measured ? 'Tested in game' : 'Estimate'}: ${[...new Set(counts)].join('; ')}`
     }
   })
 }

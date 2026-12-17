@@ -204,10 +204,8 @@ export interface GearTableProps {
    * one identity instead of a fresh literal.
    */
   derived: GearDerivedOpts
-  /** Draw the Zone / Level / Mob trio (2026-08-15) — `useGearPrefs.dropCols`, on by default. */
-  showDrops: boolean
   /**
-   * The identity columns the user hid from the Columns picker (owner, 2026-12-10) — a STABLE set
+   * The columns before the stats the user hid from the Columns picker (owner, 2026-12-10) — a STABLE set
    * (memoized by the host on `useGearPrefs.hidden`), so `GearLine`'s memo compares one identity.
    */
   hidden: ReadonlySet<string>
@@ -351,6 +349,42 @@ function IdentityCells({
   )
 }
 
+/** THE DROP CELLS (Zone, Level, Mob), each drawn unless hidden, like the identity cells before them. */
+function DropCells({
+  row,
+  hidden,
+  openMapZone,
+  openMob
+}: {
+  row: GearViewRow
+  hidden: ReadonlySet<string>
+  openMapZone: ((zone: ZoneShort) => void) | undefined
+  openMob: ((t: MobTarget) => void) | undefined
+}): JSX.Element {
+  return (
+    <>
+      {!hidden.has('zone') && (
+        <TableCell data-testid="gear-cell-zone" title={row.dropZones.join(' · ')} sx={TEXT_PAD}>
+          <OverflowCell values={row.dropZones} open={dropZoneOpen(row, openMapZone)} />
+        </TableCell>
+      )}
+      {/* dropLevels[i] IS dropMobs[i]'s level (shared/itemSources.dropDetails, at build), so the title can pair them. */}
+      {!hidden.has('zoneLevel') && (
+        <TableCell title={row.dropMobs.map((m, i) => `${m}: ${row.dropLevels[i] === '' ? '?' : row.dropLevels[i]}`).join(' · ')} sx={TEXT_PAD}>
+          {row.dropLevels[0] ?? ''}
+        </TableCell>
+      )}
+      {!hidden.has('mob') && (
+        <TableCell title={row.dropMobs.join(' · ')} sx={TEXT_PAD}>
+          <OverflowCell values={row.dropMobs} open={dropMobOpen(row, openMob)} />
+          {/* A made item no mob drops: the tradeskill that makes it, a door to its workbench. */}
+          {row.playerCrafted && row.dropMobs.length === 0 && <MadeByLink item={row.name} />}
+        </TableCell>
+      )}
+    </>
+  )
+}
+
 /**
  * ONE CANDIDATE. Every number on it is the SCALED one — the row this component is handed has
  * already been through `scaleAll` at the table's plus-state, so nothing here knows the simulation
@@ -364,7 +398,6 @@ const GearLine = memo(function GearLine({
   wished,
   compare,
   derived,
-  showDrops,
   hidden,
   on
 }: {
@@ -377,8 +410,6 @@ const GearLine = memo(function GearLine({
   compare: GearCompareData | undefined
   /** the derived-score knobs — STABLE (derivedOpts' cache), so `memo` compares one identity */
   derived: GearDerivedOpts
-  /** the Zone / Level / Mob trio, toggleable since 2026-08-15 — a primitive, same argument */
-  showDrops: boolean
   /** the identity columns hidden from the Columns picker (2026-12-10) — STABLE, same argument */
   hidden: ReadonlySet<string>
   on: {
@@ -442,22 +473,7 @@ const GearLine = memo(function GearLine({
         </Stack>
       </TableCell>
       <IdentityCells row={row} owned={owned} wished={wished} wish={wish} hidden={hidden} />
-      {showDrops && (
-        <>
-          <TableCell data-testid="gear-cell-zone" title={row.dropZones.join(' · ')} sx={TEXT_PAD}>
-            <OverflowCell values={row.dropZones} open={dropZoneOpen(row, on.openMapZone)} />
-          </TableCell>
-          {/* dropLevels[i] IS dropMobs[i]'s level (shared/itemSources.dropDetails, at build), so the title can pair them. */}
-          <TableCell title={row.dropMobs.map((m, i) => `${m}: ${row.dropLevels[i] === '' ? '?' : row.dropLevels[i]}`).join(' · ')} sx={TEXT_PAD}>
-            {row.dropLevels[0] ?? ''}
-          </TableCell>
-          <TableCell title={row.dropMobs.join(' · ')} sx={TEXT_PAD}>
-            <OverflowCell values={row.dropMobs} open={dropMobOpen(row, on.openMob)} />
-            {/* A made item no mob drops: the tradeskill that makes it, a door to its workbench. */}
-            {row.playerCrafted && row.dropMobs.length === 0 && <MadeByLink item={row.name} />}
-          </TableCell>
-        </>
-      )}
+      <DropCells row={row} hidden={hidden} openMapZone={on.openMapZone} openMob={on.openMob} />
       {columns.map((c) => (
         <TableCell key={c.key} align="right" data-testid={`gear-cell-${c.key}`} title={gearCellTitle(row, c.key)} sx={NUMERIC_PAD}>
           {gearCellText(row, c.key, derived)}
@@ -499,7 +515,6 @@ export default function GearTable({
   widths,
   onWidths,
   derived,
-  showDrops,
   hidden,
   paneWidth
 }: GearTableProps): JSX.Element {
@@ -507,7 +522,7 @@ export default function GearTable({
   // The roster in draw order (gearColumnIds — the one statement of it): the header's cells, the
   // colspan the pad rows state, and the ids the width sum walks. Memoized so the `memo`'d
   // header keeps one identity across scroll ticks.
-  const allIds = useMemo(() => gearColumnIds(columns, showDrops, hasOwned, hidden), [columns, showDrops, hasOwned, hidden])
+  const allIds = useMemo(() => gearColumnIds(columns, hasOwned, hidden), [columns, hasOwned, hidden])
   const span = allIds.length
   // EVERY COLUMN FITS ITS CONTENT (owner, 2026-12-12; gearFit.ts): its header and its widest cell over
   // every row the filters leave, up to its kind's max. Worked out once per change of the rows or the
@@ -570,7 +585,6 @@ export default function GearTable({
             wished={wished.has(row.key)}
             compare={compare}
             derived={derived}
-            showDrops={showDrops}
             hidden={hidden}
             on={handlers}
           />

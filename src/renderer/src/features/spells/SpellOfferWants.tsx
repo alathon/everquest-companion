@@ -58,7 +58,7 @@ export function SpellOfferWants(): JSX.Element {
     <Stack spacing={1} data-testid="spell-offer-wants">
       <Typography variant="subtitle2">Offers I want to know about</Typography>
       <Typography variant="caption" color="text.secondary">
-        When another player posts a message made here, on any channel you can see.
+        When another player offers spells on a channel you can see, with a message made here or in their own words.
       </Typography>
       <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
         <ChipMultiSelect
@@ -84,6 +84,7 @@ export function SpellOfferWants(): JSX.Element {
         />
       </Stack>
       <Tick label="Exclude spells I already own or have scribed" checked={prefs.missingOnly} testId="spell-wants-missing" onChange={(missingOnly) => { setSpellOfferPrefs({ missingOnly }) }} />
+      <Tick label="Include ordinary chat (WTS, selling, free, anyone need)" checked={prefs.chat} testId="spell-wants-chat" onChange={(chat) => { setSpellOfferPrefs({ chat }) }} />
       <Tick label="Write it in the Event log" checked={prefs.log} testId="spell-wants-log" onChange={(log) => { setSpellOfferPrefs({ log }) }} />
       <Tick
         label={alert === null ? 'Alert me too (you deleted this alert on the Alerts tab)' : 'Alert me too (its sound and banner are on the Alerts tab)'}

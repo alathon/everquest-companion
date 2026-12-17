@@ -7,15 +7,17 @@
 import { type JSX, type KeyboardEvent, useEffect, useState } from 'react'
 import { ClickAwayListener, List, ListItemText, Menu, MenuItem, Paper, Popper, TextField } from '@mui/material'
 import { BUILT_IN_MACROS, ensureBuiltIns } from '@shared/macros/builtIns'
+import type { ButtonAt } from '@shared/macros/buttons'
 import { systemMint } from '@shared/macros/library'
 import { type ButtonDrop, type DropHow, type ShelfPick, canSwap, dropPlan, pickName, pickedMacro, placeOnButton, shelfList, shelfPicks, swapText } from '@shared/macros/shelf'
-import { parseSlotKey } from '@shared/macros/socials'
+import { buttonText } from '@shared/macros/socials'
+import { findSet } from '@shared/macros/sets'
 import type { MacroSet } from '@shared/macros/types'
 import { ShelfRows } from './LibraryShelf'
 import type { MacroStore } from './useMacroLibrary'
 
 /** What is open on a button: the search on an empty one, or the choice a drop on a used one asks. */
-export type ShelfAsk = { kind: 'search'; slot: string; anchor: HTMLElement } | { kind: 'drop'; slot: string; anchor: HTMLElement; pick: ShelfPick }
+export type ShelfAsk = ({ kind: 'search' } | { kind: 'drop'; pick: ShelfPick }) & { at: ButtonAt; anchor: HTMLElement }
 
 /** Put a shelf row on a button of the layout, as one Undo step; false when nothing changed. */
 export function placeShelfPick(store: MacroStore, set: MacroSet, drop: Omit<ButtonDrop, 'setId'>): boolean {
@@ -23,11 +25,6 @@ export function placeShelfPick(store: MacroStore, set: MacroSet, drop: Omit<Butt
   if (next === store.library) return false
   store.change(() => next)
   return true
-}
-
-function buttonName(slot: string): string {
-  const at = parseSlotKey(slot)
-  return at === null ? 'this button' : `page ${String(at.page)}, button ${String(at.button)}`
 }
 
 interface AskProps {
@@ -91,7 +88,7 @@ function ButtonSearch({ store, set, slot, anchor, onPlaced, onClose }: AskProps 
             slotProps={{
               htmlInput: {
                 'data-testid': 'macro-button-search-input',
-                'aria-label': `Search macros to put on ${buttonName(slot)}`,
+                'aria-label': `Search macros to put on ${buttonText(slot)}`,
                 role: 'combobox',
                 'aria-expanded': true,
                 'aria-controls': 'macro-button-search-list',
@@ -117,7 +114,7 @@ function DropChoice({ store, set, slot, anchor, pick, onPlaced, onClose }: AskPr
     onPlaced(slot)
   }
   return (
-    <Menu open anchorEl={anchor} onClose={onClose} data-testid="macro-drop-choice" slotProps={{ list: { 'aria-label': `Put ${pickName(store.library, pick)} on ${buttonName(slot)}` } }}>
+    <Menu open anchorEl={anchor} onClose={onClose} data-testid="macro-drop-choice" slotProps={{ list: { 'aria-label': `Put ${pickName(store.library, pick)} on ${buttonText(slot)}` } }}>
       <MenuItem
         onClick={() => {
           choose('replace')
@@ -142,12 +139,31 @@ function DropChoice({ store, set, slot, anchor, pick, onPlaced, onClose }: AskPr
   )
 }
 
+interface AskViewProps {
+  store: MacroStore
+  ask: ShelfAsk | null
+  onPlaced: (at: ButtonAt) => void
+  onClose: () => void
+}
+
 /** Whatever is open on a button, or nothing. */
-export function ShelfAskView({ ask, ...props }: AskProps & { ask: ShelfAsk | null }): JSX.Element | null {
+export function ShelfAskView({ store, ask, onPlaced, onClose }: AskViewProps): JSX.Element | null {
+  const set = findSet(store.library, ask?.at.setId ?? null)
   // A button left the page (another page shown): what was open on it goes with it.
-  if (ask?.anchor.isConnected !== true) return null
-  if (ask.kind === 'search') return <ButtonSearch key={ask.slot} slot={ask.slot} anchor={ask.anchor} {...props} />
-  return <DropChoice key={ask.slot} slot={ask.slot} anchor={ask.anchor} pick={ask.pick} {...props} />
+  if (ask?.anchor.isConnected !== true || set === null) return null
+  const { slot } = ask.at
+  const props = {
+    store,
+    set,
+    slot,
+    anchor: ask.anchor,
+    onClose,
+    onPlaced: () => {
+      onPlaced(ask.at)
+    }
+  }
+  const key = `${set.id} ${slot}`
+  return ask.kind === 'search' ? <ButtonSearch key={key} {...props} /> : <DropChoice key={key} pick={ask.pick} {...props} />
 }
 
 /**
@@ -166,39 +182,41 @@ export function shelfPickId(store: MacroStore, pick: ShelfPick): string | null {
 
 export interface ShelfPlacing {
   /** An empty button was clicked: its search opens, or closes when it was open already. */
-  search: (slot: string, anchor: HTMLElement) => void
+  search: (at: ButtonAt, anchor: HTMLElement) => void
   /** A library row was dropped on a button: an empty one takes it, a used one asks Replace or Swap. */
-  drop: (pick: ShelfPick, slot: string, anchor: HTMLElement) => void
+  drop: (pick: ShelfPick, at: ButtonAt, anchor: HTMLElement) => void
   close: () => void
-  /** What is open on a button, to draw beside the grid. */
+  /** What is open on a button, to draw beside the grids. */
   view: JSX.Element | null
 }
 
-/** The search and the drop choice on a layout's buttons. `onPlaced` shows the button a macro went on. */
-export function useShelfPlacing(store: MacroStore, set: MacroSet, onPlaced: (slot: string) => void): ShelfPlacing {
+/** The search and the drop choice on the buttons on screen, one open at a time. `onPlaced` shows the button a macro went on. */
+export function useShelfPlacing(store: MacroStore, onPlaced: (at: ButtonAt) => void): ShelfPlacing {
   const [ask, setAsk] = useState<ShelfAsk | null>(null)
   const close = (): void => {
     setAsk(null)
   }
-  const placed = (slot: string): void => {
+  const placed = (at: ButtonAt): void => {
     setAsk(null)
-    onPlaced(slot)
+    onPlaced(at)
   }
   return {
-    search: (slot, anchor) => {
-      setAsk((open) => (open?.kind === 'search' && open.anchor === anchor ? null : { kind: 'search', slot, anchor }))
+    search: (at, anchor) => {
+      setAsk((open) => (open?.kind === 'search' && open.anchor === anchor ? null : { kind: 'search', at, anchor }))
     },
-    drop: (pick, slot, anchor) => {
-      const plan = dropPlan(store.library, set, slot, pick)
+    drop: (pick, at, anchor) => {
+      const set = findSet(store.library, at.setId)
+      if (set === null) return
+      const plan = dropPlan(store.library, set, at.slot, pick)
       if (plan.same) return
       if (plan.holder !== null) {
-        setAsk({ kind: 'drop', slot, anchor, pick })
+        setAsk({ kind: 'drop', at, anchor, pick })
         return
       }
-      placeShelfPick(store, set, { slot, pick })
-      placed(slot)
+      placeShelfPick(store, set, { slot: at.slot, pick })
+      placed(at)
     },
     close,
-    view: <ShelfAskView ask={ask} store={store} set={set} onPlaced={placed} onClose={close} />
+    view: <ShelfAskView ask={ask} store={store} onPlaced={placed} onClose={close} />
   }
 }

@@ -35,6 +35,7 @@ import { isNotUpgradeable } from '@shared/itemNotUpgradeable'
 import { amplificationText, amplifiedParts, scaleStatBlock, withPenaltyRule, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { skillModsTitle, splitSkillModFlags } from '@shared/planner/skillMod'
+import { combatRows } from './itemCombatRows'
 import { tierReading } from './itemTierReading'
 import { Tooltip } from './Tooltip'
 import { itemIconUrl } from './itemIconBox'
@@ -62,6 +63,7 @@ function Row({
   label,
   value,
   apart,
+  calculated,
   color,
   compact
 }: {
@@ -69,11 +71,13 @@ function Row({
   value: string
   /** an amplified attribute's part, drawn after the value in yellow, as the game does (`16 +1`) */
   apart?: string
+  /** the value is the app's, not the page's: drawn in italics, this its hover */
+  calculated?: string
   color?: string
   compact?: boolean
 }): JSX.Element {
   return (
-    <Stack direction="row" spacing={1} sx={{ justifyContent: 'space-between', lineHeight: 1.45 }}>
+    <Stack direction="row" spacing={1} title={calculated} data-testid={calculated === undefined ? undefined : 'item-calculated'} sx={{ justifyContent: 'space-between', lineHeight: 1.45 }}>
       {label && (
         <Typography component="span" sx={{ color: EQ_ITEM_COLORS.label, fontSize: compact ? 11 : 12, fontFamily: MONO }}>
           {label}
@@ -85,6 +89,7 @@ function Row({
           color: color ?? EQ_ITEM_COLORS.value,
           fontSize: compact ? 11 : 12,
           fontFamily: MONO,
+          fontStyle: calculated === undefined ? 'normal' : 'italic',
           textAlign: 'right',
           whiteSpace: 'nowrap'
         }}
@@ -239,6 +244,8 @@ export interface ItemWindowProps {
    * launch) where an older item's shrink (itemUpgrade.ts PENALTIES).
    */
   penaltiesGrow?: boolean
+  /** the player's level, for the damage bonus a weapon's page does not state (`windowDamageBonus`); absent, none is drawn */
+  level?: number | null
 }
 
 /** The window shell: the game's frame, or nothing at all on a compact hover surface. */
@@ -324,24 +331,13 @@ function physicalRows(block?: ItemStatBlock): [string, string][] {
   return left
 }
 
-/** Right column = combat/defense numbers. */
-function combatRows(block?: ItemStatBlock): [string, string][] {
-  const right: [string, string][] = []
-  if (block?.ac !== undefined) right.push(['AC', String(block.ac)])
-  if (block?.dmg !== undefined) right.push(['Base Dmg', String(block.dmg)])
-  if (block?.dmgBonus !== undefined) right.push(['Dmg Bonus', String(block.dmgBonus)])
-  if (block?.atkDelay !== undefined) right.push(['Delay', String(block.atkDelay)])
-  if (block?.backstab !== undefined) right.push(['Backstab', String(block.backstab)])
-  return right
-}
-
 /** The ratio as the game window prints it (2026-12-08 windows): up to three decimals, no trailing zeros (32/28 `1.143`, 17/20 `0.85`, 22/20 `1.1`). */
 const ratioText = (ratio: number): string => String(Number(ratio.toFixed(3)))
 
 /** Stat grid: physical | combat, with the damage ratio (red) closing the combat column. */
-function StatGrid({ block, compact }: { block?: ItemStatBlock; compact?: boolean }): JSX.Element | null {
+function StatGrid({ block, level, compact }: { block?: ItemStatBlock; level?: number | null; compact?: boolean }): JSX.Element | null {
   const left = physicalRows(block)
-  const right = combatRows(block)
+  const right = combatRows(block, level)
   const ratio = damageRatio(block?.dmg, block?.atkDelay)
   if (left.length === 0 && right.length === 0) return null
   return (
@@ -360,8 +356,8 @@ function StatGrid({ block, compact }: { block?: ItemStatBlock; compact?: boolean
         ))}
       </Box>
       <Box>
-        {right.map(([l, v]) => (
-          <Row key={l} label={l} value={v} compact={compact} />
+        {right.map(([l, v, calculated]) => (
+          <Row key={l} label={l} value={v} calculated={calculated} compact={compact} />
         ))}
         {ratio !== undefined && (
           <Row label="Ratio" value={ratioText(ratio)} color={EQ_ITEM_COLORS.ratio} compact={compact} />
@@ -490,7 +486,8 @@ export function ItemWindow({
   observedTier,
   upgrade: upgradeProp,
   simulated = true,
-  penaltiesGrow = false
+  penaltiesGrow = false,
+  level
 }: ItemWindowProps): JSX.Element {
   // An item that cannot be leveled up (shared/itemNotUpgradeable.ts) is drawn at base, never tagged as a simulation.
   const upgrade = isNotUpgradeable(name) ? undefined : upgradeProp
@@ -520,7 +517,7 @@ export function ItemWindow({
       {/* Item level — only when the name carries it, or we watched this character merge it */}
       {meter.tier !== undefined && <TierBlock tier={meter.tier} compact={compact} note={meter.note} bonus={meter.bonus} amplified={amplified} />}
 
-      <StatGrid block={block} compact={compact} />
+      <StatGrid block={block} level={level} compact={compact} />
       <StatPairs rows={attrs} compact={compact} />
       <StatPairs rows={block?.saves ?? []} compact={compact} />
       <SkillModLines block={block} compact={compact} />

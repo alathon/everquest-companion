@@ -112,7 +112,7 @@ export const TIER_CHIPS: readonly ChipInfo[] = [
  * an item's combat skill mods, priced by the Plan tab's estimate (`skillModWorth.ts`) as points of the
  * stat each stands in for, at the board's lane for that stat (`bisSkillMods.ts`). In C (x1) a mod counts
  * exactly as that many points of its stand-in would; each lane up or down scales it as a stat chip's
- * lane does. Unassigned is the sheet without skill mods. No target and no cap: an estimate, not a stat.
+ * lane does. Unassigned is the sheet without skill mods. No target and no cap: it is no stat of its own.
  */
 export const SKILL_MOD_DEFAULT_TIER: Exclude<Tier, 'Off'> = 'C'
 

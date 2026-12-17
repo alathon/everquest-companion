@@ -377,6 +377,19 @@ Re-read from the cached page (`scripts/sources/cache/pages/page-57054.wikitext`)
     pre-launch-page proxy fits 5 of 6 (it calls the Rod old: the wiki had Kunark pages since August, the Rod in the
     first committed items.json). Other fits, unlikely: "a Mana or INT penalty grows" fits 6 of 6 by chance.
     The app has no ID for an item nobody holds, so it keeps the name proxy plus `MEASURED_GROW`.
+- **The item window's damage bonus, for a page that states none** (checked 2026-12-16; `meleeModel.windowDamageBonus`:
+  the wiki's formula at the viewer's level and the drawn DMG, floored):
+  - The owner's own windows at level 55 (his `/who`, Dec 15): 10 of 10. Claw of the Savage Spirit, two versions a point
+    of delay apart (Base Dmg 13; Delay 22 reads 13, Delay 21 reads 12; only level 55 gives both), Wu's Fist, the Rod
+    (3), the Bo Staff (4).
+  - Pages that state one (73 in items.json): 38 fit at exactly level 50, 53 at 49 or 50, 68 at some level from 46 to
+    55: the page holds the bonus its editor saw. The five that fit none look like page errors (Flameweaver 35, The
+    Butcherblock Hammer 113, Torrid Corruptor, Silver Dagger of Destruction, Ornate Rune Falchion). Rounding fits 17
+    and the ceiling 12 at level 50, so it is the floor.
+  - The wiki's own generated line (`DMG Bonus: N @ lvl 50`, 87 in the rendered cache): 86 fit; Thelvorn's is hand-written.
+  - The class does not matter (4 of the 5 caster-only weapons fit). No bow or throwing page states one.
+  - Below level 46 nothing of ours checks it, and the wiki's table there is a point higher at delay 24 (level 32: 5, the
+    formula 4.9).
 - **When an in-game number disagrees with the app's upgrade math,** diff the live slider source
   (`https://eqlwiki.com/load.php?modules=ext.itemLevelSlider&only=scripts&debug=true`, one
   request) against `src/shared/itemUpgrade.ts` first. The slider has moved since the creator's
@@ -489,16 +502,23 @@ wiki.project1999.com refused the fetch (403).
   No effect on archery in Legends: eqlwiki Skill_Archery test, STR 199 to 299 gave no gain (the P99
   wiki says otherwise for P99).
 - `Skill Mod: Offense 5%` (fork #27; owner, 2026-12-12, WAR/MNK/SHM 55, bare hands, Offense 245, Hand to Hand 285,
-  Pawbusting Gloves +3 in an Any slot against a shield with no melee stat): no harder hits, MAYBE fewer misses. OPEN,
-  still 0 in the gear score.
+  Pawbusting Gloves +3 in an Any slot against a shield with no melee stat): no harder hits, fewer misses, about 5%
+  more damage. IN THE SCORES SINCE 2026-12-16 (owner: "it caused me to miss less, which resulted in approx 5% more
+  damage, no?"), as 11 ATK for 5%.
   - Window: Attack 512 | 845 with them at STR 397, first number 504 without. The 8 is their 13 STR by the formula
     above ((794-150)/3 = 214, (768-150)/3 = 206), so the mod is not in the shown Attack.
   - Fights, one guard (Trooper Kraer), punches and strikes only, swings while berserk cut: 1,633 off, 1,720 on. Miss
     27.9% -> 23.7% (each +-1.1; 2.8 sigma), average plain hit 85.7 -> 85.9 (+-1.3), top hit 162 both, damage a
     swing 62.3 -> 65.7 (+5.3% +-3.3).
-  - Why it is not settled: the gloves' 13 DEX rode along; all but one of the off rounds came before the on rounds;
+  - What 5% more melee damage is in ATK, by Best in slot's own arithmetic (level 55 WAR/MNK/SHM, default board, 1.067
+    points an ATK): 5% of what two Wu's Fist of Mastery +10 earn as weapons, (145.8 + 94.0) x 5% = 12.0 points = 11.2
+    ATK; 5% of haste 10.3 points = 9.7 ATK. `skillModWorth.OFFENSE_ATK_PER_POINT` 0.88 x 12.5 skill points = 11. The Plan
+    tab's ATK weight (2) is far above its weapon term's (5% of it is 2.9 ATK), so there the same 11 ATK reads generous.
+  - Where it lands (2026-12-16, nine class picks, +0 and +10, class and melee boards): no Best in slot pick changes;
+    Pawbusting Gloves, the only item with the mod, go 9th to 8th for HANDS at +0 and 17th to 16th at +10 on the trio.
+  - What is still weak in it: the gloves' 13 DEX rode along; all but one of the off rounds came before the on rounds;
     the classic to-hit (7 + Offense + weapon skill) predicts under 1 point. Repeat with the gloves swapped EVERY
-    round; a second drop of about 4 points earns it a weight. Defense not tested.
+    round; a second drop of about 4 points confirms it. Defense not tested.
 - DEX: archery offense in place of STR. Legends test: DEX 139 to 338 took the average bow hit 118
   to 153 and DPS 34 to 45 (+32%). Proc chance (0.000417 + 0.0000114*DEX) * delay, DEX capped at
   255 for it. Warrior crit +DEX/90; ranger archery crit +DEX/34.
@@ -2191,3 +2211,22 @@ The owner's logs, Aug 12 to Dec 16, deduped. Ground truth: `<You> has been remov
   was this zone's, at any tier; walking in from another zone lands in the open version (4 of 4 cases: Sky 3, Hate 1).
 - Its known misses: an evac inside the instance (Sebilis, 2026-12-08 17:49:03), and `/pickzone` from the open +0 to the
   instance's own tier within the hour (Lake Nerius 4, 2026-11-08 14:10:13): the log prints the same lines for both.
+
+## Spells offered in ordinary chat (2026-12-16, the owner's log, archives and .bak, Aug 12 to Dec 16, Malkil's Aug 7 to Dec 5)
+
+293,037 different chat lines on every channel, own lines included. For BRANCH_NOTES "Spells to share".
+- A scroll link prints as `Spell: X` / `Song: X`; a linked SPELL prints as its bare name with its rank (`Touch of Night X`).
+  135 different messages hold `Spell:` or `Song:`; read by hand: 13 offer it in words, 2 only state a price (`Spell: Clarity
+  II 5k two more copies`), 3 want it, 30 are merchants (`You look like you could use a Spell: X.`, `That'll be 5 silver per
+  Spell: X.`), 87 are talk (`woot! Spell: Ice Comet`).
+- `bazaar_offers.rs` on them: the 13 offers (9 for sale, 3 free, 1 "anyone want"), 5 with a price and each price right, and
+  nothing else. 8 of the 13 are from the eight days after Rulers of Kunark: expect one a day, not a stream.
+- A bare spell name is never an offer of the scroll: 117 messages with a sale or giveaway word name a spell of two or more words without
+  `Spell:`, and none offers one (`Gauntlets of Fiery Might`, `Kilva's Skin of Flame`, `Potion of the Frost`).
+- Thirteen is too few to trust the words on, so the same code was run with EVERY item counted as a scroll (6,874 offers read).
+  Random samples of different messages, read by hand: WTS / selling 60 of 60 offers (one price wrong: "5k hp clicky for
+  10kpp"); free, giving away, first tell 192 of 200; anyone need / want 197 of 200; for sale without WTS 40 of 42. The
+  misses are nearly all talk (`ooh ... free dps`, `who needs CoS when you have this`); the 2 wants among them (`any friends
+  out there with a free COF?`, `anyoner have X for sale offering 2 k`) are read as wants since.
+- Words that decide "anyone ...": need, want, wanna buy, interested = offers; have, has, got, selling, know, with, giving = asks.
+  `for sale` is an ask with `any` before it or a `?` in the message (`any quivers for sale?`).

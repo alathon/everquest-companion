@@ -133,7 +133,7 @@ async function minisView(page: Page): Promise<{ on: boolean | null; mini: number
   // the texts only: no named function inside the page (the transpiler's `__name` helper does not exist there)
   const raw = await page.evaluate(
     (sel) => ({
-      on: document.querySelector<HTMLInputElement>(`${sel.minis} input`)?.checked ?? null,
+      on: document.querySelector(sel.minis) === null ? null : document.querySelector(`${sel.minis}[aria-pressed="true"]`) !== null,
       mini: document.querySelectorAll(sel.mini).length,
       kunark: document.querySelector('[data-testid="boss-era-panel"][data-era="kunark"] [data-testid="boss-era-tally"]')?.textContent ?? '',
       karnor:

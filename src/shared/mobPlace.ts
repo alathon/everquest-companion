@@ -10,6 +10,10 @@
 //               target (a raid-instance list's trash lives outside the instance too: questRaidMark.ts). Not inferred
 //               for a raid target, nor for a mob the player has looted but never in the open world (only in raids, only
 //               in Dungeon Crawls, or both: owner, 2026-12-15, "a mob seen only in Dungeon Crawls Dungeon Crawl").
+//               The wiki alone is a GUESS (`openGuess`; owner, 2026-12-16: "say [open world ?] perhaps?"): the chip is
+//               `Open world ?` until the player, or the shipped list, looted the mob there. The guess still lists the mob under the Maps tab's
+//               Normal view and still keeps an item from being called raid-only; it is never sent anywhere (the drop
+//               upload reads the log's own zone line, `dropObs/events.ts instanceOf`).
 //   CRAWL       the player looted its corpse in a completed Dungeon Crawl (shared/lootPlace.ts). An instance that
 //               printed no completion is not a place here: it is an instance of an open-world zone.
 //   A mob the player never looted has the shipped sightings of other players in place of their own (sightingsSeed.ts).
@@ -58,6 +62,8 @@ export function seenPlacesByMob(history: readonly LootEvent[], crawls: ReadonlyS
 export interface MobPlaces {
   places: DropPlace[]
   titles: Partial<Record<DropPlace, string>>
+  /** `open` is among the places by the wiki's zone alone, with no loot of the player's: drawn `Open world ?` */
+  openGuess?: true
 }
 
 export const NO_PLACES: MobPlaces = { places: [], titles: {} }
@@ -96,16 +102,23 @@ function seenReasons(seen: SeenPlaces | undefined, why: Reasons): void {
 }
 
 /**
- * The wiki's open world: a catalog mob in a named zone, no raid target, and not one the player's loot places only away
+ * The wiki's open world, a guess until looted there: a catalog mob in a named zone, no raid target, and not one the player's loot places only away
  * from the open world (raids, Dungeon Crawls). Without that, every crawl mob the wiki lists in its zone was Open world as
  * well, so no item was ever Dungeon Crawl loot on the card (2026-12-16 review: 534 Raid chips, 0 crawl).
  */
-function wikiOpenReason(name: string, f: MobPlaceFacts): string | undefined {
+function wikiOpenZones(name: string, f: MobPlaceFacts): string | undefined {
   const seen = [...(f.seen?.places ?? [])]
   const neverOpenSeen = seen.length > 0 && !seen.includes('open')
   const zones = (f.mob?.zones ?? []).filter((z) => z.trim() !== '')
   if (f.mob === undefined || zones.length === 0 || isRaidTarget(name, f) || neverOpenSeen) return undefined
-  return `the wiki lists it in ${zones.join(', ')} and marks no raid target`
+  return zones.join(', ')
+}
+
+/** The guess chip's hover: why it is only a guess. The wiki may list the mob in the raid instance too, or mark it a raid mob the owner took out. */
+function guessTitle(zones: string, mob: MobPlaceFacts['mob']): string {
+  const unmarked = mob?.raidTarget !== true && (mob?.raidZones ?? []).length === 0
+  const why = unmarked ? ', nothing marks it as a raid mob,' : ''
+  return `Open world ?: a guess. The wiki lists it in ${zones}${why} and you have not looted it in the open world yet`
 }
 
 /** Where `name` drops its loot, by the wiki, the raid roster and the player's own loot (header). */
@@ -114,13 +127,16 @@ export function mobPlaces(name: string, f: MobPlaceFacts): MobPlaces {
   const raid = raidReasons(name, f)
   if (raid.length > 0) why.raid = raid
   seenReasons(f.seen, why)
-  const open = wikiOpenReason(name, f)
-  if (open !== undefined) (why.open ??= []).push(open)
+  const zones = wikiOpenZones(name, f)
+  const openGuess = zones !== undefined && why.open === undefined
+  if (zones !== undefined) (why.open ??= []).push(`the wiki lists it in ${zones} and marks no raid target`)
   const places = PLACE_ORDER.filter((p) => (why[p]?.length ?? 0) > 0)
   if (places.length === 0) return NO_PLACES
   const titles: Partial<Record<DropPlace, string>> = {}
   for (const p of places) titles[p] = `${PLACE_LABEL[p]}: ${(why[p] ?? []).join('; ')}`
-  return { places, titles }
+  if (!openGuess) return { places, titles }
+  titles.open = guessTitle(zones, f.mob)
+  return { places, titles, openGuess }
 }
 
 /**

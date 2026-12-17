@@ -17,7 +17,7 @@
 
 import { AA_TABLE, type AaTableRow } from './aaTable.generated'
 import { aaFold } from './aaLogMatch'
-import { padRankLists, withRankLevel } from './aaRankLists'
+import { padRankLists, withRankLevel, withRankValue } from './aaRankLists'
 import { classAbbrForDisplayName } from './spellLevels'
 import type { ClassAbbr } from './classCombo'
 
@@ -55,6 +55,8 @@ export interface AaCorrection {
   /** With `ranks`: the level one new rank needs, set in the Description's `Requirements: Level` list
    *  (a cost-0 rank with a level is granted, aaGranted.ts). */
   levelAt?: { rank: number; level: number }
+  /** One rank's effect value, as the game printed it, where the Description's list says `?`. */
+  valueAt?: { rank: number; value: number }
   /** Cuts the rank count: the game sells no rank past it (Turn Summoned, 2026-12-01). */
   maxRanks?: number
   cost?: string
@@ -103,6 +105,20 @@ const MALKIL_1201: AaSource = { by: 'game', date: '2026-12-01', where: "a Magici
 /** Malkil's window on his RNG/WIZ/MAG combo (owner, 2026-12-01: "he is showing 3/4 when he's on RNG/WIZ/MAG"). */
 /** The owner's `/alt list` after the Kunark patch: live log 2026-12-08 10:05:24 (WAR/MNK/SHM) and 10:33:29 (SHD/DRU/WIZ). */
 const ALT_LIST_1208: AaSource = { by: 'game', date: '2026-12-08', where: "the owner's /alternateadv list (10:05:24 and 10:33:29)" }
+/** The owner's `/alt list` runs of 2026-11-25 (one per class combo; the Magician's at 16:06:20). */
+const ALT_LIST_1125: AaSource = { by: 'game', date: '2026-11-25', where: "the owner's /alternateadv list (16:06:20)" }
+/**
+ * AN UNBOUND RANK'S VALUE THE WIKI LEAVES AT `?` (owner, 2026-12-16), read from the owner's logs, every list since
+ * August: Wrath, Cascade and Alacrity rank 4 in each list of the WAR/MNK/SHM combo from 2026-12-08 to 2026-12-15 (11, 10
+ * and 11 blocks), Companion rank 2 in the one Magician list (its blocks: 2%, then 4%). Nothing printed another's: Boon,
+ * Strikethrough, Lethality and Versatility rank 4, Destruction rank 4 and Companion rank 3 stay `?`.
+ */
+const UNBOUND_VALUES: readonly (readonly [name: string, cls: string, rank: number, value: number, source: AaSource, tip: string])[] = [
+  ['Unbound Wrath', 'Warrior', 4, 40, ALT_LIST_1208, "The game's /alt list gives rank 4 as 40%."],
+  ['Unbound Cascade', 'Shaman', 4, 40, ALT_LIST_1208, "The game's /alt list gives rank 4 as 40%."],
+  ['Unbound Alacrity', 'Monk', 4, 12, ALT_LIST_1208, "The game's /alt list gives rank 4 as 12%."],
+  ['Unbound Companion', 'Magician', 2, 4, ALT_LIST_1125, "The game's /alt list gives rank 2 as 4%."]
+]
 /** The owner's AA window, General, Archetype and Class tabs on WAR/MNK/SHM (screenshots, owner, 2026-12-08). */
 const WINDOW_1208: AaSource = { by: 'game', date: '2026-12-08', where: "the owner's AA window (screenshots)" }
 const MALKIL_RWM_1201: AaSource = { by: 'game', date: '2026-12-01', where: "a Ranger/Wizard/Magician's AA window (Malkil, relayed by the owner)" }
@@ -383,6 +399,8 @@ const ENTRIES: readonly AaCorrection[] = [
   ...KUNARK_ROWS,
   // Unbound Alacrity's rank 4: the page (rev 207093) still says 3 ranks; the game granted rank 4 at the level-55 ding for 0.
   { name: 'Unbound Alacrity', class: 'Monk', source: GRANT_55, tip: 'The game granted Unbound Alacrity rank 4 at level 55, at no cost.', ranks: 4, costAt: { rank: 4, cost: 0 }, levelAt: { rank: 4, level: 55 } },
+  // Rank values the page leaves at `?` and the owner's lists print (after Alacrity's raise, which makes its `?`).
+  ...UNBOUND_VALUES.map(([name, cls, rank, value, source, tip]): AaCorrection => ({ name, class: cls, source, tip, valueAt: { rank, value } })),
   // "Unbound Destruction Rank 4 is now granted automatically." The wiki's rev 207093 still says 3 ranks;
   // rank 4's value is unknown. The notes give it no level: 55, as the page grants Unbound Versatility,
   // Cascade and Wrath rank 4 and the game granted Cascade, Wrath and Alacrity rank 4 (GRANT_55).
@@ -451,6 +469,10 @@ const FIELD_CHANGES: readonly (readonly [AaField, FieldChange])[] = [
   ['cost', (row, c) => (c.costAt !== undefined && c.ranks !== undefined && row.ranks >= c.ranks ? costWith(row, c.costAt) : null)],
   ['text', (row, c) => {
     const text = c.levelAt !== undefined && c.ranks !== undefined && row.ranks >= c.ranks ? levelWith(row.text, row.ranks, c.levelAt) : null
+    return text === null ? null : { text }
+  }],
+  ['text', (row, c) => {
+    const text = c.valueAt === undefined ? null : withRankValue(row.text, row.ranks, c.valueAt.rank, c.valueAt.value)
     return text === null ? null : { text }
   }],
   // A row the game added and the wiki now has, but with no description of its own (2026-12-14: Planar

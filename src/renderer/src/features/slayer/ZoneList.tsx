@@ -11,11 +11,9 @@ import {
   Box,
   Chip,
   Collapse,
-  FormControlLabel,
   IconButton,
   Link,
   Stack,
-  Switch,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -29,6 +27,7 @@ import { killsFor, type KillMap } from '@shared/kills'
 import { estimateNote, type PlanMob, type PlanZone, type ZoneOrder } from '@shared/slayer/slayerPlan'
 import type { ZoneListBundle } from './useSlayerController'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
+import { FilterChip } from '../../components/FilterChip'
 
 const CHIP_SX = { height: 18, fontSize: 10, '& .MuiChip-label': { px: 0.75 } }
 
@@ -220,23 +219,15 @@ function PlanControls(props: ZoneListBundle): JSX.Element {
         sx={{ width: 150 }}
         slotProps={{ htmlInput: { min: 1, max: 100, 'data-testid': 'slayer-max-level' } }}
       />
-      {/* The switch for what is not open yet is the chip's last row ("Also show what is not out yet"). */}
+      {/* The way to what is not open yet is the chip's last row ("Also show what is not out yet"). */}
       <EraFilterChip tab="slayer" later={props.outOfEra} onLater={props.onOutOfEra} />
-      <Tooltip title="Leave out every mob the wiki says lowers a faction when killed. Mobs the wiki says nothing about stay.">
-        <FormControlLabel
-          control={
-            <Switch
-              size="small"
-              data-testid="slayer-no-faction-hits"
-              checked={props.noFactionHits}
-              onChange={(e) => {
-                props.onNoFactionHits(e.target.checked)
-              }}
-            />
-          }
-          label={<Typography variant="caption">No faction hits</Typography>}
-        />
-      </Tooltip>
+      <FilterChip
+        label="No faction hits"
+        on={props.noFactionHits}
+        onChange={props.onNoFactionHits}
+        title="Leave out every mob the wiki says lowers a faction when killed. Mobs the wiki says nothing about stay."
+        testId="slayer-no-faction-hits"
+      />
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
           Sort

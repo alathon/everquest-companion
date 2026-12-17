@@ -22,6 +22,7 @@ import type {
   HealthResult,
   KnowledgeResult,
   KnowledgeSearchResult,
+  KnowledgeTradeResult,
   LogsListResult,
   ModuleSnapshotResult,
   PerfBudgetsResult,
@@ -88,6 +89,8 @@ interface ResultRegistry {
   'knowledge.mob': KnowledgeResult
   'knowledge.spell': KnowledgeResult
   'knowledge.search': KnowledgeSearchResult
+  // Which spell scrolls a chat message offers, read by the Bazaar's own parser (owner, 2026-12-16).
+  'knowledge.trade': KnowledgeTradeResult
   // …and the push-back reuses `DefineAck`, because it IS a define: one entry taken, `applied` true,
   // and no `count`, which the schema already says is what a non-list payload answers with.
   'knowledge.define': DefineAck
@@ -229,6 +232,8 @@ export const RESULT_GUARDS: Record<RequestOp, (result: ReplyResult) => boolean> 
   // `query` — same collision, same lesson: `hits` stopped discriminating the moment two searches
   // existed. The query echo is required by the schema and carried by no other shape.
   'knowledge.search': (r) => 'query' in r,
+  // This shape's own word, required even when empty: a message that offers nothing is an answer.
+  'knowledge.trade': (r) => 'scrolls' in r,
   'knowledge.define': (r) => 'applied' in r,
   // `levels` — this shape's own word, and chosen the way `confirmed` was rather than found to be
   // free. The two collisions the matrix has already caught (`hits`, `status`) both happened to

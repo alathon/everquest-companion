@@ -50,7 +50,7 @@ import { LootTable, type LootTableContext } from './LootTables'
 // The chrome around the table — the toolbar, the caption and the notices — plus the two pieces of
 // view state that belong to them. JOS-160 moved it out when this file crossed its measured line
 // ceiling; nothing changed in the move.
-import { LootNotices, LootSourceToggle, LootSummary, LootToolbar, pickKinds, useGroupByItem, useLootKindSwitches, useLootSort, type LootSource } from './LootChrome'
+import { LootNotices, LootSourceToggle, LootSummary, LootToolbar, pickKinds, useGroupByItem, useLootKindFilters, useLootSort, type LootSource } from './LootChrome'
 // THE DATA-SERVER SURFACE (JOS-484). The context is READ DIRECTLY rather than through
 // `useEngineClient`, and that is the whole gate: it holds null on every launch without a live engine
 // — which is every launch a user makes — so the toggle below never renders and the engine ledger is
@@ -383,7 +383,7 @@ function LootPin({ search, slice }: { search: TermSearch; slice: Timeslice }): J
     <PinToOverview
       type="loot"
       settings={() => lootSearchFromTab({ query: search.text, terms: search.terms, mode: search.mode, zoneName: slice.zoneName, everyTier: slice.zoneKey !== null && slice.zoneScope === 'allTiers' })}
-      hint="Add this search and its zone as a Loot search widget on Overview."
+      hint="Add this search and its zone as a Loot search widget on Overview, without the filter chips."
       testId="loot-pin-overview"
       plainTitle
     />
@@ -403,13 +403,12 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
     reloadInventory,
     inventoryInfo
   } = useInventoryRows()
-  // The search and the two toggles ride the history entry a link leaves (lib/viewHistory.ts).
+  // The search and the kind chips ride the history entry a link leaves (lib/viewHistory.ts).
   const [zone, setZone] = useFilterState('loot', 'zone', '')
   const [search, setSearch] = useFilterState<TermSearch>('loot', 'search', EMPTY_TERM_SEARCH)
   const [groupByItem, setGroupByItem] = useGroupByItem()
-  const kinds = useLootKindSwitches()
+  const kinds = useLootKindFilters()
   const [sort, onSort] = useLootSort()
-  const [showInventoryOnly, setShowInventoryOnly] = useFilterState('loot', 'inventoryOnly', false)
   const [toast, setToast] = useState<string | null>(null)
   // WHICH WORLD THIS LEDGER READS (JOS-484) — component state, because it is a comparison somebody
   // is making right now and not a preference anybody keeps (LootChrome's LootSourceToggle).
@@ -431,17 +430,16 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
   // test `inSlice` is, so the caption's count and the caption's rate cannot disagree about what
   // "inside this slice" means (useSliceLootRates' header states the argument).
   const rates = useSliceLootRates(history, slice, prog)
-  const { knowledgeByKey, strip } = useNotableStrip(sliced)
   const rows = useLootRows({
     history: sliced,
     inventoryRows,
     search,
     ...pickKinds(kinds),
-    showInventoryOnly,
     zoneRestricted: zone !== '',
     sort
   })
-  const { events, grouped, groupRows, invOnlySource, invOnlyRows, invByKey, eraHidden } = rows
+  const { events, grouped, groupRows, invOnlySource, invOnlyRows, invByKey, eraHidden, tradeskillHidden } = rows
+  const { knowledgeByKey, strip } = useNotableStrip(sliced, kinds.hideTradeskill, rows.isTradeskill)
 
   const onReload = async (): Promise<void> => setToast(await reloadInventory())
 
@@ -482,8 +480,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
         history={history}
         invOnlyCount={invOnlySource.length}
         eraHidden={eraHidden}
-        showInventoryOnly={showInventoryOnly}
-        onToggleInventoryOnly={() => setShowInventoryOnly((v) => !v)}
+        tradeskillHidden={tradeskillHidden}
         countSource={countSource}
         setCountSource={setCountSource}
         onReload={() => void onReload()}
@@ -497,6 +494,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
 
       <LootSummary
         eventCount={sliced.length}
+        listedCount={events.length}
         totalCount={history.length}
         slice={slice}
         uniqueCount={grouped.length}

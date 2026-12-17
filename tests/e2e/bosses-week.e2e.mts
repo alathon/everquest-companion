@@ -113,6 +113,7 @@ import {
 import { launchOnRealInstall, mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 import { stepLoadoutSectionsAreHonest } from './loadoutSectionSteps.mjs'
 import { stepManualClearPersists, stepManualClearSurvivedRestart } from './manualClearSteps.mjs'
+import { chipText } from './chips.mjs'
 
 const NAV_BOSSES = '[data-testid="nav-bosses"]'
 const NAV_OVERVIEW = '[data-testid="nav-overview"]'
@@ -228,12 +229,11 @@ interface FilterView {
 function filterView(page: Page): Promise<FilterView> {
   return page.evaluate((sel) => {
     const root = document.querySelector(sel.toggle)
-    const input = root instanceof HTMLInputElement ? root : (root?.querySelector('input') ?? null)
     const counts = /^\s*(\d+)\s*\/\s*(\d+)/.exec(
       document.querySelector(sel.tally)?.textContent ?? ''
     )
     return {
-      on: input instanceof HTMLInputElement ? input.checked : null,
+      on: root === null ? null : root.getAttribute('aria-pressed') === 'true',
       tally: { n: Number(counts?.[1] ?? -1), total: Number(counts?.[2] ?? -1) },
       cards: [...document.querySelectorAll(sel.card)].map((card) => ({
         name: card.getAttribute('data-boss') ?? '',
@@ -287,13 +287,7 @@ async function readUnder(page: Page, on: boolean, attempts = 3): Promise<FilterV
 }
 
 /** What the switch CALLS itself right now — the mode rewrites it (JOS-237). */
-function defeatedLabel(page: Page): Promise<string> {
-  return page.evaluate((sel) => {
-    const root = document.querySelector(sel)
-    const label = root?.closest('.MuiFormControlLabel-root')?.querySelector('.MuiFormControlLabel-label')
-    return label?.textContent?.trim() ?? ''
-  }, DEFEATED)
-}
+const defeatedLabel = (page: Page): Promise<string> => chipText(page, DEFEATED)
 
 /** Flip the switch and wait for the control itself to report the new state. */
 async function setDefeatedOnly(page: Page, on: boolean): Promise<boolean> {

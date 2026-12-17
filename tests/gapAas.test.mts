@@ -107,9 +107,19 @@ test("KUNARK (2026-12-08): each new row and each raised top is a row, with the g
   assert.deepEqual([pb?.field, pb?.says, pb?.should], ['ranks', '1 rank', '4 ranks'])
   assert.deepEqual(pb?.evidence, ["the owner's AA window (screenshots), 2026-12-08"])
   // The page states the window's top and price since rev 207093: no row.
-  for (const name of ['Burst of Power', 'Area Taunt', 'Unbound Cascade', 'Unbound Wrath']) assert.equal(ROWS.get(name), undefined, name)
+  for (const name of ['Burst of Power', 'Area Taunt']) assert.equal(ROWS.get(name), undefined, name)
   const bear = ROWS.get('Rabid Bear') as GapRow
   assert.match(wikiPageText(bear, [], {}), /^\|-\n\| Rabid Bear \|\| 4 \|\| 5\/\?\/\?\/\? \|\| Rabid Bear I, when activated, .* Feral Bite I deals 285 damage\. Ability Timer\(s\): 3\. Requirements: Level 51\/\?\/\?\/\?\.\n$/)
+})
+
+test("an Unbound rank's value the page leaves at `?` and the owner's lists print is a row (2026-12-16)", () => {
+  const wrath = ROWS.get('Unbound Wrath')
+  assert.deepEqual(wrath?.aaFix?.issues.map((i) => i.should), ["the Description gives rank 4's value, 40"])
+  assert.match(wrath?.aaFix?.wikitext ?? '', /by 10\/20\/30\/40%\./)
+  // Alacrity's rank 4 is missing on the page altogether: the raise and the value make one line.
+  const alacrity = ROWS.get('Unbound Alacrity')
+  assert.deepEqual(fieldsOf(alacrity), ['ranks', 'cost', 'text'])
+  assert.match(alacrity?.aaFix?.wikitext ?? '', /\|\| 4 \|\| 0\/0\/0\/0 \|\| Gives a passive 3\/6\/10\/12% /)
 })
 
 test("Copy gives the row in the page's own layout; the chip opens the AA page's editor", () => {

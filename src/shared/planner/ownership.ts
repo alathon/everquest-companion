@@ -208,7 +208,7 @@ export function placeOfLocation(place: InventoryPlace): OwnershipPlace {
 }
 
 /** See "BAG CONTENTS vs EXALTATION SOCKETS" — the child's own name first, the place kind after. */
-function containmentOf(entry: InventoryEntry): OwnershipContainment {
+export function containmentOf(entry: InventoryEntry): OwnershipContainment {
   if (entry.path.length === 0) return 'top'
   if (entry.parsedName.exaltation) return 'socket'
   if (entry.place.kind === 'container' && entry.path.length === 1) return 'bag'

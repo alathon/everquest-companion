@@ -76,6 +76,9 @@
           "$ref": "#/$defs/KnowledgeSearchRequest"
         },
         {
+          "$ref": "#/$defs/KnowledgeTradeRequest"
+        },
+        {
           "$ref": "#/$defs/KnowledgeDefineRequest"
         },
         {
@@ -386,6 +389,9 @@
         },
         {
           "$ref": "#/$defs/KnowledgeSearchResult"
+        },
+        {
+          "$ref": "#/$defs/KnowledgeTradeResult"
         },
         {
           "$ref": "#/$defs/SessionMarkAck"
@@ -2212,6 +2218,99 @@
         "query"
       ],
       "additionalProperties": false
+    },
+    "KnowledgeTradeRequest": {
+      "title": "KnowledgeTradeRequest",
+      "description": "Which spell scrolls one chat message offers (owner, 2026-12-16). The app's live-line watch hands over the words of a line that names a `Spell:` or `Song:` item; the Bazaar's own trade reader (`fold::modules::bazaar_offers`) says whether they offer it, so there is one reader of trade chat and it is not in the app. Committed data only: no fold is asked.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/RequestId"
+        },
+        "op": {
+          "type": "string",
+          "enum": [
+            "knowledge.trade"
+          ]
+        },
+        "params": {
+          "$ref": "#/$defs/KnowledgeTradeParams"
+        }
+      },
+      "required": [
+        "id",
+        "op",
+        "params"
+      ],
+      "additionalProperties": false
+    },
+    "KnowledgeTradeParams": {
+      "title": "KnowledgeTradeParams",
+      "type": "object",
+      "properties": {
+        "message": {
+          "description": "What was said, without the speaker, the channel or the quotes.",
+          "type": "string"
+        },
+        "spells": {
+          "description": "Spells of the player's own spells_us.txt the message may name, for one the committed catalog lacks.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "KnowledgeTradeResult": {
+      "title": "KnowledgeTradeResult",
+      "description": "The scrolls offered, in the order named. Empty for a want, a question, a link with no offer word and a spell the app does not know: none of those is an error.",
+      "type": "object",
+      "properties": {
+        "scrolls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OfferedScroll"
+          }
+        }
+      },
+      "required": [
+        "scrolls"
+      ],
+      "additionalProperties": false
+    },
+    "OfferedScroll": {
+      "title": "OfferedScroll",
+      "type": "object",
+      "properties": {
+        "spell": {
+          "description": "The spell's name as the app's list spells it, without `Spell:`.",
+          "type": "string"
+        },
+        "deal": {
+          "description": "Absent when the message offers it and does not say for what (`anyone need`).",
+          "$ref": "#/$defs/ScrollDeal"
+        },
+        "price": {
+          "description": "Platinum, when one price was plainly stated.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "spell"
+      ],
+      "additionalProperties": false
+    },
+    "ScrollDeal": {
+      "title": "ScrollDeal",
+      "type": "string",
+      "enum": [
+        "sale",
+        "free"
+      ]
     },
     "KnowledgeResult": {
       "title": "KnowledgeResult",

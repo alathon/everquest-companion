@@ -4,9 +4,10 @@
 
 import { EraFilterChip } from '../../components/EraFilterChip'
 import { type JSX, memo } from 'react'
-import { Box, Button, Chip, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import { QUEST_CLASS_OPTIONS, type QuestFacetOption, type QuestFacets, type QuestFilters } from '@shared/quests/questBrowse'
+import { FilterChip } from '../../components/FilterChip'
 
 type SetFilters = (patch: Partial<QuestFilters>) => void
 
@@ -73,33 +74,15 @@ export const QuestFilterRow = memo(function QuestFilterRow({ f, facets, set }: {
   )
 })
 
-function FlagChip({ label, on, onClick, title, testId, disabled = false }: { label: string; on: boolean; onClick: () => void; title?: string; testId: string; disabled?: boolean }): JSX.Element {
-  const chip = (
-    <Chip
-      label={label}
-      size="small"
-      variant={on ? 'filled' : 'outlined'}
-      color={on ? 'secondary' : 'default'}
-      onClick={onClick}
-      title={disabled ? undefined : title}
-      disabled={disabled}
-      data-testid={testId}
-      aria-pressed={on}
-    />
-  )
-  // a disabled chip takes no pointer events: the wrapper carries the reason
-  return disabled ? <span title={title}>{chip}</span> : chip
-}
-
 /** "Zone I'm in" (owner, relayed 2026-12-02: "you can add a 'zone I'm in' to the app's Quests tab"):
  *  names the zone while on; disabled, with the reason, while the app does not know the zone. */
 function HereChip({ on, here, onClick }: { on: boolean; here: string | undefined; onClick: () => void }): JSX.Element {
   const known = here !== undefined
   return (
-    <FlagChip
+    <FilterChip
       label={on && known ? `In ${here}` : "Zone I'm in"}
       on={on && known}
-      onClick={onClick}
+      onChange={onClick}
       title={known ? `Quests with something to do in ${here}: the giver is there, or a step is` : 'The app does not know your zone yet: it reads it from your log when you zone'}
       testId="quests-chip-here"
       disabled={!known}
@@ -112,15 +95,15 @@ export const QuestFlagChips = memo(function QuestFlagChips({ f, set, myClasses, 
   const mineTitle = myClasses.length > 0 ? `Quests for ${myClasses.join(' / ')}, the classes this character runs` : 'No classes seen in your log yet: play a while and this turns on'
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
-      <FlagChip label="Favorites only" on={f.favorites} onClick={() => set({ favorites: !f.favorites })} title="Only the quests you starred as favorites" testId="quests-chip-favorites" />
-      <FlagChip label="My classes" on={f.mine} onClick={() => set({ mine: !f.mine })} title={mineTitle} testId="quests-chip-mine" disabled={myClasses.length === 0 && !f.mine} />
-      <FlagChip label="Epic quests" on={f.epic} onClick={() => set({ epic: !f.epic })} testId="quests-chip-epic" />
-      <FlagChip label="Repeatable" on={f.repeatable} onClick={() => set({ repeatable: !f.repeatable })} testId="quests-chip-repeatable" />
-      <FlagChip label="Gives exp" on={f.exp} onClick={() => set({ exp: !f.exp })} testId="quests-chip-exp" />
+      <FilterChip label="Favorites only" on={f.favorites} onChange={() => set({ favorites: !f.favorites })} title="Only the quests you starred as favorites" testId="quests-chip-favorites" />
+      <FilterChip label="My classes" on={f.mine} onChange={() => set({ mine: !f.mine })} title={mineTitle} testId="quests-chip-mine" disabled={myClasses.length === 0 && !f.mine} />
+      <FilterChip label="Epic quests" on={f.epic} onChange={() => set({ epic: !f.epic })} testId="quests-chip-epic" />
+      <FilterChip label="Repeatable" on={f.repeatable} onChange={() => set({ repeatable: !f.repeatable })} testId="quests-chip-repeatable" />
+      <FilterChip label="Gives exp" on={f.exp} onChange={() => set({ exp: !f.exp })} testId="quests-chip-exp" />
       <HereChip on={f.hereOnly} here={here} onClick={() => set({ hereOnly: !f.hereOnly })} />
       <EraFilterChip tab="quests" later={f.later === true} onLater={(later) => set({ later })} />
-      <FlagChip label="Has steps" on={f.steps} onClick={() => set({ steps: !f.steps })} title="Quests whose wiki page lists its steps" testId="quests-chip-steps" />
-      <FlagChip label={notInGame > 0 ? `Show not in game (${String(notInGame)})` : 'Show not in game'} on={f.showWikiDeleted === true} onClick={() => set({ showWikiDeleted: f.showWikiDeleted !== true })} title="Also list the pages the wiki marks for deletion with a reason (most are no longer in game); remembered" testId="quests-chip-not-in-game" />
+      <FilterChip label="Has steps" on={f.steps} onChange={() => set({ steps: !f.steps })} title="Quests whose wiki page lists its steps" testId="quests-chip-steps" />
+      <FilterChip label="Show not in game" count={notInGame > 0 ? notInGame : undefined} on={f.showWikiDeleted === true} onChange={() => set({ showWikiDeleted: f.showWikiDeleted !== true })} title="Also list the pages the wiki marks for deletion with a reason (most are no longer in game); remembered" testId="quests-chip-not-in-game" />
       {active && (
         <Button size="small" onClick={onClear} data-testid="quests-clear-filters">
           Clear filters

@@ -7,10 +7,15 @@
 //   Spells available: Torpor, Malo            words, for anyone
 //   EQLCE:SpellsAvail - #1576,#1578           the game's own spell ids (spells_us.txt), several times as many to a line
 //
-// WHAT ANOTHER PLAYER TYPED IS NEVER SHOWN. A line is read only when it opens with one of the two markers, and only the
-// spells this app already knows come out of it: the Event log line and the alert are built from those names, so a message
-// cannot put words of its own in either.
+// And ORDINARY CHAT that offers a scroll by its item name, `WTS Spell: Torpor 10k`, `FREE Spell: Malo` (owner, same day: "we
+// need to see FREE or WTS or selling or something similar to the old bazaar logic"). Whether it offers is the engine's
+// answer, through the Bazaar's own parser (bazaar_offers.rs, the `knowledge.trade` op): nothing here reads trade words.
+//
+// WHAT ANOTHER PLAYER TYPED IS NEVER SHOWN. Only spells the app's list or the player's own spell file names come out of a line, with the app's own
+// words for the deal and a parsed price: the Event log line and the alert are built from those, so a message cannot put
+// words of its own in either.
 
+import { formatPlatExact } from './bazaar'
 import type { ClassAbbr } from './classCombo'
 import { isClassAbbr } from './classCombo'
 import { LINE_MAX } from './macros/limits'
@@ -21,8 +26,12 @@ import { spellNameVariants } from './spellRenames'
 const WORDS_MARK = 'Spells available: '
 const CODES_MARK = 'EQLCE:SpellsAvail - '
 
-/** The engine's pattern for a line worth reading (an app-owned raw alert, main/spellOfferWatch.ts: live lines only). */
-export const SPELL_OFFER_LINE_REGEX = `, '(?:${CODES_MARK}|${WORDS_MARK})`
+/**
+ * The engine's pattern for a line worth reading (an app-owned raw alert, main/spellOfferWatch.ts: live lines only). A scroll
+ * is written `Spell: X` by the game's own item link; a bare spell name is a linked spell, a potion or talk, never read. The
+ * pattern opens with the quote every chat line has, so a line that is not chat is passed over on that alone.
+ */
+export const SPELL_OFFER_LINE_REGEX = `, '(?:${CODES_MARK}|${WORDS_MARK}|.*(?:Spell|Song): )`
 
 /** Spells read from one message at most: a 255 character line of ids holds about 45. */
 const MAX_OFFERED = 60
@@ -83,21 +92,27 @@ function channelOf(clause: string): string | undefined {
   return numbered ? numbered[1] : CLAUSES.find(([re]) => re.test(clause))?.[1]
 }
 
-/** A live chat line as an offer by another player, on any channel; null for every other line, your own included. */
-export function parseSpellOffer(line: string): RawSpellOffer | null {
+/** What another player said on a channel; null for every other line, your own included. */
+export function chatLineOf(line: string): { who: string; channel: string; text: string } | null {
   // a fire carries the line as the log has it, timestamp first
   const said = /^([A-Za-z`]+) (.+?), '(.*)$/.exec(line.replace(/^\[[^\]]+\]\s+/, '').trim())
   if (said === null || said[1] === 'You') return null
   const channel = channelOf(said[2])
-  if (channel === undefined) return null
-  const text = said[3].replace(/'$/, '')
+  return channel === undefined ? null : { who: said[1], channel, text: said[3].replace(/'$/, '') }
+}
+
+/** A live chat line that opens with one of the app's two markers; null for every other line. */
+export function parseSpellOffer(line: string): RawSpellOffer | null {
+  const said = chatLineOf(line)
+  if (said === null) return null
+  const { who, channel, text } = said
   if (text.startsWith(CODES_MARK)) {
     const ids = [...text.slice(CODES_MARK.length).matchAll(/#(\d{1,6})/g)].map((m) => Number(m[1]))
-    return ids.length === 0 ? null : { who: said[1], channel, ids: [...new Set(ids)].slice(0, MAX_OFFERED), names: [] }
+    return ids.length === 0 ? null : { who, channel, ids: [...new Set(ids)].slice(0, MAX_OFFERED), names: [] }
   }
   if (!text.startsWith(WORDS_MARK)) return null
   const names = text.slice(WORDS_MARK.length).split(',').map((n) => n.trim()).filter((n) => n !== '')
-  return names.length === 0 ? null : { who: said[1], channel, ids: [], names: [...new Set(names)].slice(0, MAX_OFFERED) }
+  return names.length === 0 ? null : { who, channel, ids: [], names: [...new Set(names)].slice(0, MAX_OFFERED) }
 }
 
 /** An offer with its spells known: what main tells the main window. */
@@ -106,11 +121,17 @@ export interface SpellOffer {
   channel: string
   ts: number
   spells: OfferedSpell[]
+  /** said in ordinary chat, not with a message this app wrote */
+  chat?: boolean
 }
 
 export interface OfferedSpell {
   name: string
   classes: SpellClassLevel[]
+  /** absent when the message offers it without saying for what */
+  deal?: 'sale' | 'free'
+  /** platinum, when one price was plainly stated */
+  price?: number
 }
 
 // ---- which ones matter ------------------------------------------------------------------------
@@ -125,10 +146,15 @@ export interface SpellOfferPrefs {
   missingOnly: boolean
   /** write each one in the Event log */
   log: boolean
+  /** offers in ordinary chat too: a scroll for sale, free, or "anyone need" */
+  chat: boolean
 }
 
-/** Owner, 2026-12-16: "The user can OPT OUT of these and by default alerts off and only event log". */
-export const DEFAULT_SPELL_OFFER_PREFS: SpellOfferPrefs = { classes: [], missingOnly: true, log: true }
+/**
+ * Owner, 2026-12-16: "The user can OPT OUT of these and by default alerts off and only event log". Ordinary chat is on: on
+ * 293,037 lines of real chat every line it read as an offer was one (MEASURED.md, "Spells offered in ordinary chat").
+ */
+export const DEFAULT_SPELL_OFFER_PREFS: SpellOfferPrefs = { classes: [], missingOnly: true, log: true, chat: true }
 export const SPELL_OFFER_PREFS_KEY = 'eq.spellOffers'
 
 const levelOf = (v: unknown): number | undefined => (typeof v === 'number' && Number.isSafeInteger(v) && v >= 1 ? v : undefined)
@@ -143,7 +169,8 @@ export function readSpellOfferPrefs(raw: string | null): SpellOfferPrefs {
       ...(minLevel === undefined ? {} : { minLevel }),
       ...(maxLevel === undefined ? {} : { maxLevel }),
       missingOnly: o?.missingOnly !== false,
-      log: o?.log !== false
+      log: o?.log !== false,
+      chat: o?.chat !== false
     }
   } catch {
     return DEFAULT_SPELL_OFFER_PREFS
@@ -162,6 +189,7 @@ export const spellKeysOf = (name: string): string[] => spellNameVariants(name).m
 
 /** The offered spells the player wants. `have`: the scribed and held ones' keys. */
 export function wantedSpells(offer: SpellOffer, prefs: SpellOfferPrefs, have: ReadonlySet<string>): OfferedSpell[] {
+  if (offer.chat === true && !prefs.chat) return []
   return offer.spells.filter((s) => classLevelMatches(s.classes, prefs) && !(prefs.missingOnly && spellKeysOf(s.name).some((k) => have.has(k))))
 }
 
@@ -176,10 +204,19 @@ export const SPELL_OFFER_ALERT_ID = 'spell-offer'
 /** The alert's message as seeded; its tokens are `spellOfferCaptures`' keys. */
 export const SPELL_OFFER_BANNER = '{who} has {spells} that you want'
 
+/** `Spell: Avatar`, and `Song: ` for a bard's, as the game names the scroll. */
+const scrollName = (s: OfferedSpell): string => `${s.classes.length > 0 && s.classes.every((c) => c.cls === 'BRD') ? 'Song' : 'Spell'}: ${s.name}`
+
+function dealWords(s: OfferedSpell): string {
+  if (s.deal === undefined) return ''
+  if (s.deal === 'free') return ' for free'
+  return s.price === undefined ? ' for sale' : ` for sale at ${formatPlatExact(s.price)}`
+}
+
 export function spellOfferCaptures(offer: SpellOffer, wanted: readonly OfferedSpell[], prefs: Pick<SpellOfferPrefs, 'classes'>): { who: string; spells: string; channel: string } {
   const one = (s: OfferedSpell): string => {
     const at = s.classes.filter((c) => prefs.classes.length === 0 || prefs.classes.includes(c.cls)).map((c) => `${c.cls} ${String(c.level)}`)
-    return `Spell: ${s.name}${at.length === 0 ? '' : ` (${at.join(', ')})`}`
+    return `${scrollName(s)}${at.length === 0 ? '' : ` (${at.join(', ')})`}${dealWords(s)}`
   }
   const rest = wanted.length - NAMED
   return { who: offer.who, spells: wanted.slice(0, NAMED).map(one).join(', ') + (rest > 0 ? ` and ${String(rest)} more` : ''), channel: offer.channel }
@@ -188,14 +225,58 @@ export function spellOfferCaptures(offer: SpellOffer, wanted: readonly OfferedSp
 /** The Event log's line: the alert's words, and where it was said. */
 export const spellOfferLine = (c: { who: string; spells: string; channel: string }): string => `${c.who} has ${c.spells} that you want (${c.channel})`
 
-/** The same player offering the same spells again inside this is the same news (a guild line repeated in General). */
+/** The same player offering the same spell again inside this is the same news (a guild line repeated in General). */
 export const SPELL_OFFER_REPEAT_MS = 10 * 60_000
 
-/** Is this offer new? Remembers it in `seen` when it is. */
+/**
+ * Is there anything new in this offer? One spell this player has not offered in the last ten minutes is, and so is one now
+ * free that was not. EVERY SAYING STARTS THE TEN MINUTES AGAIN, so an ad repeated each minute is one line however long it
+ * runs, and dropping a sold spell from it, or its price, is not news.
+ */
 export function isNewOffer(seen: Map<string, number>, offer: SpellOffer, wanted: readonly OfferedSpell[]): boolean {
   for (const [k, ts] of seen) if (offer.ts - ts > SPELL_OFFER_REPEAT_MS) seen.delete(k)
-  const key = `${offer.who.toLowerCase()}|${wanted.map((s) => s.name.toLowerCase()).sort().join('|')}`
-  if (seen.has(key)) return false
-  seen.set(key, offer.ts)
-  return true
+  const keys = wanted.map((s) => `${offer.who.toLowerCase()}|${s.name.toLowerCase()}|${s.deal === 'free' ? 'free' : ''}`)
+  const fresh = keys.some((k) => !seen.has(k))
+  for (const k of keys) seen.set(k, offer.ts)
+  return fresh
+}
+
+/**
+ * Alerts one player can set off inside SPELL_OFFER_REPEAT_MS. The alert has no cooldown of its own (two players may offer in
+ * the same second), so without this a player naming one spell after another could sound it without end (review of PR #35).
+ * Past it their offers are still in the Event log.
+ */
+export const SPELL_OFFER_ALERTS_A_PLAYER = 5
+
+/** What has been told, and to which of the player's characters. */
+export interface SpellOfferMemory {
+  character?: string
+  seen: Map<string, number>
+  /** by offering player: when their last alerts sounded */
+  alerted: Map<string, number[]>
+}
+
+export const newSpellOfferMemory = (): SpellOfferMemory => ({ seen: new Map(), alerted: new Map() })
+
+/**
+ * Is this offer told at all, and does it alert? Another character starts afresh: what the last one was told of is news to
+ * them (review of PR #35).
+ */
+export function tellOffer(m: SpellOfferMemory, character: string | undefined, offer: SpellOffer, wanted: readonly OfferedSpell[]): { news: boolean; alert: boolean } {
+  if (m.character !== character) {
+    m.character = character
+    m.seen.clear()
+    m.alerted.clear()
+  }
+  if (wanted.length === 0 || !isNewOffer(m.seen, offer, wanted)) return { news: false, alert: false }
+  for (const [who, times] of m.alerted) {
+    const recent = times.filter((ts) => offer.ts - ts <= SPELL_OFFER_REPEAT_MS)
+    if (recent.length === 0) m.alerted.delete(who)
+    else m.alerted.set(who, recent)
+  }
+  const who = offer.who.toLowerCase()
+  const times = m.alerted.get(who) ?? []
+  if (times.length >= SPELL_OFFER_ALERTS_A_PLAYER) return { news: true, alert: false }
+  m.alerted.set(who, [...times, offer.ts])
+  return { news: true, alert: true }
 }

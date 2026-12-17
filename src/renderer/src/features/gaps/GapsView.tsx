@@ -9,7 +9,7 @@
 // visible rows on the clipboard as tab-separated text.
 
 import { type JSX, useCallback, useMemo, useState } from 'react'
-import { Box, Button, CircularProgress, FormControlLabel, MenuItem, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, CircularProgress, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import { GAPS_MODULE_ID, GAP_DOMAINS, GAP_DOMAIN_HELP, GAP_DOMAIN_LABELS, GAP_SHOWN_NOUN, gapsAsText, hiddenBy, visibleGaps, type GapDomain, type GapRow, type GapsSnap } from '@shared/gaps'
 import { tabLineText } from '@shared/logReadWords'
@@ -39,34 +39,33 @@ import { unbrokenDays } from '@shared/localDay'
 import GroupHeaderControls from './GroupHeaderControls'
 import { SpellFiguresLine } from './SpellFiguresLine'
 import { MarkedPlayers } from './MarkedPlayers'
+import { FilterChip, FilterChips } from '../../components/FilterChip'
+import { ViewToggle } from '../../components/ViewToggle'
 
 // One line (owner, 2026-10-11): the how is in the module header, not on the page. Since 2026-10-18
 // the line says what the chosen domain's rows are (GAP_DOMAIN_HELP); since 2026-10-21 the hint is its
 // tooltip (owner: "we just hit them with so much text to read").
 const CLICK_HINT = 'Click a row for where it was seen.'
 
-const CHIP_CONTEXT = { dataDate: GAPS_DATA_DATE, isMob: PAGE_EXTRAS.isMob }
+/** One list, or "Group by zone, then mob" (useGrouping). */
+const ROWS_OPTIONS = [
+  { value: 'list', label: 'One list', testId: 'gaps-one-list' },
+  { value: 'zone', label: 'By zone, then mob', testId: 'gaps-grouped' }
+] as const
 
-/** A small switch with a caption, the tab's toolbar control: an on/off filter is a switch, as on every tab (the visual
- *  review, 2026-12-12). */
-function Pref({ label, checked, onChange, testId, disabled }: { label: string; checked: boolean; onChange: (on: boolean) => void; testId: string; disabled?: boolean }): JSX.Element {
-  return (
-    <FormControlLabel
-      sx={{ mr: 0 }}
-      control={<Switch checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} data-testid={testId} />}
-      label={<Typography variant="caption">{label}</Typography>}
-    />
-  )
-}
+const CHIP_CONTEXT = { dataDate: GAPS_DATA_DATE, isMob: PAGE_EXTRAS.isMob }
 
 /** "Zone I'm in (<zone>)", the Achievements tab's control: only the rows seen in that place, any tier. */
 function ZoneHere({ zone, checked, onChange }: { zone: string | null; checked: boolean; onChange: (on: boolean) => void }): JSX.Element {
   return (
-    <Tooltip title={zone === null ? 'No zone in the log yet; zone once and this fills in.' : `Only what was seen in ${zone} or another tier of it.`}>
-      <span>
-        <Pref label={zone === null ? "Zone I'm in" : `Zone I'm in (${zone})`} checked={checked} onChange={onChange} disabled={zone === null} testId="gaps-zone-here" />
-      </span>
-    </Tooltip>
+    <FilterChip
+      label={zone === null ? "Zone I'm in" : `Zone I'm in (${zone})`}
+      on={checked}
+      onChange={onChange}
+      disabled={zone === null}
+      title={zone === null ? 'No zone in the log yet; zone once and this fills in.' : `Only what was seen in ${zone} or another tier of it.`}
+      testId="gaps-zone-here"
+    />
   )
 }
 
@@ -118,11 +117,7 @@ function ShowPicker({ show, onShow }: { show: GapShow; onShow: (s: GapShow) => v
 /** "Hide uncertain": the rows whose very existence as a gap is in doubt (shared/gaps.ts `uncertainGap`). */
 function HideUncertainBox({ state }: { state: HideUncertain }): JSX.Element {
   return (
-    <Tooltip title="Hides one-word names you only hailed or conned, which may be players.">
-      <span>
-        <Pref label="Hide uncertain" checked={state.hide} onChange={state.setHide} testId="gaps-hide-uncertain" />
-      </span>
-    </Tooltip>
+    <FilterChip label="Hide uncertain" on={state.hide} onChange={state.setHide} title="Hides one-word names you only hailed or conned, which may be players." testId="gaps-hide-uncertain" />
   )
 }
 
@@ -303,19 +298,21 @@ export default function GapsView(): JSX.Element {
           sx={{ minWidth: 220 }}
           slotProps={{ htmlInput: { 'data-testid': 'gaps-search' } }}
         />
-        <ZoneHere
-          zone={current}
-          checked={hereOnly}
-          onChange={(on) => {
-            setHereOnly(on)
-            setCopied(null)
-          }}
-        />
         <ShowPicker show={job.show} onShow={job.setShow} />
         <HeldPicker pick={mine.pick} onPick={mine.setPick} domain={domain} />
-        <Pref label="Group by zone, then mob" checked={group.grouped} onChange={group.setGrouped} testId="gaps-grouped" />
-        <Pref label="Show done" checked={showDone} onChange={setShowDone} testId="gaps-show-done" />
-        <HideUncertainBox state={sure} />
+        <ViewToggle label="Rows" value={group.grouped ? 'zone' : 'list'} options={ROWS_OPTIONS} onChange={(v) => group.setGrouped(v === 'zone')} />
+        <FilterChips>
+          <ZoneHere
+            zone={current}
+            checked={hereOnly}
+            onChange={(on) => {
+              setHereOnly(on)
+              setCopied(null)
+            }}
+          />
+          <FilterChip label="Show done" on={showDone} onChange={setShowDone} testId="gaps-show-done" />
+          <HideUncertainBox state={sure} />
+        </FilterChips>
         <AllCharactersBox on={allChars.on} onChange={allChars.setOn} days={allChars.days} onDays={allChars.setDays} working={allChars.others === undefined || joining} />
         <ListActions domain={domain} onCopy={() => void copy()} disabled={visible.length === 0} copied={copied} />
       </Stack>

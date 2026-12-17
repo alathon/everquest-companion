@@ -8,7 +8,7 @@
 //! and a schema edit that lands without regenerating turns the protocol-codegen staleness
 //! test red on this side and tests/protocolSchema.test.mts red on the other.
 //!
-//! schema-digest: sha256:623996178e02257729e772f983340726abf4e85bfd0074211d1535b81373e800
+//! schema-digest: sha256:1ef88419afb859bdbd3cf02fe08733b9734349333462e5af6a06a496ac8693ec
 #![allow(missing_docs, clippy::all, clippy::pedantic)]
 
 ///One alert, EXACTLY AS THE STORE HOLDS IT — `src/shared/alertTypes.ts AlertDef`. The protocol states nothing about its shape, and that is the `ModuleState`/`Cells` argument at full strength rather than a shortcut. Two reasons, and the second is the load-bearing one. (1) The field set is the STORE's contract: a def carries an id, a name, an enabled flag, a trigger grammar and a sound reference that the engine's evaluator reads, plus volume, audio channel, speech phrase, banner colour, notes and the early-warning offset that belong entirely to the app — and an alert growing a field must not be a protocol change or turn a whole push into `badParams`. (2) A DEFINITION ROUND-TRIPS: the fold republishes the pushed list as the `alerts` module's own `defs`, which is what the app's alert list is drawn from, so a typed protocol shape that quietly dropped an unlisted field would REWRITE THE USER'S ALERTS as they passed through the engine. Typed-where-cheap is not cheap here. The engine reads what it needs with its own reader (`fold::modules::alerts_rules::Rule::compile`), exactly as the fold reads an event.
@@ -407,6 +407,7 @@ pub enum ClientMessage {
     KnowledgeMobRequest(KnowledgeMobRequest),
     KnowledgeSpellRequest(KnowledgeSpellRequest),
     KnowledgeSearchRequest(KnowledgeSearchRequest),
+    KnowledgeTradeRequest(KnowledgeTradeRequest),
     KnowledgeDefineRequest(KnowledgeDefineRequest),
     SessionMarkAddRequest(SessionMarkAddRequest),
     RespawnConfirmSightingRequest(RespawnConfirmSightingRequest),
@@ -525,6 +526,11 @@ impl ::std::convert::From<KnowledgeSpellRequest> for ClientMessage {
 impl ::std::convert::From<KnowledgeSearchRequest> for ClientMessage {
     fn from(value: KnowledgeSearchRequest) -> Self {
         Self::KnowledgeSearchRequest(value)
+    }
+}
+impl ::std::convert::From<KnowledgeTradeRequest> for ClientMessage {
+    fn from(value: KnowledgeTradeRequest) -> Self {
+        Self::KnowledgeTradeRequest(value)
     }
 }
 impl ::std::convert::From<KnowledgeDefineRequest> for ClientMessage {
@@ -2593,6 +2599,77 @@ impl ::std::convert::TryFrom<::std::string::String> for KnowledgeSpellRequestOp 
         value.parse()
     }
 }
+///`KnowledgeTradeParams`
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct KnowledgeTradeParams {
+    ///What was said, without the speaker, the channel or the quotes.
+    pub message: ::std::string::String,
+    ///Spells of the player's own spells_us.txt the message may name, for one the committed catalog lacks.
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub spells: ::std::vec::Vec<::std::string::String>,
+}
+///Which spell scrolls one chat message offers (owner, 2026-12-16). The app's live-line watch hands over the words of a line that names a `Spell:` or `Song:` item; the Bazaar's own trade reader (`fold::modules::bazaar_offers`) says whether they offer it, so there is one reader of trade chat and it is not in the app. Committed data only: no fold is asked.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct KnowledgeTradeRequest {
+    pub id: RequestId,
+    pub op: KnowledgeTradeRequestOp,
+    pub params: KnowledgeTradeParams,
+}
+///`KnowledgeTradeRequestOp`
+#[derive(
+    ::serde::Deserialize,
+    ::serde::Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum KnowledgeTradeRequestOp {
+    #[serde(rename = "knowledge.trade")]
+    KnowledgeTrade,
+}
+impl ::std::fmt::Display for KnowledgeTradeRequestOp {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::KnowledgeTrade => f.write_str("knowledge.trade"),
+        }
+    }
+}
+impl ::std::str::FromStr for KnowledgeTradeRequestOp {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "knowledge.trade" => Ok(Self::KnowledgeTrade),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for KnowledgeTradeRequestOp {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for KnowledgeTradeRequestOp {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+///The scrolls offered, in the order named. Empty for a want, a question, a link with no offer word and a spell the app does not know: none of those is an error.
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct KnowledgeTradeResult {
+    pub scrolls: ::std::vec::Vec<OfferedScroll>,
+}
 ///One character log, as `src/shared/types.ts CharacterRef` describes it - field for field, because this reply IS what the app's picker has always been handed and a served shape that differed by a name would make the engine-absent arm a second contract. THE NAME AND SERVER ARE READ OFF THE FILENAME and nothing else: `eqlog_<Character>_<server>.txt`, split at the FIRST underscore after the prefix, which is the app's own `parseLogName` regex stated as a rule - a character whose name contains an underscore is not a thing EverQuest allows, and a SERVER containing one is, so the split must be leftmost and the remainder must be the server.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
@@ -2935,6 +3012,19 @@ pub struct ModuleSnapshotResult {
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug, Default)]
 #[serde(deny_unknown_fields)]
 pub struct NoParams {}
+///`OfferedScroll`
+#[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
+#[serde(deny_unknown_fields)]
+pub struct OfferedScroll {
+    ///Absent when the message offers it and does not say for what (`anyone need`).
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub deal: ::std::option::Option<ScrollDeal>,
+    ///Platinum, when one price was plainly stated.
+    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    pub price: ::std::option::Option<f64>,
+    ///The spell's name as the app's list spells it, without `Spell:`.
+    pub spell: ::std::string::String,
+}
 ///ONE BUDGET: what it is called, what it allows, what it measured, and the verdict - render-ready, which is ruling 4 applied to a diagnostic rather than to a list. `limit` and `measured` are STRINGS the engine formatted, not numbers with a unit the caller has to know, and that is deliberate on three counts: the two budgets in this build are measured in different units (bytes per second, microseconds) so a shared numeric field would need a unit discriminant nobody reads; the comparison that produces `verdict` is arithmetic and ruling 4 puts arithmetic on this side of the wire; and a third budget can ship without one line changing in the renderer. Locale is fixed en-US per ruling 25. A budget carries no name, no path and no log content by construction - it is a rate, a latency and a verdict, which is exactly the set the telemetry bright line admits.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]
 #[serde(deny_unknown_fields)]
@@ -3737,6 +3827,7 @@ pub enum ReplyResult {
     CombatSearchFightsResult(CombatSearchFightsResult),
     KnowledgeResult(KnowledgeResult),
     KnowledgeSearchResult(KnowledgeSearchResult),
+    KnowledgeTradeResult(KnowledgeTradeResult),
     SessionMarkAck(SessionMarkAck),
     RespawnConfirmAck(RespawnConfirmAck),
     RespawnHistoryResult(RespawnHistoryResult),
@@ -3808,6 +3899,11 @@ impl ::std::convert::From<KnowledgeResult> for ReplyResult {
 impl ::std::convert::From<KnowledgeSearchResult> for ReplyResult {
     fn from(value: KnowledgeSearchResult) -> Self {
         Self::KnowledgeSearchResult(value)
+    }
+}
+impl ::std::convert::From<KnowledgeTradeResult> for ReplyResult {
+    fn from(value: KnowledgeTradeResult) -> Self {
+        Self::KnowledgeTradeResult(value)
     }
 }
 impl ::std::convert::From<SessionMarkAck> for ReplyResult {
@@ -4778,6 +4874,57 @@ impl ::std::str::FromStr for RowKey {
     type Err = ::std::convert::Infallible;
     fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
         Ok(Self(value.to_string()))
+    }
+}
+///`ScrollDeal`
+#[derive(
+    ::serde::Deserialize,
+    ::serde::Serialize,
+    Clone,
+    Copy,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
+pub enum ScrollDeal {
+    #[serde(rename = "sale")]
+    Sale,
+    #[serde(rename = "free")]
+    Free,
+}
+impl ::std::fmt::Display for ScrollDeal {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        match *self {
+            Self::Sale => f.write_str("sale"),
+            Self::Free => f.write_str("free"),
+        }
+    }
+}
+impl ::std::str::FromStr for ScrollDeal {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        match value {
+            "sale" => Ok(Self::Sale),
+            "free" => Ok(Self::Free),
+            _ => Err("invalid value".into()),
+        }
+    }
+}
+impl ::std::convert::TryFrom<&str> for ScrollDeal {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ScrollDeal {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
     }
 }
 ///`SessionAttachParams`

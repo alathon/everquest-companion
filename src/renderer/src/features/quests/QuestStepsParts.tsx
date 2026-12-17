@@ -3,7 +3,7 @@
 // behind: plan F3.1, never silently dropped).
 
 import { type JSX, memo } from 'react'
-import { Box, Button, Chip, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import type { QuestNextTile } from '@shared/quests/questNext'
 import { oldStepLabel, planDots, type QuestViewMode } from '@shared/quests/questGraphView'
 import type { QuestDetailIndex } from '@shared/quests/types'
@@ -13,6 +13,7 @@ import { CopyLoc } from '../../components/CopyLoc'
 import { planColor, type QuestColors } from './questColors'
 import { QuestItemText } from './QuestItemText'
 import { QuestSayCommands } from './QuestSayCommands'
+import { FilterChip } from '../../components/FilterChip'
 
 const dim = { color: 'text.secondary', fontSize: 12 }
 
@@ -80,7 +81,7 @@ export const QuestNextTiles = memo(function QuestNextTiles({ tiles, plan, colors
 })
 
 function Toggle({ label, on, onClick, title, testId }: { label: string; on: boolean; onClick: () => void; title?: string; testId: string }): JSX.Element {
-  return <Chip label={label} size="small" variant={on ? 'filled' : 'outlined'} color={on ? 'secondary' : 'default'} onClick={onClick} title={title} data-testid={testId} aria-pressed={on} />
+  return <FilterChip label={label} on={on} onChange={onClick} title={title} testId={testId} />
 }
 
 /** On: the items one kill or NPC gives share one step. Off (the default): each item is its own step, with its own count. */

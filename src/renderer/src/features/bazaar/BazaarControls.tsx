@@ -5,7 +5,7 @@
 
 import { type JSX, type ReactNode, useState } from 'react'
 import { ClearFilters } from '../../lib/ClearFilters'
-import { Autocomplete, Box, Button, FormControlLabel, MenuItem, Slider, Stack, Switch, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography } from '@mui/material'
+import { Autocomplete, Box, Button, MenuItem, Slider, Stack, TextField, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import type { BazaarDir } from '@shared/bazaar'
 import { TRADESKILLS, tradeskillOf } from '@shared/tradeskills'
 import { useTradeskillLink } from '../../lib/tradeskillLink'
@@ -16,6 +16,7 @@ import {
   type BazaarSearchFields,
   type BazaarShow
 } from '@shared/bazaarSavedSearch'
+import { FilterChip, FilterChips } from '../../components/FilterChip'
 
 // The fields, the price floors and the day windows live in shared/bazaarSavedSearch.ts, so a
 // saved search (an Overview widget) stores exactly what this toolbar sets.
@@ -128,12 +129,7 @@ function FilterControls({ state, set, quests }: Props & { quests: QuestOptions }
           </MenuItem>
         ))}
       </TextField>
-      {/* on/off filters are switches, as everywhere (the visual review, 2026-12-12) */}
-      <FormControlLabel
-        control={<Switch size="small" checked={state.popular} onChange={(_e, on) => set({ popular: on })} data-testid="bazaar-popular" />}
-        label="Popular"
-        title="Rank by platinum changing hands over the last 30 days: price times offers"
-      />
+      <FilterChip label="Popular" on={state.popular} onChange={(on) => set({ popular: on })} title="Rank by platinum changing hands over the last 30 days: price times offers" testId="bazaar-popular" />
       <TextField
         select
         size="small"
@@ -173,10 +169,12 @@ function WindowControls({ state, set }: Props): JSX.Element {
           </MenuItem>
         ))}
       </TextField>
-      <FormControlLabel
-        control={<Switch size="small" checked={state.combineTiers} onChange={(_e, on) => set({ combineTiers: on })} data-testid="bazaar-combine-tiers" />}
+      <FilterChip
         label="All tiers as one"
+        on={state.combineTiers}
+        onChange={(on) => set({ combineTiers: on })}
         title="One row per item: every tier's price read at one tier, by how much a tier adds for that item"
+        testId="bazaar-combine-tiers"
       />
       {state.combineTiers && (
         <Box sx={{ width: 190, px: 1 }} data-testid="bazaar-price-tier">
@@ -196,12 +194,13 @@ function WindowControls({ state, set }: Props): JSX.Element {
           />
         </Box>
       )}
-      <Tooltip title="Leave out a price more than four times above or below this item's usual price: one seller or buyer cannot move the shown prices by posting a wild number.">
-        <FormControlLabel
-          control={<Switch size="small" checked={state.ignoreOutliers} onChange={(_e, on) => set({ ignoreOutliers: on })} data-testid="bazaar-ignore-outliers" />}
-          label="Ignore outliers"
-        />
-      </Tooltip>
+      <FilterChip
+        label="Ignore outliers"
+        on={state.ignoreOutliers}
+        onChange={(on) => set({ ignoreOutliers: on })}
+        title="Leave out a price more than four times above or below this item's usual price: one seller or buyer cannot move the shown prices by posting a wild number."
+        testId="bazaar-ignore-outliers"
+      />
     </>
   )
 }
@@ -210,16 +209,10 @@ function WindowControls({ state, set }: Props): JSX.Element {
 function ListControls({ state, set, onExport }: Props & { onExport: () => void }): JSX.Element {
   return (
     <>
-      <FormControlLabel
-        control={<Switch size="small" checked={state.hideNoTrade} onChange={(_e, on) => set({ hideNoTrade: on })} data-testid="bazaar-hide-notrade" />}
-        label="Hide No Drop"
-        title="Leave out items the wiki marks No Drop or No Trade"
-      />
-      <FormControlLabel
-        control={<Switch size="small" checked={state.offers} onChange={(_e, on) => set({ offers: on })} data-testid="bazaar-offers-toggle" />}
-        label="Offers list"
-        title="Show every offer as it was said"
-      />
+      <FilterChips>
+        <FilterChip label="Hide No Drop" on={state.hideNoTrade} onChange={(on) => set({ hideNoTrade: on })} title="Leave out items the wiki marks No Drop or No Trade" testId="bazaar-hide-notrade" />
+        <FilterChip label="Offers list" on={state.offers} onChange={(on) => set({ offers: on })} title="Show every offer as it was said" testId="bazaar-offers-toggle" />
+      </FilterChips>
       <Button size="small" variant="outlined" onClick={onExport} data-testid="bazaar-export">
         Export CSV
       </Button>

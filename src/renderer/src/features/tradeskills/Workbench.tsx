@@ -9,7 +9,7 @@
 //   Your history  the tradeskill's combines, pace and the item rows behind them
 //   From the guides  the leveling guide's route with the player's level placed on it
 //
-// The recipes tab's switches: Hide trivial here, "Can make now" and "Missing on the wiki" in
+// The recipes tab's filter chips: Hide trivial here, "Can make now" and "Missing on the wiki" in
 // RecipeFilters.tsx.
 //
 // The ladder is shared/tradeskillBook.ts, the goal routes shared/tradeskillRoute.ts, the history
@@ -18,7 +18,7 @@
 
 import { eraKey, type EraAsk } from '@shared/eraView'
 import { type JSX, useCallback, useDeferredValue, useMemo, useState } from 'react'
-import { Box, Button, FormControlLabel, Stack, Switch, Tab, Typography } from '@mui/material'
+import { Box, Button, Stack, Tab, Typography } from '@mui/material'
 import { SectionTabs } from '../../components/SectionTabs'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import { SKILLS_MODULE } from '@shared/skills'
@@ -55,6 +55,7 @@ import { BarOf, CapNote, SkillBar } from './SkillBar'
 import { SkillGearPanel } from './SkillGearPanel'
 import { useCrafting, useGuides, useHeld, useSkillLevels, type SkillLevels } from './tradeskillData'
 import { useBenchMemory, useHideTrivial, type BenchMemory, type BenchTab } from './tradeskillMemory'
+import { FilterChip } from '../../components/FilterChip'
 
 /** What Back restores (the history part `return`, lib/viewHistory.ts): the workbench that was open and where its table stood. */
 export interface BenchReturn {
@@ -153,7 +154,7 @@ interface BarProps {
 function BenchBar({ query, onQuery, hideTrivial, onHideTrivial, ladder, made, filters }: BarProps): JSX.Element {
   const count = ladder.shown === ladder.total ? `${String(ladder.total)} wiki recipes` : `${String(ladder.shown)} of ${String(ladder.total)} wiki recipes`
   return (
-    <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
+    <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
       <SearchField
         query={query}
         onChange={onQuery}
@@ -164,19 +165,7 @@ function BenchBar({ query, onQuery, hideTrivial, onHideTrivial, ladder, made, fi
         clearLabel="Clear the search"
         sx={{ width: 280 }}
       />
-      <FormControlLabel
-        control={
-          <Switch
-            size="small"
-            checked={hideTrivial}
-            onChange={(_e, on) => {
-              onHideTrivial(on)
-            }}
-            data-testid="tradeskill-hide-trivial"
-          />
-        }
-        label="Hide trivial"
-      />
+      <FilterChip label="Hide trivial" on={hideTrivial} onChange={onHideTrivial} testId="tradeskill-hide-trivial" />
       <RecipeFilterSwitches state={filters} />
       <Box sx={{ flexGrow: 1 }} />
       <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="tradeskill-count">

@@ -85,6 +85,7 @@ import { HideUnnamedChip, PaneHiddenNotes } from './MapPaneHidden'
 import { MapsClearFilters } from './MapsClearFilters'
 import { RowPortrait } from './MobPortrait'
 import type { PaneView } from './useMapData'
+import { FilterChip } from '../../components/FilterChip'
 
 /** The pane's narrowest width. `flexShrink:0` so the map, not the list, absorbs a window resize. */
 export const PANE_WIDTH = 268
@@ -251,17 +252,7 @@ const Row = memo(function Row(p: RowProps): JSX.Element {
 /** Crawl mode's switch (competitor-quick-wins, 2026-10-29): off by default, useCrawlMode.ts. */
 function CrawlChip({ crawl }: { crawl: CrawlMode }): JSX.Element {
   return (
-    <Tooltip title="Dim the mobs you killed here until you leave the zone.">
-      <Chip
-        size="small"
-        variant={crawl.on ? 'filled' : 'outlined'}
-        color={crawl.on ? 'primary' : 'default'}
-        data-testid="maps-pane-crawl"
-        aria-pressed={crawl.on}
-        label="Crawl mode"
-        onClick={crawl.toggle}
-      />
-    </Tooltip>
+    <FilterChip label="Crawl mode" on={crawl.on} onChange={crawl.toggle} title="Dim the mobs you killed here until you leave the zone." testId="maps-pane-crawl" />
   )
 }
 

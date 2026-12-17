@@ -19,7 +19,7 @@ const SPELL_OFFER_ALERT: AlertDef = {
   volume: 0.35,
   bannerText: SPELL_OFFER_BANNER,
   bannerColor: 'blue',
-  // Two players can offer in the same second; the watcher already drops a repeated offer.
+  // Two players can offer in the same second; the watcher drops a repeated offer and caps one player's alerts.
   cooldownMs: 0,
   note: 'Seeded default, off - fires when another player offers a spell you want, on any channel. Which spells count is set on Spells > Spells to share.'
 }

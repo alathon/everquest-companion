@@ -28,8 +28,8 @@ import { type JSX, type RefObject, useMemo, useState } from 'react'
 import { Chip, Divider, Menu, MenuItem, Typography } from '@mui/material'
 import { PickerOption } from '../../components/PickerOption'
 import { HIDEABLE_COLUMNS, PICKABLE_COLUMNS, columnLabel, type GearColumn } from './gearColumns'
-import { DEFAULT_HIDDEN_COLUMNS, GEAR_CONTROLS, GEAR_CONTROL_LABEL, toggleColumn, toggleControl, toggleHiddenColumn } from './gearPrefs'
-import type { GearListSortKey } from './gearFilter'
+import { DEFAULT_HIDDEN_COLUMNS, GEAR_CONTROLS, GEAR_CONTROL_LABEL, dropColsShown, toggleColumn, toggleControl, toggleHiddenColumn, withDropCols } from './gearPrefs'
+import type { GearHideableKey } from './gearFilter'
 import { columnName } from './gearHeaders'
 import { fitTableWidths } from './GearTableHead'
 import type { GearPrefs } from './useGearPrefs'
@@ -63,7 +63,7 @@ export interface GearPickerProps<T extends string> {
 
 /**
  * THE COLUMNS PICKER'S OTHER LIST (owner, 2026-12-10: "hide any column"). Wish list, Owned, Source,
- * Slot and Classes are not stat columns: they are on unless hidden, and stored as the HIDDEN list
+ * Slot, Classes, Zone, Level and Mob are not stat columns: they are on unless hidden, and stored as the HIDDEN list
  * (`gearPrefs.sanitizeHiddenColumns`), so they cannot ride the main list's absent-or-explicit
  * choice. They get their own ticks above it, and the reset puts them back to the default set (`DEFAULT_HIDDEN_COLUMNS`).
  */
@@ -153,7 +153,7 @@ function useIdentityGroup(prefs: GearPrefs): PickerGroup {
       options: HIDEABLE_COLUMNS,
       optionLabel: columnName,
       on: new Set(HIDEABLE_COLUMNS.filter((k) => !hidden.includes(k))),
-      onToggle: (key) => setHidden(toggleHiddenColumn(hidden, key as GearListSortKey)),
+      onToggle: (key) => setHidden(toggleHiddenColumn(hidden, key as GearHideableKey)),
       reset: () => setHidden([...DEFAULT_HIDDEN_COLUMNS])
     }),
     [hidden, setHidden]
@@ -173,7 +173,7 @@ function fitColumns(prefs: GearPrefs, scrollRef: RefObject<HTMLDivElement | null
  * The columns picker's FALLBACK is the derived seed as it stands right now, so opening it while
  * nothing is chosen shows exactly the columns on screen ticked, and the first click promotes that
  * list rather than replacing it. Its GROUP is the identity columns (owner, 2026-12-10: "hide any
- * column"): Wish list, Owned, Source, Slot and Classes tick off and on above the stats, and its
+ * column"): Wish list, Owned, Source, Slot, Classes, Zone, Level and Mob tick off and on above the stats, and its
  * reset returns them to the default hidden set (Source and Classes) with the derived stats. The chip's count stays the stat columns.
  */
 export function ShapePickers({
@@ -188,6 +188,7 @@ export function ShapePickers({
 }): JSX.Element {
   const seed = useMemo(() => columns.map((c) => c.key), [columns])
   const group = useIdentityGroup(prefs)
+  const drops = dropColsShown(prefs.hidden)
   return (
     <>
       <GearPicker
@@ -216,15 +217,16 @@ export function ShapePickers({
         onChange={prefs.setControls}
       />
       {/* The Zone / Level / Mob trio's switch (fork decision, kaltinril 2026-08-15) — beside the other two shape
-          chips because it is a shape choice too: it narrows nothing, it only draws or does not. */}
+          chips because it is a shape choice too: it narrows nothing, it only draws or does not. It writes the
+          Columns picker's own ticks for the three (owner, 2026-12-16), so the two always agree. */}
       <Chip
         size="small"
         label="Drop columns"
         data-testid="gear-drops-toggle"
-        title="Show the Zone, Level and Mob columns"
-        color={prefs.dropCols ? 'primary' : 'default'}
-        variant={prefs.dropCols ? 'filled' : 'outlined'}
-        onClick={() => prefs.setDropCols(!prefs.dropCols)}
+        title="Show or hide the Zone, Level and Mob columns together. Columns has each one on its own."
+        color={drops ? 'primary' : 'default'}
+        variant={drops ? 'filled' : 'outlined'}
+        onClick={() => prefs.setHidden(withDropCols(prefs.hidden, !drops))}
         sx={{ flexShrink: 0 }}
       />
       {/* FIT COLUMNS (owner, 2026-12-10: no more "14 different columns 1 at a time"): every drawn

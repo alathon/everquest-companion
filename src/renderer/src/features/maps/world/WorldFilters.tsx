@@ -6,7 +6,7 @@
 // shared/worldMap/filters.ts.
 
 import { useState, type JSX } from 'react'
-import { Badge, Box, Button, Chip, IconButton, InputAdornment, Popover, Stack, TextField, Typography } from '@mui/material'
+import { Badge, Box, Button, IconButton, InputAdornment, Popover, Stack, TextField, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import ClearIcon from '@mui/icons-material/Clear'
 import FilterListIcon from '@mui/icons-material/FilterList'
@@ -15,6 +15,7 @@ import { PORT_CLASSES, PORT_CLASS_LABEL } from '@shared/worldMap/ports'
 import type { WorldStepKind } from '@shared/worldMap/steps'
 import { setWorldPrefs, useWorldPrefs } from './worldPrefs'
 import { PLAN_COLORS } from './WorldPanel'
+import { FilterChip } from '../../../components/FilterChip'
 
 export interface FiltersProps {
   plan: readonly string[]
@@ -35,7 +36,7 @@ const caption = { display: 'block', color: 'text.secondary', mt: 1.5, mb: 0.5 } 
 const chips = { display: 'flex', flexWrap: 'wrap', gap: 0.75 } as const
 
 function Pick({ label, on, onClick, testId, icon, title }: { label: string; on: boolean; onClick: () => void; testId: string; icon?: JSX.Element; title?: string }): JSX.Element {
-  return <Chip label={label} size="small" variant={on ? 'filled' : 'outlined'} color={on ? 'secondary' : 'default'} onClick={onClick} aria-pressed={on} data-testid={testId} {...(icon === undefined ? {} : { icon })} {...(title === undefined ? {} : { title })} />
+  return <FilterChip label={label} on={on} onChange={onClick} testId={testId} title={title} icon={icon} />
 }
 
 function GroupHead({ children, testId }: { children: string; testId: string }): JSX.Element {

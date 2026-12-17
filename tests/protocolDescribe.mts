@@ -135,6 +135,7 @@ function isKnowledge(message: ClientMessage): message is KnowledgeMessage {
 }
 
 function describeKnowledge(message: KnowledgeMessage): string {
+  if (message.op === 'knowledge.trade') return `${message.op}#${String(message.id)} ${JSON.stringify(message.params.message)}`
   // The three lookups name a THING and the search names a STRING, which is the whole difference
   // between them and the reason `total` exists on only one of the two answers.
   const what =

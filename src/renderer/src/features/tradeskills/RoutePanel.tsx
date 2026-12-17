@@ -17,7 +17,7 @@
 
 import type { EraAsk } from '@shared/eraView'
 import { type JSX, useMemo } from 'react'
-import { Box, Chip, FormControlLabel, Paper, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Chip, Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { useHideTrivial } from './tradeskillMemory'
 import { HELD_ONLY_LABEL, HELD_ONLY_TIP, heldKnown, heldOnlyBlockedText } from '@shared/tradeskillHeld'
 import { haveLookup } from '@shared/tradeskillMaterials'
@@ -42,13 +42,13 @@ import type { Tradeskill } from '@shared/tradeskills'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { LogReadInline } from '../../components/LogReadInline'
 import OutputKindLine from '../../components/OutputKindLine'
-import { Tooltip } from '../../lib/Tooltip'
 import { EraChip } from '../planner/PlannerChips'
 import { FactsProvider, type BenchFacts } from './benchFacts'
 import { FactionRoute } from './FactionRoute'
 import { useGoal, useHeldOnly } from './routeMemory'
 import { ShoppingPanel } from './ShoppingPanel'
 import { ItemLabel, recipeAskOf } from './tradeskillLinks'
+import { FilterChip } from '../../components/FilterChip'
 
 const CHIP_SX = { height: 18, fontSize: 10 } as const
 
@@ -107,22 +107,7 @@ interface HeldSwitchProps {
 function HeldSwitch({ on, onChange, blocked }: HeldSwitchProps): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-      <Tooltip title={HELD_ONLY_TIP}>
-        <FormControlLabel
-          control={
-            <Switch
-              size="small"
-              checked={on && blocked === ''}
-              disabled={blocked !== ''}
-              onChange={(_e, next) => {
-                onChange(next)
-              }}
-              data-testid="tradeskill-held-only"
-            />
-          }
-          label={HELD_ONLY_LABEL}
-        />
-      </Tooltip>
+      <FilterChip label={HELD_ONLY_LABEL} on={on && blocked === ''} onChange={onChange} disabled={blocked !== ''} title={HELD_ONLY_TIP} testId="tradeskill-held-only" />
       {blocked !== '' && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="tradeskill-held-only-why">
           {blocked}
@@ -136,22 +121,8 @@ function HeldSwitch({ on, onChange, blocked }: HeldSwitchProps): JSX.Element {
  * The Recipes tab's Hide trivial, shown and switched here too where it changes the route (Explore): a
  * rule that keeps rows off a list is on screen where the list is (owner, 2026-12-15).
  */
-function TrivialSwitch({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }): JSX.Element {
-  return (
-    <FormControlLabel
-      control={
-        <Switch
-          size="small"
-          checked={on}
-          onChange={(_e, next) => {
-            onChange(next)
-          }}
-          data-testid="tradeskill-route-hide-trivial"
-        />
-      }
-      label="Hide trivial"
-    />
-  )
+function TrivialChip({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }): JSX.Element {
+  return <FilterChip label="Hide trivial" on={on} onChange={onChange} testId="tradeskill-route-hide-trivial" />
 }
 
 /** What the route ranks on, then what it does not know. */
@@ -359,7 +330,7 @@ export function RoutePanel({ tradeskill, level, ready, facts, onOpenRecipe }: Ro
         <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 0.5 }}>
           <GoalSwitch goal={goal} onGoal={setGoal} />
           <HeldSwitch on={heldChoice} onChange={setHeldChoice} blocked={blocked} />
-          {goal === 'explore' && <TrivialSwitch on={hideTrivial} onChange={setHideTrivial} />}
+          {goal === 'explore' && <TrivialChip on={hideTrivial} onChange={setHideTrivial} />}
           <OutputKindLine kind="inventory" quiet loadedAt={held.readAt} testId="tradeskills-route-dump-line" />
         </Stack>
         {/* Until the engine serves the skills module the level is unknown, not 0: say what the app waits on. */}
