@@ -220,10 +220,15 @@ function sayOf(n: QuestGraphNode, x: QuestOverlayRowsInput): Pick<QuestOverlayRo
   }
 }
 
+/** Every zone the step can be done in, its own source's first; the publisher then puts the nearest first. */
+function placeOf(n: QuestGraphNode, npcs: QuestNpcIndex): Pick<QuestOverlayRow, 'zone' | 'zones' | 'zonesMore'> {
+  const zones = questStepZones(n, npcs)
+  if (zones.length === 0) return {}
+  const more = questStepPlace(n, npcs).zonesMore === true
+  return { zone: zones[0], ...(zones.length > 1 || more ? { zones } : {}), ...(more ? { zonesMore: true as const } : {}) }
+}
+
 function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
-  // every zone it can be done in, its own source's first; the publisher then puts the nearest first
-  const zones = questStepZones(n, x.npcs)
-  const more = questStepPlace(n, x.npcs).zonesMore === true
   const count = questNodeHave(n)
   const npc = npcLine(n, x.npcs)
   const set = questConcurrentKey(n)
@@ -232,9 +237,7 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
   return {
     key: n.key,
     verb: n.verb,
-    ...(zones.length === 0 ? {} : { zone: zones[0] }),
-    ...(zones.length > 1 || more ? { zones } : {}),
-    ...(more ? { zonesMore: true as const } : {}),
+    ...placeOf(n, x.npcs),
     quests: n.qs,
     ...base,
     ...(count === '' ? {} : { count }),

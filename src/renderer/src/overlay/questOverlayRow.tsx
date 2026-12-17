@@ -267,6 +267,19 @@ function RaidLine({ row }: { row: QuestOverlayRow }): JSX.Element | null {
   )
 }
 
+/** The line under the words: where (the Next sort), or how the item is got there when the words do not say and what the
+ *  step is for (Closest zone, whose group header names the zone). */
+function UnderVerb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'for'; whole: boolean }): JSX.Element | null {
+  const small = { fontSize: 9, color: DIM }
+  if (sub === 'zone') return row.zone === undefined ? null : <span data-testid="quest-overlay-place" style={{ ...(whole ? {} : CLIP), ...small }}>{questOverlayPlaceLine(row)}</span>
+  return (
+    <>
+      {row.at !== undefined && <span data-testid="quest-overlay-at" style={{ ...CLIP, ...small }}>{row.at}</span>}
+      {row.for !== undefined && <span data-testid="quest-overlay-for" style={{ ...CLIP, ...small }}>{`for: ${row.for}`}</span>}
+    </>
+  )
+}
+
 function Verb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'for'; whole: boolean }): JSX.Element {
   const done = row.state === 'done'
   const dim = !done && !questOverlayRowReady(row)
@@ -275,9 +288,7 @@ function Verb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'for'; 
   return (
     <span style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexShrink: 1, minWidth: 0, lineHeight: 1.25 }}>
       <span data-testid="quest-overlay-verb" style={{ ...(whole ? { whiteSpace: 'normal', overflowWrap: 'anywhere' } : TWO_LINES), fontSize: 11, color: done ? DIM : TEXT, opacity: dim ? 0.72 : 1, textDecoration: done ? 'line-through' : undefined }}>{row.verb}</span>
-      {sub === 'zone' && row.zone !== undefined && <span data-testid="quest-overlay-place" style={{ ...(whole ? {} : CLIP), fontSize: 9, color: DIM }}>{questOverlayPlaceLine(row)}</span>}
-      {sub === 'for' && row.at !== undefined && <span data-testid="quest-overlay-at" style={{ ...CLIP, fontSize: 9, color: DIM }}>{row.at}</span>}
-      {sub === 'for' && row.for !== undefined && <span data-testid="quest-overlay-for" style={{ ...CLIP, fontSize: 9, color: DIM }}>{`for: ${row.for}`}</span>}
+      <UnderVerb row={row} sub={sub} whole={whole} />
       <SayLine row={row} />
       <RaidLine row={row} />
       {tag !== '' && (

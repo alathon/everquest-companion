@@ -174,7 +174,7 @@ export function itemZone(info: QuestItemInfo | undefined, visited: ReadonlySet<s
   return all.length === 1 && !more ? { zone: all[0] } : { zones: all, ...(more ? { zonesMore: true as const } : {}) }
 }
 
-/** "drops from A gnoll pup", "sold by Klan Smith and 2 more", "foraged": how the item is got in `zone`, when the step
+/** "drops from A gnoll pup", "sold by Klan Smith and 2 more" ("and others" when the data leaves some out), "foraged": how the item is got in `zone`, when the step
  *  names no source that is there; undefined when it does, or the data knows none. */
 export function itemZoneSource(n: Pick<QuestGraphNode, 'kind' | 'item' | 'from'>, zone: string, items: Record<string, QuestItemInfo>): string | undefined {
   const info = n.kind === 'item' && n.item !== undefined ? items[n.item] : undefined
@@ -183,9 +183,17 @@ export function itemZoneSource(n: Pick<QuestGraphNode, 'kind' | 'item' | 'from'>
   if (there.length === 0 || (n.from !== undefined && there.some((r) => r.from === n.from))) return undefined
   const [first] = there
   if (first.kind === 'foraged') return 'foraged'
-  if (first.kind === 'groundSpawn' || first.from === undefined) return first.kind === 'purchased' ? 'sold there' : first.kind === 'dropped' ? 'drops there' : 'found on the ground'
-  const more = new Set(there.filter((r) => r.kind === first.kind).map((r) => r.from)).size - 1
-  return `${first.kind === 'purchased' ? 'sold by' : 'drops from'} ${first.from}${more > 0 ? ` and ${String(more)} more` : ''}`
+  if (first.kind === 'groundSpawn') return 'found on the ground'
+  const rows = there.filter((r) => r.kind === first.kind)
+  const whole = complete(info, first.kind, info.sources.filter((r) => r.kind === first.kind))
+  return `${first.kind === 'purchased' ? 'sold by' : 'drops from'} ${whoWords(rows, whole)}`
+}
+
+/** "A gnoll pup", "Klan Smith and 2 more", "A bat and others". */
+function whoWords(rows: readonly QuestItemSourceRow[], whole: boolean): string {
+  const names = [...new Set(rows.map((r) => r.from ?? 'a source with no name'))]
+  if (!whole) return `${names[0]} and others`
+  return names.length > 1 ? `${names[0]} and ${String(names.length - 1)} more` : names[0]
 }
 
 /** Writes a place on a node. */

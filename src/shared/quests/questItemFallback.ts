@@ -47,7 +47,8 @@ function agreedPlace(rows: readonly QuestItemSourceRow[]): QuestZoneNames {
 export function itemStepPlace(n: StepNode, items: QuestItemIndex, npcs: QuestNpcIndex): QuestZoneNames {
   const page = questStepPlace(n, npcs)
   if (page.zone !== undefined && page.zone !== '') return page
-  return agreedPlace(answeringRows(n, items))
+  const at = agreedPlace(answeringRows(n, items))
+  return at.zones !== undefined && n.zonesMore === true ? { ...at, zonesMore: true } : at
 }
 
 /** Its one zone, the first of several. */
