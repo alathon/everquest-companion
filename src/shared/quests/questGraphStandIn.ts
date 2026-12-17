@@ -108,6 +108,15 @@ export function standInStep<T extends { t: TNode }>(kids: readonly T[], copy: TN
   return of.find((k) => npc !== undefined && same(npc, k.t.npc ?? k.t.from)) ?? of.find((k) => standInItem(k.t.item ?? '') === item && sameStandInStep(k.t, copy))
 }
 
+/** Of a step's kids, the one another quest's step `t` under the same item is (questGraph.ts `joinKids`): the same item by
+ *  `standInStep`, or with no item the same thing done with the same NPC. */
+export function joinedStep<T extends { t: TNode }>(kids: readonly T[], t: TNode): T | undefined {
+  if (t.kind === 'gate' || t.kind === 'coin' || t.kind === 'quest') return undefined
+  if (t.item !== undefined) return standInStep(kids, t, standInItem(t.item))
+  const gives = (x: TNode): string => (x.gives ?? []).map((g) => standInItem(g.item)).sort().join('|')
+  return kids.find((k) => k.t.item === undefined && k.t.kind === t.kind && same(k.t.npc, t.npc) && gives(k.t) === gives(t))
+}
+
 /** An item the game gives one of: Lore, No Drop or No Trade. */
 export const oneOfAKind = (info: QuestItemInfo | undefined): boolean => (info?.flags ?? []).some((f) => /^(?:lore|no[ -]?(?:drop|trade))/i.test(f))
 

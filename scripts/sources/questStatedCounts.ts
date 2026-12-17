@@ -9,7 +9,7 @@
  *      thing may say its last word alone: "Return the 4 combined teeth", "Combine the six skulls in the skull chest";
  *   b. the line that gets it: "Collect four Fresh Chunk of Wooly Rhino", then the one hand-in that takes it and says none;
  *   c. the page's words on getting it: "Keep killing until you have collected the six Tiny Glowing Skulls"; "a 4-slot
- *      Charred Bone Box. Fill it with Charred Bone Shards";
+ *      Charred Bone Box. Fill it with Charred Bone Shards"; "find four javelins, two from a froglok bounder";
  *   d. a page with no steps and no hand-in line: "For turning in 2 x regular Bulthar Trunk", its required items as the
  *      hand-ins, counted;
  *   e. a combine read with only what comes out: "Fill the container with 4 Crystallized Sulfur and combine ...".
@@ -87,6 +87,14 @@ function toGet(page: string, item: string): number | undefined {
   return slots === null ? undefined : questCountOf(slots[1])
 }
 
+/** Rule c for a step that names no count of its item: "two from [[a froglok bounder]]", whose kill gives the javelin. */
+function fromMob(steps: readonly QuestStep[], page: string, item: string): number | undefined {
+  const from = steps.filter((s) => s.npc !== undefined && (s.kind === 'kill' || s.kind === 'loot') && (s.receives ?? []).some((r) => lower(r) === lower(item)))
+  if (from.length !== 1) return undefined
+  const m = new RegExp(`\\b(${QUEST_COUNT_WORD}) from (?:the )?\\[\\[(?:an? |the )?${questNamePattern(from[0].npc ?? '')}\\s*(?:\\||\\]\\])`, 'i').exec(page)
+  return m === null ? undefined : questCountOf(m[1])
+}
+
 /** The hand-in or combine that is the only one of the quest taking the item. */
 const onlyTaker = (steps: readonly QuestStep[], s: QuestStep, item: string): boolean => {
   const takers = steps.filter((t) => (isTaker(t) || t.kind === 'kill') && takesOf(t).some((g) => lower(g.item) === lower(item)))
@@ -107,7 +115,7 @@ function filledWith(s: QuestStep, required: readonly string[]): QuestStep {
 
 function countedSteps(steps: readonly QuestStep[], page: string, required: readonly string[]): QuestStep[] {
   const own = steps.map((s) => counted(filledWith(s, required), (g) => ownWords(s, g)))
-  return own.map((s) => counted(s, (g) => (onlyTaker(own, s, g.item) ? (gotCount(own, g.item) ?? toGet(page, g.item)) : undefined)))
+  return own.map((s) => counted(s, (g) => (onlyTaker(own, s, g.item) ? (gotCount(own, g.item) ?? toGet(page, g.item) ?? fromMob(own, page, g.item)) : undefined)))
 }
 
 /** Rule d: the count a page with no steps says with an item it links. */

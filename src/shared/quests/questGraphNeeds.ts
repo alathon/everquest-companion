@@ -23,6 +23,8 @@ export interface QuestNodeAsks {
   takes: ReadonlyMap<string, QuestItemNeed[]>
   /** parent key -> the quest the edge is asked once per run of (`TEdge.once`) */
   once: ReadonlyMap<string, string>
+  /** parent key -> the one quest whose page hangs the node there, when the parent is several quests' step */
+  onlyFor: ReadonlyMap<string, string>
 }
 
 type ByKey = ReadonlyMap<string, QuestGraphNode>
@@ -61,6 +63,12 @@ export class QuestNeeds {
     return p
   }
 
+  /** How often `page`'s own steps have `p` done, of all that ask it. */
+  private share(p: QuestGraphNode, page: string, times: (p: QuestGraphNode) => number): number {
+    const own = p.parents.map((k) => this.node(k)).filter((x) => x.own.includes(page))
+    return own.length === 0 ? times(p) : own.reduce((sum, x) => sum + (x.kidCounts[x.kids.indexOf(p.key)] ?? 1) * times(x), 0)
+  }
+
   /** `times`: how often a parent is done. */
   private of(n: QuestGraphNode, times: (p: QuestGraphNode) => number): number {
     const asks = this.asksOf(n.key)
@@ -68,7 +76,9 @@ export class QuestNeeds {
       const p = this.node(pk)
       const page = asks?.once.get(pk)
       const root = page === undefined ? undefined : this.byKey.get(rootKey(page))
-      return (p.kidCounts[p.kids.indexOf(n.key)] ?? 1) * (root === undefined ? times(p) : Math.min(times(p), times(root)))
+      const only = asks?.onlyFor.get(pk)
+      const done = only === undefined ? times(p) : Math.min(times(p), this.share(p, only, times))
+      return (p.kidCounts[p.kids.indexOf(n.key)] ?? 1) * (root === undefined ? done : Math.min(done, times(root)))
     }
     // a quest's link to a planned quest and its copied hand-in ask once (questGraphStandIn.ts parentsNeed)
     const one = (pk: string): number => parentsNeed({ ...n, parents: [pk] }, runs)

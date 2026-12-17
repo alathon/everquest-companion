@@ -120,10 +120,14 @@ export const questKey = (page: string): string => 'q:' + page
 /** Every quest's own root is keyed by its page, never by its reward (48 rewards are shared). */
 export const rootKey = (page: string): string => 'r:' + page
 
+/** A last combine read without what it makes was keyed by its step (Armor of Ro's forge line, until 2026-12-16): its ticks
+ *  are the root's too. */
+const namelessKey = (t: TNode): string[] => (t.stepId === undefined || (t.yields?.length ?? 0) < 2 ? [] : [`s:${t.page}:${t.stepId}`])
+
 /** Marks a node as quest `q`'s root: keyed by page, carrying the rewards it ends in (`names`, all the page lists unless
  *  told: questFinalReward.ts). A combine was keyed by its item before it was a root: its ticks come along. */
 export function markRoot(root: TNode, q: QuestEntry, names: readonly string[] = (q.rewards ?? []).map((r) => r.name)): TNode {
-  if (root.kind === 'combine') root.alsoKeys = [...(root.alsoKeys ?? []), root.key]
+  if (root.kind === 'combine') root.alsoKeys = [...(root.alsoKeys ?? []), root.key, ...namelessKey(root)]
   root.key = rootKey(q.page)
   if (names.length) root.rewards = [...names]
   return root

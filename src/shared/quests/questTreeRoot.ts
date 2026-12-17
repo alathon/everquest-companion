@@ -64,11 +64,13 @@ function lateRoot(root: TNode, missing: readonly QuestItemNeed[], x: QuestIn, fi
   return root
 }
 
-/** The last step combines the one reward the quest ends in, and the page names nothing left to hand in: the quest ends
+/** The last step combines what the quest ends in (Armor of Ro: each piece from its mold), and the page names nothing left to hand in: the quest ends
  *  there, with no turn-in to the giver the page never states (Monks of The Whistling Fist: "Tailor the Silk, Song, Robe
  *  Pattern and Needle (to craft Robe of the Lost Circle)" drew a "Final: Brother Qwinn" after the robe, 2026-12-16). */
-const combineEnds = (root: TNode, finals: readonly string[], missing: readonly QuestItemNeed[]): boolean =>
-  root.kind === 'combine' && missing.length === 0 && finals.length === 1 && lower(finals[0]) === lower(root.item ?? '')
+const combineEnds = (root: TNode, finals: readonly string[], missing: readonly QuestItemNeed[]): boolean => {
+  const made = new Set((root.yields ?? [root.item ?? '']).map(lower))
+  return root.kind === 'combine' && missing.length === 0 && finals.length > 0 && finals.every((f) => made.has(lower(f)))
+}
 
 /**
  * A page with several pieces (an armour set): each final step that yields a DIFFERENT reward and feeds no

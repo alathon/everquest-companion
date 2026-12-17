@@ -19,7 +19,7 @@ import { questGivenItems } from './questPrereqPlace'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { questApartKey, questChainOnly, questGivenApart, questTicksApart } from './questGraphApart'
-import { boxRoots, boxStandsFor, boxTakes, boxWith, pieceOf, plannedBoxEdges, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
+import { boxRoots, boxStandsFor, boxTakes, boxWith, joinedStep, pieceOf, plannedBoxEdges, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
 import { QuestNeeds } from './questGraphNeeds'
 import { nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
@@ -54,6 +54,8 @@ interface Acc {
   takes: Map<string, QuestItemNeed[]>
   /** parent key -> the quest that edge is asked once per run of (`TEdge.once`) */
   once: Map<string, string>
+  /** parent key -> the quest whose page alone hangs this node there (`joinKids`): only its share of that parent asks */
+  onlyFor: Map<string, string>
   /** the copies of this step other pages wrote, already lent to it (`lendCopy`) */
   lent: Set<TNode>
   need: number
@@ -269,12 +271,47 @@ class Walker {
       this.stack.add(key)
       this.expand(n, sub)
       this.stack.delete(key)
-    }
+    } else this.joinKids(n, t, sub)
     return n
   }
 
+  /**
+   * Another quest's step for the same item, merged into the one drawn first: what only its page hangs under it hangs there
+   * too. The Bar of Ronium is one node of Ivy Etched Armor and Armor of Ro, and the seven Ro molds (or Ivy's Platinum Bars,
+   * planned the other way round) were in no graph and no Keep line (2026-12-16). What both name is asked once per step.
+   */
+  joinKids(n: Acc, t: TNode, sub: number): void {
+    if (n.t === t || n.t.page === t.page || t.kids.length === 0 || n.lent.has(t) || n.t.kind === 'gate' || n.t.kind === 'quest' || this.stack.has(n.key)) return
+    n.lent.add(t)
+    this.stack.add(n.key)
+    for (const e of t.kids) {
+      const kids = n.kidKeys.flatMap((k) => this.map.get(k) ?? [])
+      const had = kids.find((k) => k.key === e.t.key) ?? joinedStep(kids, e.t)
+      if (had !== undefined && had.key !== e.t.key) {
+        this.takeTicks(had, e.t)
+        this.joinKids(had, e.t, sub)
+        continue
+      }
+      const kn = this.walk(e.t, sub)
+      if (kn && had === undefined) this.hang(n, kn, e, t.page)
+    }
+    this.stack.delete(n.key)
+  }
+
+  /** Adds `kn` under `n` by edge `e` of `page`'s tree. */
+  hang(n: Acc, kn: Acc, e: TEdge, page: string): void {
+    if (kn === n || n.kidKeys.includes(kn.key) || this.leads(kn, n.key)) return
+    n.kidKeys.push(kn.key)
+    n.kidCounts.push(e.n)
+    kn.parentKeys.push(n.key)
+    if (e.items !== undefined) kn.takes.set(n.key, e.items)
+    kn.onlyFor.set(n.key, page)
+    if (e.once === true) kn.once.set(n.key, page)
+    kn.need += e.n
+  }
+
   fresh(key: string, t: TNode): Acc {
-    const n: Acc = { key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), notTicks: new Set(), mergedFrom: new Map(), takes: new Map(), once: new Map(), lent: new Set(), need: 0 }
+    const n: Acc = { key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), notTicks: new Set(), mergedFrom: new Map(), takes: new Map(), once: new Map(), onlyFor: new Map(), lent: new Set(), need: 0 }
     this.map.set(key, n)
     if (key !== t.key) this.apart.set(t.key, [...(this.apart.get(t.key) ?? []), n])
     return n
