@@ -97,7 +97,7 @@ export function buildSourceIndex(mobs: readonly MobEntry[]): Map<string, ItemSou
 /** A mob name as the two witnesses are matched: the shared `mobKey` (case and quotes folded: the catalog writes
  *  `a Di`zok Underling`, Shard of Darkness's page `a Di'zok Underling`), then a leading article dropped (an item page
  *  names `burnt scalebone`, the mob's page is `A burnt scalebone`). Not the planner's `mobKey`: itemSupply imports this file. */
-const mobId = (name: string): string => mobKey(name).replace(/^(?:a|an|the) /, '')
+export const sourceMobId = (name: string): string => mobKey(name).replace(/^(?:a|an|the) /, '')
 
 /**
  * BOTH WITNESSES TO "WHO DROPS THIS", AS ONE LIST.
@@ -121,9 +121,9 @@ export function mergeItemSources(
 ): ItemSource[] {
   const out = [...catalogSources]
   // The page title too: an item page names `reclusive ghoul magus`, the page the catalog row `reclusive ghoul magi` sits on.
-  const seen = new Set(catalogSources.flatMap((s) => [s.mob, s.mobPage ?? ''].map(mobId)))
+  const seen = new Set(catalogSources.flatMap((s) => [s.mob, s.mobPage ?? ''].map(sourceMobId)))
   for (const w of wiki ?? []) {
-    const id = mobId(w.mob)
+    const id = sourceMobId(w.mob)
     if (id === '' || seen.has(id)) continue
     seen.add(id)
     out.push({ mob: w.mob, zones: w.zone === undefined ? [] : [w.zone] })
@@ -144,12 +144,12 @@ export type WitnessedSource = ItemSource & { witness?: DropWitness }
 
 /** `mergeItemSources`, each row marked with its witnesses (`DropWitness`). Same rows, same order. */
 export function witnessedItemSources(catalogSources: readonly ItemSource[], wiki: readonly ItemDropSource[] | undefined): WitnessedSource[] {
-  const named = new Set((wiki ?? []).map((w) => mobId(w.mob)).filter((id) => id !== ''))
+  const named = new Set((wiki ?? []).map((w) => sourceMobId(w.mob)).filter((id) => id !== ''))
   const catalogCount = catalogSources.length
   return mergeItemSources(catalogSources, wiki).map((s, i): WitnessedSource => {
     if (i >= catalogCount) return { ...s, witness: 'itemPage' }
     if (named.size === 0) return s
-    const onPage = [s.mob, s.mobPage ?? ''].some((n) => named.has(mobId(n)))
+    const onPage = [s.mob, s.mobPage ?? ''].some((n) => named.has(sourceMobId(n)))
     return { ...s, witness: onPage ? 'both' : 'mobPage' }
   })
 }
