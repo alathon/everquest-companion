@@ -5,7 +5,7 @@ import { isClassAbbr, type ClassAbbr } from './classCombo'
 import type { CarryRow } from './carryAll'
 import { scrollSpellName } from './scrollSpell'
 import { foldName } from './spellKey'
-import { parseSpellClasses } from './spellLevels'
+import { spellClassesOf } from './spellLevels'
 import { classLevelMatches } from './spellOffers'
 import { spellsByAnyName } from './spellRenames'
 
@@ -48,21 +48,30 @@ export function isSpellCopytextFilters(value: unknown): value is SpellCopytextFi
     (filters.minLevel as number) <= (filters.maxLevel as number)
 }
 
-/** Carried scrolls only: the positional Location table, equipment and general bags. */
+/** The spell a carried `Spell:` scroll teaches: the positional Location table, equipment and general bags only. */
+function carriedSpell(entry: CarryRow): string | undefined {
+  if (entry.lane !== 'bags' && entry.lane !== 'worn') return undefined
+  return /^\s*Spell:/i.test(entry.name) ? scrollSpellName(entry.name) : undefined
+}
+
+/** The spells of the carried scrolls, for the caller to look up in the player's own spell file. */
+export const carriedSpells = (carried: readonly CarryRow[]): string[] => [...new Set(carried.flatMap((e) => carriedSpell(e) ?? []))]
+
+/** Carried scrolls, with the wiki's classes and, for a spell it has none for, the player's own spell file's (`client`). */
 export function spellCopytextRows(
   carried: readonly CarryRow[],
   spells: readonly { name: string; classes?: string }[],
-  filters: SpellCopytextFilters
+  filters: SpellCopytextFilters,
+  client: readonly { name: string; classes: string }[] = []
 ): SpellCopytextRow[] {
   const catalog = spellsByAnyName(spells)
+  const own = new Map(client.map((s) => [foldName(s.name), s.classes]))
   const rows = new Map<string, SpellCopytextRow>()
   for (const entry of carried) {
-    if (entry.lane !== 'bags' && entry.lane !== 'worn') continue
-    if (!/^\s*Spell:/i.test(entry.name)) continue
-    const name = scrollSpellName(entry.name)
+    const name = carriedSpell(entry)
     if (name === undefined) continue
     const key = foldName(name)
-    const classes = parseSpellClasses(catalog.get(key)?.classes)
+    const classes = spellClassesOf(catalog.get(key)?.classes, own.get(key))
     if (!classLevelMatches(classes, filters)) continue
     const existing = rows.get(key)
     const count = entry.count > 0 ? entry.count : 1

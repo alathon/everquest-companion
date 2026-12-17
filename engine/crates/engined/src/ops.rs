@@ -12,21 +12,25 @@ use protocol::generated::{
     ErrorCode, ErrorReply, ErrorReplyKind, FightSearchHit, FightSummary, HealthResultStatus,
     HelloOp, KnowledgeDefineRequestOp, KnowledgeDomain, KnowledgeItemRequestOp,
     KnowledgeMobRequestOp, KnowledgeRecord, KnowledgeResult, KnowledgeSearchRequestOp,
-    KnowledgeSearchResult, KnowledgeSpellRequestOp, ModuleSnapshotRequestOp, ModuleSnapshotResult,
-    PerfBudgetsRequestOp, PerfSnapshotRequestOp, PerfTimelineRequestOp, ProtocolError, Reply,
-    ReplyKind, ReplyResult, RequestId, ResetMessage, ResetMessageKind, ResistLevelSource,
-    ResistLevelsRequestOp, ResistLevelsResult, ResistMobLevel, RespawnConfirmAck,
-    RespawnConfirmSightingRequestOp, RespawnDefineRequestOp, RespawnHistoryRequestOp,
-    RespawnHistoryResult, RespawnHistoryRow, RosterDefineRequestOp, SessionAttachRequestOp,
-    SessionHealthRequestOp, SessionMarkAck, SessionMarkAckStatus, SessionMarkAddRequestOp,
-    SessionProgressRequestOp, SubscribeAck, ViewSubscribeRequestOp, ViewUnsubscribeRequestOp,
+    KnowledgeSearchResult, KnowledgeSpellRequestOp, KnowledgeTradeRequestOp, KnowledgeTradeResult,
+    ModuleSnapshotRequestOp, ModuleSnapshotResult, PerfBudgetsRequestOp, PerfSnapshotRequestOp,
+    PerfTimelineRequestOp, ProtocolError, Reply, ReplyKind, ReplyResult, RequestId, ResetMessage,
+    ResetMessageKind, ResistLevelSource, ResistLevelsRequestOp, ResistLevelsResult, ResistMobLevel,
+    RespawnConfirmAck, RespawnConfirmSightingRequestOp, RespawnDefineRequestOp,
+    RespawnHistoryRequestOp, RespawnHistoryResult, RespawnHistoryRow, RosterDefineRequestOp,
+    SessionAttachRequestOp, SessionHealthRequestOp, SessionMarkAck, SessionMarkAckStatus,
+    SessionMarkAddRequestOp, SessionProgressRequestOp, SubscribeAck, ViewSubscribeRequestOp,
+    ViewUnsubscribeRequestOp,
 };
 use protocol::generated::{
     ClassAbbr, ClientSpell, ClientSpellDebuff, ClientSpellDebuffAxis, ClientSpellSlot, ResistAxis,
     ResistSpellRequestOp, ResistSpellResult, SpellCatalogueRow, SpellCategoryFacet,
     SpellClassLevel, SpellSort, SpellTableState, SpellsSearchRequestOp, SpellsSearchResult,
 };
+use protocol::generated::{KnowledgeTradeParams, OfferedScroll, ScrollDeal};
 use protocol::generated::{LogsListRequestOp, LogsListResult, LogsSetDirRequestOp};
+
+use fold::modules::bazaar_offers::{Deal, ScrollOffer};
 
 use crate::clock::zone_hint;
 use crate::ingest::CombatOpts;
@@ -760,6 +764,10 @@ impl Session {
                 )
             }
 
+            ClientMessage::KnowledgeTradeRequest(request) => {
+                trade_reply(world, request.id, &request.params)
+            }
+
             // `applied` is pinned true by the schema, and the shape refuses the impossible:
             // `KnowledgePushDomain` has two members, so a `spell` push is a `badParams` refusal in
             // `classify` rather than a runtime check here. No `count` — one entry is not a list.
@@ -930,6 +938,30 @@ fn knowledge_reply(
 /// honest fallback rather than a panic in an op table.
 fn record_of(value: &serde_json::Value) -> KnowledgeRecord {
     KnowledgeRecord(value.as_object().cloned().unwrap_or_default())
+}
+
+/// `knowledge.trade`: a corpus question, so it is always an answer.
+fn trade_reply(world: &World, id: RequestId, params: &KnowledgeTradeParams) -> Outcome {
+    let offered = (world.knowledge()).offered_scrolls(&params.message, &params.spells);
+    reply(
+        id,
+        ReplyResult::KnowledgeTradeResult(KnowledgeTradeResult {
+            scrolls: offered.into_iter().map(offered_scroll).collect(),
+        }),
+    )
+}
+
+/// One offered scroll as the wire says it: a deal the message did not name is left out.
+fn offered_scroll(o: ScrollOffer) -> OfferedScroll {
+    OfferedScroll {
+        spell: o.spell,
+        deal: match o.deal {
+            Deal::Sale => Some(ScrollDeal::Sale),
+            Deal::Free => Some(ScrollDeal::Free),
+            Deal::Unsaid => None,
+        },
+        price: o.price,
+    }
 }
 
 /// The answer a search gives when its own result could not be read back as the wire shape. Nothing
@@ -1121,6 +1153,7 @@ fn is_known_op(op: &str) -> bool {
         KnowledgeMobRequestOp::KnowledgeMob.to_string(),
         KnowledgeSpellRequestOp::KnowledgeSpell.to_string(),
         KnowledgeSearchRequestOp::KnowledgeSearch.to_string(),
+        KnowledgeTradeRequestOp::KnowledgeTrade.to_string(),
         KnowledgeDefineRequestOp::KnowledgeDefine.to_string(),
         ResistLevelsRequestOp::ResistLevels.to_string(),
         ResistSpellRequestOp::ResistSpell.to_string(),
@@ -2152,6 +2185,7 @@ mod tests {
             "knowledge.mob",
             "knowledge.spell",
             "knowledge.search",
+            "knowledge.trade",
             "knowledge.define",
         ] {
             let raw = serde_json::json!({"id": 1, "op": op, "params": {"nam": "typo"}});

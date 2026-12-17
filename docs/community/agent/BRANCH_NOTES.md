@@ -10749,9 +10749,21 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 
 ## Spells to share (PR #35, requirements/spell-copytext.md)
 
-- Law: what another player typed is never shown. A line is read only when its message OPENS with `Spells available: ` or
-  `EQLCE:SpellsAvail - `, and only spell names the app's own list holds come out (`shared/spellOffers.ts`,
-  `main/spellOfferWatch.ts`). Both markers are a wire format other installs read: never change them, add a new one.
+- Law: what another player typed is never shown: only spell names the app's own list or the player's spells_us.txt holds, the app's words for the deal and
+  a parsed price (`shared/spellOffers.ts`, `main/spellOfferWatch.ts`). A message that OPENS with `Spells available: ` or
+  `EQLCE:SpellsAvail - ` is the app's own. Both markers are a wire format other installs read: never change them, add a new one.
+- Ordinary chat (2026-12-16): the raw alert also takes a line naming a `Spell:` / `Song:` item, and the ENGINE says whether
+  it offers it: op `knowledge.trade`, `fold/modules/bazaar_offers.rs`, the Bazaar's parser with scrolls in its name list.
+  Law: no trade word is read in TypeScript, and the Bazaar's own index never gets the scrolls (its tab and counts stay as
+  they were). A want must read as nothing: put the line in `bazaar_offers_tests.rs` first, then re-measure with
+  `offers_corpus` (usage in that test's header; numbers: MEASURED.md "Spells offered in ordinary chat").
+- Trap: the parser's tokens part `Spell: X` at the colon, so a plain `ItemIndex::new` key never matches a scroll;
+  `add_as_spoken` keys it by the same tokens.
+- A repeat starts the ten minutes again (`isNewOffer`, one key per player and spell), so an ad every minute is one line.
+  `tellOffer` holds the memory: emptied when the character changes, and one player sets off at most 5 alerts in ten minutes
+  (the alert's own cooldown is 0); past that their offers are in the Event log only.
+- A spell the wiki's list lacks (576 at level 60 or under, `Wind of Tashanian`) takes its name and classes from the player's
+  own spells_us.txt (`main/spellIds.ts`), wiki first (`spellClassesOf`); main hands such names to `knowledge.trade`.
 - Law: the message is cut at `LINE_MAX` (255), the marker repeated on every line, so each line reads alone.
 - Trap: a fire's `message` is the whole log line, timestamp first. The unit tests passed without it and the app heard nothing
   (2026-12-16); the test lines carry the stamp now.
@@ -10764,7 +10776,7 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Spells are looked up with `spellsByAnyName` (shared/spellRenames.ts): the game writes the new name, the app's list the old.
 - Offers hold at most `SPELL_OFFER_LOG_MAX` of the shared list's 30 lines, so other players never push quest items out.
 - Nothing is read until an offer arrives: `Judge` mounts the spellbook and held-count readers for that offer only.
-- Not seen on screen by the owner. Not built: `Song:` scrolls, offers typed by hand or as item links.
+- Not seen on screen by the owner. Not built: `Song:` scrolls in the list to share (offers of them are read).
 
 ## Inventory tab (2026-12-16, branch `inventory-tab-1216`, fork #34; requirements/inventory.md)
 

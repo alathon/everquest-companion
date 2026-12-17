@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:623996178e02257729e772f983340726abf4e85bfd0074211d1535b81373e800
+// schema-digest: sha256:1ef88419afb859bdbd3cf02fe08733b9734349333462e5af6a06a496ac8693ec
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -40,6 +40,7 @@ export type ClientMessage =
   | KnowledgeMobRequest
   | KnowledgeSpellRequest
   | KnowledgeSearchRequest
+  | KnowledgeTradeRequest
   | KnowledgeDefineRequest
   | SessionMarkAddRequest
   | RespawnConfirmSightingRequest
@@ -131,6 +132,7 @@ export type ReplyResult =
   | CombatSearchFightsResult
   | KnowledgeResult
   | KnowledgeSearchResult
+  | KnowledgeTradeResult
   | SessionMarkAck
   | RespawnConfirmAck
   | RespawnHistoryResult
@@ -146,6 +148,10 @@ export type Epoch = number
  * THE MODULE'S PUBLISHED STATE, AND THE PROTOCOL STATES NOTHING ABOUT ITS SHAPE — the same argument Cells makes, one level up: the field set belongs to the thing that publishes it, so a module growing a field is not a protocol change. `type` NAMES EVERY JSON TYPE rather than being omitted, and that is not decoration: an omitted `type` lowers to an INDEX-SIGNATURE object in TypeScript, which would forbid the ARRAY half of the registry — `kills` publishes an object, `loot`, `consider` and `eventFeed` publish arrays of rows, and a schema that named one of those shapes would be a rule the fold already breaks. IT IS THE SECOND HAND-WRITTEN REPLACEMENT ON THE RUST SIDE, for exactly the reason `Cell` is: typify lowers a multi-type schema to an untagged enum whose number arm is `f64`, and a module state is FULL of counts. The replacement is `serde_json::Value`, which is the same claim this definition makes, spelled in Rust.
  */
 export type ModuleState = {} | unknown[] | string | number | boolean | null
+/**
+ * Absent when the message offers it and does not say for what (`anyone need`).
+ */
+export type ScrollDeal = 'sale' | 'free'
 /**
  * WHO SAID SO, and the order is the fold's own precedence: a `/con` this session beats the committed catalog beats nothing. It reaches the card as prose (`level 52, from a con`), so it is a closed set rather than free text.
  */
@@ -608,6 +614,24 @@ export interface KnowledgeSearchParams {
    * How many hits to return. Absent takes the engine's default; a number above its cap takes the cap, because this is a type-ahead rather than a page — the window/offset machinery belongs to `view.subscribe`, where a list is the product. `total` states how many matched, so a caller can say `1-20 of 143` without ever holding 143.
    */
   limit?: number
+}
+/**
+ * Which spell scrolls one chat message offers (owner, 2026-12-16). The app's live-line watch hands over the words of a line that names a `Spell:` or `Song:` item; the Bazaar's own trade reader (`fold::modules::bazaar_offers`) says whether they offer it, so there is one reader of trade chat and it is not in the app. Committed data only: no fold is asked.
+ */
+export interface KnowledgeTradeRequest {
+  id: RequestId
+  op: 'knowledge.trade'
+  params: KnowledgeTradeParams
+}
+export interface KnowledgeTradeParams {
+  /**
+   * What was said, without the speaker, the channel or the quotes.
+   */
+  message: string
+  /**
+   * Spells of the player's own spells_us.txt the message may name, for one the committed catalog lacks.
+   */
+  spells?: string[]
 }
 /**
  * THE ANSWER TO A MISS, PUSHED BACK (boundary verdict 5). The engine ships without a network stack; the app owns the wiki fetch and with it the scrape etiquette that is a LAW here (a serialized queue, 150 ms spacing, and the server's own `Retry-After` honoured across the whole queue). So the engine says `knowledgeMiss`, the app fetches, and this is how the answer arrives.
@@ -1194,6 +1218,23 @@ export interface KnowledgeHit {
    * The wiki page title, when the corpus states one. Absent for a spell (the catalog is a scrape of the game's own table, not of pages).
    */
   page?: string
+}
+/**
+ * The scrolls offered, in the order named. Empty for a want, a question, a link with no offer word and a spell the app does not know: none of those is an error.
+ */
+export interface KnowledgeTradeResult {
+  scrolls: OfferedScroll[]
+}
+export interface OfferedScroll {
+  /**
+   * The spell's name as the app's list spells it, without `Spell:`.
+   */
+  spell: string
+  deal?: ScrollDeal
+  /**
+   * Platinum, when one price was plainly stated.
+   */
+  price?: number
 }
 /**
  * TAKEN, OR NOT TAKEN, AND WHAT THE WORLD WAS DOING. `accepted: false` IS NOT AN ERROR — it is the census's own semantics (boundary verdict 6) and it mirrors `combat/engine.ts sessionMark`, which returns false while the historical fold is still running. A mark cannot enter a replaying fold at all, which is what makes the JOS-208 replay-versus-live divergence class structurally impossible here rather than carefully avoided. THE CALLER MUST TREAT A REFUSAL AS `NEITHER HALF` (`pressNewSession`'s own law): a mark the engine never took is a boundary only half the app has, so the app records nothing either and leaves its loading state up. `status` is here rather than left to a follow-up `session.health` because the two would RACE — a fold that went live between the refusal and the question would explain the refusal with a state that no longer holds — and because a refusal that cannot say what it was refusing under is a bug report with a hole in it. WHETHER THE MARK MINTED A RECORD IS A DIFFERENT QUESTION and this ack deliberately does not answer it: an empty stay mints nothing, which is also what makes a double press harmless, and the honest answer to `did anything change` is the history itself.
