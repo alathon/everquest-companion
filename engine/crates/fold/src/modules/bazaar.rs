@@ -225,7 +225,7 @@ fn chat_of(text: &str) -> Option<(&str, &str)> {
 }
 
 /// `[Wed Sep 23 17:54:48 2026] …` → `17:54:48`.
-fn time_of(raw: &str) -> Option<String> {
+pub(super) fn time_of(raw: &str) -> Option<String> {
     Some(
         raw.strip_prefix('[')?
             .split_whitespace()
@@ -240,7 +240,7 @@ fn stamp_of(raw: &str) -> Option<String> {
 }
 
 /// `[Wed Sep 23 17:54:48 2026] …` → `2026-09-23`.
-fn day_of(raw: &str) -> Option<String> {
+pub(super) fn day_of(raw: &str) -> Option<String> {
     const MONTHS: [&str; 12] = [
         "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
     ];
