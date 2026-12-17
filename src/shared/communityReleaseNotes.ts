@@ -28,6 +28,125 @@ export interface CommunityRelease {
 
 export const COMMUNITY_RELEASE_NOTES: readonly CommunityRelease[] = [
   {
+    "version": "0.1.78",
+    "date": "2026-12-17",
+    "title": "Auction House, Inventory, Mote calculator, quest graph and respawn timer fixes",
+    "groups": [
+      {
+        "heading": "New tabs and pages",
+        "items": [
+          {
+            "text": "Auction House (was Bazaar): your own sales, purchases and take-downs beside trade chat's offers in one list, with both sides' prices by item and graphs of money by day and what sells. An alert for \"Something sold at the Auction House\" is there, off until you turn it on."
+          },
+          {
+            "text": "Inventory: everything in your newest /outputfile inventory export (worn, bags, bank, depot and more), what each item is for (quest, epic, tradeskill, upgrade), and your own keep and junk marks."
+          },
+          {
+            "text": "Mote calculator, in the side menu under Config / Tools: what an upgrade costs in motes and fragments, what converts into what, and the best use of what you hold. Void-Touched Potential and Void Fragment of the Beyond are included, and it has its own overlay."
+          },
+          {
+            "text": "Item pages are laid out anew: what you have and who sells it, what it is for, then one list of who drops it and where."
+          }
+        ]
+      },
+      {
+        "heading": "Spells to share (thanks to alathon)",
+        "items": [
+          {
+            "text": "Copies the spell scrolls you carry as a line ready for chat, cut to the game's message length, with class and level filters. Scrolls other players offer in chat are listed and can alert you."
+          }
+        ]
+      },
+      {
+        "heading": "Macros",
+        "items": [
+          {
+            "text": "Two loadouts side by side: drag a macro to move it, Ctrl + drag to copy it. Edit, Duplicate, Copy and Delete sit over the buttons."
+          }
+        ]
+      },
+      {
+        "heading": "Respawn timers",
+        "items": [
+          {
+            "text": "An instance and the open world keep their own clocks, also when you step out and back in."
+          },
+          {
+            "text": "Mobs come back slower while nobody is in their zone, so a clock you left shows the earliest and the latest time, for example 4:28 to 7:10."
+          }
+        ]
+      },
+      {
+        "heading": "Quests",
+        "items": [
+          {
+            "text": "The Beastlord epic is in."
+          },
+          {
+            "text": "A quest's graph shows each piece of work once, counts what is really needed, and lines its steps up in straight rows. Hover a box to light what it needs (amber) and what it is used for (green)."
+          },
+          {
+            "text": "When there are several ways to an item, the short one is shown first, unless it costs a lot of faction. A note above the graph says what is hidden and shows it in one click. Optional steps sit behind a switch."
+          },
+          {
+            "text": "Grab from bank lists what your quests need that you own but do not have on you."
+          },
+          {
+            "text": "\"Expand earlier quests\" opens everything you still have to finish first."
+          },
+          {
+            "text": "The Quest overlay lists long conversations line by line, each with its /say to copy."
+          },
+          {
+            "text": "A step whose mob or merchant is in several zones counts in each of them."
+          }
+        ]
+      },
+      {
+        "heading": "Items, Best in slot and maps",
+        "items": [
+          {
+            "text": "Item hover cards say who drops an item (thanks to alathon) and who sells it."
+          },
+          {
+            "text": "Mana is two stats on Best in slot: Mana (with INT) and Mana (with WIS). For classes that cast from both, only the higher of the two counts."
+          },
+          {
+            "text": "Offense on gear is scored from a measurement in game."
+          },
+          {
+            "text": "Raid, Dungeon Crawl and open world chips show from the first day, before your own log has them."
+          },
+          {
+            "text": "Timorous Deep no longer routes to The Overthere or Firiona Vie, and Courier`s Potion is offered as a port to The Overthere."
+          }
+        ]
+      },
+      {
+        "heading": "Everywhere",
+        "items": [
+          {
+            "text": "List filters are chips you press, the same on every tab; switches are only for settings."
+          },
+          {
+            "text": "The weekly void mote count reads the raid tasks you finished."
+          }
+        ]
+      },
+      {
+        "heading": "Known issues",
+        "items": [
+          {
+            "text": "A Defense skill mod on gear is still scored from an estimate: it has not been measured in game yet."
+          },
+          {
+            "text": "A worn amplified item can score above its own Best in slot pick on the card."
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.1.77",
     "date": "2026-12-16",
     "title": "Faster launch, raid/crawl/open-world loot tags, Maps zone loot and routes",
