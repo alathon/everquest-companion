@@ -6,14 +6,15 @@
 //
 //   1. With the chip in a tier, an item with Offense 5% outranks an otherwise equal item; in Unassigned the
 //      two tie, and every term is today's (the chip off is the sheet as it was before it).
-//   2. ONE MODEL: Best in Slot and the Plan tab both price Offense 5% as 3.75 ATK (`skillModWorth`), at
+//   2. ONE MODEL: Best in Slot and the Plan tab both price Offense 5% as 11 ATK (`skillModWorth`), at
 //      the board's ATK lane and at the focus's ATK weight; the chip's own lane scales it as any chip's does.
 //   3. The Plan's gates, read off the board: a stand-in in Unassigned counts the mod 0, Channeling needs a
 //      mana class, Archery needs the Ranged ratio in a tier.
 //   4. Ammo still counts nothing.
 //   5. The chip starts in C on every fresh board and on every board saved before it, the player's lanes
 //      kept; no target and no cap take it.
-//   6. The card's words: the reason is marked an estimate, and the note is the Plan hover's own.
+//   6. The card's words: the reason is marked an estimate (but Offense, measured 2026-12-16), and the note is the Plan
+//      hover's own.
 //   7. What a mod counts as (owner, 2026-12-14: "i don't see what the skill mod is doing"): the card and runner-up
 //      line `Block 3% ≈ +2 AC (est.)`, the hover's row whose Diff is the score's own Skill mods term, and no words
 //      with the chip in Unassigned.
@@ -83,17 +84,17 @@ test('the chip in Unassigned: the two tie, and every term is the sheet as it was
   assert.equal(score(PLAIN, on), score(PLAIN, off), 'an item with no mod scores the same either way')
 })
 
-test('one model: Best in Slot and the Plan tab both price Offense 5% as 3.75 ATK', () => {
+test('one model: Best in Slot and the Plan tab both price Offense 5% as 11 ATK, its measured 5% more melee damage', () => {
   const worth = skillModWorth(OFFENSE[0])
-  assert.deepEqual(worth, { standIn: 'ATTACK', points: 3.75 })
-  // Best in Slot, chip in C: exactly what 3.75 ATK earns at the board's ATK lane, here B (x4).
+  assert.deepEqual(worth, { standIn: 'ATTACK', points: 11 })
+  // Best in Slot, chip in C: exactly what 11 ATK earns at the board's ATK lane, here B (x4).
   const s = setup({ ATTACK: 'B', SKILL_MOD: 'C' })
   const mod = score(row('Mod only', { stats: {}, skillMods: OFFENSE }), s)
-  assert.equal(mod, score(row('ATK only', { stats: { ATTACK: 3.75 } }), s))
-  assert.equal(mod, 4 * 3.75)
-  // The Plan tab: exactly what 3.75 ATK earns at the focus's ATK weight.
+  assert.equal(mod, score(row('ATK only', { stats: { ATTACK: 11 } }), s))
+  assert.equal(mod, 4 * 11)
+  // The Plan tab: exactly what 11 ATK earns at the focus's ATK weight.
   for (const role of ['dps', 'tank', 'balanced'] as const) {
-    assert.equal(roleValue({}, role, { skillMods: OFFENSE }), roleValue({ ATTACK: 3.75 }, role), role)
+    assert.equal(roleValue({}, role, { skillMods: OFFENSE }), roleValue({ ATTACK: 11 }, role), role)
   }
 })
 
@@ -101,7 +102,7 @@ test("the chip's lane scales the mod as a stat chip's lane scales its stat", () 
   const atC = score(PAW, setup({ ATTACK: 'B', SKILL_MOD: 'C' })) - score(PLAIN, setup({ ATTACK: 'B' }))
   const atB = score(PAW, setup({ ATTACK: 'B', SKILL_MOD: 'B' })) - score(PLAIN, setup({ ATTACK: 'B' }))
   const atS = score(PAW, setup({ ATTACK: 'B', SKILL_MOD: 'S' }), 'HANDS') - score(PLAIN, setup({ ATTACK: 'B' }))
-  assert.deepEqual([atC, atB, atS], [15, 60, 960])
+  assert.deepEqual([atC, atB, atS], [44, 176, 2816])
   const atF = score(PAW, setup({ ATTACK: 'B', SKILL_MOD: 'F' })) - score(PLAIN, setup({ ATTACK: 'B' }))
   assert.ok(atF > 0 && atF < atC)
 })
@@ -181,10 +182,11 @@ test('"Hit my targets": skill mods feed no target, and break a tie the targets l
   assert.equal(pick('Off'), 'Plain Gloves')
 })
 
-test("the card's words: the reason is an estimate, and the note is the Plan hover's own", () => {
+test("the card's words: Offense is measured, the rest an estimate, and the note is the Plan hover's own", () => {
   const [term] = tierTerms(PAW, { model: flatModel(), setup: setup({ ATTACK: 'B', SKILL_MOD: 'C' }), slot: 'HANDS' })
-  assert.equal(termText(PAW, term), 'Offense +5% (estimate)')
-  assert.equal(skillModNote(OFFENSE), 'Score includes Offense +5% as an estimate (skill mods are assumed until tested in game)')
+  assert.equal(termText(PAW, term), 'Offense +5%')
+  assert.equal(skillModNote(OFFENSE), 'Score includes Offense +5% as about 5% more melee damage (tested in game)')
+  assert.equal(skillModNote(BLOCK), 'Score includes Block +3% as an estimate (assumed until tested in game)')
   assert.equal(skillModNote(OFFENSE)?.toLowerCase(), skillModEstimate(OFFENSE, 'dps')?.toLowerCase())
   assert.equal(skillModNote(undefined), undefined)
 })
@@ -207,7 +209,7 @@ test('the card and runner-up line: Block 3% at C is about 1 AC (1.125), at B abo
   assert.equal(skillModLabel(skillModParts(BLOCK, boardOf(setup({ AC: 'B', SKILL_MOD: 'C' }), m))), 'Block 3% \u2248 +1 AC (est.)')
   assert.equal(skillModLabel(skillModParts(BLOCK, boardOf(setup({ AC: 'S', SKILL_MOD: 'B' }), m))), 'Block 3% \u2248 +5 AC (est.)', 'the chip\'s tier, not the stand-in\'s')
   const two = skillModParts([...BLOCK, ...OFFENSE], boardOf(setup({ AC: 'C', ATTACK: 'C', SKILL_MOD: 'C' }), m))
-  assert.equal(skillModLabel(two), 'Block 3% \u2248 +1 AC, Offense 5% \u2248 +4 Attack (est.)')
+  assert.equal(skillModLabel(two), 'Block 3% \u2248 +1 AC (est.), Offense 5% \u2248 +11 Attack')
 })
 
 test("the hover's row agrees with the card's score: its Diff is the Skill mods term in the stand-in's points", () => {
@@ -228,6 +230,13 @@ test("the hover's row agrees with the card's score: its Diff is the Skill mods t
   assert.deepEqual(rows.map((r) => r.label), ['AC', 'Block (est.)'], 'at the Skill mods lane, under AC in B')
   const back = compareRows({ AC: 32 }, { AC: 30 }, s, { ratioShown: () => true, mods: { best: [], worn: parts } }).find((r) => r.estimate === true)
   assert.equal(back?.diff, '\u2248 \u22121 AC', 'worn holds it: the swap loses it')
+})
+
+test('the hover row of a measured mod is drawn as any stat: no est., no italics', () => {
+  const m = acFiveModel()
+  const rows = compareRows({ STR: 10 }, { STR: 10 }, setup({ ATTACK: 'B', SKILL_MOD: 'C' }), { ratioShown: () => true, mods: { best: skillModParts(OFFENSE, boardOf(setup({ ATTACK: 'B', SKILL_MOD: 'C' }), m)), worn: [] } })
+  const mod = rows.find((r) => r.chip === 'SKILL_MOD')
+  assert.deepEqual([mod?.label, mod?.estimate, mod?.diff, mod?.title], ['Offense', undefined, '\u2248 +11 Attack', 'Tested in game: Offense 5% counts as 11 Attack'])
 })
 
 test('no skill mod words with the chip in Unassigned, or its stand-in there', () => {

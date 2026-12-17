@@ -502,16 +502,23 @@ wiki.project1999.com refused the fetch (403).
   No effect on archery in Legends: eqlwiki Skill_Archery test, STR 199 to 299 gave no gain (the P99
   wiki says otherwise for P99).
 - `Skill Mod: Offense 5%` (fork #27; owner, 2026-12-12, WAR/MNK/SHM 55, bare hands, Offense 245, Hand to Hand 285,
-  Pawbusting Gloves +3 in an Any slot against a shield with no melee stat): no harder hits, MAYBE fewer misses. OPEN,
-  still 0 in the gear score.
+  Pawbusting Gloves +3 in an Any slot against a shield with no melee stat): no harder hits, fewer misses, about 5%
+  more damage. IN THE SCORES SINCE 2026-12-16 (owner: "it caused me to miss less, which resulted in approx 5% more
+  damage, no?"), as 11 ATK for 5%.
   - Window: Attack 512 | 845 with them at STR 397, first number 504 without. The 8 is their 13 STR by the formula
     above ((794-150)/3 = 214, (768-150)/3 = 206), so the mod is not in the shown Attack.
   - Fights, one guard (Trooper Kraer), punches and strikes only, swings while berserk cut: 1,633 off, 1,720 on. Miss
     27.9% -> 23.7% (each +-1.1; 2.8 sigma), average plain hit 85.7 -> 85.9 (+-1.3), top hit 162 both, damage a
     swing 62.3 -> 65.7 (+5.3% +-3.3).
-  - Why it is not settled: the gloves' 13 DEX rode along; all but one of the off rounds came before the on rounds;
+  - What 5% more melee damage is in ATK, by Best in slot's own arithmetic (level 55 WAR/MNK/SHM, default board, 1.067
+    points an ATK): 5% of what two Wu's Fist of Mastery +10 earn as weapons, (145.8 + 94.0) x 5% = 12.0 points = 11.2
+    ATK; 5% of haste 10.3 points = 9.7 ATK. `skillModWorth.OFFENSE_ATK_PER_POINT` 0.88 x 12.5 skill points = 11. The Plan
+    tab's ATK weight (2) is far above its weapon term's (5% of it is 2.9 ATK), so there the same 11 ATK reads generous.
+  - Where it lands (2026-12-16, nine class picks, +0 and +10, class and melee boards): no Best in slot pick changes;
+    Pawbusting Gloves, the only item with the mod, go 9th to 8th for HANDS at +0 and 17th to 16th at +10 on the trio.
+  - What is still weak in it: the gloves' 13 DEX rode along; all but one of the off rounds came before the on rounds;
     the classic to-hit (7 + Offense + weapon skill) predicts under 1 point. Repeat with the gloves swapped EVERY
-    round; a second drop of about 4 points earns it a weight. Defense not tested.
+    round; a second drop of about 4 points confirms it. Defense not tested.
 - DEX: archery offense in place of STR. Legends test: DEX 139 to 338 took the average bow hit 118
   to 153 and DPS 34 to 45 (+32%). Proc chance (0.000417 + 0.0000114*DEX) * delay, DEX capped at
   255 for it. Warrior crit +DEX/90; ranger archery crit +DEX/34.
