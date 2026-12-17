@@ -17,6 +17,11 @@ test('the mob database alone names them too, with the level', () => {
   assert.deepEqual(drops.lines, [{ text: 'Test Keep · a test guard (lvl 47)', mob: 'a test guard' }])
 })
 
+test('the expansion named is one still to come: a revamp of a Classic zone names none', () => {
+  const revamp: ItemSource = { ...source('a test drake', ['Plane of Hate']), outOfEra: true, eraTag: 'FearHateRevamp' }
+  assert.equal(cardDrops([revamp], undefined, 4).lines[0].text, 'Plane of Hate · a test drake (a later expansion)')
+})
+
 test('the droppers both pages name come first, and the one only a mob page names comes last', () => {
   const drops = cardDrops([source('a test succulent', ['Test Zone']), source('a test rhino', ['Test Zone'])], [{ mob: 'a test rhino' }, { mob: 'a test calf' }], 4)
   assert.deepEqual(drops.lines.map((l) => l.mob), ['a test rhino', 'a test calf', 'a test succulent'])

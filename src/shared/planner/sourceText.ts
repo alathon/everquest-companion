@@ -8,7 +8,7 @@ import { itemSourceOutOfEra, witnessedItemSources, type DropWitness, type ItemSo
 import type { ItemDropSource } from '../types'
 import { ITEM_SOURCE_TITLE } from '../quests/questItemTags'
 import type { QuestItemSourceKind } from '../quests/types'
-import { ERA_LABEL, eraVerdict, zoneEra } from './era'
+import { currentEra, ERA_LABEL, eraFromTag, eraRank, eraVerdict, zoneEra, type Era } from './era'
 import type { GearRow } from './gear'
 
 /** One dropper: `Lower Guk · the froglok king (lvl 47)`, the parts nobody stated left out. */
@@ -80,11 +80,17 @@ export interface CardDrops {
 /** Zones a card names for one dropper: a black wolf has eight. */
 const CARD_ZONES = 3
 
+/** The expansion something not in the game yet waits for: the first of `named` still to come (a revamp of a Classic zone
+ *  names none: `a later expansion`). */
+function laterWord(named: readonly (Era | null)[]): string {
+  const era = named.find((e) => e !== null && eraRank(e) > eraRank(currentEra()))
+  return era ? ERA_LABEL[era] : 'a later expansion'
+}
+
 /** The expansion a dropper waits for (`Velious`), undefined for one in the game today (the app's own era verdicts). */
 function laterEra(s: ItemSource): string | undefined {
   if (!itemSourceOutOfEra(s) && eraVerdict(s.zones) !== 'out-of-era') return undefined
-  const era = s.zones.map(zoneEra).find((e) => e !== null)
-  return era ? ERA_LABEL[era] : 'a later expansion'
+  return laterWord([s.eraTag === undefined ? null : eraFromTag(s.eraTag), ...s.zones.map(zoneEra)])
 }
 
 /**
