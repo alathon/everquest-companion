@@ -4,8 +4,8 @@
 // ONE NODE PER ITEM merges what two planned quests both ask for. A step that GIVES the item is more than the item: "A
 // Sealed Letter" is what Brin Stolunger gives for a Full Arena Sack and what Guard Cheslin gives for four Illusion cards,
 // and the game has dozens of such names (a note, a tattered note, a journal). Keyed by the name, the second quest's step
-// was thrown away with every step under it: 975 of 8,898 ordered pairs of quests lost steps, and the Keep lines and Sell
-// warnings never named what those steps need (2026-12-16: Cheslin's Illusion Cards planned beside Steel Warrior
+// was thrown away with every step under it (376 of the 8,898 ordered pairs of quests that share an item), and the Keep
+// lines and Sell warnings never named what those steps need (2026-12-16: Cheslin's Illusion Cards planned beside Steel Warrior
 // Initiation asked for none of the cards). Steps naming the same NPC are one step, as before; so are two kills or loots
 // of one item (another mob for the same thing) and steps that name no NPC.
 
