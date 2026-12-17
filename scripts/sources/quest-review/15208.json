@@ -1,6 +1,6 @@
 {
   "by": "owner",
-  "note": "Judge/reader dropped steps the page still states; restored from the previous review (2026-12-12 release)",
+  "note": "Judge/reader dropped steps the page still states; restored from the previous review (2026-12-12 release). 2026-12-16: the first four kills are no optional steps, one of them is asked (questOneOf.ts)",
   "override": {
     "factionGates": [
       {
@@ -69,7 +69,6 @@
         "kind": "kill",
         "note": "at location +800, -5400",
         "npc": "Capt Surestout",
-        "optional": true,
         "order": 0,
         "part": "Part 1 - Beginning the Quest",
         "text": "Kill Capt Surestout",
@@ -80,7 +79,6 @@
         "kind": "kill",
         "note": "+3087, +1302 (on cyclops hill)",
         "npc": "Blinde the Cutpurse",
-        "optional": true,
         "order": 1,
         "part": "Part 1 - Beginning the Quest",
         "text": "Kill Blinde the Cutpurse",
@@ -91,7 +89,6 @@
         "kind": "kill",
         "note": "at location +260, +1650",
         "npc": "Peg Leg",
-        "optional": true,
         "order": 2,
         "part": "Part 1 - Beginning the Quest",
         "text": "Kill Peg Leg",
@@ -102,7 +99,6 @@
         "kind": "kill",
         "note": "in the marauder cave, pather near the entrance or any of the ones in the back room",
         "npc": "an iksar manslayer",
-        "optional": true,
         "order": 3,
         "part": "Part 1 - Beginning the Quest",
         "text": "Kill an iksar manslayer",

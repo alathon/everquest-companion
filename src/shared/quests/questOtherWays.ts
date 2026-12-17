@@ -90,8 +90,16 @@ const finished = (n: QuestGraphNode): boolean => questNodeFinished(n.state)
 const wordedWay = (n: QuestGraphNode): boolean => n.text !== undefined && questWordedOtherWay(n.text) && !questSecondReminder(n.text)
 const otherWay = (n: QuestGraphNode): boolean => n.shortcut === true || wordedWay(n) || (n.optional === true && n.npc !== undefined && n.step !== undefined)
 
+/** The ways under `p`: to one copy of an item, or one of a run of kills (questOneOf.ts). */
+const waysTo = (p: QuestGraphNode, links: QuestLinks): { item: string; nodes: QuestGraphNode[] }[] => [...waysToItems(p, links), ...waysOfOne(p, links)]
+
+function waysOfOne(p: QuestGraphNode, links: QuestLinks): { item: string; nodes: QuestGraphNode[] }[] {
+  const nodes = links.kids(p.key).flatMap(([k]) => links.node(k) ?? []).filter((n) => n.oneOf !== undefined)
+  return nodes.length < 2 ? [] : [{ item: '', nodes }]
+}
+
 /** The steps giving one item `p` takes, when they are ways to one copy: the page's own first. */
-function waysTo(p: QuestGraphNode, links: QuestLinks): { item: string; nodes: QuestGraphNode[] }[] {
+function waysToItems(p: QuestGraphNode, links: QuestLinks): { item: string; nodes: QuestGraphNode[] }[] {
   const by = new Map<string, QuestGraphNode[]>()
   for (const [key] of links.kids(p.key)) {
     const k = links.node(key)
@@ -293,7 +301,7 @@ export function questPickWays(full: QuestGraph, links: QuestLinks, x: QuestWaysI
 
 /** One extra line under a box's own three. */
 export interface QuestWayLine {
-  kind: 'optional' | 'replaces' | 'loss' | 'other'
+  kind: 'optional' | 'replaces' | 'loss' | 'other' | 'more'
   text: string
   /** the way a press shows (`kind` other) */
   other?: QuestOtherWay
@@ -303,20 +311,28 @@ const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** The lines a step with ways adds: "Replaces 12 quest steps", "Faction hit unknown, /con first", "or do the quest, 0 of
  *  12 steps done" (a press takes it), with that way's loss under it; and what makes a planned quest optional. A loss the
- *  wiki states is the step's own mark already. */
-export function questWayLines(n: Pick<QuestGraphNode, 'ways' | 'optionalFor'>): QuestWayLine[] {
-  const w = n.ways
+ *  wiki states is the step's own mark already. `brief` (a graph box): more than two others are one line, "or 3 others",
+ *  and the step's panel has each. */
+export function questWayLines(n: Pick<QuestGraphNode, 'ways' | 'optionalFor'>, brief = false): QuestWayLine[] {
+  const optional: QuestWayLine[] = n.optionalFor === undefined ? [] : [{ kind: 'optional', text: `Optional for ${n.optionalFor.page}` }]
+  return n.ways === undefined ? optional : [...optional, ...ownLines(n.ways), ...otherLines(n.ways.others, brief)]
+}
+
+function ownLines(w: QuestNodeWays): QuestWayLine[] {
   return [
-    ...(n.optionalFor === undefined ? [] : [{ kind: 'optional' as const, text: `Optional for ${n.optionalFor.page}` }]),
-    ...(w?.replaces === undefined ? [] : [{ kind: 'replaces' as const, text: `Replaces ${String(w.replaces)} quest steps` }]),
-    ...(w?.loss === QUEST_LOSS_UNKNOWN ? [{ kind: 'loss' as const, text: capital(w.loss) }] : []),
-    ...(w?.others ?? []).flatMap((other): QuestWayLine[] => [{ kind: 'other', text: other.words, other }, ...(other.loss === undefined ? [] : [{ kind: 'loss' as const, text: other.loss }])])
+    ...(w.replaces === undefined ? [] : [{ kind: 'replaces' as const, text: `Replaces ${String(w.replaces)} quest steps` }]),
+    ...(w.loss === QUEST_LOSS_UNKNOWN ? [{ kind: 'loss' as const, text: capital(w.loss) }] : [])
   ]
+}
+
+function otherLines(others: readonly QuestOtherWay[], brief: boolean): QuestWayLine[] {
+  if (brief && others.length > 2) return [{ kind: 'more', text: `or ${String(others.length)} others` }]
+  return others.flatMap((other): QuestWayLine[] => [{ kind: 'other', text: other.words, other }, ...(other.loss === undefined ? [] : [{ kind: 'loss' as const, text: other.loss }])])
 }
 
 /** The overlay's one line of it: "Replaces 12 quest steps · Faction hit unknown, /con first". */
 export function questWayNote(n: Pick<QuestGraphNode, 'ways'>): string[] {
-  const own = questWayLines({ ways: n.ways === undefined ? undefined : { ...n.ways, others: [] } })
+  const own = n.ways === undefined ? [] : ownLines(n.ways)
   return own.length === 0 ? [] : [own.map((l) => l.text).join(' · ')]
 }
 

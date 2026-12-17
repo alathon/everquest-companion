@@ -31,7 +31,7 @@ const pipes = (handIn: string, second = 'Kill a drolvarg pawbuster and loot A Me
 ]
 const q = entry(Q, { rewards: [{ name: 'Robe of the Whistling Fists' }] })
 const build = (steps: ReturnType<typeof pipes>, held: Record<string, number> = {}) =>
-  buildQuestGraph(input([q], { details: { [Q]: detailWith(steps) }, evidence: { ...EMPTY_QUEST_EVIDENCE, held } }))
+  buildQuestGraph(input([q], { details: { [Q]: detailWith(steps) }, evidence: { ...EMPTY_QUEST_EVIDENCE, held }, options: { everyWay: true } }))
 const TWO = 'Turn in the two pipes and Robe of the Lost Circle to Brother Balatin'
 const stepNode = (g: ReturnType<typeof build>, id: string) => {
   const n = g.nodes.find((x) => x.step?.id === id)
@@ -119,7 +119,8 @@ const altBuild = (ticks: Record<string, boolean> = {}, held: Record<string, numb
     input([entry(ALT, { rewards: [{ name: 'Rain Caller' }] })], {
       details: { [ALT]: detailWith(altSteps) },
       progress: { ticks, plan: [], pins: [] },
-      evidence: { ...EMPTY_QUEST_EVIDENCE, held }
+      evidence: { ...EMPTY_QUEST_EVIDENCE, held },
+      options: { everyWay: true }
     })
   )
 
@@ -175,7 +176,7 @@ test('the real Monk Epic Quest: Brother Balatin takes both pipes and Robe of the
     return s.id
   }
   const run = (held: Record<string, number>) =>
-    buildQuestGraph({ quests: [monk], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, evidence: { ...EMPTY_QUEST_EVIDENCE, held }, options: { fanOut: 1000 } })
+    buildQuestGraph({ quests: [monk], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, evidence: { ...EMPTY_QUEST_EVIDENCE, held }, options: { fanOut: 1000, everyWay: true } })
   const g = run({ 'a metal pipe': 1 })
   const node = (id: string) => {
     const n = g.nodes.find((x) => x.step?.page === 'Monk Epic Quest' && x.step.id === id)
@@ -201,7 +202,7 @@ test('the real Weapons Delivery: Larn Brugal takes three looted swords and the f
   const cat = new Map<string, QuestEntry>(REAL.quests.map((x) => [x.page, x as QuestEntry]))
   const wd = cat.get('Weapons Delivery')
   assert.ok(wd !== undefined)
-  const g = buildQuestGraph({ quests: [wd], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, options: { fanOut: 1000 } })
+  const g = buildQuestGraph({ quests: [wd], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, options: { fanOut: 1000, everyWay: true } })
   const steps = full.details['Weapons Delivery']?.steps ?? []
   const keyOf = (start: string) => {
     const s = steps.find((x) => x.text.startsWith(start))

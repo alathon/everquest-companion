@@ -30,6 +30,7 @@ import { questHailNpcs } from './questTalk'
 import { questAddObserved, questAddPageWarns } from './questPageWarns'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
 import { questPieceSteps, questRootStep } from './questRootStep'
+import { questLinkOneOf } from './questOneOf'
 import { questMarkSwap, questSwapSteps } from './questSwap'
 import { finalRoot, markPieces, syntheticRoot, type QuestIn } from './questTreeRoot'
 import { questFinalRewards } from './questFinalReward'
@@ -540,6 +541,7 @@ function stepTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: Templ
   const multi = pieces.length > 1
   const first = (rootStep && tree.nodes.get(rootStep.id)) ?? syntheticRoot(q)
   tree.forwardNeeds(first)
+  questLinkOneOf(withAfters.steps, tree.nodes, tree.parented)
   tree.chainLoose(first)
   tree.orderSubQuests(first)
   tree.linkSpawns()

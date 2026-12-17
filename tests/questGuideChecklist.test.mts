@@ -30,7 +30,7 @@ const byPage = new Map<string, QuestEntry>(quests.map((q) => [q.page, q]))
 const graphOf = (page: string): QuestGraph => {
   const q = byPage.get(page)
   assert.ok(q !== undefined, page)
-  return buildQuestGraph({ quests: [q], catalog: (p) => byPage.get(p), details: pack.details, items: pack.items, npcs: pack.npcs })
+  return buildQuestGraph({ quests: [q], catalog: (p) => byPage.get(p), details: pack.details, items: pack.items, npcs: pack.npcs, options: { everyWay: true } })
 }
 const blocksOf = (id: number): WikiBlock[] => wikiTextHinted(wikiTextBlocks(readFileSync(join(ROOT, `scripts/sources/cache/quests/page-${String(id)}.wikitext`), 'utf8'), QUEST_GUIDE_OPTIONS))
 

@@ -167,7 +167,7 @@ export const WAY_LINE = 16
 
 /** Where a row's top is: rows are even, and a row holding a taller box pushes what is below it down by as much. */
 function rowTops(g: LayoutGraph, row: ReadonlyMap<string, number>): { extra: (n: LNode) => number; shift: (at: number) => number } {
-  const extra = (n: LNode): number => questWayLines(n).length * WAY_LINE
+  const extra = (n: LNode): number => questWayLines(n, true).length * WAY_LINE
   const tall = new Map<number, number>()
   for (const n of g.nodes) {
     const at = row.get(n.key) ?? 0

@@ -136,6 +136,8 @@ export interface QuestGraphNode {
   folds?: string[]
   /** the quicker way the page offers beside written steps, "Or kill X" (questShortcut.ts) */
   shortcut?: boolean
+  /** one of a run of kills of which the step with this id asks one (questOneOf.ts) */
+  oneOf?: string
   /** the page offers another way to its item: the words and the switch (questOtherWays.ts) */
   ways?: QuestNodeWays
   /** a planned quest's last step that only serves a way not shown: the quest it is optional for, and what is done instead */

@@ -4,7 +4,9 @@
 //
 // THE PAGE'S OWN WORD, never a guess: the step is marked optional in the pack AND its line says the word, or its heading
 // does ("The Beginning (Optional)"). "[OPTIONAL if using Ornate Velium Pendant]" is a condition the app cannot check: it
-// stays, as one of two endings does. A mark whose line lost the word (a reader's rewording) stays too: an unclear page hides nothing.
+// stays, as one of two endings does. A mark whose line lost the word (a reader's rewording) counts only where
+// the page was read and says it (`READ_ON_PAGE`). Any other stays: an unclear page hides nothing, and the mark alone proves
+// nothing (the Shaman Epic's first four kills wore it, and one of them is asked: questOneOf.ts).
 //
 // NOTHING REQUIRED GOES. A step stays when a step still drawn takes an item from it or waits on the NPC it spawns, and
 // the last step of a quest always stays. A step that only passes an item on and gets it back (Deep, with Trunt's Head)
@@ -15,14 +17,33 @@ import type { QuestGraphNode } from './questGraphTypes'
 import type { QuestLinks } from './questGraphTrim'
 import type { QuestDetailIndex, QuestStep } from './types'
 
+/** Steps whose line lost the page's word, by step id (a changed line has another id, and is drawn again). Read 2026-12-16 on
+ *  the cached pages; The Sword of Nobility's last talk is marked too, and gives the bag the quest needs: not here. */
+const READ_ON_PAGE: ReadonlySet<string> = new Set([
+  // Bard Epic Quest: "This part of the quest is optional, and is for lore purposes only", to "What doll?"
+  ...['cb6f1f43', 'fd524b1a', '44955110'],
+  // Coldain Ring Quests: "Step 1 (Optional)"
+  '8eca0ed3',
+  // "(Optional)" after the line: Gharin's Note (evil), Hukulk's Love, Lenka's Pouch, Plaguebringer Proof
+  ...['c0552ba1', '9691afc6', '14117831', 'efed2fe2', '8005041f', '34aeebea'],
+  // Mechanical Net Delivery: "The first steps of this quest, in Kael, are also optional"
+  ...['9d1d3bad', '6292f488', '63642a40'],
+  // Moonstones Quest: "Moonstones (optional)"; Respecialization: "(Optional) Give Ostorm a 50 gold"
+  ...['ecf11567', '1a355801'],
+  // The Sword of Nobility: "OPTIONAL: The Notes"
+  ...['40c6c5f8', '97416d7a', 'c71bef98', '69bbef3b', 'd9642bcd', '0bd404c3'],
+  // Tunare Symbol Quests: "(Optional) Northern Felwithe"; Weapons Delivery: "the optional Sealed letter"
+  ...['ec7bff3b', 'de75ffec', '928fe20a']
+])
+
 const WORD = /\boptional(?:ly)?\b/i
 const CONDITION = /\boptional\b[^\])]*\b(?:if|unless)\b|\boptional ending\b/i
 const HEADING = /\(optional\)|^\W*optional\b/i
 
 /** The page calls this step optional, in so many words. */
-export function questPageOptional(s: Pick<QuestStep, 'text' | 'part' | 'optional'>): boolean {
+export function questPageOptional(s: Pick<QuestStep, 'id' | 'text' | 'part' | 'optional'>): boolean {
   if (s.part !== undefined && HEADING.test(s.part)) return true
-  return s.optional === true && WORD.test(s.text) && !CONDITION.test(s.text)
+  return s.optional === true && (READ_ON_PAGE.has(s.id) || (WORD.test(s.text) && !CONDITION.test(s.text)))
 }
 
 const lower = (s: string): string => s.toLowerCase()

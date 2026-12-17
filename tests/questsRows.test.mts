@@ -170,7 +170,7 @@ const FILES = { details: questDetailsJson, items: questItemsJson, npcs: questNpc
 const REAL = hydrateQuestPack(FILES)
 const BY = new Map((questsJson as { quests: QuestEntry[] }).quests.map((q) => [q.page, q]))
 const build = (page: string) => (open: Record<string, boolean>): QuestGraph =>
-  buildQuestGraph({ quests: [must(BY.get(page), page)], catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, open })
+  buildQuestGraph({ quests: [must(BY.get(page), page)], catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, open, options: { everyWay: true } })
 const opened = (page: string): QuestGraph => questWithEarlier(build(page), { open: {}, shut: {}, expand: true }).graph
 /** The graph less some boxes and everything under them, as Hide complete takes them. */
 function less(g: QuestGraph, keys: readonly string[]): QuestGraph {

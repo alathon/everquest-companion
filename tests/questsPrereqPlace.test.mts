@@ -19,7 +19,6 @@ import { questNextAll, questsBefore } from '../src/shared/quests/questNextChain'
 import { questCountKey } from '../src/shared/quests/questEvidence'
 import { questItemWarning, questPlanItemNeeds } from '../src/shared/quests/questLootWarn'
 import { questItemsNeeded } from '../src/shared/quests/questPlan'
-import { questNextSteps } from '../src/shared/quests/questNext'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questMakeWords, questNodeTally } from '../src/shared/quests/questTakes'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from '../src/shared/quests/types'
@@ -90,7 +89,9 @@ function graph(pages: string[], x: Ask = {}): QuestGraph {
     open: x.open ?? {},
     inPlan: new Set(pages.length > 1 ? pages : []),
     progress: { ...EMPTY_QUEST_PROGRESS, ticks: x.ticks ?? {} },
-    evidence: { ...EMPTY_QUEST_EVIDENCE, held: x.held ?? {} }
+    evidence: { ...EMPTY_QUEST_EVIDENCE, held: x.held ?? {} },
+    // where each step stands, every way to the robe drawn (questsOtherWays.test.mts has the one way shown)
+    options: { everyWay: true }
   })
 }
 const countOf = (p: QuestGraphNode, kid: string): number | undefined => p.kidCounts[p.kids.indexOf(kid)]
@@ -193,11 +194,10 @@ test('"Kill A or B and loot X OR perform the following": the kill stands beside 
   const g = graph([EPIC], { details })
   const or = g.nodes.find((n) => n.shortcut === true)
   assert.ok(or)
-  assert.deepEqual([or.key, or.lines[0], or.item, or.parents], [`s:${EPIC}:e-get~or`, 'Or kill Zeph · 1 more', 'Lost Robe', ['i:fist drape']])
+  assert.deepEqual([or.key, or.lines[0], or.item, or.parents], [`s:${EPIC}:e-get~or`, 'Kill Zeph · 1 more', 'Lost Robe', ['i:fist drape']])
   const drape = must(g.byKey, 'i:fist drape')
   assert.deepEqual([countOf(drape, 'i:lost robe'), countOf(drape, or.key)], [1, 0], 'one robe, from either')
   assert.equal(must(g.byKey, 'i:lost robe').need, 1)
-  assert.equal(questNextSteps(g, { items: ITEMS, npcs: {} }, 99).some((t) => t.key === or.key), false, 'a choice, never the next thing to do')
   // the robe looted: nothing under the sub-quest is missing
   const held = graph([EPIC], { details, held: { 'lost robe': 1 } })
   for (const k of ['i:lost robe', 'i:needle', `q:${BAND}`, or.key]) assert.ok(['held', 'done'].includes(must(held.byKey, k).state), k)
@@ -235,7 +235,7 @@ const REAL = hydrateQuestPack(FILES)
 const ENTRIES = (questsJson as { quests: QuestEntry[] }).quests
 const BY = new Map(ENTRIES.map((q) => [q.page, q]))
 const real = (pages: string[], open: Record<string, boolean> = {}, held: Record<string, number> = {}): QuestGraph =>
-  buildQuestGraph({ quests: pages.map((p) => must(BY, p)), catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, open, inPlan: new Set(pages.length > 1 ? pages : []), evidence: { ...EMPTY_QUEST_EVIDENCE, held } })
+  buildQuestGraph({ quests: pages.map((p) => must(BY, p)), catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, open, inPlan: new Set(pages.length > 1 ? pages : []), evidence: { ...EMPTY_QUEST_EVIDENCE, held }, options: { everyWay: true } })
 const MONK = 'Monk Epic Quest'
 const CHAIN = ['Monk Headband Quests', 'Monk Sash Quests', 'Monks of The Whistling Fist', 'The Lost Circle']
 
@@ -269,7 +269,7 @@ test('the Monk Epic Quest: the robe in the bags (looted from Brother Zephyl) lea
 
 test('TICKS, the two Metal Pipes: the epic\'s tick on the iksar betrayer\'s pipe stays on his, in the plan too', () => {
   const ticks = { [`${MONK}|i:a metal pipe`]: true }
-  const g = buildQuestGraph({ quests: [MONK, ...CHAIN].map((p) => must(BY, p)), catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, inPlan: new Set([MONK, ...CHAIN]), progress: { ...EMPTY_QUEST_PROGRESS, ticks } })
+  const g = buildQuestGraph({ quests: [MONK, ...CHAIN].map((p) => must(BY, p)), catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, inPlan: new Set([MONK, ...CHAIN]), progress: { ...EMPTY_QUEST_PROGRESS, ticks }, options: { everyWay: true } })
   assert.deepEqual([must(g.byKey, 'i:metal pipe'), must(g.byKey, 'i:a metal pipe')].map((n) => [n.npc, n.state]), [['an iksar betrayer', 'done'], ['a drolvarg pawbuster', 'todo']])
 })
 

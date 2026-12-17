@@ -146,7 +146,9 @@ function tieWords(keys: readonly string[], graph: QuestGraph): string {
 
 /** The Checklist's lines tied to the quest's own steps: a check, greyed when the step is done, a click rings it
  *  in the graph or the list beside the guide (questGuideChecklist.ts, questGuideFocus.ts). */
-function useGuideChecks(blocks: readonly WikiBlock[], graph: QuestGraph | undefined): ((it: WikiItem) => WikiItemMark | undefined) | undefined {
+function useGuideChecks(blocks: readonly WikiBlock[], shown: QuestGraph | undefined): ((it: WikiItem) => WikiItemMark | undefined) | undefined {
+  // the page's lines are every way and every optional step, drawn or not
+  const graph = shown?.full ?? shown
   const ties = useMemo(() => (graph === undefined ? undefined : questGuideChecklist(blocks, graph.nodes)), [blocks, graph])
   const rows = useMemo(() => questGuideCheckRows(blocks), [blocks])
   // the ring lives while the guide does
@@ -162,11 +164,11 @@ function useGuideChecks(blocks: readonly WikiBlock[], graph: QuestGraph | undefi
       const steps = tieWords(tie.keys, graph)
       return {
         done,
-        title: `${done ? 'Done' : 'Still to do'} in your steps: ${steps}. Click to show it in the graph or the list.`,
+        title: shown?.byKey.has(tie.keys[0]) === true ? `${done ? 'Done' : 'Still to do'} in your steps: ${steps}. Click to show it in the graph or the list.` : `Not in your steps now: ${steps}. It is on another way to its item, or the page calls it optional.`,
         onClick: () => showQuestGuideSteps(tie.keys)
       }
     }
-  }, [rows, ties, graph])
+  }, [rows, ties, graph, shown])
 }
 
 const UNTIED_MARK: WikiItemMark = { done: false, faint: true, title: 'The app has no step of yours to match this line to, so it cannot tick it off.' }

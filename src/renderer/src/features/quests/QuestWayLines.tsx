@@ -36,7 +36,7 @@ function Take({ n, l }: { n: WayNode; l: QuestWayLine }): JSX.Element {
   )
 }
 
-const COLOR = { optional: 'warning.main', replaces: 'text.primary', loss: 'warning.main', other: undefined } as const
+const COLOR = { optional: 'warning.main', replaces: 'text.primary', loss: 'warning.main', other: undefined, more: 'secondary.main' } as const
 
 function Line({ n, l }: { n: WayNode; l: QuestWayLine }): JSX.Element {
   if (l.kind === 'other') return <Take n={n} l={l} />
@@ -47,12 +47,13 @@ function Line({ n, l }: { n: WayNode; l: QuestWayLine }): JSX.Element {
   )
 }
 
-/** Under a graph box's three lines, a line each (questLayout.ts makes the box taller by as much). */
+/** Under a graph box's three lines, a line each (questLayout.ts makes the box taller by as much). A press anywhere but on a
+ *  way is the box's own: it opens the panel, where "or 3 others" has each of them. */
 export function QuestWayBoxLines({ n }: { n: WayNode }): JSX.Element | null {
-  const lines = questWayLines(n)
+  const lines = questWayLines(n, true)
   if (lines.length === 0) return null
   return (
-    <Box data-testid="quest-way-lines" sx={{ position: 'absolute', left: 8, right: 8, bottom: 5, fontSize: 11, lineHeight: `${String(WAY_LINE)}px` }}>
+    <Box data-testid="quest-way-lines" sx={{ position: 'absolute', left: 8, right: 8, bottom: 5, fontSize: 11, lineHeight: `${String(WAY_LINE)}px`, pointerEvents: 'none', '& button': { pointerEvents: 'auto' } }}>
       {lines.map((l, i) => (
         <Line key={String(i)} n={n} l={l} />
       ))}

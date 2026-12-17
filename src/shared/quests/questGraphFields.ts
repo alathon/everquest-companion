@@ -24,9 +24,10 @@ export function parentsFirst<T extends { key: string; kidKeys: readonly string[]
   return post.reverse()
 }
 
-/** The quests a step is the whole of, and whether it is the page's quicker way (questPrereqPlace.ts, questShortcut.ts). */
-export function placeFields(t: TNode): Pick<QuestGraphNode, 'folds' | 'shortcut'> {
-  return { ...(t.folds === undefined ? {} : { folds: t.folds }), ...(t.shortcut === true ? { shortcut: true } : {}) }
+/** The quests a step is the whole of, and whether it is the page's quicker way or one of a run of kills (questPrereqPlace.ts,
+ *  questShortcut.ts, questOneOf.ts). */
+export function placeFields(t: TNode): Pick<QuestGraphNode, 'folds' | 'shortcut' | 'oneOf'> {
+  return { ...(t.folds === undefined ? {} : { folds: t.folds }), ...(t.shortcut === true ? { shortcut: true } : {}), ...(t.oneOf === undefined ? {} : { oneOf: t.oneOf }) }
 }
 
 /** Whom the step spawns, and the steps spawning its NPC (by key, read once the tree is keyed). */
