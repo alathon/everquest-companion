@@ -2,7 +2,7 @@
 // Loot), a place you can copy, and the note chips.
 
 import { createContext, useContext, useEffect, useState, type JSX } from 'react'
-import { Box, Chip, ToggleButton, ToggleButtonGroup } from '@mui/material'
+import { Box, Chip } from '@mui/material'
 import { procLine, type PetCandidate, type PetNote } from '@shared/pets/petPlan'
 import type { PetMode } from '@shared/pets/petScore'
 import { procEmptied } from '@shared/pets/petSockets'
@@ -10,6 +10,7 @@ import type { ZoneShort } from '@shared/maps'
 import type { EquipSlot } from '@shared/planner/types'
 import type { View } from '../../appViews'
 import type { MobTarget } from '../mobs/mobTarget'
+import { ViewToggle } from '../../components/ViewToggle'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import { Tooltip } from '../../lib/Tooltip'
@@ -97,10 +98,15 @@ export const SCORE_TIP: Record<PetMode, string> = {
 /** Damage or Tank: one choice for the whole Pet Den (Best gear, the wishlist, the Best in slot sheet). */
 export function PetModeToggle({ mode, onMode, testId }: { mode: PetMode; onMode: (m: PetMode) => void; testId: string }): JSX.Element {
   return (
-    <ToggleButtonGroup size="small" exclusive value={mode} onChange={(_, v: PetMode | null) => v && onMode(v)}>
-      <ToggleButton value="damage" data-testid={`${testId}-damage`}>Damage</ToggleButton>
-      <ToggleButton value="tank" data-testid={`${testId}-tank`}>Tank</ToggleButton>
-    </ToggleButtonGroup>
+    <ViewToggle
+      label="Gear the pet for"
+      value={mode}
+      options={[
+        { value: 'damage', label: 'Damage', testId: `${testId}-damage` },
+        { value: 'tank', label: 'Tank', testId: `${testId}-tank` }
+      ]}
+      onChange={onMode}
+    />
   )
 }
 

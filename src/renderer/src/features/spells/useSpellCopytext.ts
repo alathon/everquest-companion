@@ -11,6 +11,7 @@ export function useSpellCopytext(filters: SpellCopytextFilters | null): {
 } {
   const [result, setResult] = useState<SpellCopytextResult | null>(null)
   const sequence = useRef(0)
+  const forget = useCallback(() => { ++sequence.current }, [])
   const refresh = useCallback(() => {
     const request = ++sequence.current
     if (filters === null) return
@@ -27,10 +28,10 @@ export function useSpellCopytext(filters: SpellCopytextFilters | null): {
       refresh()
     })
     return () => {
-      ++sequence.current
+      forget()
       offInventory()
       offCharacter()
     }
-  }, [refresh])
+  }, [refresh, forget])
   return { result, refresh }
 }

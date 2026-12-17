@@ -3,7 +3,8 @@
 // copy it. The same lists sit under each macro's command lines (Finders.tsx) to put straight in.
 
 import { type JSX, useMemo, useState } from 'react'
-import { Box, Chip, List, ListItem, Paper, Stack, Tab, Typography } from '@mui/material'
+import { Box, List, ListItem, Paper, Stack, Tab, Typography } from '@mui/material'
+import { FilterChip } from '../../components/FilterChip'
 import { SectionTabs } from '../../components/SectionTabs'
 import { type AaActivation, activationWho, aaActivations, findActivations } from '@shared/macros/aaActivations'
 import { type CommandGroup, MACRO_COMMANDS, MACRO_RULES, type MacroCommand, SOURCE_TEXT, findCommands } from '@shared/macros/commands'
@@ -93,17 +94,13 @@ function Aas(): JSX.Element {
       />
       <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }} data-testid="macro-ref-aa-who">
         {choices.map((c) => {
-          const on = c === who
           return (
-            <Chip
+            <FilterChip
               key={c}
-              size="small"
               label={c}
-              color={on ? 'primary' : 'default'}
-              variant={on ? 'filled' : 'outlined'}
-              aria-pressed={on}
-              onClick={() => {
-                setWho(on ? null : c)
+              on={c === who}
+              onChange={(on) => {
+                setWho(on ? c : null)
               }}
             />
           )

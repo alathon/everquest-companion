@@ -94,7 +94,7 @@ async function stepLists(p: Page): Promise<void> {
   check("the export's age is shown", await appears(p, at('inventory-outputfile'), 10_000))
   for (const place of ['worn', 'bags', 'bank', 'depot', 'hoard', 'keyring', 'socket']) check(`a ${place} button`, (await countOf(p, at(`inventory-place-${place}`))) === 1)
   const none = await settle(() => text(p, at('inventory-use-chip-none')), (t) => !t.includes('…'), { timeoutMs: 30_000 })
-  check('No known use counts the two Minotaur Blood rows', none === 'No known use 2', none)
+  check('No known use counts the two Minotaur Blood rows', none === 'No known use (2)', none)
   check('a made-up item reads Not on the wiki', (await rowOf(p, 'An Item Nobody Wrote Down').innerText()).includes('Not on the wiki'))
   check('a stack in two slots is one row', (await rowOf(p, 'Bone Chips').innerText()).includes('27'))
   check('an exaltation says what it is in', /Exaltation[\s\S]*In Crown of Rile \+4/.test(await rowOf(p, 'Batfang Headband').innerText()))
@@ -117,8 +117,8 @@ async function stepFilters(p: Page): Promise<void> {
 async function stepMarks(p: Page): Promise<void> {
   const junk = rowOf(p, 'Minotaur Blood').locator(at('inventory-mark-junk'))
   await junk.click()
-  const marked = await settle(() => text(p, at('inventory-use-chip-junk')), (t) => t === 'Marked junk 2', { timeoutMs: 8_000 })
-  check('Junk marks the item in both places, and the row stays put', marked === 'Marked junk 2' && (await countOf(p, VIEW)) === 1, marked)
+  const marked = await settle(() => text(p, at('inventory-use-chip-junk')), (t) => t === 'Marked junk (2)', { timeoutMs: 8_000 })
+  check('Junk marks the item in both places, and the row stays put', marked === 'Marked junk (2)' && (await countOf(p, VIEW)) === 1, marked)
   check('a socket row has no marks', (await rowOf(p, 'Batfang Headband').locator(at('inventory-mark-junk')).count()) === 0)
   await p.click(at('inventory-columns-toggle'))
   await p.click(at('inventory-columns-option-ac'))
@@ -127,11 +127,11 @@ async function stepMarks(p: Page): Promise<void> {
   await shoot(p, '2-marked')
   await p.reload()
   if (!(await openTab(p))) return
-  const kept = await settle(() => text(p, at('inventory-use-chip-junk')), (t) => t === 'Marked junk 2', { timeoutMs: 15_000 })
-  check('the mark and the column survive a reload', kept === 'Marked junk 2' && (await countOf(p, at('inventory-sort-ac'))) === 1, kept)
+  const kept = await settle(() => text(p, at('inventory-use-chip-junk')), (t) => t === 'Marked junk (2)', { timeoutMs: 15_000 })
+  check('the mark and the column survive a reload', kept === 'Marked junk (2)' && (await countOf(p, at('inventory-sort-ac'))) === 1, kept)
   await rowOf(p, 'Minotaur Blood').locator(at('inventory-mark-junk')).click()
-  const off = await settle(() => text(p, at('inventory-use-chip-junk')), (t) => t === 'Marked junk 0', { timeoutMs: 8_000 })
-  check('pressed again the mark goes', off === 'Marked junk 0', off)
+  const off = await settle(() => text(p, at('inventory-use-chip-junk')), (t) => t === 'Marked junk (0)', { timeoutMs: 8_000 })
+  check('pressed again the mark goes', off === 'Marked junk (0)', off)
 }
 
 async function stepDoors(p: Page): Promise<void> {

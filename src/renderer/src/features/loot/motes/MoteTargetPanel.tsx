@@ -8,11 +8,13 @@ import { BEYOND_LEVEL } from '@shared/moteCalc'
 import { barMax, MOTE_COUNT_MAX, MOTE_VOIDS_MAX, settleMoteCalc, voidRoom, withKind, withoutCopies, type MoteCalcState, type SpareCopies } from '@shared/moteCalcState'
 import { MOTE_KINDS, VOID_STEP } from '@shared/moteCalcText'
 import DraftNumberField from '../../../components/DraftNumberField'
-import { FilterChip, FilterChips } from '../../../components/FilterChip'
+import { ViewToggle } from '../../../components/ViewToggle'
 import { ItemIcon } from '../../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../../lib/KnownItemTooltip'
 import { MoteHoldings, wholeUpTo } from './MoteHoldings'
 import { setMoteCalc, useMoteCalc } from './moteStore'
+
+const KINDS = MOTE_KINDS.map((k) => ({ value: k.kind, label: k.label, testId: `mote-kind-${k.kind}` }))
 
 const patch = (p: Partial<MoteCalcState>): void => setMoteCalc((s) => settleMoteCalc({ ...s, ...p }))
 
@@ -67,19 +69,18 @@ function Voids({ s }: { s: MoteCalcState }): JSX.Element {
       <Typography variant="caption" component="div" sx={{ color: 'text.secondary', mb: 0.5 }}>
         {`${VOID_STEP}s to spend: each lifts a whole level, the last ones here`}
       </Typography>
-      <FilterChips label={`${VOID_STEP}s to spend`}>
-        {Array.from({ length: MOTE_VOIDS_MAX + 1 }, (_, n) => (
-          <FilterChip
-            key={n}
-            label={String(n)}
-            on={s.voids === n}
-            disabled={n > room}
-            title={n > room ? 'More than the steps shown' : undefined}
-            onChange={() => patch({ voids: n })}
-            testId={`mote-voids-${String(n)}`}
-          />
-        ))}
-      </FilterChips>
+      <ViewToggle
+        label={`${VOID_STEP}s to spend`}
+        value={String(s.voids)}
+        options={Array.from({ length: MOTE_VOIDS_MAX + 1 }, (_, n) => ({
+          value: String(n),
+          label: String(n),
+          disabled: n > room,
+          title: n > room ? 'More than the steps shown' : undefined,
+          testId: `mote-voids-${String(n)}`
+        }))}
+        onChange={(n) => patch({ voids: Number(n) })}
+      />
     </Box>
   )
 }
@@ -152,11 +153,7 @@ export function MoteTargetPanel(): JSX.Element {
   return (
     <Paper variant="outlined" sx={{ p: 1.5 }}>
       <Stack spacing={1.75}>
-        <FilterChips label="What to upgrade">
-          {MOTE_KINDS.map((k) => (
-            <FilterChip key={k.kind} label={k.label} on={s.kind === k.kind} onChange={() => setMoteCalc((now) => withKind(now, k.kind))} testId={`mote-kind-${k.kind}`} />
-          ))}
-        </FilterChips>
+        <ViewToggle label="What to upgrade" value={s.kind} options={KINDS} onChange={(kind) => setMoteCalc((now) => withKind(now, kind))} />
         {s.kind === 'item' && s.name !== '' && <ItemLine name={s.name} />}
         <Levels s={s} />
         <MoteHoldings />

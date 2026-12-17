@@ -23,6 +23,7 @@ test('on is pressed and filled, off is neither', (t) => {
 test('the count follows the label, and a chip that cannot be used says why around it', (t) => {
   withReactGlobal(t)
   assert.match(draw({ count: 1234 }), /Show done \(1,234\)/)
+  assert.match(draw({ count: null }), /Show done \(…\)/)
   assert.match(draw({ disabled: true, title: 'No zone yet' }), /<span[^>]* title="No zone yet"/)
 })
 
@@ -40,23 +41,60 @@ const ALLOWED = new Map([
   ['features/buffs/UnknownSourceSwitch.tsx', 'what the engine tracks'],
   ['features/chat/ChatNoiseDialog.tsx', 'a noise rule on or off'],
   ['features/chat/ChatView.tsx', 'the profanity mask'],
+  ['features/gear/BisView.tsx', 'what the sheet is worked out from: my buffs, Ambidexterity'],
   ['features/overview/BazaarSearchForm.tsx', 'a widget\'s saved settings'],
+  ['features/pets/PetsPlan.tsx', 'how off-hand swings are counted'],
   ['features/quests/QuestEpicKeepFold.tsx', 'the epic keep warnings'],
   ['features/quests/QuestNodePanel.tsx', 'a step done by hand'],
-  // filters and figures left for a follow-up: another branch was in these folders (2026-12-16)
-  ['features/gear/BisView.tsx', 'follow-up'],
-  ['features/pets/PetsPlan.tsx', 'follow-up'],
-  ['features/pets/PetsStorage.tsx', 'follow-up']
+  ['features/spells/SpellOfferWants.tsx', 'which offers are told, in the Event log or as an alert'],
+  ['features/spells/SuggestedSpellSet.tsx', 'ranks in the copied text and on the overlay']
 ])
 
-function drawsSwitch(dir: string, at = ''): string[] {
+// A chip whose fill follows a state is a pressed filter (FilterChip) or a pressed view (ViewToggle), unless it is here.
+const OWN_DRAWN = new Map([
+  ['components/EraFilterChip.tsx', 'opens the era menu'],
+  ['components/FilterChip.tsx', 'the filter chip itself'],
+  ['features/alerts/AlertGroupsPanel.tsx', 'what was done'],
+  ['features/alerts/SuggestSections.tsx', 'what was made'],
+  ['features/character/SlotGrid.tsx', 'a socket, filled or empty'],
+  ['features/gaps/SpellVendorUpdates.tsx', 'what was done'],
+  ['features/gear/GearPickers.tsx', 'opens the Columns and Filters menus'],
+  ['features/inventory/InventoryView.tsx', "a row's Keep and Junk marks"],
+  ['features/leveling/BestSpellsSearch.tsx', 'a class of yours'],
+  ['features/leveling/NewAtLevelPanel.tsx', 'a class of yours'],
+  ['features/leveling/UnlockList.tsx', 'a class of yours'],
+  ['features/macros/ButtonSelection.tsx', 'fills the tag box'],
+  ['features/macros/MacroEditor.tsx', "the macro's own tags"],
+  ['features/chat/ChatTellsPanel.tsx', 'the channels, as on the Chat tab'],
+  ['features/chat/ChatView.tsx', 'the channels: a left-out one is struck through'],
+  ['features/maps/MapToolbar.tsx', 'says the map is pinned'],
+  ['features/maps/MapTravelCard.tsx', 'a port you can use'],
+  ['features/overview/FriendsOnline.tsx', 'seen online'],
+  ['features/planner/EffectRows.tsx', 'a class that can use it'],
+  ['features/planner/PlannerChips.tsx', 'how far along it is'],
+  ['features/posky/ClassUnlockList.tsx', 'unlocked'],
+  ['features/posky/QuestAccordion.tsx', 'a favorite'],
+  ['features/profiles/ClassPicker.tsx', 'the classes of a profile'],
+  ['features/spells/LoadoutParty.tsx', 'opens the Add row'],
+  ['features/spells/SpellPage.tsx', 'a class of yours'],
+  // not looked at yet (2026-12-16)
+  ['features/aa/AaCards.tsx', 'follow-up'],
+  ['features/aa/AaSpecial.tsx', 'follow-up'],
+  ['features/buffs/BuffsView.tsx', 'follow-up']
+])
+
+function filesWith(text: string, dir = 'src/renderer/src', at = ''): string[] {
   return readdirSync(join(dir, at)).flatMap((f) => {
     const rel = at === '' ? f : `${at}/${f}`
-    if (statSync(join(dir, rel)).isDirectory()) return rel === 'features/preferences' ? [] : drawsSwitch(dir, rel)
-    return f.endsWith('.tsx') && readFileSync(join(dir, rel), 'utf8').includes('<Switch') ? [rel] : []
+    if (statSync(join(dir, rel)).isDirectory()) return rel === 'features/preferences' ? [] : filesWith(text, dir, rel)
+    return f.endsWith('.tsx') && readFileSync(join(dir, rel), 'utf8').includes(text) ? [rel] : []
   })
 }
 
 test('no list filter is a switch', () => {
-  assert.deepEqual(drawsSwitch('src/renderer/src').sort(), [...ALLOWED.keys()].sort())
+  assert.deepEqual(filesWith('<Switch').sort(), [...ALLOWED.keys()].sort())
+})
+
+test('no feature draws its own filter chip', () => {
+  assert.deepEqual(filesWith("? 'filled' : 'outlined'").sort(), [...OWN_DRAWN.keys()].sort())
 })

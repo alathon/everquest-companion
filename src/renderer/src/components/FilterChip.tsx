@@ -14,8 +14,8 @@ export interface FilterChipProps {
   label: string
   on: boolean
   onChange: (on: boolean) => void
-  /** How many rows it is about, after the label: "Show done (12)". */
-  count?: number
+  /** How many rows it is about, after the label: "Show done (12)"; null while they are being counted. */
+  count?: number | null
   /** One clause: what it does, or, disabled, why it cannot be used. */
   title?: string
   disabled?: boolean
@@ -27,7 +27,7 @@ export function FilterChip({ label, on, onChange, count, title, disabled = false
   const chip = (
     <Chip
       size="small"
-      label={count === undefined ? label : `${label} (${count.toLocaleString()})`}
+      label={count === undefined ? label : `${label} (${count === null ? '…' : count.toLocaleString()})`}
       variant={on ? 'filled' : 'outlined'}
       color={on ? 'secondary' : 'default'}
       onClick={() => onChange(!on)}
