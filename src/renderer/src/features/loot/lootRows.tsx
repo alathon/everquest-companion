@@ -14,7 +14,7 @@ import { isQuestItem } from './lootItemData'
 import type { HeldWhere } from '../inventory/useHeldWhere'
 import { withWhere } from '@shared/outputs/heldWhere'
 import { moreLabel, splitTags } from '../../components/chipTags'
-import { useKnowledgeChips, type ChipSpec } from './KnowledgeBadge'
+import { SkyChip, useKnowledgeChips, type ChipSpec } from './KnowledgeBadge'
 import type { GroupRow } from './lootGrouping'
 
 // Fixed dense-row height (px) for the windowed tables (MUI Table size="small").
@@ -73,7 +73,7 @@ function ItemChips({ name, isPosky, disposition }: { name: string; isPosky: bool
   const knowledge = useKnowledgeChips(name, isPosky)
   const dis = dispositionChip(disposition)
   const all: ChipSpec[] = [
-    ...(isPosky ? [{ key: 'posky', label: 'PoSky', node: <TagChip color="primary" variant="outlined" label="PoSky" /> }] : []),
+    ...(isPosky ? [{ key: 'posky', label: 'PoSky', node: <SkyChip /> }] : []),
     ...knowledge,
     ...(dis ? [dis] : [])
   ]

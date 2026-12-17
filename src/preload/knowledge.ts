@@ -15,6 +15,7 @@ import { ipcRenderer } from 'electron'
 import { IPC } from '../shared/ipc'
 import type { ItemKnowledge, MobKnowledge, SpellCatalog } from '../shared/types'
 import type { ItemMarks } from '../shared/itemKnowledge'
+import type { ItemRowFacts } from '../shared/itemUse'
 import type { ItemSpan } from '../shared/itemTextMatch'
 import type { MentionSpan } from '../shared/chatMentions'
 import type { TradeskillBookPayload } from '../shared/tradeskillBook'
@@ -92,6 +93,8 @@ export const knowledgeBridge = {
   lookupItem: (name: string): Promise<ItemKnowledge> => ipcRenderer.invoke(IPC.itemsLookup, name),
   /** The list-row marks for many item names in one call: `{ [name]: ItemMarks }` for the names the DB knows. */
   itemMarks: (names: string[]): Promise<Record<string, ItemMarks>> => ipcRenderer.invoke(IPC.itemsMarks, names),
+  /** What every item of an inventory export is for (the Inventory tab): `{ [name]: ItemRowFacts }`, every name answered. */
+  itemRowFacts: (names: string[]): Promise<Record<string, ItemRowFacts>> => ipcRenderer.invoke(IPC.itemsRowFacts, names),
   /** The item names inside each text, one list per text (the Chat tab's links, for the rows on screen only). */
   itemsInText: (texts: string[]): Promise<ItemSpan[][]> => ipcRenderer.invoke(IPC.itemsInText, texts),
   /** The Chat tab's quick filters: the name bits (item, NPC, zone) of each text, at most 2,000 a call. */

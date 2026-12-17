@@ -43,6 +43,7 @@ const AaTab = lazyTab('aa', async () => (await import('./features/aa/AaView')).A
 const TradeskillsTab = lazyTab('tradeskills', async () => (await import('./features/tradeskills/TradeskillsView')).TradeskillsTab)
 const CollectionsTab = lazyTab('collections', async () => (await import('./features/collections/CollectionsTab')).CollectionsTab)
 // PETS (fork #18, 2026-12-04): the Pet Den, loaded on first use.
+const InventoryTab = lazyTab('inventory', async () => (await import('./features/inventory/InventoryTab')).InventoryTab)
 const PetsTab = lazyTab('pets', async () => (await import('./features/pets/PetsTab')).PetsTab)
 const ChatTab = lazyTab('chat', async () => (await import('./features/chat/ChatTab')).ChatTab)
 const MacrosTab = lazyTab('macros', async () => (await import('./features/macros/MacrosView')).MacrosTab)
@@ -205,6 +206,7 @@ function PlainView({
       {/* TRADESKILLS (fork #6). Its view check lives in its own file, as the Skills tab's does. */}
       <TradeskillsTab view={view} viewKey={viewKey} routing={routing} />
       <CollectionsTab view={view} viewKey={viewKey} onOpenLoot={routing.openLoot} />
+      <InventoryTab view={view} viewKey={viewKey} routing={routing} />
       <PetsTab view={view} viewKey={viewKey} routing={routing} />
       <ChatTab view={view} viewKey={viewKey} />
       {/* MACROS (fork #11). Its view check lives in its own file; not keyed by character. */}
@@ -224,7 +226,7 @@ function PlainView({
           and the character's own inventory dump, so a machine with no EverQuest install has nothing
           to show it. Keyed like the rest — the sheet and its carry-all ledger are one character's,
           and the remount is how this app says that. */}
-      {view === 'character' && <CharacterView key={viewKey} />}
+      {view === 'character' && <CharacterView key={viewKey} onOpenView={routing.openViewBack} />}
       <UnreleasedSlayerView view={view} viewKey={viewKey} routing={routing} />
       <UnreleasedUnlocksView view={view} viewKey={viewKey} routing={routing} />
       <UnreleasedBazaarView view={view} viewKey={viewKey} onOpenLoot={routing.openLoot} />

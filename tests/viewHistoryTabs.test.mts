@@ -79,6 +79,7 @@ const EXPECTED: Record<string, readonly string[]> = {
   // Raid Targets
   bosses: ['byLoadout', 'defeatedOnly', 'query', 'showHidden'],
   timers: ['query', 'scope'],
+  inventory: ['place', 'query', 'scroll', 'use'],
   bazaar: ['controls', 'pick', 'sort'],
   chat: ['hidden', 'mine', 'q', 'quick', 'source', 'who'],
   gaps: ['folded', 'open'],

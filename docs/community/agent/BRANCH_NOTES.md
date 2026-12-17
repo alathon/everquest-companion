@@ -10721,3 +10721,16 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Left out, with reason: the Gaps tab (its item rows are the wiki's gaps, often the icon id itself); item names inside a
   sentence (quest step text, graph nodes: node boxes are measured from text; chat messages); the Event log overlay and the
   zone loot overlay (no item-marks bridge in the overlay preload); the item card itself (the item window draws the icon).
+
+## Inventory tab (2026-12-16, branch `inventory-tab-1216`, fork #34; requirements/inventory.md)
+
+- One table, two screens: `features/inventory/CarryTable.tsx` draws the Inventory tab and Gear > Character's "Everything you
+  carry"; `CountChips.tsx` is the button row of both. A new column is an entry in `heldItems.ts` `HELD_COLUMNS`.
+- "No known use" is a claim an item is destroyed on (`shared/itemUse.ts usesOf`): said only when nothing the app holds gives
+  the item a job. The item page alone is not enough: it often lists no recipe while the pages of what it makes name it
+  (`main/itemRowFacts.ts usedIn`), and an effect, bag space, a scroll or a wiki note is a job too (the page's quests, recipes
+  and slot alone called the owner's unlock tokens, keys, potions and bags useless).
+- An item page's `|relatedquests` says nothing about which side of the quest the item is on, and files zones there too:
+  `questSides` drops zones and reads a Plane of Sky test's reward as a reward. A quest that only hands it out is not a use.
+- `Hoard <n>` is the `hoard` lane of `shared/carryAll.ts` since real exports showed it (base token, `Location` table). A row
+  in a socket carries `socketOf`; the Inventory tab gives those a place of their own.

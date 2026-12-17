@@ -70,7 +70,7 @@ export function toggleColumn(base: readonly GearSortKey[], key: GearSortKey): Ge
  * `vocab`'s order, never click order (`toggleColumn` argues why). The stat columns, the filter
  * controls and the hidden identity columns are three vocabularies over this one rule.
  */
-function toggleInOrder<T extends string>(vocab: readonly T[], base: readonly T[], key: T): T[] {
+export function toggleInOrder<T extends string>(vocab: readonly T[], base: readonly T[], key: T): T[] {
   const on = new Set<string>(base)
   if (on.has(key)) on.delete(key)
   else on.add(key)

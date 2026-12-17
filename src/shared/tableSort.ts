@@ -79,7 +79,9 @@ export const TABLE_SORT_KEYS = {
   // the Chat tab's messages (2026-12-06)
   chat: 'eq.chat.sort',
   // the Maps tab's Voidlings list (2026-12-08)
-  mapsVoidlings: 'eq.maps.voidlings.sort'
+  mapsVoidlings: 'eq.maps.voidlings.sort',
+  // the Inventory tab (2026-12-16)
+  inventory: 'eq.inventory.sort'
 } as const
 
 /** The natural first direction: the named (text) columns ascending, everything else descending. */

@@ -628,6 +628,9 @@ export const IPC = {
   // item names at once, from the committed DB plus the local quest sources (the Loot rows, one
   // call per paint). Returns Record<name, ItemMarks> for the names the DB knows.
   itemsMarks: 'items:marks',
+  // renderer -> main: what each item of an inventory export is for and its column facts (the Inventory tab, one ask
+  // for the whole list), from committed data only. Returns Record<name, ItemRowFacts> (shared/itemUse.ts).
+  itemsRowFacts: 'items:rowFacts',
   // renderer -> main: the item names inside each of the given texts (the Chat tab's links, only for the rows it is
   // drawing; at most 200 texts of 2,000 characters). Returns ItemSpan[][] (shared/itemTextMatch.ts), one list per text.
   itemsInText: 'items:inText',
