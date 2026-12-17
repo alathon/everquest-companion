@@ -10734,5 +10734,9 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   (`spell-offer`). They are independent: the quest item warning's "no enabled alert, no line" is not the rule here.
 - The lines share the quest item warning's list (`eq.questItemLog`); `questStatusLines` leaves them out of the Quests overlay.
   `useLogCharacter` is mounted by `SpellOfferWatcher`, always, for both.
+- Trap (review, 2026-12-16): an alert seeded on its own needs its `with...Alert` in `resetAlerts` (store.ts) too, or Reset
+  alerts loses it for good, since its stamp is set. `tests/spellOffers.test.mts` compares the two lists for every such alert.
+- Spells are looked up with `spellsByAnyName` (shared/spellRenames.ts): the game writes the new name, the app's list the old.
+- Offers hold at most `SPELL_OFFER_LOG_MAX` of the shared list's 30 lines, so other players never push quest items out.
 - Nothing is read until an offer arrives: `Judge` mounts the spellbook and held-count readers for that offer only.
 - Not seen on screen by the owner. Not built: `Song:` scrolls, offers typed by hand or as item links.

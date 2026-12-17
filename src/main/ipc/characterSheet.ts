@@ -101,7 +101,7 @@ async function currentSpellCopytext(filters: unknown): Promise<SpellCopytextResu
     if (!loaded) return { status: 'missing', rows: [], loadedAt: null }
     const rows = spellCopytextRows(carryAll(loaded.dump).rows, appSpellDb().spells, filters)
     const ids = await idsBySpellName(rows.map((r) => r.name))
-    return { status: 'ready', rows: rows.map((r) => (ids[r.name] === undefined ? r : { ...r, id: ids[r.name] })), loadedAt: Date.parse(loaded.loadedAt) }
+    return { status: 'ready', rows: rows.map((r) => (ids[r.name] === undefined ? r : { ...r, id: ids[r.name] })), loadedAt: Date.now() }
   } catch {
     return { status: 'error', rows: [], loadedAt: null }
   }

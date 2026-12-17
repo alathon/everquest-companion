@@ -31,6 +31,13 @@ async function main(): Promise<void> {
     await page.locator('[data-testid="spell-copytext-max"] input').fill('1')
     assert.equal(await settle(() => rows.count(), (n) => n === 1), 1, 'the level range narrows the list')
 
+    // The filter outlives a tab switch, and the one Clear filters button empties it.
+    await page.locator('[data-testid="tab-spells"]').click()
+    await page.locator('[data-testid="tab-spellCopytext"]').click()
+    assert.equal(await settle(() => rows.count(), (n) => n === 1, { timeoutMs: 10_000 }), 1, 'the level filter is kept')
+    await page.locator('[data-testid="spellCopytext-clear-filters"]').click()
+    assert.equal(await settle(() => rows.count(), (n) => n === 2, { timeoutMs: 10_000 }), 2, 'Clear filters empties it')
+
     // Another player's offer, live. Gate is held, so only the other one is news.
     const alertBox = page.locator('[data-testid="spell-wants-alert"]')
     assert.equal(await settle(() => alertBox.isEnabled(), (on) => on, { timeoutMs: 10_000 }), true)
