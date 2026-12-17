@@ -28,6 +28,9 @@ export const PLACE_LABEL: Readonly<Record<DropPlace, string>> = {
   raid: 'Raid'
 }
 
+/** The open world chip's word for a mob only the wiki places there (shared/mobPlace.ts `openGuess`; owner, 2026-12-16). */
+export const OPEN_GUESS_LABEL = 'Open world ?'
+
 /** The order chips stand in: the open world first, the raid last. */
 export const PLACE_ORDER: readonly DropPlace[] = ['open', 'crawl', 'instance', 'raid']
 

@@ -1175,6 +1175,8 @@ where one exists.
   the open world, or a catalog mob with a zone that is no raid target (not when the player only ever looted it in
   raids); Dungeon Crawl = own loot in a completed crawl. Non-crawl instance loot places nothing here. The renderer
   hook is `lib/mobPlaces.tsx` (`useMobPlaces`, `MobPlaceChips`; corpse map folded once per history and runs).
+  The wiki's zone alone is a GUESS (owner, 2026-12-16): `openGuess`, chip `Open world ?`. `open` stays in `places`, so the
+  Normal view and the card face (never Raid loot beside a guess) read it as before; nothing in main reads `mobPlaces`.
 - ONE LOOK: `lib/PlaceChips.tsx` (MUI-free pills, the SpellCard era pill's shape, identity hues, not good / bad
   tokens), hover `placeTitle` or the evidence sentence. Drawn on: "You looted it" (`lootedByYou.tsx`, one line per
   place), "Where to get it" (`BisParts.SourceLine` `mob` = `sourceMob(row)`, BiS and Pet Den), the Gear Source card

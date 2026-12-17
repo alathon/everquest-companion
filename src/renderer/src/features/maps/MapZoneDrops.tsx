@@ -15,14 +15,13 @@ import { Box, Button, Stack, Typography } from '@mui/material'
 import { JUNK_TITLE } from '@shared/junkItem'
 import { mobKey } from '@shared/planner/itemSupply'
 import { tiersText } from '@shared/mobDrops'
-import { PLACE_MODE_LABEL, commonSplit, filterDropGroups, namedOnlyRows, zoneDropsByMob, type DropsFilter, type PlaceMode, type ZoneDropGroup, type ZoneDropLine, type ZoneDrops } from '@shared/zonePlace'
+import { PLACE_MODE_LABEL, commonSplit, filterDropGroups, firstName, namedOnlyRows, zoneDropsByMob, type DropsFilter, type PlaceMode, type ZoneDropGroup, type ZoneDropLine, type ZoneDrops } from '@shared/zonePlace'
 import type { ZoneLootMob } from '@shared/zoneLoot'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { CellLink } from '../../lib/CellLink'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
-import { useMobPlaces } from '../../lib/mobPlaces'
-import { PlaceChips } from '../../lib/PlaceChips'
+import { MobPlaceChips, useMobPlaces } from '../../lib/mobPlaces'
 import { useHeldWhere } from '../inventory/useHeldWhere'
 import { DonorName } from '../planner/PlannerChips'
 import { CARD_DOOR, DropMarks } from './MapMobCard'
@@ -65,7 +64,7 @@ function Group({ g, paneRow, onMob, onOpenLoot }: { g: ZoneDropGroup; paneRow: M
       <Box sx={{ px: 1, typography: 'body2', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} {...{ [CARD_DOOR]: '' }}>
         {paneRow === undefined ? g.name : <CellLink text={g.name} onOpen={() => { onMob(paneRow, document.activeElement ?? document.body) }} />}
         {g.level !== '' && <Box component="span" sx={{ color: 'text.disabled', fontWeight: 400, ml: 0.75, typography: 'caption' }}>{g.level}</Box>}
-        <PlaceChips places={g.places} />
+        <MobPlaceChips mob={firstName(g.name)} />
         {g.unplaced && <Box component="span" title="Place not known: listed under Normal so nothing is hidden" sx={{ color: 'text.disabled', fontWeight: 400, ml: 0.75, typography: 'caption' }}>place?</Box>}
       </Box>
       {known.map((d) => (
