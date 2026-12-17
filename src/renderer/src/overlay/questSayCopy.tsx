@@ -5,6 +5,10 @@
 // the foot (CopyNote.tsx) naming whom to target first, since /say reaches only the targeted NPC. The chip itself reads
 // "copied" for a moment.
 //
+// A STEP WITH SEVERAL LINES lists them under its words, each with its own chip before it (`QuestSayList`; owner, 2026-12-16,
+// "this overlay is all messed up": Reyia Beslin's ten chips stood side by side at the row's end and left the step's words a
+// column one letter wide). The row's end takes one chip, never more.
+//
 // Like the waypoint button: drawn only while the overlay takes clicks (a locked overlay is click-through, so no dead
 // button), its click stops at the chip (never ticks the row), no `title` (the overlay tooltip rule; the aria-label names
 // it, the row's hover card shows the whole command). MUI-free, like every file in this bundle.
@@ -65,33 +69,71 @@ const CHIP: React.CSSProperties = {
   whiteSpace: 'nowrap'
 }
 const DONE = '#7fd18b'
+/** Lines a step shows before "N more": a long talk must not push the next steps off a small overlay. */
+export const QUEST_SAY_LINES = 4
 
-/** The row's `/say` chips, one per say line; none on a locked overlay or a step with nothing to say. */
-export function QuestSayButtons({ row, interactive, say }: { row: QuestOverlayRow; interactive: boolean; say: Pick<QuestSayCopyState, 'copied' | 'copy'> | undefined }): JSX.Element | null {
-  const lines = row.says ?? []
-  if (!interactive || say === undefined || lines.length === 0) return null
-  const several = lines.length > 1
+type SayCopy = Pick<QuestSayCopyState, 'copied' | 'copy'>
+
+function SayChip({ row, i, line, say }: { row: QuestOverlayRow; i: number; line: string; say: SayCopy }): JSX.Element {
+  const done = say.copied === `${row.key}|${String(i)}`
   return (
-    <span data-testid="quest-overlay-say" data-key={row.key} style={{ display: 'inline-flex', gap: 2, flexShrink: 0 }}>
-      {lines.map((line, i) => {
-        const done = say.copied === `${row.key}|${String(i)}`
-        const label = several ? `/say ${String(i + 1)}` : '/say'
-        return (
-          <button
-            key={`${String(i)}:${line}`}
-            type="button"
-            data-act="say"
-            aria-label={`Copy ${questSayCommand(line)}. ${questSayTip(row.sayTo)}`}
-            onClick={(e) => {
-              e.stopPropagation()
-              say.copy(row, i)
-            }}
-            style={done ? { ...CHIP, color: DONE, borderColor: DONE } : CHIP}
-          >
-            {done ? 'copied' : label}
-          </button>
-        )
-      })}
+    <button
+      type="button"
+      data-act="say"
+      aria-label={`Copy ${questSayCommand(line)}. ${questSayTip(row.sayTo)}`}
+      onClick={(e) => {
+        e.stopPropagation()
+        say.copy(row, i)
+      }}
+      style={done ? { ...CHIP, color: DONE, borderColor: DONE } : CHIP}
+    >
+      {done ? 'copied' : '/say'}
+    </button>
+  )
+}
+
+/** Does the row list its lines under its words: several to say, on an overlay that takes clicks. */
+export const questSayListed = (row: QuestOverlayRow, interactive: boolean, say: SayCopy | undefined): boolean => interactive && say !== undefined && row.state !== 'done' && (row.says?.length ?? 0) > 1
+
+/** Several lines to say, in the order the NPC wants them: each on its own line, its chip first, then the words whole. */
+export function QuestSayList({ row, say }: { row: QuestOverlayRow; say: SayCopy }): JSX.Element {
+  const [all, setAll] = useState(false)
+  const lines = row.says ?? []
+  // One line over the limit is drawn rather than counted: "1 more" takes the same room.
+  const cut = !all && lines.length > QUEST_SAY_LINES + 1
+  const shown = cut ? lines.slice(0, QUEST_SAY_LINES) : lines
+  return (
+    <span data-testid="quest-overlay-say-list" data-key={row.key} style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, marginTop: 2, minWidth: 0 }}>
+      {shown.map((line, i) => (
+        <span key={`${String(i)}:${line}`} data-testid="quest-overlay-say-line" style={{ display: 'flex', gap: 5, alignItems: 'center', minWidth: 0 }}>
+          <SayChip row={row} i={i} line={line} say={say} />
+          <span style={{ flex: '1 1 0', minWidth: 0, whiteSpace: 'normal', fontSize: 9.5 }}>{line}</span>
+        </span>
+      ))}
+      {lines.length > QUEST_SAY_LINES + 1 && (
+        <button
+          type="button"
+          data-testid="quest-overlay-say-more"
+          onClick={(e) => {
+            e.stopPropagation()
+            setAll(!all)
+          }}
+          style={{ ...CHIP, alignSelf: 'flex-start' }}
+        >
+          {cut ? `${String(lines.length - QUEST_SAY_LINES)} more` : 'fewer'}
+        </button>
+      )}
+    </span>
+  )
+}
+
+/** The row's one `/say` chip; none on a locked overlay, a step with nothing to say, or one that lists its lines (`QuestSayList`). */
+export function QuestSayButtons({ row, interactive, say }: { row: QuestOverlayRow; interactive: boolean; say: SayCopy | undefined }): JSX.Element | null {
+  const lines = row.says ?? []
+  if (!interactive || say === undefined || lines.length === 0 || questSayListed(row, interactive, say)) return null
+  return (
+    <span data-testid="quest-overlay-say" data-key={row.key} style={{ display: 'inline-flex', flexShrink: 0 }}>
+      <SayChip row={row} i={0} line={lines[0]} say={say} />
     </span>
   )
 }

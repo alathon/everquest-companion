@@ -10,6 +10,7 @@ import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import { factionSquash, isIgnored, NO_IGNORED } from './questMarks'
 import { questOtherWayKeys, standingRank } from './questState'
+import { standInName } from './questGraphStandIn'
 import { itemSourceLine } from './questText'
 import { questZonesShort } from './questZoneWords'
 import type { QuestItemIndex } from './types'
@@ -96,10 +97,23 @@ function onlyOtherWay(n: QuestGraphNode, g: Pick<QuestGraph, 'byKey'>): boolean 
   return parents.length > 0 && parents.every((p) => questOtherWayKeys(p, (k) => g.byKey.get(k)).has(n.key))
 }
 
-/** A shut quest box a step takes the item of (the Purple Headband, the SoulFire): the item is needed, and from that quest.
- *  An open one's steps hold the row. */
+/** A quest box a step takes the item of (the Purple Headband, the SoulFire): the item is needed, and from that quest. */
 const boxGives = (n: QuestGraphNode, g: Pick<QuestGraph, 'byKey'>): boolean =>
-  n.kids.length === 0 && n.parents.some((k) => { const p = g.byKey.get(k); return p !== undefined && (p.kidCounts[p.kids.indexOf(n.key)] ?? 0) > 0 })
+  n.parents.some((k) => { const p = g.byKey.get(k); return p !== undefined && (p.kidCounts[p.kids.indexOf(n.key)] ?? 0) > 0 })
+
+/** Whether an open box's row is held by the steps drawn under it: one of them gives the item. */
+function heldBySteps(n: QuestGraphNode, g: Pick<QuestGraph, 'byKey'>, item: string): boolean {
+  if (n.kind !== 'quest' || n.kids.length === 0) return false
+  const is = (i: string | undefined): boolean => i !== undefined && standInName(i) === standInName(item)
+  const seen = new Set<string>()
+  const under = (key: string): boolean => {
+    const k = g.byKey.get(key)
+    if (k === undefined || seen.has(key)) return false
+    seen.add(key)
+    return (k.kind !== 'quest' && (is(k.item) || k.yields?.some(is) === true)) || k.kids.some(under)
+  }
+  return n.kids.some(under)
+}
 
 /** A node that stands for an item the graph needs: a leaf item, a kill that drops it, a step's yield a later step takes, or
  *  another quest's box a step takes the item of. */
@@ -112,20 +126,27 @@ function needsItem(n: QuestGraphNode, g: Pick<QuestGraph, 'byKey'>): boolean {
 const byZoneThenName = (a: QuestStillToGetRow, b: QuestStillToGetRow): number =>
   Number(!a.zone) - Number(!b.zone) || (a.zone ?? '').localeCompare(b.zone ?? '') || a.item.localeCompare(b.item)
 
+const whereGot = (n: QuestGraphNode, items: QuestItemIndex): string => {
+  if (n.kind === 'quest') return `Quest: ${n.quest ?? ''}`
+  return n.zone === undefined ? itemSourceLine(n, items) : questZonesShort(n)
+}
+
 /** One row per item a node stands for: a kill dropping two items is two rows (the first keeps the node key). */
 function rowsOf(n: QuestGraphNode, plan: readonly string[], items: QuestItemIndex): QuestStillToGetRow[] {
   const yields = n.yields && n.yields.length > 1 ? n.yields : [n.item ?? '']
+  const where = whereGot(n, items)
   return yields.map((item, i) => {
     const have = i === 0 ? n.have : (n.yieldsHave?.[i] ?? 0)
+    const need = n.yieldsNeed?.[i] ?? n.need
     return {
       key: i === 0 ? n.key : n.key + '#' + item.toLowerCase(),
       node: n.key,
       item,
-      need: n.need,
+      need,
       have,
-      left: Math.max(0, n.need - have),
+      left: Math.max(0, need - have),
       ...(n.zone === undefined ? {} : { zone: n.zone }),
-      where: n.kind === 'quest' ? `Quest: ${n.quest ?? ''}` : (n.zone === undefined ? itemSourceLine(n, items) : questZonesShort(n)),
+      where,
       for: plan.filter((q) => n.qs.includes(q)),
       fromQuest: n.kind !== 'item' && n.kind !== 'kill' && n.kind !== 'quest',
       settled: !isOpen(n)
@@ -139,7 +160,7 @@ function rowsOf(n: QuestGraphNode, plan: readonly string[], items: QuestItemInde
 export function questItemsNeeded(g: QuestGraph, plan: readonly string[], items: QuestItemIndex): QuestStillToGetRow[] {
   return g.nodes
     .filter((n) => needsItem(n, g))
-    .flatMap((n) => rowsOf(n, plan, items))
+    .flatMap((n) => rowsOf(n, plan, items).filter((r) => !heldBySteps(n, g, r.item)))
     .sort(byZoneThenName)
 }
 

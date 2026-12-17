@@ -166,6 +166,34 @@ export function questLaterNeed(steps: readonly QuestStep[], s: QuestStep, item: 
   return (mine.length > 0 ? mine : window).reduce((sum, t) => sum + (t.needs ?? []).filter((n) => lower(n.item) === x).reduce((a, n) => a + questNeedCount(steps, n, t), 0), 0)
 }
 
+/**
+ * As many hand-ins in a row each take X as there are steps getting it before them, and nothing gets X in between: each
+ * hand-in takes the copy of the step in its place (The Emissary: a troll slayer's necklace, then the Captain's, each its
+ * own hand-in to Emissary Glib; 2026-12-16, the plan asked for one and the player would have sold the other). Undefined
+ * for any other shape: one step's X handed over again came back (questStepTree `handedBack`), and steps worded as
+ * another way are ways to one copy (`questSameItemCounts`).
+ */
+export function questCopyTaken(steps: readonly QuestStep[], item: string, consumer: QuestStep, drawn: (s: QuestStep) => boolean): QuestStep | undefined {
+  const x = lower(item)
+  const gives = (s: QuestStep): boolean => drawn(s) && !otherWay(s) && !!s.gives?.some((g) => lower(g.item) === x)
+  const gets = (s: QuestStep): boolean => !gives(s) && !!s.receives?.some((r) => lower(r) === x)
+  if (!gives(consumer)) return undefined
+  const last = steps.filter((s) => gets(s) && s.order < consumer.order).at(-1)
+  if (last === undefined) return undefined
+  const before = steps.filter((s) => s.order <= last.order)
+  const took = before.filter(gives).at(-1)?.order ?? -Infinity
+  const made = before.filter((s) => gets(s) && s.order > took && drawn(s) && !otherWay(s))
+  const after = steps.filter((s) => s.order > last.order)
+  const next = after.find(gets)?.order ?? Infinity
+  const takers = after.filter((s) => gives(s) && s.order < next)
+  if (made.length < 2 || made.length !== takers.length || takers.some((t) => asksSeveral(t, x))) return undefined
+  return made[takers.indexOf(consumer)]
+}
+
+/** One hand-in asks for two or more of X, or gives X back. */
+const asksSeveral = (t: QuestStep, x: string): boolean =>
+  COPIES.test(t.text) || !!t.receives?.some((r) => lower(r) === x) || (t.gives ?? []).some((g) => lower(g.item) === x && (g.count ?? 1) > 1)
+
 /** A step's hand-ins with an item named twice as one entry of the summed count ("gives: Totem, Totem" is two Totems). */
 export function questMergedGives(gives: readonly QuestItemNeed[] | undefined): QuestItemNeed[] {
   const out: QuestItemNeed[] = []

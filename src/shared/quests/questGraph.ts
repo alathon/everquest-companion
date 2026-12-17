@@ -13,19 +13,19 @@ import { questTickKey } from './questProgressStore'
 import { markAway, markFetch } from './questAway'
 import { gateReading, heldCount, makeStateCtx, nodeVerdict, readyPass, type StateCtx } from './questState'
 import { questGateYouLine } from './questFactionCon'
-import { addKillSources, finalsOf, placeFields, setSourceWords, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
+import { addKillSources, finalsOf, parentsFirst, placeFields, setSourceWords, shareApart, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
 import { questTreeNodes } from './questFinalReward'
 import { questGivenItems } from './questPrereqPlace'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
-import { parentsNeed, pieceOf, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
-import { optionAsked, optionOwners } from './questGraphOptions'
+import { questApartKey, questChainOnly, questGivenApart, questTicksApart } from './questGraphApart'
+import { boxRoots, boxStandsFor, boxTakes, boxWith, pieceOf, plannedBoxEdges, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
+import { multiplyNeeds } from './questGraphOptions'
 import { nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from './types'
 import type { QuestItemNeed } from './types'
-import { questYieldsNeed } from './questYieldSplit'
 
 export const DEFAULT_DEPTH_LIMIT = 3
 export const DEFAULT_FAN_OUT = 16
@@ -57,7 +57,6 @@ interface Acc {
 
 const rich = (t: TNode): boolean => t.kind !== 'item' || t.kids.length > 0
 
-
 class Walker {
   readonly map = new Map<string, Acc>()
   readonly stack = new Set<string>()
@@ -65,6 +64,8 @@ class Walker {
   /** item key -> the step in view yielding that item among others (`collectYieldSteps`) */
   readonly yieldSteps = new Map<string, TNode>()
   readonly standIns: StandIns
+  /** item key -> the steps of that name drawn apart from the first (questGraphApart.ts) */
+  readonly apart = new Map<string, Acc[]>()
   private boxes: readonly string[] | undefined
   readonly ctx: TemplateCtx
   readonly open: Partial<Record<string, boolean>>
@@ -115,7 +116,7 @@ class Walker {
       if (seen.has(t)) return
       seen.add(t)
       if (rich(t) || t.stepId !== undefined) keyed.add(t.key)
-      if (t.yields && t.yields.length > 1) for (const y of t.yields) if (!steps.has(itemKey(y))) steps.set(itemKey(y), t)
+      if (t.kind !== 'quest' && t.yields && t.yields.length > 1) for (const y of t.yields) if (!steps.has(itemKey(y))) steps.set(itemKey(y), t)
       for (const e of t.kids) visit(e.t)
       for (const r of t.alsoRoots ?? []) visit(r)
     }
@@ -130,10 +131,10 @@ class Walker {
     return s === t ? undefined : s
   }
 
-  /** The root of an in-plan quest a quest node stands for: the piece yielding its item, else the first. */
+  /** The step of an in-plan quest a quest node stands for: the one giving its item, else the first root. */
   mergedRoot(t: TNode): TNode | undefined {
     const root = t.kind === 'quest' && t.quest && this.inPlan.has(t.quest) ? this.template(t.quest) : undefined
-    return root && pieceOf(root, t.item)
+    return root && boxStandsFor(root, t.item)
   }
 
   /** The planned quest's own final hand-in a copied hand-in stands for (questGraphStandIn.ts). */
@@ -233,6 +234,14 @@ class Walker {
     return m
   }
 
+  /** The node `t` is drawn as: its key's, or with another quest's step of the same item name from someone else there, one
+   *  of its own (questGraphApart.ts). */
+  keyOf(t: TNode): string {
+    const first = this.map.get(t.key)
+    if (first === undefined || !questGivenApart(first.t, t)) return t.key
+    return this.apart.get(t.key)?.find((a) => !questGivenApart(a.t, t))?.key ?? questApartKey(t)
+  }
+
   walk(t: TNode, sub: number): Acc | null {
     const standIn = this.walkStandIn(t, sub)
     if (standIn !== undefined) return standIn
@@ -240,27 +249,42 @@ class Walker {
     // a leaf the step itself takes (handed over and handed back) stays a leaf: the step is on the path
     const made = step === undefined ? null : this.walk(step, sub)
     if (made) return made
-    if (this.stack.has(t.key)) return null
-    let n = this.map.get(t.key)
-    let expand = false
-    if (!n) {
-      n = { key: t.key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), notTicks: new Set(), mergedFrom: new Map(), takes: new Map(), lent: new Set(), need: 0 }
-      this.map.set(t.key, n)
-      expand = true
-    } else if (!rich(n.t) && rich(t)) {
-      n.t = t
-      expand = true
-    } else if (n.t.kind === 'gate' && t !== n.t) {
-      // one gate node for a faction and standing, whichever quest or line named it: keep the weaker source
-      n.t = { ...n.t, ...gateMerged(n.t, t) }
-    }
+    const key = this.keyOf(t)
+    if (this.stack.has(key)) return null
+    const known = this.map.get(key)
+    const n = known ?? this.fresh(key, t)
+    const expand = known === undefined || this.meetAgain(known, t)
     this.takeTicks(n, t)
+    if (key !== t.key) {
+      // ticked and unticked under the key it has on its own page, never under this one
+      n.own.add(t.page)
+      n.notTicks.add(questTickKey(t.page, key))
+    }
     if (expand) {
-      this.stack.add(t.key)
+      this.stack.add(key)
       this.expand(n, sub)
-      this.stack.delete(t.key)
+      this.stack.delete(key)
     }
     return n
+  }
+
+  fresh(key: string, t: TNode): Acc {
+    const n: Acc = { key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), notTicks: new Set(), mergedFrom: new Map(), takes: new Map(), lent: new Set(), need: 0 }
+    this.map.set(key, n)
+    if (key !== t.key) this.apart.set(t.key, [...(this.apart.get(t.key) ?? []), n])
+    return n
+  }
+
+  /** A node met again as `t`: what `t` adds to it. True when `t` takes its place, and its kids are to be walked. */
+  meetAgain(n: Acc, t: TNode): boolean {
+    if ((!rich(n.t) && rich(t)) || questChainOnly(n.t, t)) {
+      n.t = t
+      return true
+    }
+    // one gate node for a faction and standing, whichever quest or line named it: keep the weaker source
+    if (n.t.kind === 'gate' && t !== n.t) n.t = { ...n.t, ...gateMerged(n.t, t) }
+    else if (n.t.kind === 'quest') n.t = boxWith(n.t, t)
+    return false
   }
 
   /** A quest to do first whose reward no step uses: its box names what it ends in (questPrereqPlace.ts). */
@@ -278,7 +302,7 @@ class Walker {
       n.more = { reason: 'fanOut', hidden: list.length - this.fanOut }
       list = list.slice(0, this.fanOut)
     }
-    for (const e of list) {
+    for (const e of list.flatMap((x) => this.boxEdges(x))) {
       const via = this.mergedRoot(e.t) !== undefined ? 'quest' : this.plannedRootFor(e.t) !== undefined ? 'hand' : undefined
       const kn = this.walk(e.t, next)
       if (!kn) continue
@@ -287,10 +311,17 @@ class Walker {
         n.kidKeys.push(kn.key)
         n.kidCounts.push(e.n)
         kn.parentKeys.push(n.key)
-        if (e.items !== undefined && e.items.length > 0) kn.takes.set(n.key, e.items)
+        const items = e.items ?? (kn.t.kind === 'quest' ? boxTakes(e) : [])
+        if (items.length > 0) kn.takes.set(n.key, items)
       }
       kn.need += e.n
     }
+  }
+
+  /** An edge to a planned quest's box, one per reward it takes (`plannedBoxEdges`); any other as it is. */
+  boxEdges(e: TEdge): TEdge[] {
+    const root = e.t.kind === 'quest' && e.t.quest !== undefined && this.inPlan.has(e.t.quest) ? this.template(e.t.quest) : undefined
+    return root === undefined ? [e] : plannedBoxEdges(e, root)
   }
 
   /** A node's kids: its step tree's, an open sub-quest's root, or an open crafted item's one recipe level. */
@@ -300,7 +331,7 @@ class Walker {
       if (!this.open[n.key] || !t.quest) return [[], sub]
       if (sub >= this.depthLimit) return this.cut(n, sub)
       const root = this.template(t.quest)
-      return [root ? [{ t: root, n: 1 }] : [], sub + 1]
+      return [root ? boxRoots(root, t).map((r) => ({ t: r, n: 1 })) : [], sub + 1]
     }
     const recipe = t.kind === 'item' && t.item && this.open[n.key] ? this.input.items[t.item]?.recipe : undefined
     if (!recipe?.ingredients.length) return [t.kids, sub]
@@ -319,20 +350,6 @@ export function must<T>(map: ReadonlyMap<string, T>, key: string): T {
   const v = map.get(key)
   if (v === undefined) throw new Error('quest graph: no node ' + key)
   return v
-}
-
-/** Reverse post-order from the roots: every parent before its kids. */
-function parentsFirst(roots: readonly Acc[], map: Map<string, Acc>): Acc[] {
-  const post: Acc[] = []
-  const seen = new Set<string>()
-  const visit = (n: Acc): void => {
-    if (seen.has(n.key)) return
-    seen.add(n.key)
-    for (const k of n.kidKeys) visit(must(map, k))
-    post.push(n)
-  }
-  roots.forEach(visit)
-  return post.reverse()
 }
 
 /** Ticks stored under other keys that are the node's, and those under its own key that are another step's. */
@@ -367,7 +384,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     warn: t.warn,
     ...(t.note === undefined ? {} : { note: t.note }),
     ...(t.group === undefined ? {} : { group: t.group }),
-    ...spawnFields(t),
+    ...spawnFields(t, (x) => w.keyOf(x)),
     ...talkFields(t),
     step: t.stepId ? { page: t.page, id: t.stepId } : undefined,
     optional: t.optional,
@@ -399,23 +416,6 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
 function orderQs(qs: Set<string>, order: readonly string[]): string[] {
   const rank = (p: string): number => (order.includes(p) ? order.indexOf(p) : order.length)
   return [...qs].sort((a, b) => rank(a) - rank(b))
-}
-
-/**
- * Needs multiplied down the graph, parents first: a kid's need is, over every parent edge, the edge's
- * count times that parent's need (SoulFire x2 in a plan makes Drom's Champagne 4 x 2 = 8). A step yielding several
- * items is run as often as its most-asked item needs (questYieldSplit.ts `questYieldsNeed`), not once per consumer.
- */
-function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>, takes: (key: string) => ReadonlyMap<string, QuestItemNeed[]> | undefined, optionRoots: ReadonlySet<string> = new Set()): void {
-  const optionOf = optionOwners(optionRoots, byKey)
-  for (const n of nodes) {
-    // a standing or a coin cost is one requirement however many steps ask for it
-    if (!n.parents.length || n.kind === 'gate' || n.kind === 'coin') continue
-    // a quest's link to a planned quest and its copied hand-in ask once (questGraphStandIn.ts parentsNeed)
-    // only options ask it (a list of options, owner 2026-12-11): one need, the most any one option asks (all its steps summed), not the options' sum
-    const asked = optionAsked(n, byKey, optionOf)
-    n.need = Math.max(1, questYieldsNeed(n, byKey, takes(n.key)) ?? asked ?? parentsNeed(n, byKey))
-  }
 }
 
 /** Depth, columns, quests served, states (parents first), then ready (kids first). */
@@ -479,6 +479,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
       questRootKeys[q.page] = keys
     }
   }
+  questTicksApart(w.map)
   const rootAccs = [...w.map.values()].filter((a) => !a.parentKeys.length)
   const order = parentsFirst(rootAccs, w.map)
   const nodes = order.map((a) => toNode(a, w))
@@ -486,6 +487,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const questOptions = optionQuests(input, questRootKeys)
   multiplyNeeds(nodes, byKey, (key) => w.map.get(key)?.takes, new Set(questOptions.flatMap((p) => questRootKeys[p])))
   shareSameItem(nodes, byKey)
+  shareApart([...w.apart].map(([key, list]) => [key, ...list.map((a) => a.key)]), byKey)
   const progress = input.progress ?? EMPTY_QUEST_PROGRESS
   const sc = makeStateCtx({
     ticks: progress.ticks,

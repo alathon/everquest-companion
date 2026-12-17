@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react'
 import type { ClassAbbr } from '@shared/classCombo'
 import type { GearRow } from '@shared/planner/gear'
 import type { TierSetup } from '@shared/planner/tierChips'
-import { buildTierModel, type TierModel } from '@shared/planner/tierWeights'
+import { buildTierModel, withMana, type TierModel } from '@shared/planner/tierWeights'
 import {
   catalogDrops,
   highestLevelReached,
@@ -35,6 +35,7 @@ import { useAaRanks } from '../aa/useAaRanks'
 import { poskyItemDrops, questSourcesOf, zoneProfiles } from '../plan/planData'
 import { activeSetup, clampLevel, readBisPrefs, writeBisPrefs, type BisPrefs } from './bisPrefs'
 import { useEraHidden } from './gearData'
+import { useManaSide } from './manaSide'
 import { useClassPools } from './useClassPools'
 
 /** The tab's choices, stored at `eq.gear.tiers` on every change. */
@@ -198,7 +199,10 @@ export function useTierScoring(rows: readonly GearRow[], classes: readonly Class
   const [prefs] = useState<BisPrefs>(readBisPrefs)
   const ambidexterity = useAmbidexterity(prefs.ambidexterity).on
   const skills = useLoggedSkills()
-  const model = useTierModel(rows, classes, prefs.level, { ambidexterity, skills })
+  const anySide = useTierModel(rows, classes, prefs.level, { ambidexterity, skills })
+  // Classes that cast from both INT and WIS: the one the Best in slot sheet found to give the mana (`manaSide.ts`).
+  const side = useManaSide(classes)
+  const model = side === undefined ? anySide : withMana(anySide, side)
   const key = classes.join(' ')
   return useMemo(() => ({ model, setup: activeSetup(prefs, key === '' ? [] : (key.split(' ') as ClassAbbr[])) }), [model, prefs, key])
 }

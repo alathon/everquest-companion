@@ -125,9 +125,10 @@ export function questTickKey(page: string, key: string): string {
 
 /** The tick keys a Done switch writes for a node (and the sub-quest ticks a planned root stands in for, and in
  *  combined mode the keys of the item nodes split mode draws apart: questYieldSplit.ts). */
-export function nodeTickKeys(n: { key: string; own: readonly string[]; alsoTicks?: readonly string[]; tickWith?: readonly string[] }): string[] {
+export function nodeTickKeys(n: { key: string; own: readonly string[]; alsoTicks?: readonly string[]; notTicks?: readonly string[]; tickWith?: readonly string[] }): string[] {
   const keys = [n.key, ...(n.tickWith ?? [])]
-  return [...n.own.flatMap((p) => keys.map((k) => questTickKey(p, k))), ...(n.alsoTicks ?? [])]
+  const own = n.own.flatMap((p) => keys.map((k) => questTickKey(p, k)))
+  return [...(n.notTicks === undefined ? own : own.filter((k) => n.notTicks?.includes(k) !== true)), ...(n.alsoTicks ?? [])]
 }
 
 /** One page's tick of a combined node: ticked only when its own key and every item key are (one item ticked in split

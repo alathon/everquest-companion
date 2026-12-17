@@ -187,7 +187,7 @@ export interface QuestDoneBox {
  * so a click would write nothing). `ticks` is the stored progress; `full` is `ticksFull(progress)`.
  */
 export function questDoneBox(
-  n: Pick<QuestGraphNode, 'key' | 'kind' | 'state' | 'own' | 'qs' | 'lines' | 'alsoTicks' | 'tickWith'>,
+  n: Pick<QuestGraphNode, 'key' | 'kind' | 'state' | 'own' | 'qs' | 'lines' | 'alsoTicks' | 'notTicks' | 'tickWith'>,
   ticks: Readonly<Partial<Record<string, boolean>>>,
   o: { full: boolean; loading: boolean }
 ): QuestDoneBox | null {

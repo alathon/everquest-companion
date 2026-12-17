@@ -13,6 +13,8 @@
 //     point is the client's mana per point x 2.5 (the stat between 100 and 200), for each picked class
 //     that casts from that stat. A warrior's INT is worth nothing. Each is a Mana chip of its own (owner,
 //     2026-12-16); plain Mana counts once, at the higher of the two (`tierChips.ts`, `onBoard` here).
+//     ONLY ONE OF THE TWO GIVES MANA for classes that cast from both (owner, 2026-12-16; `manaStat.ts`): a
+//     model always has a side picked (`withMana`), and the other attribute's points are 0 mana.
 //   * STA is HP: the client's HP per STA of the two largest class pools, added (`classPools.ts`).
 //   Both read the game's own `Resources/basedata.txt` when main found it; without it the classic
 //   formulas stand: `0.1875 x level` mana a point, `level x F / 3000` HP a STA, F the best HP factor.
@@ -34,6 +36,8 @@
 import type { ClassAbbr } from '../classCombo'
 import { poolPoints, type ClassPoolTable } from '../classPools'
 import type { GearRow, GearStats } from './gear'
+import { castsFromBoth, manaStatOf, oneMana, startingMana } from './manaStat'
+import type { ManaStat } from './roleWeights'
 import { gearRatio } from './gearScale'
 import { DUAL_WIELD_CAPS, MELEE_REFERENCE_LEVEL, mainHandRatio, offHandWeight, type LoggedSkills, type OffHand } from './meleeModel'
 import { skillModShare } from './bisSkillMods'
@@ -77,7 +81,7 @@ export const HP_FACTOR: Readonly<Record<ClassAbbr, number>> = {
 }
 
 /** The attribute a class draws its mana from; the four pure melee draw none. */
-export const MANA_STAT: Readonly<Partial<Record<ClassAbbr, 'INT' | 'WIS'>>> = {
+export const MANA_STAT: Readonly<Partial<Record<ClassAbbr, ManaStat>>> = {
   CLR: 'WIS', DRU: 'WIS', SHM: 'WIS', PAL: 'WIS', RNG: 'WIS', BST: 'WIS',
   NEC: 'INT', WIZ: 'INT', MAG: 'INT', ENC: 'INT', SHD: 'INT', BRD: 'INT'
 }
@@ -88,10 +92,16 @@ export interface Conversions {
   manaPerInt: number
   /** read from the client's basedata.txt: the classes whose HP pools STA counts in, the largest first; absent = the classic formula */
   hpPools?: readonly ClassAbbr[]
+  /**
+   * Classes that cast from both attributes: the one that gives no mana because the other is the higher on the character
+   * (its number above is 0), with what a point would give if it were the higher (`manaStat.oneMana`).
+   */
+  idle?: { stat: ManaStat; perPoint: number }
 }
 
 /**
- * No class picked is UNKNOWN (law 1): a middling HP factor and both mana stats. With the client's table
+ * What a point gives these classes, both mana stats where they cast from both: a score reads one side of it
+ * (`manaStat.oneMana`). No class picked is UNKNOWN (law 1): a middling HP factor and both mana stats. With the client's table
  * (`pools`, main's read of basedata.txt) its numbers for the classes at the level; the classic formula
  * where it has no row for one of them, or none was read.
  */
@@ -141,8 +151,9 @@ function resistOf(stats: GearStats, key: keyof GearStats): number | undefined {
 }
 
 /**
- * HP with STA; `MANA` with INT and WIS, and each Mana chip on its own, plain Mana with its attribute. Present when the
- * item states any part (law 1: absent is not zero).
+ * HP with STA; `MANA` with the attribute that gives mana, and each Mana chip on its own, plain Mana with its attribute.
+ * Present when the item states any part (law 1: absent is not zero). With no side picked INT's and WIS's mana are still
+ * never added: the item's larger one counts.
  */
 function pools(stats: GearStats, conv: Conversions, out: ChipValues): void {
   if (stats.HP !== undefined || stats.STA !== undefined) out.HP = (stats.HP ?? 0) + (stats.STA ?? 0) * conv.hpPerSta
@@ -151,7 +162,7 @@ function pools(stats: GearStats, conv: Conversions, out: ChipValues): void {
   const put = (chip: ScoredChip, attributes: number): void => {
     if (stats.MP !== undefined || attributes !== 0) out[chip] = (stats.MP ?? 0) + attributes
   }
-  put('MANA', wis + int)
+  put('MANA', conv.manaPerInt > 0 && conv.manaPerWis > 0 ? Math.max(wis, int) : wis + int)
   put('MANA_INT', int)
   put('MANA_WIS', wis)
 }
@@ -309,21 +320,18 @@ function budgetKey(item: TierItem): string | undefined {
 
 /**
  * The model for the picked classes and level, over the rows `admit` lets in (the caller's era
- * verdict). Units and budgets depend on the classes because HP and MANA do.
+ * verdict). Units and budgets depend on the classes because HP and MANA do. For classes that cast from both mana stats
+ * it stands on the side they start on (`startingMana`); a caller that knows the character's higher one asks `withMana`.
  */
 /** `buildTierModel`'s last argument: the era gate alone (the original shape), or it with Ambidexterity. */
 export type TierModelOptions =
   | ((row: TierItem) => boolean)
   | { admit?: (row: TierItem) => boolean; ambidexterity?: boolean; skills?: LoggedSkills; pools?: ClassPoolTable }
 
-export function buildTierModel(all: readonly TierItem[], classes: readonly ClassAbbr[], level: number, options?: TierModelOptions): TierModel {
-  const opts = typeof options === 'function' ? { admit: options } : (options ?? {})
-  const admit = opts.admit
-  const rows = admit === undefined ? all : all.filter(admit)
-  const conv = conversionsFor(classes, level, opts.pools)
-  const melee: MeleeSetup = { level, classes, ambidexterity: opts.ambidexterity === true, ...(opts.skills === undefined ? {} : { skills: opts.skills }) }
+/** `deriveChips`, each item worked out once. */
+function valuesAt(conv: Conversions, level: number): TierModel['valuesOf'] {
   const cache = new WeakMap<TierItem, ChipValues>()
-  const valuesOf = (item: TierItem): ChipValues => {
+  return (item) => {
     let v = cache.get(item)
     if (v === undefined) {
       v = deriveChips(item, conv, level)
@@ -331,6 +339,37 @@ export function buildTierModel(all: readonly TierItem[], classes: readonly Class
     }
     return v
   }
+}
+
+/** Both sides of each model whose classes cast from both, so a side asked for twice is the same model. */
+const SIDES = new WeakMap<TierModel, Partial<Record<ManaStat, TierModel>>>()
+
+/** The model with `stat` as the one attribute that gives mana; the model itself where the classes do not cast from both. */
+export function withMana(model: TierModel, stat: ManaStat): TierModel {
+  if (!castsFromBoth(model.conv)) return model
+  let sides = SIDES.get(model)
+  if (sides === undefined) {
+    const side = manaStatOf(model.conv)
+    sides = side === undefined ? {} : { [side]: model }
+    SIDES.set(model, sides)
+  }
+  const held = sides[stat]
+  if (held !== undefined) return held
+  const conv = oneMana(model.conv, stat)
+  const made: TierModel = { ...model, conv, valuesOf: valuesAt(conv, model.melee.level) }
+  sides[stat] = made
+  SIDES.set(made, sides)
+  return made
+}
+
+export function buildTierModel(all: readonly TierItem[], classes: readonly ClassAbbr[], level: number, options?: TierModelOptions): TierModel {
+  const opts = typeof options === 'function' ? { admit: options } : (options ?? {})
+  const admit = opts.admit
+  const rows = admit === undefined ? all : all.filter(admit)
+  const conv = conversionsFor(classes, level, opts.pools)
+  const melee: MeleeSetup = { level, classes, ambidexterity: opts.ambidexterity === true, ...(opts.skills === undefined ? {} : { skills: opts.skills }) }
+  // With both mana stats the units and budgets are measured with each item's larger one, so both sides share one Mana unit.
+  const valuesOf = valuesAt(conv, level)
   const units = measureUnits(rows, valuesOf)
   const groups = new Map<string, number[]>()
   for (const row of rows) {
@@ -339,7 +378,7 @@ export function buildTierModel(all: readonly TierItem[], classes: readonly Class
   }
   const typicalBudget = new Map<string, number>()
   for (const [key, list] of groups) if (list.length >= 5) typicalBudget.set(key, median(list) ?? 0)
-  return { conv, melee, units, typicalBudget, valuesOf }
+  return withMana({ conv, melee, units, typicalBudget, valuesOf }, startingMana(classes))
 }
 
 export interface ItemBudget {
@@ -454,6 +493,8 @@ export interface TierTerm {
   counted?: number
   /** the stat itself when the term is a target's (`aimStats.aimTerms`), where STA is not HP */
   stat?: AimStat
+  /** a Mana term's attribute that gives mana: null when none does for these classes */
+  mana?: ManaStat | null
   /** a ratio chip's parts: what the "why" line explains (the bonus, the off hand's weight) */
   ratio?: RatioParts
   /** the Skill mods chip's term: the mods that earned it, an estimate (`bisSkillMods.ts`); `value` is their points in C */
@@ -474,6 +515,9 @@ export function chipUnit(units: TierModel['units'], chip: ScoredChip): number {
   return isSplitResist(chip) ? units.RESISTS * SPLIT_RESISTS.length : units[boardStat(chip)]
 }
 
+/** A Mana term: the attribute that gives mana, and whether it counts that attribute alone (`TierTerm.attributeOnly`). */
+const manaTerm = (term: TierTerm, lower: boolean, conv: Conversions): TierTerm => ({ ...term, ...(lower ? { attributeOnly: true } : {}), mana: manaStatOf(conv) ?? null })
+
 /** Every chip the item earns points on, in chip order. Off chips and zero values are left out. */
 export function tierTerms(item: TierItem, ctx: TierContext): TierTerm[] {
   // AMMO GIVES NO STATS (owner, 2026-12-13: "all ammo slot items give no stats when in ammo"): an arrow's damage
@@ -492,8 +536,7 @@ export function tierTerms(item: TierItem, ctx: TierContext): TierTerm[] {
     const points = (weight * value) / chipUnit(ctx.model.units, chip)
     const term: TierTerm = { chip, value, points }
     if (ratio !== undefined) term.ratio = ratio
-    if (chip === low) term.attributeOnly = true
-    terms.push(term)
+    terms.push(boardStat(chip) === 'MANA' ? manaTerm(term, chip === low, ctx.model.conv) : term)
   }
   // The Skill mods chip states no value of its own: the mods are priced through their stand-ins' lanes.
   const mods = skillModShare(item.skillMods, { setup: ctx.setup, units: ctx.model.units, conv: ctx.model.conv })

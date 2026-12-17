@@ -224,7 +224,10 @@ export default function BisTargets({ rows, plus, prefs, setPrefs, setup, statCap
           <TableBody>
             {sorted.map((r) => (
               <TableRow key={r.chip} hover>
-                <TableCell sx={{ fontWeight: 600 }} title={r.labelWhy} data-testid={`bis-totals-stat-${r.chip}`}>{r.label}</TableCell>
+                <TableCell sx={{ fontWeight: 600 }} title={r.labelWhy} data-testid={`bis-totals-stat-${r.chip}`}>
+                  {r.label}
+                  {r.labelNote !== undefined && <Typography variant="caption" component="div" sx={{ color: 'text.secondary' }} data-testid="bis-totals-mana-note">{r.labelNote}</Typography>}
+                </TableCell>
                 <TableCell><TierBadge tier={r.tier} /></TableCell>
                 <TableCell align="right" sx={{ color: r.capValue === undefined ? 'text.secondary' : r.wornReached ? 'success.main' : 'warning.main' }}>{r.worn}</TableCell>
                 <BestCell row={r} />

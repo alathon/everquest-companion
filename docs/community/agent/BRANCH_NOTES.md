@@ -287,14 +287,22 @@ where one exists.
     Stored boards and the `bis2:` text still carry a `MANA` lane for older apps; the text adds two letters only when
     the lanes differ. A cap over two lanes is `CapRules.pair` (the higher lane fills it first). An attribute that gives
     the classes no mana starts Unassigned, yet a target typed on it still counts (`aimStats.aimSetup`).
+  - ONLY THE HIGHER OF INT AND WIS GIVES MANA for classes that cast from both, or none picked (owner, 2026-12-16, his
+    statement, not measured: MEASURED.md "INT or WIS for a mix that casts from both"). LAWS: the two are never added:
+    `buildTierModel` always stands on one side (`tierWeights.withMana`, `Conversions.idle` = the other), and who reads a
+    sheet reads `useBisSheet`'s own `model`, never the one it was handed. The side is the loadout's (`planner/bisMana.ts`):
+    searched once per side, each answer read at its true worth, a third search only where the two are worth different
+    amounts; aiming, the targets decide and the side follows. Both sides share one Mana unit. Places with no loadout (Gear
+    BEST, Plan, void motes, the Zone & loot overlay) read the last sheet's answer for those classes, `eq.gear.manaSide`
+    (`gear/manaSide.ts`). TRAP: comparing the two sides needs the mana of the points BESIDE the gear too (`besideMana`).
   - HP AND MANA A POINT FROM THE CLIENT'S OWN TABLE (2026-12-15, owner: "sure if we know them"; branch
     `sheet-pools-1215`; MEASURED.md "Class pools and AC soft caps"). Main reads the install's
     `Resources/basedata.txt` (`main/ipc/classPools.ts`, kept by the file's stamp, never shipped); the renderer asks
     once (`gear/useClassPools.ts`, held at module level so a remount keeps it) and `useTierModel` hands it to
     `buildTierModel` (`pools` option) -> `conversionsFor(classes, level, pools)` -> `classPools.poolPoints`. STA: the
     two largest class pools' HP per STA, added (`HP_POOLS_COUNTED`, from the owner's Perfect Self heals); mana: the
-    best class of that stat's mana per point x `MANA_BAND_100_200` (2.5, classic: the file states no band), one pool
-    per stat as before. A class with no row (no file, a level past it) or no class picked: the classic formulas,
+    best class of that stat's mana per point x `MANA_BAND_100_200` (2.5, classic: the file states no band), one side of
+    INT and WIS (above). A class with no row (no file, a level past it) or no class picked: the classic formulas,
     unchanged, and `Conversions.hpPools` is absent; the chip menus name the pools and credit TrioForge only when it is
     set. E2E has no table (its install is a temp folder), so it runs the classic path. NOT applied anywhere: the AC
     soft cap (`ACMitigation.txt`; what AC it is compared with is not known), Natural Durability, the STA knee.
@@ -3531,6 +3539,15 @@ Laws
   quest: no turn-in to the giver is invented (`combineEnds`); the thing made, held, reads the step held.
 - ONE SUM OF WHAT A PLAN NEEDS: `questItemsNeeded` (questPlan.ts), read by the Keep line, the Sell warnings, the tables and
   the maps' loot list through `questPlanItemNeeds`; a node that is only another way to a copy has no row. Never total needs elsewhere.
+- TWO STEPS OF ONE ITEM NAME ARE NOT ALWAYS ONE (review 2026-12-16, `questsPlaceReview.test.mts`). In one quest: as many
+  hand-ins in a row as steps getting the item take a copy each (`questCopyTaken`, The Emissary). In a plan: two quests'
+  steps giving the item from two people, or one given and one looted, are two nodes (`questGraphApart.ts`), ticked under
+  the key each has on its own page; merged by name, the second quest lost its whole chain. Steps naming no NPC still merge.
+- A QUEST'S BOX GIVES ONE OR SEVERAL ITEMS: asked for two rewards of one quest it carries `yields`, one need row each
+  (Shadow Knight Epic's three Darkforge pieces); in a plan each stands for the step giving it, and a reward no step of the
+  planned quest gives stays a thing to get (`plannedBoxEdges`). Never sum two items into one count.
+- A TICK BELONGS TO ONE NODE: a node that takes another's key (`alsoTicks`) takes it off whoever holds that key
+  (`questTicksApart`); `nodeTickKeys` never writes a `notTicks` key.
 - "KILL X AND LOOT Y OR PERFORM THE FOLLOWING" as a part's name is a step of its own beside the group (`questShortcut.ts`,
   id `<first step>~or`, an edge of 0): never keyed by the item, never a Next tile. Only the Monk Epic has one.
 - EXPAND EARLIER QUESTS (`questEarlier.ts`): the graph is built again a level at a time (2 to 4 builds, at most 30 ms). The
@@ -5414,8 +5431,8 @@ Gear, Plan, BiS, overlays
 - Deity gates Plan (pool, advisory) and BiS (`bisAdmits`, `useStated`) through `usability.unusableReasons`, like
   Exaltations; `PlanScope.deity` / `BisOptions.deity` from `useDeity()`, null passes. The Gear tab filter is still
   class-only (owner question).
-- Zone & loot overlay tier chips: `TierLens.manaStats` lists every picked class's mana stat (both when none
-  picked), as the BiS sheet's `conversionsFor`. `tests/zoneLoot.test.mts` is at the 440-line cap: new zone-loot
+- Zone & loot overlay tier chips: `TierLens.manaStats` is the mana stat the picked classes cast from; for classes that
+  cast from both (or none picked) the one the Best in slot sheet found the higher (`readManaSide`), both while not known. `tests/zoneLoot.test.mts` is at the 440-line cap: new zone-loot
   tests go in their own file.
 
 Era
@@ -6017,7 +6034,7 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
   would replace it there.
 - Stats: `tieredStats` over the Best in Slot board in force (`eq.gear.tiers` via `activeSetup`,
   re-read on a `storage` event) and the combo module's resolved classes; INT and WIS count as their own Mana chip,
-  only for `MANA_STAT` of the class; plain Mana at the higher of the two. No classes resolved: the board's no-class default.
+  only for `MANA_STAT` of the class (the higher one alone when the classes cast from both); plain Mana at the higher of the two. No classes resolved: the board's no-class default.
 - Groups: a drop naming a dropGroups.json group opens into its members; an item in a group is
   filed under it; else the guess (gems list, spell-research names, recipe reagent, quest part).
   Some catalog drops name a group dropGroups.json lacks ("Classic High Tier Treasures" in

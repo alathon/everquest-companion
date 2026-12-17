@@ -55,6 +55,7 @@ import type { FitColumn, FitMetrics } from '../../lib/columnFit'
 import { useColumnFit } from '../../lib/useColumnFit'
 import { FitColGroup, fitTableSx } from '../../lib/FitColGroup'
 import type { GearCompareData } from './gearData'
+import { useManaSide } from './manaSide'
 import {
   MOTE_ORDER_HINT,
   MOTE_ORDER_LABEL,
@@ -363,7 +364,8 @@ export interface VoidMotePanelProps {
 export default function VoidMotePanel({ compare, indexReady, indexRefused, classes, motes, setMotes, onOpenLoot }: VoidMotePanelProps): JSX.Element {
   const { equipped, byKey } = compare
   const hosts = useMemo(() => [...equipped.values()], [equipped])
-  const opts = useMemo(() => ({ target: motes.target, classes }), [motes.target, classes])
+  const manaStat = useManaSide(classes)
+  const opts = useMemo(() => ({ target: motes.target, classes, manaStat }), [motes.target, classes, manaStat])
   const list = useMemo(() => sortMoteAdvice(moteAdvice(hosts, byKey, opts), motes.order), [hosts, byKey, opts, motes.order])
   const plan = useMemo(() => motePlan(hosts, byKey, opts, motes.onHand), [hosts, byKey, opts, motes.onHand])
   const unranked = useMemo(() => moteUnranked(hosts, byKey), [hosts, byKey])

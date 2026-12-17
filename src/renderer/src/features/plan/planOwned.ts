@@ -172,7 +172,7 @@ export interface OwnedSide {
 export function ownedSide(
   keys: Pick<OwnedKeys, 'worn' | 'wornAny' | 'wornCopies'>,
   byKey: ReadonlyMap<string, GearRow>,
-  scope: Pick<PlanScope, 'role' | 'classes' | 'survivability'>
+  scope: Pick<PlanScope, 'role' | 'classes' | 'manaStat' | 'survivability'>
 ): OwnedSide {
   const rows: WornRow[] = []
   const haste: OwnedHaste[] = []
@@ -212,10 +212,10 @@ interface WornRow {
 function barsOf(
   rows: readonly WornRow[],
   haste: readonly OwnedHaste[],
-  scope: Pick<PlanScope, 'role' | 'classes' | 'survivability'>
+  scope: Pick<PlanScope, 'role' | 'classes' | 'manaStat' | 'survivability'>
 ): Map<EquipSlot, number> {
   const tops = new Map<EquipSlot, number[]>()
-  const ctx = { classes: scope.classes, survivability: scope.survivability }
+  const ctx = { classes: scope.classes, manaStat: scope.manaStat, survivability: scope.survivability }
   for (const { row, copies } of rows) {
     for (const slot of row.slots) {
       const score = roleValue(statsWithWorn(row), scope.role, { ...ctx, slot, ownedHaste: ownedHasteOutside(haste, slot), skillMods: row.skillMods, skill: row.skill })
@@ -296,7 +296,7 @@ export function ownedUpgrades(
   keys: OwnedKeys,
   byKey: ReadonlyMap<string, GearRow>,
   side: OwnedSide,
-  scope: Pick<PlanScope, 'role' | 'classes' | 'survivability' | 'deity'>
+  scope: Pick<PlanScope, 'role' | 'classes' | 'manaStat' | 'survivability' | 'deity'>
 ): OwnedUpgrade[] {
   const out: { up: OwnedUpgrade; score: number }[] = []
   for (const key of keys.held) {
@@ -335,9 +335,9 @@ function bestClearedSlot(
   row: GearRow,
   slots: readonly EquipSlot[],
   side: OwnedSide,
-  scope: Pick<PlanScope, 'role' | 'classes' | 'survivability'>
+  scope: Pick<PlanScope, 'role' | 'classes' | 'manaStat' | 'survivability'>
 ): { slot: EquipSlot; score: number } | undefined {
-  const ctx = { classes: scope.classes, survivability: scope.survivability }
+  const ctx = { classes: scope.classes, manaStat: scope.manaStat, survivability: scope.survivability }
   const policy = ROLE_WEAPON_POLICY[scope.role]
   let best: { slot: EquipSlot; score: number } | undefined
   for (const slot of slots) {

@@ -23,7 +23,7 @@ import { GEAR_STAT_KEYS, isGearStatKey, type GearRow, type GearStatKey, type Gea
 import { scaleGearStats } from './gearScale'
 import type { PlannerInventoryHost } from './inventorySlots'
 import { SUPPLY, type ItemSupply } from './itemSupply'
-import { roleValuer, type GearRole } from './roleWeights'
+import { roleValuer, type GearRole, type ManaStat } from './roleWeights'
 import { procSeatSwings } from './rules'
 import { equipSlotOf, type EquipSlot, type PlanSlotId } from './types'
 
@@ -136,6 +136,8 @@ export interface MoteOptions {
   target: MoteTarget
   /** the class picks, for the role model's class gate; empty gates nothing */
   classes: readonly ClassAbbr[]
+  /** the one of INT and WIS that gives the mana (`RoleContext.manaStat`) */
+  manaStat?: ManaStat
 }
 
 interface Worn {
@@ -236,7 +238,7 @@ export function moteAdvice(
   const worn = wornRows(hosts, byKey)
   const outside = hasteOutside(worn)
   const { target } = opts
-  const value = isGearStatKey(target) ? null : roleValuer(target, { classes: opts.classes })
+  const value = isGearStatKey(target) ? null : roleValuer(target, { classes: opts.classes, manaStat: opts.manaStat })
   return worn.map((w, i) => {
     const next = scaleGearStats(w.row.stats, upgradeStateForTier(w.tier + 1), w.row.voidSynth === true, w.row.penaltiesGrow === true)
     const at = { slot: wornSlot(w), ownedHaste: outside[i], skill: w.row.skill }
