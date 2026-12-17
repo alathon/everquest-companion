@@ -60,8 +60,7 @@ export async function textOf(page: Page, sel: string): Promise<string> {
 }
 
 /**
- * Is this toggle chip LIT? The bar's ON/OFF idiom is `color="primary" variant="filled"` when on and
- * `outlined` when off (GearFilterBar/EffectFilterBar's `ToggleChip`), so the class list is the
+ * Is this filter chip LIT? `components/FilterChip.tsx` is `filled` when on and `outlined` when off, so the class list is the
  * honest reading — a chip's label says the same thing whichever state it is in.
  */
 export async function chipLit(page: Page, sel: string): Promise<string> {

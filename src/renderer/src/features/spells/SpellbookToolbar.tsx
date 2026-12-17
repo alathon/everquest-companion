@@ -21,7 +21,7 @@
 // filtered set has no magnitudes to move.
 
 import type { JSX } from 'react'
-import { Chip, Stack, TextField, Typography } from '@mui/material'
+import { Stack, TextField, Typography } from '@mui/material'
 import type { GearClasses } from '../gear/gearData'
 import {
   UPGRADE_CATEGORIES,
@@ -29,6 +29,7 @@ import {
   type UpgradeCategory
 } from '@shared/spellUpgrade'
 import { magnitudeRatePercent, type SpellbookQuery } from '@shared/spellbook'
+import { FilterChip } from '../../components/FilterChip'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import SpellTierSlider, { tierLabel } from './SpellTierSlider'
 import { SpellClassOffer, SpellClassPicker } from './SpellClassFilter'
@@ -94,18 +95,15 @@ function OwnershipChips({ query, onQuery, bookKnown }: RowProps & { bookKnown: b
       {OWNERSHIP_CHIPS.map((c) => {
         const on = query.ownership === c.id
         return (
-          // The span carries the hover while the chip is greyed.
-          <span key={c.id} title={bookKnown ? c.title : 'Type /outputfile spellbook in game first, then Refresh below.'}>
-            <Chip
-              size="small"
-              label={c.label}
-              data-testid={`spellbook-${c.id}`}
-              disabled={!bookKnown && !on}
-              color={on ? 'primary' : 'default'}
-              variant={on ? 'filled' : 'outlined'}
-              onClick={() => onQuery({ ...query, ownership: on ? undefined : c.id })}
-            />
-          </span>
+          <FilterChip
+            key={c.id}
+            label={c.label}
+            on={on}
+            onChange={(next) => onQuery({ ...query, ownership: next ? c.id : undefined })}
+            title={bookKnown ? c.title : 'Type /outputfile spellbook in game first, then Refresh below.'}
+            disabled={!bookKnown && !on}
+            testId={`spellbook-${c.id}`}
+          />
         )
       })}
     </>
@@ -169,53 +167,43 @@ function FilterRow({
           the hint says why: he also reports that *"there are some 'out of era' spells and items
           that are available in EQL"*, so this narrows on a verdict that is the wiki's rather than
           the game's, and defaulting it on would hide spells he can really buy. */}
-      <Chip
-        size="small"
+      <FilterChip
         label="In era only"
+        on={inEra}
+        onChange={(on) => onQuery({ ...query, inEraOnly: on ? true : undefined })}
         title={`Hide spells the wiki places outside ${currentEraLabel()}. The verdict is the wiki's, not the game's, and it is wrong about a few - so this is a filter you turn on, not a default.`}
-        data-testid="spellbook-era-only"
-        color={inEra ? 'primary' : 'default'}
-        variant={inEra ? 'filled' : 'outlined'}
-        onClick={() => onQuery({ ...query, inEraOnly: inEra ? undefined : true })}
+        testId="spellbook-era-only"
       />
       <EraWarning />
-      <Chip
-        size="small"
+      <FilterChip
         label="Newest rank only"
+        on={newest}
+        onChange={(on) => onQuery({ ...query, newestOnly: on ? true : undefined })}
         title="Show only the top rung of each SPELL LINE - the Line column names it, and hovering a row says what it replaces. It reads the shipped ladders rather than matching names, which is why Regeneration hides behind Chloroplast. Scoped to the classes you are showing: a rung is only hidden when its replacement is on screen too and one of those classes can cast it at today's level cap. A set (the travel spells, the Enchant metals) is not a ladder: each member stays."
-        data-testid="spellbook-newest-only"
-        color={newest ? 'primary' : 'default'}
-        variant={newest ? 'filled' : 'outlined'}
-        onClick={() => onQuery({ ...query, newestOnly: newest ? undefined : true })}
+        testId="spellbook-newest-only"
       />
-      <Chip
-        size="small"
+      <FilterChip
         label="Worth upgrading"
+        on={worth}
+        onChange={(on) => onQuery({ ...query, payoffMagnitudeOnly: on ? true : undefined })}
         title="Only spells whose damage or healing actually rises with a mote tier. Everything else buys duration, mana and cast time only."
-        data-testid="spellbook-worth-upgrading"
-        color={worth ? 'primary' : 'default'}
-        variant={worth ? 'filled' : 'outlined'}
-        onClick={() => onQuery({ ...query, payoffMagnitudeOnly: worth ? undefined : true })}
+        testId="spellbook-worth-upgrading"
       />
       {/* THE OWNER'S KUNARK QUESTION (2026-12-08): which spells are sold and where, which only drop. The
           Source column says it per row; these two narrow to one answer. */}
-      <Chip
-        size="small"
+      <FilterChip
         label="Sold"
+        on={source === 'sold'}
+        onChange={(on) => onQuery({ ...query, source: on ? 'sold' : undefined })}
         title="Only spells a vendor sells: the wiki's spell page lists one, or your log saw a merchant offer or sell the scroll."
-        data-testid="spellbook-source-sold"
-        color={source === 'sold' ? 'primary' : 'default'}
-        variant={source === 'sold' ? 'filled' : 'outlined'}
-        onClick={() => onQuery({ ...query, source: source === 'sold' ? undefined : 'sold' })}
+        testId="spellbook-source-sold"
       />
-      <Chip
-        size="small"
+      <FilterChip
         label="Drop only"
+        on={source === 'drop'}
+        onChange={(on) => onQuery({ ...query, source: on ? 'drop' : undefined })}
         title="Only spells the wiki says drop, with no vendor known from the wiki or from your log."
-        data-testid="spellbook-source-drop"
-        color={source === 'drop' ? 'primary' : 'default'}
-        variant={source === 'drop' ? 'filled' : 'outlined'}
-        onClick={() => onQuery({ ...query, source: source === 'drop' ? undefined : 'drop' })}
+        testId="spellbook-source-drop"
       />
       <OwnershipChips query={query} onQuery={onQuery} bookKnown={bookKnown} />
     </Stack>

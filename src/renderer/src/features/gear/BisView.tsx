@@ -14,6 +14,7 @@ import { isAmplified } from '@shared/itemUpgrade'
 import { bisAdmits, type BisSheet } from '@shared/planner/bisSheet'
 import type { BisHidden } from '@shared/planner/bisHidden'
 import { deityLabel } from '@shared/planner/deity'
+import { FilterChip } from '../../components/FilterChip'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { withSwap } from '@shared/planner/bisArrange'
 import type { GearRow } from '@shared/planner/gear'
@@ -61,7 +62,8 @@ const AMBI_FROM_AAS = 'Your Alt. Advancement ranks show Ambidexterity, so it cou
 const BUFFS_TITLE =
   "The buffs Spells > Spell sets suggests for these classes at the Level box's level (Buffs and Permanent), at the ranks your log has seen, fill your stat caps before gear does. Only the ones you can cast now count: in your spellbook (/outputfile spellbook, or seen in your log) and usable at your level at the rank you hold; hover the Race, AAs, buffs column for the ones left out and why. Gear past a cap counts a fifth after a reincarnation, nothing before one. Your race, classes and Innate Eminence always count."
 
-/** "My buffs" (owner, 2026-12-12, "Count my buffs" until 2026-12-13's shorter top): on by default. */
+/** "My buffs" (owner, 2026-12-12, "Count my buffs" until 2026-12-13's shorter top): on by default. A switch, like
+ *  Ambidexterity: both say what the sheet is worked out from and leave no item out. */
 function BuffsBox({ prefs, setPrefs }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void }): JSX.Element {
   return (
     <FormControlLabel
@@ -86,19 +88,14 @@ function AmbidexterityBox({ prefs, setPrefs, ambi }: { prefs: BisPrefs; setPrefs
 }
 
 /**
- * THE SHEET'S SWITCHABLE HIDE (owner, 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a filter
- * to bring it back"): the Deity switch while the log states a deity, on by default. Replaced items have no switch: they
+ * THE SHEET'S ONE HIDE WITH A WAY BACK (owner, 2026-12-15: "we need to make sure nothing is ever hidden if we don't have a filter
+ * to bring it back"): the Deity chip while the log states a deity, on by default. Replaced items have no switch: they
  * are removed data (owner, 2026-12-15: "we don't need a filter and we never want to see replaced items").
  */
-function DeitySwitch({ prefs, setPrefs, deity }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; deity: string | null }): JSX.Element | null {
+function DeityChip({ prefs, setPrefs, deity }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; deity: string | null }): JSX.Element | null {
   if (deity === null) return null
   return (
-    <FormControlLabel
-      control={<Switch checked={prefs.deityOn} onChange={(e) => setPrefs({ ...prefs, deityOn: e.target.checked })} data-testid="bis-deity" />}
-      label={`Deity: ${deityLabel(deity)}`}
-      title="Leave out items for other deities."
-      sx={{ mr: 0 }}
-    />
+    <FilterChip label={`Deity: ${deityLabel(deity)}`} on={prefs.deityOn} onChange={(deityOn) => setPrefs({ ...prefs, deityOn })} title="Leave out items for other deities." testId="bis-deity" />
   )
 }
 
@@ -207,12 +204,7 @@ function ObtainableControls({ prefs, setPrefs, reach }: { prefs: BisPrefs; setPr
           onClick={() => setPrefs({ ...prefs, level: reach.level })}
         />
       )}
-      <FormControlLabel
-        control={<Switch checked={prefs.obtainable} onChange={(e) => setPrefs({ ...prefs, obtainable: e.target.checked })} data-testid="bis-obtainable" />}
-        label="Obtainable"
-        title={OBTAINABLE_TITLE}
-        sx={{ mr: 0 }}
-      />
+      <FilterChip label="Obtainable" on={prefs.obtainable} onChange={(obtainable) => setPrefs({ ...prefs, obtainable })} title={OBTAINABLE_TITLE} testId="bis-obtainable" />
       {/* The reach in use rides on the box's hover ("Reach: every level (55, the level cap, the Level box)"). */}
       {prefs.obtainable && (
         <DraftNumberField
@@ -243,7 +235,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade }: { p
         <ModeToggle prefs={prefs} setPrefs={setPrefs} />
         <BisStartFrom prefs={prefs} setPrefs={setPrefs} setup={setup} />
         {prefs.preset === 'classes' && prefs.list === null && <GuideCredit />}
-        {/* an action is a button, like Save as… beside it; an on/off filter is a switch (the visual review, 2026-12-12) */}
+        {/* an action is a button, like Save as… beside it; an on/off filter is a chip (AGENTS.md, WHICH CONTROL) */}
         <Button size="small" variant="outlined" title="Back to the preset's starting tiers" data-testid="bis-reset" onClick={() => setPrefs({ ...prefs, board: null, caps: {}, list: null })}>
           Reset board
         </Button>
@@ -284,7 +276,7 @@ function Controls({ prefs, setPrefs, classes, setup, reach, ambi, upgrade }: { p
 
 /**
  * THE ITEM FILTERS, A ROW OF THEIR OWN above the summary line and its "N hidden" counts (owner, 2026-12-15: "move these
- * filters after or something"): Era, Owned only, the Deity switch, and the Excluded and Locked chips (`children`). Each
+ * filters after or something"): Era, Owned only, the Deity chip, and the Excluded and Locked chips (`children`). Each
  * stays on screen with its value, so nothing is hidden without a way back (AGENTS.md).
  */
 function Filters({ prefs, setPrefs, deity, children }: { prefs: BisPrefs; setPrefs: (p: BisPrefs) => void; deity: string | null; children?: ReactNode }): JSX.Element {
@@ -292,8 +284,8 @@ function Filters({ prefs, setPrefs, deity, children }: { prefs: BisPrefs; setPre
     <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }} data-testid="bis-filters">
       <Typography variant="caption" sx={{ color: 'text.secondary' }}>Filters</Typography>
       <EraFilterChip tab="bis" later={!prefs.era} onLater={(later) => setPrefs({ ...prefs, era: !later })} />
-      <FormControlLabel control={<Switch checked={prefs.owned} onChange={(e) => setPrefs({ ...prefs, owned: e.target.checked })} data-testid="bis-owned" />} label="Owned only" sx={{ mr: 0 }} />
-      <DeitySwitch prefs={prefs} setPrefs={setPrefs} deity={deity} />
+      <FilterChip label="Owned only" on={prefs.owned} onChange={(owned) => setPrefs({ ...prefs, owned })} testId="bis-owned" />
+      <DeityChip prefs={prefs} setPrefs={setPrefs} deity={deity} />
       {children}
     </Stack>
   )

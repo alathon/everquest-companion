@@ -33,7 +33,7 @@
 // node-tested in tests/spellSetSuggest.test.mts; the save and compare rules in SuggestedSave.tsx.
 
 import { type JSX, useMemo } from 'react'
-import { Alert, Box, Button, Checkbox, Chip, FormControlLabel, Stack, Typography } from '@mui/material'
+import { Alert, Box, Button, Chip, FormControlLabel, Stack, Switch, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import {
   gemFiguresText,
@@ -47,6 +47,8 @@ import {
   type SuggestedGem,
   type SuggestedSet
 } from '@shared/spellSetSuggest'
+import { FilterChip } from '../../components/FilterChip'
+import { ViewToggle } from '../../components/ViewToggle'
 import { SpellTooltip } from '../../lib/SpellCard'
 import { GainLevelText } from '../../lib/SpellLevelText'
 import { TINY_CHIP } from './LoadoutRows'
@@ -185,13 +187,7 @@ function SuggestedList({
         <FormControlLabel
           data-testid="spell-suggest-show-ranks"
           title="Put the rank the log saw after a spell's name, as in Frost Shock (rank IV), in Copy as text and on the Spell set overlay. The overlay's Rank button is the same setting."
-          control={
-            <Checkbox
-              size="small"
-              checked={showRanks}
-              onChange={(e) => setShowRanks(e.target.checked)}
-            />
-          }
+          control={<Switch checked={showRanks} onChange={(e) => setShowRanks(e.target.checked)} />}
           label={<Typography variant="body2">Show ranks</Typography>}
         />
       </Stack>
@@ -211,7 +207,12 @@ const BLURB: Record<SuggestPaneKind, string> = {
   damage: 'Everything a fight needs (no set switch in combat): damage first, then slow, malo, cripple, dispel, cure, haste, regen, heal, pet.'
 }
 
-/** The chips and, once one is picked, its list and the compare. */
+const KIND_TITLE: Partial<Record<SuggestPaneKind, string>> = {
+  pet: 'The buffs that land on your pet, solved apart from yours.',
+  permanent: 'The buffs that last until you die or zone (Yaulp, Shielding, the coats ...), kept out of Buffs so its gems go to timed buffs.'
+}
+
+/** The sets to pick from and, once one is picked, its list and the compare. */
 export default function SuggestedSpellSet({ classes }: { classes: readonly ClassAbbr[] }): JSX.Element {
   // The kind and Simulate upgrade (figures and totals only) outlive the pane and the tab
   // (owner, 2026-12-01: "when i swtch tabs i'm losing my selections"; spellSetsViewPicks.ts).
@@ -233,47 +234,31 @@ export default function SuggestedSpellSet({ classes }: { classes: readonly Class
   return (
     <Box sx={{ mb: 1.5 }} data-testid="spell-suggest">
       <SuggestedSaveBar />
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <Typography variant="overline" sx={{ color: 'text.secondary' }}>
           Suggested set
         </Typography>
-        {suggestPaneKinds(hasPet, hasPermanent).map((k) => (
-          <Chip
-            key={k.kind}
-            size="small"
-            label={k.label}
-            data-testid={`spell-suggest-${k.kind}`}
-            color={kind === k.kind ? 'primary' : 'default'}
-            variant={kind === k.kind ? 'filled' : 'outlined'}
-            onClick={() => setKind(kind === k.kind ? null : k.kind)}
-            {...(k.kind === 'pet' ? { title: 'The buffs that land on your pet, solved apart from yours.' } : {})}
-            {...(k.kind === 'permanent' ? { title: 'The buffs that last until you die or zone (Yaulp, Shielding, the coats ...), kept out of Buffs so its gems go to timed buffs.' } : {})}
-          />
-        ))}
-        {hasPet && <PetsLink text="Pet Den" testid="spell-suggest-pets-link" />}
-        <FormControlLabel
-          data-testid="spell-suggest-undead"
-          title="For a trip to an undead zone: let undead-only spells (Banish Undead and the like) compete for damage gems. Off, they are left out. The Spell set overlay follows this box."
-          control={
-            <Checkbox
-              size="small"
-              checked={query.undead === true}
-              onChange={(e) => setLinesUndead(e.target.checked)}
-            />
-          }
-          label={<Typography variant="body2">Undead</Typography>}
+        <ViewToggle
+          label="Suggested set"
+          value={kind}
+          options={suggestPaneKinds(hasPet, hasPermanent).map((k) => ({ value: k.kind, label: k.label, title: KIND_TITLE[k.kind], testId: `spell-suggest-${k.kind}` }))}
+          onChange={setKind}
+          onNone={() => setKind(null)}
         />
-        <FormControlLabel
-          data-testid="spell-suggest-mote-down"
+        {hasPet && <PetsLink text="Pet Den" testid="spell-suggest-pets-link" />}
+        <FilterChip
+          label="Undead"
+          on={query.undead === true}
+          onChange={setLinesUndead}
+          title="For a trip to an undead zone: let undead-only spells (Banish Undead and the like) compete for damage gems. Off, they are left out. The Spell set overlay follows this filter."
+          testId="spell-suggest-undead"
+        />
+        <FilterChip
+          label="Mote up higher spells"
+          on={moteDown}
+          onChange={(on) => setSpellSetsView({ moteDown: on })}
           title="Since Rulers of Kunark every 2 upgrades lower the level a spell needs by 1, so a spell up to 5 levels above yours can be used once upgraded. On, those compete for gems as if upgraded, and each says the rank and the motes it takes."
-          control={
-            <Checkbox
-              size="small"
-              checked={moteDown}
-              onChange={(e) => setSpellSetsView({ moteDown: e.target.checked })}
-            />
-          }
-          label={<Typography variant="body2">Mote up higher spells</Typography>}
+          testId="spell-suggest-mote-down"
         />
       </Stack>
       {set !== null && (

@@ -9,7 +9,7 @@ import { Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/ma
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import type { MoteTable } from '@shared/moteCalc'
 import { moteScreenLine, moteScreenSays } from '@shared/moteScreen'
-import { FilterChip, FilterChips } from '../../../components/FilterChip'
+import { ViewToggle, type ViewChoiceOption } from '../../../components/ViewToggle'
 import { MoteConvert } from './MoteConvert'
 import { MoteStepTable } from './MoteStepTable'
 import { MoteTargetPanel } from './MoteTargetPanel'
@@ -19,6 +19,10 @@ import { usePublishMoteFeed } from './usePublishMoteFeed'
 
 type MotesPane = 'upgrade' | 'convert'
 let lastPane: MotesPane = 'upgrade'
+const PANES: readonly ViewChoiceOption<MotesPane>[] = [
+  { value: 'upgrade', label: 'Upgrade', title: 'What each step takes in motes or fragments', testId: 'mote-pane-upgrade' },
+  { value: 'convert', label: 'Convert', title: 'Two of a grade into one of the next', testId: 'mote-pane-convert' }
+]
 
 /** What the last press of Read screen found: pick a row to fill the calculator. */
 function ScreenFound({ screen }: { screen: MoteScreen }): JSX.Element | null {
@@ -78,10 +82,7 @@ export default function MotesView(): JSX.Element {
   return (
     <Stack spacing={1.5} sx={{ height: '100%', minHeight: 0, overflow: 'auto', pr: 0.5 }} data-testid="motes-view">
       <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-        <FilterChips label="Calculator">
-          <FilterChip label="Upgrade" on={pane === 'upgrade'} onChange={() => show('upgrade')} testId="mote-pane-upgrade" title="What each step takes in motes or fragments" />
-          <FilterChip label="Convert" on={pane === 'convert'} onChange={() => show('convert')} testId="mote-pane-convert" title="Two of a grade into one of the next" />
-        </FilterChips>
+        <ViewToggle label="Calculator" value={pane} options={PANES} onChange={show} />
         <Button
           size="small"
           variant="outlined"

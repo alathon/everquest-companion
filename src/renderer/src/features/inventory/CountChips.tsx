@@ -3,7 +3,7 @@
 // on 2026-12-16. A pressed button pressed again lets go, so nobody has to find the first one to undo a click.
 
 import type { JSX } from 'react'
-import { Chip, Stack } from '@mui/material'
+import { FilterChip, FilterChips } from '../../components/FilterChip'
 
 export interface CountChip {
   id: string
@@ -11,23 +11,6 @@ export interface CountChip {
   /** null while it is being worked out */
   count: number | null
   title?: string
-}
-
-const words = (label: string, count: number | null): string => `${label} ${count === null ? '…' : String(count)}`
-
-function OneChip({ chip, on, testId, onClick }: { chip: CountChip; on: boolean; testId: string; onClick: () => void }): JSX.Element {
-  return (
-    <Chip
-      label={words(chip.label, chip.count)}
-      size="small"
-      data-testid={testId}
-      aria-pressed={on}
-      title={chip.title}
-      color={on ? 'primary' : 'default'}
-      variant={on ? 'filled' : 'outlined'}
-      onClick={onClick}
-    />
-  )
 }
 
 export function CountChips({
@@ -50,11 +33,11 @@ export function CountChips({
   all?: Omit<CountChip, 'id'>
 }): JSX.Element {
   return (
-    <Stack direction="row" useFlexGap role="group" aria-label={label} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
-      {all !== undefined && <OneChip chip={{ ...all, id: 'all' }} on={value === null} testId={`${testId}-all`} onClick={() => onPick(null)} />}
+    <FilterChips label={label}>
+      {all !== undefined && <FilterChip label={all.label} count={all.count} title={all.title} on={value === null} testId={`${testId}-all`} onChange={() => onPick(null)} />}
       {chips.map((c) => (
-        <OneChip key={c.id} chip={c} on={value === c.id} testId={`${testId}-${c.id}`} onClick={() => onPick(value === c.id ? null : c.id)} />
+        <FilterChip key={c.id} label={c.label} count={c.count} title={c.title} on={value === c.id} testId={`${testId}-${c.id}`} onChange={(on) => onPick(on ? c.id : null)} />
       ))}
-    </Stack>
+    </FilterChips>
   )
 }

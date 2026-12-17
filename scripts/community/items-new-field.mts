@@ -7,7 +7,8 @@
 //
 //   npx tsx scripts/community/items-new-field.mts --fields replaces,replacedBy --cache <main clone>/scripts/sources/cache/items [--dry-run]
 //
-// First run: 2026-12-15, `replaces` and `replacedBy` (main/itemReplacedParse.ts).
+// First run: 2026-12-15, `replaces` and `replacedBy` (main/itemReplacedParse.ts). 2026-12-16: `soldBy` after a parser
+// fix; a field the record already holds keeps its place, so only the records whose value moved change.
 
 import { readFileSync, readdirSync, writeFileSync } from 'fs'
 import { join, resolve } from 'path'
@@ -66,9 +67,10 @@ function takeFields(fresh: ItemDbEntry, stored: readonly ItemDbEntry[], fields: 
     }
     tally.done.add(rec)
     const from = fresh as unknown as Record<string, unknown>
-    const kept = Object.entries(rec).filter(([k]) => !fields.includes(k))
+    const kept = Object.entries(rec).filter(([k]) => !fields.includes(k) || k in fresh)
     const taken = fields.filter((f) => f in fresh).map((f) => [f, from[f]] as const)
     for (const k of Object.keys(rec)) Reflect.deleteProperty(rec, k)
+    // fromEntries keeps a key where it first stands and takes its last value
     Object.assign(rec, Object.fromEntries([...kept, ...taken]))
     if (has) tally.gained++
   }

@@ -10,6 +10,7 @@ import type { ButtonMark } from '@shared/macros/buttons'
 import { firstLine } from '@shared/macros/library'
 import { tagList, toggleTag, usedTagList } from '@shared/macros/tags'
 import type { Macro } from '@shared/macros/types'
+import { FilterChip } from '../../components/FilterChip'
 import { Tooltip } from '../../lib/Tooltip'
 import { ColorMark } from './MacroColor'
 import type { MacroStore } from './useMacroLibrary'
@@ -128,19 +129,16 @@ export function TagFilter({ store, tags, onTags, usedOnly = false }: TagFilterPr
   return (
     <Stack direction="row" spacing={0.5} useFlexGap sx={{ flexWrap: 'wrap' }} data-testid="macros-tag-filters">
       {list.map(({ tag, count }) => {
-        const on = tags.includes(tag)
         return (
-          <Chip
+          <FilterChip
             key={tag}
-            size="small"
-            label={`${tag} ${String(count)}`}
-            color={on ? 'primary' : 'default'}
-            variant={on ? 'filled' : 'outlined'}
-            aria-pressed={on}
-            data-testid="macros-tag-filter"
-            onClick={() => {
+            label={tag}
+            count={count}
+            on={tags.includes(tag)}
+            onChange={() => {
               onTags(toggleTag(tags, tag))
             }}
+            testId="macros-tag-filter"
           />
         )
       })}

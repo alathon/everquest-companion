@@ -221,6 +221,8 @@ full scrapers).
   (`--dry-run` counts only). It prints the pages matched, the records given the field, and the pages
   that state it whose record the cache no longer reproduces (left for the next delta). First run:
   `replaces` / `replacedBy` (37 records, 0 left), then `npm run gen:data-weight` and `scripts/data-diff.mts`.
+  It serves a parser fix too (`soldBy`, 2026-12-16, 18 records): a field a record holds keeps its place, so compare
+  items.json before and after record by record, then `build:quest-pack -- --item-cache=<main clone>/scripts/sources/cache/items`.
   mobs.json `commonRarity` (2026-12-15) was taken the same way by hand: `parseCommonLoot` over the cached mob pages,
   only where it reproduced `commonDrops` (220 pages, 152 given, 68 state no rarity, 0 left).
 - A parser fix to an existing item field (2026-12-04, `|playercrafted`, BRANCH_NOTES "The item parser

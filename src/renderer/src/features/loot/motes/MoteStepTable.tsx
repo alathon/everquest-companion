@@ -9,7 +9,7 @@ import { CONDENSE_TOP, countWith, gradeWorks, MOTE_GRADES, moteItemName, moteSte
 import { heldCounts, moteQuery, type MoteCalcState } from '@shared/moteCalcState'
 import { BEYOND_STEP, beyondNote, FAMILY_WORD, gradeList, heldNotes, plural, stepName, VOID_STEP } from '@shared/moteCalcText'
 import { FilterChip } from '../../../components/FilterChip'
-import { FamilyChips } from './MoteHoldings'
+import { FamilyToggle } from './MoteHoldings'
 import { setMoteCalc, useMoteCalc, useMoteFeed } from './moteStore'
 
 const num = (n: number): string => n.toLocaleString('en-US')
@@ -144,7 +144,7 @@ function Totals({ rows, plan, s }: { rows: CalcStep[]; plan: StepHeld[] | null; 
 function TableControls({ s }: { s: MoteCalcState }): JSX.Element {
   return (
     <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-      <FamilyChips />
+      <FamilyToggle />
       {s.kind === 'item' && (
         <FilterChip
           label="Condense smaller ones"

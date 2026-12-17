@@ -24,6 +24,7 @@
 
 import { type JSX, useEffect, useMemo } from 'react'
 import { Alert, Box, Chip, Stack, Tab, TextField, Typography } from '@mui/material'
+import { FilterChip } from '../../components/FilterChip'
 import { SectionTabs } from '../../components/SectionTabs'
 import type { ClassAbbr } from '@shared/classCombo'
 import { spellLineReference, type LineRefPick } from '@shared/spellLineRef'
@@ -192,15 +193,15 @@ function LineListPane(): JSX.Element {
             What the suggested set picks from: the newest spell of each line at this level, by job,
             and the next one in its line.
           </Typography>
-          <Chip
-            label="Only spells in a line"
-            data-testid="spell-lines-only-lines"
-            color={linesOnly ? 'primary' : 'default'}
-            variant={linesOnly ? 'filled' : 'outlined'}
-            onClick={() => setLinesOnly(!linesOnly)}
-            title="Hide spells that are not part of any spell line the app knows (one-off spells)."
-            sx={{ alignSelf: 'flex-start', mb: 1 }}
-          />
+          <Box sx={{ mb: 1 }}>
+            <FilterChip
+              label="Only spells in a line"
+              on={linesOnly}
+              onChange={setLinesOnly}
+              title="Hide spells that are not part of any spell line the app knows (one-off spells)."
+              testId="spell-lines-only-lines"
+            />
+          </Box>
           {ref.count === 0 ? (
             <Alert severity="info" data-testid="spell-lines-empty">
               No spell for these classes at this level yet.

@@ -6,7 +6,7 @@ import { Box, Button, Stack, Typography } from '@mui/material'
 import { MOTE_GRADES } from '@shared/moteCalc'
 import { heldCounts, MOTE_COUNT_MAX, putBackCounts, typeCount, type HeldCounts, type MoteFeed } from '@shared/moteCalcState'
 import DraftNumberField from '../../../components/DraftNumberField'
-import { FilterChip, FilterChips } from '../../../components/FilterChip'
+import { ViewToggle, type ViewChoiceOption } from '../../../components/ViewToggle'
 import { formatDateTime } from '../../../lib/formatDate'
 import { setMoteCalc, useMoteCalc, useMoteFeed } from './moteStore'
 
@@ -18,22 +18,15 @@ export const wholeUpTo =
     return text.trim() === '' || !Number.isFinite(n) ? undefined : Math.min(max, Math.max(0, n))
   }
 
+const FAMILIES: readonly ViewChoiceOption<'m' | 'f'>[] = [
+  { value: 'm', label: 'Motes', testId: 'mote-family-m' },
+  { value: 'f', label: 'Fragments', testId: 'mote-family-f' }
+]
+
 /** Motes | Fragments, the family every count and step is in. */
-export function FamilyChips(): JSX.Element {
+export function FamilyToggle(): JSX.Element {
   const { fam } = useMoteCalc()
-  return (
-    <FilterChips label="Motes or fragments">
-      {(['m', 'f'] as const).map((f) => (
-        <FilterChip
-          key={f}
-          label={f === 'm' ? 'Motes' : 'Fragments'}
-          on={fam === f}
-          onChange={() => setMoteCalc((s) => ({ ...s, fam: f, picks: f === s.fam ? s.picks : {} }))}
-          testId={`mote-family-${f}`}
-        />
-      ))}
-    </FilterChips>
-  )
+  return <ViewToggle label="Motes or fragments" value={fam} options={FAMILIES} onChange={(f) => setMoteCalc((s) => ({ ...s, fam: f, picks: {} }))} />
 }
 
 /** One grade's box. */

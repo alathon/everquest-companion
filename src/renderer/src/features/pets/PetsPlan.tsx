@@ -4,7 +4,7 @@
 // shared/pets/petProcWorth.ts, the same order as the Exaltations proc card).
 
 import { useMemo, type JSX } from 'react'
-import { Box, Checkbox, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Box, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { goodBadVar } from '@shared/goodBad'
 import { placedOfPicks, planValue } from '@shared/pets/petPlan'
 import { planIsCurrent, planRows, procSwaps, takeOuts, type PlanRow, type ProcSwap } from '@shared/pets/petPlanView'
@@ -12,6 +12,7 @@ import { placeText } from '@shared/pets/petPlan'
 import { actionSentence } from '@shared/owned'
 import { worthWords, type ProcWorthOf } from '@shared/pets/petProcWorth'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { FilterChip } from '../../components/FilterChip'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { Tooltip } from '../../lib/Tooltip'
@@ -168,9 +169,9 @@ export function PetsPlan({ d }: { d: PetsData }): JSX.Element {
       <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Best gear from your storage</Typography>
       <Stack direction="row" sx={{ gap: 2, alignItems: 'center', flexWrap: 'wrap', my: 1 }}>
         <PetModeToggle mode={d.mode} onMode={d.setMode} testId="pets-mode" />
-        <FormControlLabel control={<Switch size="small" checked={d.includeWorn} onChange={(e) => d.setIncludeWorn(e.target.checked)} data-testid="pets-include-worn" />} label="Include what I wear" />
+        <FilterChip label="Include what I wear" on={d.includeWorn} onChange={d.setIncludeWorn} testId="pets-include-worn" />
         <Tooltip title={MEASURED_DW_TIP}>
-          <FormControlLabel control={<Checkbox size="small" checked={d.measuredDw} onChange={(e) => d.setMeasuredDw(e.target.checked)} data-testid="pets-measured-dw" />} label="Use measured off-hand swings instead" />
+          <FormControlLabel control={<Switch size="small" checked={d.measuredDw} onChange={(e) => d.setMeasuredDw(e.target.checked)} data-testid="pets-measured-dw" />} label="Use measured off-hand swings instead" />
         </Tooltip>
       </Stack>
       <Tooltip title={SCORE_TIP[d.mode]}>

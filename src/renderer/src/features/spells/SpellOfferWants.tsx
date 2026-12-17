@@ -4,14 +4,14 @@
 // the Alerts tab's "Spell scroll offered in chat".
 
 import { useEffect, useState, type JSX } from 'react'
-import { Checkbox, FormControlLabel, Stack, Typography } from '@mui/material'
+import { FormControlLabel, Stack, Switch, Typography } from '@mui/material'
 import { CLASS_ABBRS } from '@shared/classCombo'
 import { classDisplayName } from '@shared/spellLevels'
 import { SPELL_OFFER_ALERT_ID } from '@shared/spellOffers'
 import type { AlertDef } from '@shared/types'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
+import { LevelRange, levelsReversed, type Levels } from '../../components/LevelRange'
 import { currentDefs, onAlertStoreChange, refreshAlertStore } from '../alerts/player'
-import { LevelRange, levelRangeOf, type LevelDraft } from './LevelRange'
 import { setSpellOfferPrefs, useSpellOfferPrefs } from './spellOfferPrefs'
 
 /** The seeded alert as the Alerts tab has it; undefined before the list is read, null once the player deleted it. */
@@ -29,15 +29,15 @@ function useOfferAlert(): AlertDef | null | undefined {
   return alert
 }
 
-function Tick(p: { label: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void; testId: string }): JSX.Element {
+/** One of the panel's settings: it takes effect at once and stays. */
+function Setting(p: { label: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void; testId: string }): JSX.Element {
   return (
     <FormControlLabel
       sx={{ m: 0 }}
       slotProps={{ typography: { variant: 'body2' } }}
       disabled={p.disabled}
       control={
-        <Checkbox
-          size="small"
+        <Switch
           checked={p.checked}
           onChange={(e) => {
             p.onChange(e.target.checked)
@@ -53,7 +53,7 @@ function Tick(p: { label: string; checked: boolean; disabled?: boolean; onChange
 export function SpellOfferWants(): JSX.Element {
   const prefs = useSpellOfferPrefs()
   const alert = useOfferAlert()
-  const [levels, setLevels] = useState<LevelDraft>({ min: String(prefs.minLevel ?? ''), max: String(prefs.maxLevel ?? '') })
+  const [levels, setLevels] = useState<Levels>({ min: prefs.minLevel ?? null, max: prefs.maxLevel ?? null })
   return (
     <Stack spacing={1} data-testid="spell-offer-wants">
       <Typography variant="subtitle2">Offers I want to know about</Typography>
@@ -74,19 +74,18 @@ export function SpellOfferWants(): JSX.Element {
           testId="spell-wants-classes"
         />
         <LevelRange
-          draft={levels}
+          value={levels}
           testId="spell-wants"
           onChange={(next) => {
             setLevels(next)
-            const range = levelRangeOf(next)
-            if (range !== null) setSpellOfferPrefs({ minLevel: range.minLevel, maxLevel: range.maxLevel })
+            if (!levelsReversed(next)) setSpellOfferPrefs({ minLevel: next.min ?? undefined, maxLevel: next.max ?? undefined })
           }}
         />
       </Stack>
-      <Tick label="Exclude spells I already own or have scribed" checked={prefs.missingOnly} testId="spell-wants-missing" onChange={(missingOnly) => { setSpellOfferPrefs({ missingOnly }) }} />
-      <Tick label="Include ordinary chat (WTS, selling, free, anyone need)" checked={prefs.chat} testId="spell-wants-chat" onChange={(chat) => { setSpellOfferPrefs({ chat }) }} />
-      <Tick label="Write it in the Event log" checked={prefs.log} testId="spell-wants-log" onChange={(log) => { setSpellOfferPrefs({ log }) }} />
-      <Tick
+      <Setting label="Exclude spells I already own or have scribed" checked={prefs.missingOnly} testId="spell-wants-missing" onChange={(missingOnly) => { setSpellOfferPrefs({ missingOnly }) }} />
+      <Setting label="Include ordinary chat (WTS, selling, free, anyone need)" checked={prefs.chat} testId="spell-wants-chat" onChange={(chat) => { setSpellOfferPrefs({ chat }) }} />
+      <Setting label="Write it in the Event log" checked={prefs.log} testId="spell-wants-log" onChange={(log) => { setSpellOfferPrefs({ log }) }} />
+      <Setting
         label={alert === null ? 'Alert me too (you deleted this alert on the Alerts tab)' : 'Alert me too (its sound and banner are on the Alerts tab)'}
         checked={alert?.enabled === true}
         disabled={!alert}

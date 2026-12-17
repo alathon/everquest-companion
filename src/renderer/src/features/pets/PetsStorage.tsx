@@ -12,10 +12,11 @@
 // Show lists them too, each marked, under a switch that turns it back; Clear filters resets it.
 
 import { memo, useMemo, useRef, type JSX } from 'react'
-import { Box, Chip, FormControlLabel, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Box, Chip, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { gearRatio } from '@shared/planner/gearScale'
 import { petNotes, petTableRows, petTableView, petTableWears, type PetTableRow } from '@shared/pets/petPlan'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
+import { FilterChip } from '../../components/FilterChip'
 import { useColumnSort, type ColumnSortSpec, type ColumnSortState } from '../../lib/useTableSort'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { GameCommand } from '../../lib/GameCommand'
@@ -149,24 +150,17 @@ function StorageTable({ rows, sort, ask }: { rows: readonly PetTableRow[]; sort:
 /** What the table reads of the tab's data; a Damage / Tank click changes none of it, so it does not draw again. */
 type StorageProps = Pick<PetsData, 'storage' | 'setup' | 'includeWorn' | 'dumpAt'> & { filter: PetsFilter }
 
-/** The table's "list what the pets cannot wear" switch: stored, off by default, reset by the tab's Clear filters. */
+/** The table's "list what the pets cannot wear" filter: stored, off by default, reset by the tab's Clear filters. */
 function useStorageAll(): [boolean, (on: boolean) => void] {
   const [all, setAll] = useBoolPref('eq.pets.storageAll', false)
   useResettable('pets', 'storageAll', { value: all, defaults: false, reset: () => setAll(false) })
   return [all, setAll]
 }
 
-/** How many rows the pets cannot wear: hidden with a Show, or listed under a switch that turns it back. */
+/** How many rows the pets cannot wear: hidden with a Show, or listed, with a pressed chip that turns it back. */
 function CannotWearControl({ count, all, setAll }: { count: number; all: boolean; setAll: (on: boolean) => void }): JSX.Element {
   if (!all) return <HiddenByFiltersNote count={count} reason="your pets cannot wear" onShow={() => setAll(true)} testId="pets-storage-cannot-wear-hidden" />
-  return (
-    <FormControlLabel
-      control={<Switch size="small" checked onChange={(e) => setAll(e.target.checked)} data-testid="pets-storage-all" />}
-      label={<Typography variant="caption">{`Also list what your pets cannot wear (${String(count)})`}</Typography>}
-      title="Turn off to list only what your pets can wear."
-      sx={{ mr: 0 }}
-    />
-  )
+  return <FilterChip label="Also list what your pets cannot wear" count={count} on onChange={setAll} title="Turn off to list only what your pets can wear." testId="pets-storage-all" />
 }
 
 export const PetsStorage = memo(function PetsStorage({ storage, setup, includeWorn, dumpAt, filter: { query, slot } }: StorageProps): JSX.Element {

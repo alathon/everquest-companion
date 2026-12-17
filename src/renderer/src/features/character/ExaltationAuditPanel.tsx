@@ -18,8 +18,9 @@
 // notes, and the lists above sit behind Details, every line kept (rule 19).
 
 import { useState, type JSX } from 'react'
-import { Button, Collapse, Paper, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Button, Collapse, Paper, Stack, Typography } from '@mui/material'
 import { ownershipKey } from '@shared/planner/ownership'
+import { ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 import { ItemIcon } from '../../lib/ItemIcon'
 import { KnownItemTooltip } from '../../lib/KnownItemTooltip'
 import type { DuplicateFinding, ExaltationAudit } from './exaltationAudit'
@@ -172,27 +173,10 @@ function summaryOf(diff: BoardDiff | null, view: ExaltView): string {
   return `Best layout: ${String(n)} socket${n === 1 ? '' : 's'} to change. Switch to Recommended to see them.`
 }
 
-/** Current / Recommended, as one switch; drawn only while the plan changes something. */
-function ViewToggle({ view, onView }: { view: ExaltView; onView: (v: ExaltView) => void }): JSX.Element {
-  return (
-    <ToggleButtonGroup
-      size="small"
-      exclusive
-      value={view}
-      onChange={(_e, v: ExaltView | null) => {
-        if (v !== null) onView(v)
-      }}
-      sx={{ '& .MuiToggleButton-root': { py: 0.1, px: 1, fontSize: 11, textTransform: 'none' } }}
-    >
-      <ToggleButton value="current" data-testid="exalt-view-current">
-        Current
-      </ToggleButton>
-      <ToggleButton value="recommended" data-testid="exalt-view-recommended">
-        Recommended
-      </ToggleButton>
-    </ToggleButtonGroup>
-  )
-}
+const VIEWS: readonly ViewChoiceOption<ExaltView>[] = [
+  { value: 'current', label: 'Current', testId: 'exalt-view-current' },
+  { value: 'recommended', label: 'Recommended', testId: 'exalt-view-recommended' }
+]
 
 function copyLine(f: DuplicateFinding): JSX.Element {
   return (
@@ -293,7 +277,7 @@ export default function ExaltationAuditPanel({
       <Stack spacing={0.5}>
         <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }} spacing={1}>
           <Typography variant="subtitle2">Exaltation cleanup</Typography>
-          {changes > 0 && <ViewToggle view={view} onView={onView} />}
+          {changes > 0 && <ViewToggle label="Which layout" value={view} options={VIEWS} onChange={onView} />}
         </Stack>
         <Typography variant="body2" data-testid="exaltation-plan-summary">
           {summaryOf(diff, view)}

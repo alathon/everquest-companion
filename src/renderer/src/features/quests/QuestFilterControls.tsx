@@ -4,10 +4,11 @@
 
 import { EraFilterChip } from '../../components/EraFilterChip'
 import { type JSX, memo } from 'react'
-import { Box, Button, MenuItem, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, MenuItem, Stack, TextField } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import { QUEST_CLASS_OPTIONS, type QuestFacetOption, type QuestFacets, type QuestFilters } from '@shared/quests/questBrowse'
 import { FilterChip } from '../../components/FilterChip'
+import { LevelRange } from '../../components/LevelRange'
 
 type SetFilters = (patch: Partial<QuestFilters>) => void
 
@@ -27,34 +28,6 @@ function FacetSelect({ label, value, options, onChange, testId }: { label: strin
   )
 }
 
-const levelOf = (s: string): number | null => {
-  const n = Number.parseInt(s, 10)
-  return Number.isFinite(n) && n > 0 ? Math.min(n, 99) : null
-}
-
-function LevelRange({ f, set }: { f: QuestFilters; set: SetFilters }): JSX.Element {
-  const box = (key: 'minLevel' | 'maxLevel', label: string): JSX.Element => (
-    <TextField
-      size="small"
-      type="number"
-      label={label}
-      value={f[key] ?? ''}
-      onChange={(e) => set({ [key]: levelOf(e.target.value) })}
-      slotProps={{ htmlInput: { min: 1, max: 99, 'data-testid': `quests-level-${key === 'minLevel' ? 'min' : 'max'}` } }}
-      sx={{ flex: 1 }}
-    />
-  )
-  return (
-    <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
-      {box('minLevel', 'Min lvl')}
-      <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-        -
-      </Typography>
-      {box('maxLevel', 'Max lvl')}
-    </Stack>
-  )
-}
-
 /** The four menus (the level range one of them), in a grid that wraps to the window. */
 export const QuestFilterRow = memo(function QuestFilterRow({ f, facets, set }: { f: QuestFilters; facets: QuestFacets; set: SetFilters }): JSX.Element {
   return (
@@ -69,7 +42,7 @@ export const QuestFilterRow = memo(function QuestFilterRow({ f, facets, set }: {
         ))}
       </TextField>
       <FacetSelect label="Faction" value={f.faction} options={facets.factions} onChange={(faction) => set({ faction })} testId="quests-filter-faction" />
-      <LevelRange f={f} set={set} />
+      <LevelRange value={{ min: f.minLevel, max: f.maxLevel }} onChange={({ min, max }) => set({ minLevel: min, maxLevel: max })} testId="quests-level" />
     </Box>
   )
 })

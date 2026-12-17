@@ -3,11 +3,12 @@
 // reply, text only"; "a choice of words or numbers always"). Both choices are remembered.
 
 import { Fragment, useState, type JSX } from 'react'
-import { Alert, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Alert, Button, Stack, Typography } from '@mui/material'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
 import { LINE_MAX } from '@shared/macros/limits'
 import type { SpellCopytextRow } from '@shared/spellCopytext'
 import { OFFER_CHANNEL_LABEL, OFFER_CHANNELS, offerMessages, unnumberedSpells, type OfferForm } from '@shared/spellOffers'
+import { ViewToggle } from '../../components/ViewToggle'
 import { copyText } from '../../lib/clipboard'
 
 const FORMS: readonly OfferForm[] = ['words', 'codes']
@@ -35,21 +36,7 @@ function Choice<T extends string>(p: { label: string; options: readonly T[]; nam
       <Typography variant="body2" color="text.secondary">
         {p.label}
       </Typography>
-      <ToggleButtonGroup
-        size="small"
-        exclusive
-        value={p.value}
-        aria-label={p.label}
-        onChange={(_e, v: T | null) => {
-          if (v !== null) p.onPick(v)
-        }}
-      >
-        {p.options.map((o) => (
-          <ToggleButton key={o} value={o} sx={{ textTransform: 'none', py: 0.25 }} data-testid={`${p.testId}-${o}`}>
-            {p.names[o]}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      <ViewToggle label={p.label} value={p.value} options={p.options.map((o) => ({ value: o, label: p.names[o], testId: `${p.testId}-${o}` }))} onChange={p.onPick} />
     </Stack>
   )
 }

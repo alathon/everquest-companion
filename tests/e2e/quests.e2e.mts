@@ -38,7 +38,7 @@ import { launchOnFixture, stageFixture, writeInventoryItems, type FixtureLog } f
 import { NODE, QUEST, SEARCH, nodeSel, openQuest, shoot, stepCraftLink, stepFold, stepHideCarries, stepNextInChain, stepNotInGame, stepNote, stepQuestFirstNode, stepRowPlan, stepZoneChip, stepZoneChipUnknown } from './questsSteps.mjs'
 import { stepPlanTidy } from './questPlanTidySteps.mjs'
 import { stepNextHover } from './questNextHoverSteps.mjs'
-import { stepFinalReward, stepLevelSort } from './questSortSteps.mjs'
+import { stepFinalReward, stepLevelRange, stepLevelSort } from './questSortSteps.mjs'
 import { stepStartLocCopy } from './questCopyLocSteps.mjs'
 import { stepHandInFactions } from './questLogHitsSteps.mjs'
 import { stepKillEvidence } from './questKillSteps.mjs'
@@ -423,6 +423,7 @@ async function main(): Promise<void> {
       if (!(await openTab(page))) throw new Error('the Quests tab never listed quests - nothing below can be asserted')
       await stepZoneChipUnknown(page)
       await stepLevelSort(page)
+      await stepLevelRange(page)
       await stepFinalReward(page)
       await stepSearch(page)
       await stepQuestFirstNode(page)

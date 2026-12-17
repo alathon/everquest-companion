@@ -8,7 +8,7 @@ import { clearCounts, heldCounts, MOTE_COUNT_MAX, type HeldCounts } from '@share
 import { gradeCount } from '@shared/moteCalcText'
 import DraftNumberField from '../../../components/DraftNumberField'
 import { FilterChip } from '../../../components/FilterChip'
-import { FamilyChips, HeldBox, HeldFrom, wholeUpTo } from './MoteHoldings'
+import { FamilyToggle, HeldBox, HeldFrom, wholeUpTo } from './MoteHoldings'
 import { setMoteCalc, useMoteCalc, useMoteFeed } from './moteStore'
 
 const num = (n: number): string => n.toLocaleString('en-US')
@@ -165,7 +165,7 @@ export function MoteConvert({ table }: { table: MoteTable }): JSX.Element {
       <Paper variant="outlined" sx={{ p: 1.5 }}>
         <Stack spacing={1}>
           <Stack direction="row" spacing={2} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
-            <FamilyChips />
+            <FamilyToggle />
             <Button size="small" onClick={() => setMoteCalc((now) => clearCounts(now, feed))} data-testid="mote-clear">
               All to 0
             </Button>

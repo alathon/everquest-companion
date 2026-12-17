@@ -64,6 +64,7 @@ import { gearZoneLabel, zoneOptionsWith } from './gearZones'
 import type { GearControl } from './gearPrefs'
 import type { GearClasses } from './gearData'
 import { EraFilterChip } from '../../components/EraFilterChip'
+import { FilterChip } from '../../components/FilterChip'
 import { ClearFilters } from '../../lib/ClearFilters'
 import { deityLabel } from '@shared/planner/deity'
 
@@ -76,34 +77,6 @@ const EFFECT_OPTIONS: { value: EffectFilter; label: string }[] = [
   { value: 'focus', label: SOCKET_LABEL.focus },
   { value: 'click', label: SOCKET_LABEL.click }
 ]
-
-/** The bar's ON/OFF idiom, lifted verbatim from EffectFilterBar: one chip, lit when the filter is on. */
-function ToggleChip({
-  label,
-  hint,
-  on,
-  testId,
-  onToggle
-}: {
-  label: string
-  hint: string
-  on: boolean
-  testId: string
-  onToggle: () => void
-}): JSX.Element {
-  return (
-    <Chip
-      size="small"
-      label={label}
-      data-testid={testId}
-      title={hint}
-      color={on ? 'primary' : 'default'}
-      variant={on ? 'filled' : 'outlined'}
-      onClick={onToggle}
-      sx={{ flexShrink: 0 }}
-    />
-  )
-}
 
 export interface GearFilterBarProps {
   filters: GearFilters
@@ -241,12 +214,12 @@ function IdentityRow({ filters, setFilters, text, setText, classes, visible, has
           witnesses and the one thing a player would otherwise have to guess — that "not counted"
           key rings exist; which ones, over their own dump, is on the Owned column's header. */}
       {visible.has('owned') && (
-        <ToggleChip
+        <FilterChip
           label="Owned or looted"
           testId="gear-owned-toggle"
           on={filters.ownedOnly}
-          onToggle={() => setFilters({ ...filters, ownedOnly: !filters.ownedOnly })}
-          hint="Keep only what your newest /outputfile inventory dump names or your loot history saw. Some key rings are not counted - see the Owned column."
+          onChange={(ownedOnly) => setFilters({ ...filters, ownedOnly })}
+          title="Keep only what your newest /outputfile inventory dump names or your loot history saw. Some key rings are not counted - see the Owned column."
         />
       )}
 
@@ -254,12 +227,12 @@ function IdentityRow({ filters, setFilters, text, setText, classes, visible, has
           row is the upgrade simulation, and this chip is about the SCORES — it reads better beside
           the other verdict chips. Drawn only while something on screen reads the derived scores. */}
       {visible.has('haste') && hasteRelevant && (
-        <ToggleChip
+        <FilterChip
           label="Ignore haste"
           testId="gear-haste-toggle"
           on={filters.ignoreHaste}
-          onToggle={() => setFilters({ ...filters, ignoreHaste: !filters.ignoreHaste })}
-          hint="Leave haste out of EFF DMG and BEST"
+          onChange={(ignoreHaste) => setFilters({ ...filters, ignoreHaste })}
+          title="Leave haste out of EFF DMG and BEST"
         />
       )}
 
@@ -277,12 +250,12 @@ function IdentityRow({ filters, setFilters, text, setText, classes, visible, has
       )}
 
       {deity !== null && (
-        <ToggleChip
+        <FilterChip
           label={`Deity: ${deityLabel(deity)}`}
           testId="gear-deity-toggle"
           on={filters.deityOn}
-          onToggle={() => setFilters({ ...filters, deityOn: !filters.deityOn })}
-          hint={filters.deityOn ? 'Hiding items your deity cannot use. Click to show them.' : 'Click to hide items your deity cannot use.'}
+          onChange={(deityOn) => setFilters({ ...filters, deityOn })}
+          title={filters.deityOn ? 'Hiding items your deity cannot use. Click to show them.' : 'Click to hide items your deity cannot use.'}
         />
       )}
     </Stack>

@@ -8061,7 +8061,7 @@ only: no engine, parser, protocol, network or dependency change.
 - `parseItemWikitext` returns `soldBy` (src/main/itemSoldByParse.ts, the quest pack's reader moved
   there; its tokenizer is src/shared/wikiLine.ts). Row templates in the cache: `ItemWhereRow` and
   `ItemWhereRowVel` only (inside `ItemWhereTable`). A Vel row is `velious: true`; a struck merchant is
-  dropped. items.json re-derived offline (all 11,750 pages reproduced; +1 MB); the delta folds it
+  dropped. A bulleted list's unbulleted link line is the zone of the bullets under it (2026-12-16, 18 items). items.json re-derived offline (all 11,750 pages reproduced; +1 MB); the delta folds it
   from the parser from now on.
 - Era (shared/tradeskillSellers.ts `sellerOutOfEra`): a merchant met in the log is in; else the
   merchant's mob page (`mobOutOfEra`); else `layeredVerdict([zone], velious ? 'Velious' : undefined)`.
@@ -10671,7 +10671,11 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   2026-12-16; it was a `Switch` when lone); a few named views are `components/ViewToggle.tsx`; a `Switch` is a setting.
   The rule: AGENTS.md "WHICH CONTROL". `FilterChip`'s hover is a native `title`, so it may sit on the Loot and Sky
   toolbars (JOS-127, JOS-143). In a spec a chip is pressed by its own test id and read by `aria-pressed`
-  (`tests/e2e/chips.mts`), never by an `input`.
+  (`tests/e2e/chips.mts`), never by an `input`. `tests/filterChip.test.mts` also lists every chip that fills by a state
+  outside `FilterChip` (a label, a mark, a menu opener), with its reason. `ViewToggle` takes `onNone` (pressing the picked
+  one lets it go), `asWritten` (names a player typed) and a `disabled` option.
+- Two optional levels are `components/LevelRange.tsx` (Quests, Spells to share), on `DraftNumberField`: a value is handed
+  on when typing pauses, '' is null. A minimum over the maximum turns both boxes red; the caller says what it lists then.
 - LOOT "Hide tradeskill items": one rule (`shared/itemKnowledge.ts isTradeskillOnlyMarks`, minus what an epic takes,
   handed out by `useLootRows isTradeskill`) for the table, the held-only tail and Notable pickups. Off by default; the
   stored key is the old strip switch's (`eq.loot.showTradeskill`, now absent = show), so a stored '0' hides on the whole
@@ -10774,6 +10778,7 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 
 ## Spells to share (PR #35, requirements/spell-copytext.md)
 
+- `useSpellCopytext` keeps the list that is up until the next one lands; only a character change empties it at once.
 - Law: what another player typed is never shown: only spell names the app's own list or the player's spells_us.txt holds, the app's words for the deal and
   a parsed price (`shared/spellOffers.ts`, `main/spellOfferWatch.ts`). A message that OPENS with `Spells available: ` or
   `EQLCE:SpellsAvail - ` is the app's own. Both markers are a wire format other installs read: never change them, add a new one.

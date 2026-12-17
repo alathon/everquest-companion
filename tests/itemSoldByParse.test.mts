@@ -6,6 +6,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseItemWikitext } from '../src/main/itemLookupParse'
 import { parseSoldBy } from '../src/main/itemSoldByParse'
+import { zoneEntryFromCatalog } from '../src/shared/zones'
 import itemsJson from '../src/main/data/items.json'
 import type { ItemDbFile } from '../src/main/itemsDb'
 
@@ -58,6 +59,21 @@ test('|soldby: a struck merchant (no longer sells it) is no seller', () => {
   )
 })
 
+test('|soldby: a zone heading is the zone of the bullets under it, never a merchant', () => {
+  // Black Drum, Treatise on the Summoner Arte and Giant Sack, verbatim
+  assert.deepEqual(parseSoldBy('\n[[Rathe Mountains]]\n\n* [[Stablehand Fleeb]]\n'), [{ vendor: 'Stablehand Fleeb', zone: 'Rathe Mountains' }])
+  assert.deepEqual(parseSoldBy('[[Cabilis]]\n* [[a forbidden scribe]]'), [{ vendor: 'a forbidden scribe', zone: 'Cabilis' }])
+  assert.deepEqual(parseSoldBy('* [[Bendad the Trader]]'), [{ vendor: 'Bendad the Trader' }])
+  // made up: a second heading, a piped one no zone table knows, a zone with nobody under it, a lone merchant
+  assert.deepEqual(parseSoldBy('[[Freeport|East Freeport]]\n* [[A]]\n* [[B]]\n[[Neriak]]\n* [[C]]'), [
+    { vendor: 'A', zone: 'East Freeport' },
+    { vendor: 'B', zone: 'East Freeport' },
+    { vendor: 'C', zone: 'Neriak' }
+  ])
+  assert.deepEqual(parseSoldBy('[[Rathe Mountains]]'), [])
+  assert.deepEqual(parseSoldBy('[[Some Merchant]]\n[[Category:Drums]]'), [{ vendor: 'Some Merchant' }])
+})
+
 test('the item parser carries soldBy last, and only when the page lists a merchant', () => {
   const page = `<onlyinclude>{{Itempage\n|itemname = Lime Coated Meshing\n|statsblock = WT: 1.0 Size: SMALL\n${LIME}`
   const parsed = parseItemWikitext('Lime Coated Meshing', page)
@@ -73,4 +89,9 @@ test('items.json: the Rebreather materials the owner asked about carry their mer
     assert.ok(rows.length > 0, `${key} lists no merchant`)
     for (const row of rows) assert.ok(row.vendor !== '' && row.zone !== undefined, `${key}: ${JSON.stringify(row)}`)
   }
+})
+
+test('items.json: no merchant is a zone', () => {
+  const zones = Object.values((itemsJson as unknown as ItemDbFile).items).flatMap((e) => (e.soldBy ?? []).filter((r) => zoneEntryFromCatalog(r.vendor) !== null).map((r) => `${e.page}: ${r.vendor}`))
+  assert.deepEqual(zones, [])
 })

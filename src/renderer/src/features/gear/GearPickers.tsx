@@ -25,7 +25,8 @@
 // shape the table live here together (`ShapePickers`), Fit columns among them.
 
 import { type JSX, type RefObject, useMemo, useState } from 'react'
-import { Chip, Divider, Menu, MenuItem, Typography } from '@mui/material'
+import { Button, Chip, Divider, Menu, MenuItem, Typography } from '@mui/material'
+import { FilterChip } from '../../components/FilterChip'
 import { PickerOption } from '../../components/PickerOption'
 import { HIDEABLE_COLUMNS, PICKABLE_COLUMNS, columnLabel, type GearColumn } from './gearColumns'
 import { DEFAULT_HIDDEN_COLUMNS, GEAR_CONTROLS, GEAR_CONTROL_LABEL, dropColsShown, toggleColumn, toggleControl, toggleHiddenColumn, withDropCols } from './gearPrefs'
@@ -219,27 +220,25 @@ export function ShapePickers({
       {/* The Zone / Level / Mob trio's switch (fork decision, kaltinril 2026-08-15) — beside the other two shape
           chips because it is a shape choice too: it narrows nothing, it only draws or does not. It writes the
           Columns picker's own ticks for the three (owner, 2026-12-16), so the two always agree. */}
-      <Chip
-        size="small"
+      <FilterChip
         label="Drop columns"
-        data-testid="gear-drops-toggle"
+        on={drops}
+        onChange={(on) => prefs.setHidden(withDropCols(prefs.hidden, on))}
         title="Show or hide the Zone, Level and Mob columns together. Columns has each one on its own."
-        color={drops ? 'primary' : 'default'}
-        variant={drops ? 'filled' : 'outlined'}
-        onClick={() => prefs.setHidden(withDropCols(prefs.hidden, !drops))}
-        sx={{ flexShrink: 0 }}
+        testId="gear-drops-toggle"
       />
       {/* FIT COLUMNS (owner, 2026-12-10: no more "14 different columns 1 at a time"): every drawn
           column's grip double-clicked at once, and the stored widths replaced by the answer. */}
-      <Chip
+      <Button
         size="small"
         variant="outlined"
-        label="Fit columns"
         data-testid="gear-fit-columns"
         title="Size every column to its header and the rows on screen"
         onClick={() => fitColumns(prefs, scrollRef)}
-        sx={{ flexShrink: 0 }}
-      />
+        sx={{ flexShrink: 0, py: 0 }}
+      >
+        Fit columns
+      </Button>
     </>
   )
 }

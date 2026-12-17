@@ -6,12 +6,13 @@
 // is decoded in shared/macros/hotbarEntries.ts. The header folds like the Library's (LibraryShelf.tsx).
 
 import { type JSX, useEffect, useId, useState } from 'react'
-import { Box, Button, Chip, Paper, Stack, Typography } from '@mui/material'
+import { Box, Button, Paper, Stack, Typography } from '@mui/material'
 import ExpandLessIcon from '@mui/icons-material/ExpandLess'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import { type HotbarBar, type HotbarEntry, type HotbarNames, hotbarBars, hotbarRow, shownEntry, unnamedSpellIds } from '@shared/macros/hotbarEntries'
 import { parseSlotKey } from '@shared/macros/socials'
 import type { CharacterFileMacros } from '@shared/macros/types'
+import { ViewToggle } from '../../components/ViewToggle'
 import { Tooltip } from '../../lib/Tooltip'
 import { Quiet } from './macroParts'
 
@@ -127,23 +128,14 @@ function BarRow({ bar, entries, names, onGo }: BarProps): JSX.Element {
     <Stack spacing={0.75} data-testid="macro-hotbar">
       <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <Typography variant="subtitle2">Hotbar {bar.bar}</Typography>
-        {bar.pages.map((p) => {
-          const on = p === page
-          return (
-            <Chip
-              key={p}
-              size="small"
-              label={`Page ${String(p)}`}
-              color={on ? 'primary' : 'default'}
-              variant={on ? 'filled' : 'outlined'}
-              aria-pressed={on}
-              data-testid="macro-hotbar-page"
-              onClick={() => {
-                setPicked(p)
-              }}
-            />
-          )
-        })}
+        <ViewToggle
+          label={`Pages of hotbar ${String(bar.bar)}`}
+          value={String(page)}
+          options={bar.pages.map((p) => ({ value: String(p), label: `Page ${String(p)}`, testId: 'macro-hotbar-page' }))}
+          onChange={(p) => {
+            setPicked(Number(p))
+          }}
+        />
       </Stack>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(4, minmax(0, 1fr))', sm: 'repeat(6, minmax(0, 1fr))', lg: 'repeat(12, minmax(0, 1fr))' }, gap: 0.75 }}>
         {row.map((entry, i) => (
