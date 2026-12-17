@@ -41,13 +41,14 @@ export class QuestNeeds {
   }
 
   /** Every node's `need` (and `yieldsNeed`), parents first. */
-  fill(nodes: readonly QuestGraphNode[]): void {
+  fill(nodes: readonly QuestGraphNode[]): this {
     for (const n of nodes) {
       if (!counted(n)) continue
       n.need = this.of(n, (p) => p.need)
       const each = questYieldsAsked(n, this.byKey, this.asksOf(n.key)?.takes, n.need)
       if (each?.some((c) => c !== n.need) === true) n.yieldsNeed = each
     }
+    return this
   }
 
   /** How many the steps not `closed` still ask for; `need` when every one of them is open. */

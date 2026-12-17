@@ -26,7 +26,7 @@ import { itemKey, type TEdge, type TNode } from './questTemplate'
 import type { QuestItemNeed } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
-const several = (t: TNode): boolean => (t.yields?.length ?? 0) > 1
+const several = (t: { yields?: readonly string[] }): boolean => (t.yields?.length ?? 0) > 1
 
 /** `parent` takes `item` (×n) from `src`, a step yielding several items: noted on the edge, so split mode moves it. */
 export function noteYieldEdge(parent: TNode, src: TNode, item: string, n: number): void {
@@ -57,20 +57,23 @@ export function questYieldsNeed(
   takes: ReadonlyMap<string, readonly QuestItemNeed[]> | undefined,
   runs: (parent: string) => number = (pk) => edgeRuns(n.key, byKey.get(pk))
 ): number | undefined {
-  const several = (n.yields?.length ?? 0) > 1
-  if ((!several && !gaveBack(n, takes)) || (n.mergedParents?.length ?? 0) > 0) return undefined
+  if (!yieldsApart(n, takes)) return undefined
   // a step yielding one item: an edge naming none takes that one
-  const own = several ? '' : lower(n.item ?? '')
+  const own = several(n) ? '' : lower(n.item ?? '')
   const asked = new Map<string, number>()
   for (const pk of n.parents) {
     if (!byKey.has(pk)) return undefined
-    for (const item of takenItems(takes?.get(pk)).map((i) => (i === '' ? own : i))) asked.set(item, (asked.get(item) ?? 0) + runs(pk))
+    for (const item of takenItems(takes?.get(pk), own)) asked.set(item, (asked.get(item) ?? 0) + runs(pk))
   }
   return Math.max(0, ...asked.values())
 }
 
 /** A parent edge's ask: how many it takes times how often that parent is done. */
 export const edgeRuns = (key: string, p: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'need'> | undefined): number => (p === undefined ? 0 : (p.kidCounts[p.kids.indexOf(key)] ?? 1) * p.need)
+
+/** Its takers take different things from one run of it, and none came through a stand-in. */
+const yieldsApart = (n: Pick<QuestGraphNode, 'gives' | 'yields' | 'mergedParents'>, takes: ReadonlyMap<string, readonly QuestItemNeed[]> | undefined): boolean =>
+  (n.mergedParents?.length ?? 0) === 0 && (several(n) || gaveBack(n, takes))
 
 /** A later step takes an item this hand-in took and gave back. */
 function gaveBack(n: Pick<QuestGraphNode, 'gives'>, takes: ReadonlyMap<string, readonly QuestItemNeed[]> | undefined): boolean {
@@ -93,10 +96,10 @@ export function questYieldsAsked(
   })
 }
 
-/** The items an edge takes, once each, lower-cased; an order edge (none) counts as the one item ''. */
-function takenItems(items: readonly QuestItemNeed[] | undefined): string[] {
+/** The items an edge takes, once each, lower-cased; an edge naming none counts as the one item `none`. */
+function takenItems(items: readonly QuestItemNeed[] | undefined, none: string): string[] {
   const out = new Set((items ?? []).map((g) => lower(g.item)))
-  return out.size > 0 ? [...out] : ['']
+  return out.size > 0 ? [...out] : [none]
 }
 
 interface ParentEdge {

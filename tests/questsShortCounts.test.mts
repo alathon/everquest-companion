@@ -80,28 +80,44 @@ test('questCameBack: Lore comes back; what paid for something, or went to the sa
   assert.equal(questCameBack(give('A', ['Gem', 'Boots']), give('B', ['Gem', 'Cloak']), 'Gem', plain), false)
 })
 
+interface Taker {
+  s: QuestStep
+  item: string
+  n: number
+}
+
+/** Who takes each item in, in page order: every hand-in and combine, less those worded as another way. */
+function takersOf(steps: readonly QuestStep[]): Map<string, Taker[]> {
+  const out = new Map<string, Taker[]>()
+  for (const s of steps.filter((x) => (x.kind === 'craft' || (x.gives?.length ?? 0) > 0) && !questWordedOtherWay(x.text))) {
+    const given = new Set((s.gives ?? []).map((g) => g.item.toLowerCase()))
+    for (const g of [...(s.gives ?? []), ...(s.needs ?? []).filter((x) => !given.has(x.item.toLowerCase()))]) {
+      const key = questCountKey(g.item)
+      out.set(key, [...(out.get(key) ?? []), { s, item: g.item, n: g.count ?? 1 }])
+    }
+  }
+  return out
+}
+
+/** The copies a list of takers uses up: all they take, less the copy that came back or stayed a container. */
+const copiesOf = (list: readonly Taker[]): number =>
+  list.reduce((sum, t, i) => {
+    const before = list.at(i - 1)
+    const box = (x: Taker): boolean => questCombineContainer(x.s) === t.item.toLowerCase()
+    const same = i > 0 && before !== undefined && (box(t) || box(before) || questCameBack(before.s, t.s, t.item, (n) => PACK.items[n]))
+    return same ? sum : sum + t.n
+  }, 0)
+
 test('every quest: an item is asked for as often as its steps take it, or the copies are the same one', () => {
   for (const q of CAT.values()) {
     const d = PACK.details[q.page]
+    // a list of options asks the most one option takes (questCountsOptions.test.mts)
     if (d?.options === true) continue
     const asked = keeps([q.page])
-    const takers = new Map<string, { s: QuestStep; item: string; n: number }[]>()
-    for (const s of d?.steps ?? []) {
-      if ((s.kind !== 'craft' && (s.gives?.length ?? 0) === 0) || questWordedOtherWay(s.text)) continue
-      const given = new Set((s.gives ?? []).map((g) => g.item.toLowerCase()))
-      for (const g of [...(s.gives ?? []), ...(s.needs ?? []).filter((x) => !given.has(x.item.toLowerCase()))]) {
-        const key = questCountKey(g.item)
-        takers.set(key, [...(takers.get(key) ?? []), { s, item: g.item, n: g.count ?? 1 }])
-      }
-    }
-    for (const [key, list] of takers) {
-      const copies = list.reduce((sum, t, i) => {
-        const before = list[i - 1] as (typeof list)[number] | undefined
-        const same = questCombineContainer(t.s) === t.item.toLowerCase() || (before !== undefined && (questCombineContainer(before.s) === t.item.toLowerCase() || questCameBack(before.s, t.s, t.item, (n) => PACK.items[n])))
-        return same && i > 0 ? sum : sum + t.n
-      }, 0)
-      const reward = (q.rewards ?? []).some((r) => questCountKey(r.name) === key)
-      if (!reward) assert.ok((asked.get(key)?.need ?? 0) >= copies, `${q.page}: ${list[0].item} asked ${String(asked.get(key)?.need ?? 0)}, its steps take ${String(copies)}`)
+    const rewards = new Set((q.rewards ?? []).map((r) => questCountKey(r.name)))
+    for (const [key, list] of takersOf(d?.steps ?? [])) {
+      const [have, copies] = [asked.get(key)?.need ?? 0, copiesOf(list)]
+      assert.ok(rewards.has(key) || have >= copies, `${q.page}: ${list[0].item} asked ${String(have)}, its steps take ${String(copies)}`)
     }
   }
 })

@@ -294,6 +294,27 @@ class StepTree {
     return last !== undefined && questCameBack(last, consumer, item, (name) => this.ctx.items[name]) ? last : undefined
   }
 
+  /** `node` takes `n` of `item`, from every step of the quest that gets it. */
+  linkItem(s: QuestStep, node: TNode, item: string, n: number): void {
+    for (const [src, m, back] of this.sources(item, s, n)) {
+      if (back === true || node.kids.some((e) => e.t === src && e.back === true)) {
+        questBackEdge(node, src, item, m)
+        continue
+      }
+      // a step yielding two items (a kill dropping both) is one kid, not one per item
+      addEdge(node, src, m, !(src.yields && src.yields.length > 1))
+      noteYieldEdge(node, src, item, m)
+    }
+  }
+
+  /** What the step uses and the player keeps, asked once: a tradeskill kit it combines in, and what the page says to have
+   *  along and no step takes (`QuestStep.carry`). */
+  linkKept(s: QuestStep, node: TNode): void {
+    const along = (s.carry ?? []).map((item) => this.leaf(item))
+    for (const t of along) addEdge(node, t)
+    for (const e of node.kids) if (along.includes(e.t) || (s.kind === 'craft' && e.t.item !== undefined && questOwnKit(e.t.item))) e.once = true
+  }
+
   wireKids(s: QuestStep): void {
     const node = this.nodes.get(s.id)
     if (!node || node.kind === 'gate') return
@@ -303,27 +324,11 @@ class StepTree {
     const otherWay = questWordedOtherWay(s.text)
     const oneCopy = (item: string): boolean =>
       otherWay && this.steps.some((t) => t !== s && !questWordedOtherWay(t.text) && !!t.gives?.some((g) => lower(g.item) === lower(item)))
-    const link = (item: string, n: number): void => {
-      for (const [src, m, back] of this.sources(item, s, oneCopy(item) ? 0 : n)) {
-        if (back === true || node.kids.some((e) => e.t === src && e.back === true)) {
-          questBackEdge(node, src, item, m)
-          continue
-        }
-        // a step yielding two items (a kill dropping both) is one kid, not one per item
-        addEdge(node, src, m, !(src.yields && src.yields.length > 1))
-        noteYieldEdge(node, src, item, m)
-      }
-    }
+    const link = (item: string, n: number): void => this.linkItem(s, node, item, oneCopy(item) ? 0 : n)
     for (const g of questMergedGives(s.gives)) link(g.item, g.count ?? 1)
     // a container lent to this combine is no copy of its own; a step taking one a combine gave back comes after it
     for (const g of questNewNeeds(this.steps, s, given)) link(g.item, questNeedCount(this.steps, g, s))
-    for (const e of node.kids) if (s.kind === 'craft' && e.t.item !== undefined && questOwnKit(e.t.item)) e.once = true
-    // what the page says to have along and no step takes (QuestStep.carry): once, and kept
-    for (const item of s.carry ?? []) {
-      const t = this.leaf(item)
-      addEdge(node, t)
-      for (const e of node.kids) if (e.t === t) e.once = true
-    }
+    this.linkKept(s, node)
     questAfterContainerCombines(this.steps, s, node, this.nodes)
     if (s.coin) addEdge(node, coinNode(s.coin, this.page))
     if (s.gate) addEdge(node, this.gate(s.gate))
@@ -399,17 +404,20 @@ class StepTree {
       const linked = (t: QuestStep): boolean => questStepsLinked(s, t) && !questWordedOtherWay(t.text)
       const at = placed.length ? placed : [this.nextInPart(s, linked) ?? this.nextInPart(s, consumes) ?? root]
       // one kill for the whole run of loots: the loots after the first wait on it with a count of 0 (no "Kill ×2")
-      for (const t of at) {
-        // an optional line getting what the step takes is another way to it ("Kill a tiger ... for a high quality skin")
-        const way = (s.optional === true || questWordedOtherWay(s.text)) && node.item !== undefined && t.kids.some((e) => e.t !== node && e.t.item !== undefined && lower(e.t.item) === lower(node.item ?? ''))
-        // a line that gets several of what no step names again ("Loot four Yakman Parts", "Melatite x2"): that many
-        addEdge(t, node, loots.indexOf(t) > 0 || way ? 0 : questGotCount(node))
-        const own = t.kids.find((e) => e.t === node)
-        // it only comes before: once, however often that step is repeated
-        if (own !== undefined) own.once = true
-      }
+      for (const t of at) this.hangLoose(s, node, t, loots.indexOf(t) > 0)
       this.placedAt.set(node, at)
     }
+  }
+
+  /** A loose step under `t`: it only comes before, so it is asked once however often `t` is repeated. `again`: another loot
+   *  of the one kill, no second kill. */
+  hangLoose(s: QuestStep, node: TNode, t: TNode, again: boolean): void {
+    // an optional line getting what the step takes is another way to it ("Kill a tiger ... for a high quality skin")
+    const same = (e: TNode): boolean => e !== node && e.item !== undefined && e.item.toLowerCase() === node.item?.toLowerCase()
+    const way = (s.optional === true || questWordedOtherWay(s.text)) && t.kids.some((e) => same(e.t))
+    // a line that gets several of what no step names again ("Loot four Yakman Parts"): that many
+    addEdge(t, node, again || way ? 0 : questGotCount(node))
+    for (const e of t.kids) if (e.t === node) e.once = true
   }
 
   /** A loose step's page-order place (an action line's, the action line after it, the loots after a kill); a place

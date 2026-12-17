@@ -10,7 +10,7 @@
 import type { QuestGraphNode, QuestNodeInput } from './questGraphTypes'
 import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questNodeFinished } from './questLegend'
-import { questEnoughFor, questNeedLeft } from './questHeld'
+import { questEnoughFor, questNeedLeft, questRuns } from './questHeld'
 import { questAwaySummary, questAwayTag } from './questAway'
 
 /**
@@ -21,6 +21,7 @@ import { questAwaySummary, questAwayTag } from './questAway'
  */
 export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'> & Partial<Pick<QuestGraphNode, 'need' | 'needLeft'>>, byKey: ReadonlyMap<string, QuestGraphNode>): QuestNodeInput[] {
   const groups = new Map<string, QuestBringRow[]>()
+  const runs = questRuns(n)
   questBringSplit(n, byKey).bring.forEach((row, i) => {
     const [k, , item] = row
     const key = item === undefined || k.kind === 'coin' ? `#${String(i)}` : item.toLowerCase()
@@ -30,7 +31,7 @@ export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives
     const [k, , item] = rows[0]
     const count = Math.max(rows.length > 1 ? 1 : 0, rows.reduce((t, [, c]) => t + c, 0))
     const covered = rows.reduce((t, [r, c, it]) => t + (questInputDone(r, it) ? Math.max(1, c) : 0), 0)
-    const done = rows.length === 1 ? questInputDone(k, item) || questEnoughFor(k, count * questNeedLeft({ need: n.need ?? 1, needLeft: n.needLeft })) : covered >= count
+    const done = rows.length === 1 ? questInputDone(k, item) || questEnoughFor(k, count * runs) : covered >= count
     // held but not on you (questAway.ts): the place, said in yellow instead of the tick
     const away = done ? rows.find(([r]) => r.away !== undefined)?.[0].away?.place : undefined
     return {

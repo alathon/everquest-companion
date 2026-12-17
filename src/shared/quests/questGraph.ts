@@ -9,24 +9,27 @@
 import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphInput, QuestGraphNode, QuestNodeMore } from './questGraphTypes'
 import { pinLogHits } from './questLogHits'
-import { nodeTickOf, questTickKey } from './questProgressStore'
+import { questTickKey } from './questProgressStore'
 import { markAway, markFetch } from './questAway'
-import { gateReading, heldCount, makeStateCtx, nodeVerdict, readyPass, settles, type StateCtx } from './questState'
+import { gateReading, makeStateCtx } from './questState'
 import { questGateYouLine } from './questFactionCon'
-import { addKillSources, finalsOf, parentsFirst, placeFields, setSourceWords, shareApart, shareApartLeft, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
+import { addKillSources, finalsOf, parentsFirst, placeFields, setSourceWords, shareApart, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
 import { questTreeNodes } from './questFinalReward'
 import { questGivenItems } from './questPrereqPlace'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { questApartKey, questChainOnly, questGivenApart, questTicksApart } from './questGraphApart'
-import { boxRoots, boxStandsFor, boxTakes, boxWith, joinedStep, pieceOf, plannedBoxEdges, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
+import { boxRoots, boxStandsFor, boxTakes, boxWith, joinedStep, otherPagesStep, pieceOf, plannedBoxEdges, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
 import { QuestNeeds } from './questGraphNeeds'
+import { optionQuests } from './questGraphOptions'
+import { must, settleGraph } from './questGraphSettle'
 import { nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from './types'
 import type { QuestItemNeed } from './types'
 
+export { must }
 export const DEFAULT_DEPTH_LIMIT = 3
 /** A guard against a runaway page, never a limit a real one meets: at 16 the Beastlord Epic's last 19 steps, the Coldain
  *  shawls' last 65 and 80 of The Worldly Path's were in no graph, no list and no Keep line, and nothing brought them back
@@ -281,7 +284,7 @@ class Walker {
    * planned the other way round) were in no graph and no Keep line (2026-12-16). What both name is asked once per step.
    */
   joinKids(n: Acc, t: TNode, sub: number): void {
-    if (n.t === t || n.t.page === t.page || t.kids.length === 0 || n.lent.has(t) || n.t.kind === 'gate' || n.t.kind === 'quest' || this.stack.has(n.key)) return
+    if (!otherPagesStep(n.t, t) || n.lent.has(t) || this.stack.has(n.key)) return
     n.lent.add(t)
     this.stack.add(n.key)
     for (const e of t.kids) {
@@ -388,13 +391,6 @@ class Walker {
   }
 }
 
-/** A key the graph itself produced; missing means a builder bug, not bad data. */
-export function must<T>(map: ReadonlyMap<string, T>, key: string): T {
-  const v = map.get(key)
-  if (v === undefined) throw new Error('quest graph: no node ' + key)
-  return v
-}
-
 /** Ticks stored under other keys that are the node's, and those under its own key that are another step's. */
 function tickFields(a: Acc): Pick<QuestGraphNode, 'alsoTicks' | 'notTicks'> {
   return { ...(a.alsoTicks.size ? { alsoTicks: [...a.alsoTicks] } : {}), ...(a.notTicks.size ? { notTicks: [...a.notTicks] } : {}) }
@@ -456,36 +452,6 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
   }
 }
 
-function orderQs(qs: Set<string>, order: readonly string[]): string[] {
-  const rank = (p: string): number => (order.includes(p) ? order.indexOf(p) : order.length)
-  return [...qs].sort((a, b) => rank(a) - rank(b))
-}
-
-/** Depth, columns, quests served, states (parents first) with what their open parents still need, then ready (kids first). */
-function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: Walker, sc: StateCtx, needs: QuestNeeds): number {
-  const order = w.input.quests.map((q) => q.page)
-  const get = (k: string): QuestGraphNode => must(byKey, k)
-  for (const n of nodes) {
-    const parents = n.parents.map(get)
-    n.depth = parents.length ? Math.max(...parents.map((p) => p.depth)) + 1 : 0
-    n.qs = orderQs(new Set([...n.own, ...parents.flatMap((p) => p.qs)]), order)
-    const left = needs.left(n, settles)
-    if (left < n.need) n.needLeft = left
-    else delete n.needLeft
-    if (nodeTickOf(n, sc.ticks) === false) n.undone = true
-    n.have = heldCount(n.item, sc)
-    if (n.yields) n.yieldsHave = n.yields.map((y) => heldCount(y, sc))
-    if (n.swapWith) n.swapHave = n.swapWith.map((y) => heldCount(y, sc))
-    const v = nodeVerdict(n, parents, w.map.get(n.key)?.t.gives, sc)
-    n.state = v.state
-    n.why = v.why
-    n.evidence = v.evidence
-  }
-  // an NPC step waits on the step that spawns its NPC too, even past a step between them (questSpawn.ts)
-  for (let i = nodes.length - 1; i >= 0; i--) readyPass(nodes[i], nodes[i].kids.map(get), (nodes[i].spawnedBy ?? []).flatMap((k) => byKey.get(k) ?? []))
-  return Math.max(0, ...nodes.map((n) => n.depth))
-}
-
 /** Every crafted node's recipe ingredients (and theirs), as the tick keys an open recipe's nodes would carry. */
 function recipeTickKeys(nodes: readonly QuestGraphNode[], w: Walker): Set<string> {
   const out = new Set<string>()
@@ -504,11 +470,6 @@ function recipeTickKeys(nodes: readonly QuestGraphNode[], w: Walker): Set<string
     if (n.kind === 'item' && n.item !== undefined && t !== undefined) visit(n.item, t.page, n.qs, new Set([n.key]))
   }
   return out
-}
-
-/** The quests in view whose page is a list of options (`QuestDetail.options`) and that have roots. */
-function optionQuests(input: QuestGraphInput, rootKeys: Record<string, string[]>): string[] {
-  return input.quests.filter((q) => input.details[q.page]?.options === true && rootKeys[q.page] !== undefined).map((q) => q.page)
 }
 
 /** Build the graph for the quests in view. */
@@ -532,8 +493,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const nodes = order.map((a) => toNode(a, w))
   const byKey = new Map(nodes.map((n) => [n.key, n]))
   const questOptions = optionQuests(input, questRootKeys)
-  const needs = new QuestNeeds(byKey, (key) => w.map.get(key), new Set(questOptions.flatMap((p) => questRootKeys[p])))
-  needs.fill(nodes)
+  const needs = new QuestNeeds(byKey, (key) => w.map.get(key), new Set(questOptions.flatMap((p) => questRootKeys[p]))).fill(nodes)
   shareSameItem(nodes, byKey)
   const apart = [...w.apart].map(([key, list]) => [key, ...list.map((a) => a.key)])
   shareApart(apart, byKey)
@@ -548,9 +508,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     subQuestFinal: (page, item) => w.finalHandIn(page, item),
     talkLines: (page) => input.details[page]?.sayLines
   })
-  const maxDepth = settle(nodes, byKey, w, sc, needs)
-  // one of two quests' items of one name handed over: the other reads held at its own count (questGraphApart.ts)
-  if (shareApartLeft(apart, byKey)) settle(nodes, byKey, w, sc, needs)
+  const maxDepth = settleGraph(nodes, byKey, { order: input.quests.map((q) => q.page), gives: (key) => w.map.get(key)?.t.gives, sc, needs, apart })
   // held but not on you (owner 2026-12-08: "It's not in my hand it's in my bank"): the place, and a ready step's fetch
   markAway(nodes, sc.countKey, sc.evidence.inventory?.where)
   markFetch(nodes, byKey)
@@ -575,7 +533,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     roots: rootAccs.map((a) => a.key),
     questRoots,
     questRootKeys,
-    questFinals: finalsOf(questRootKeys, byKey, (page) => (input.quests.find((q) => q.page === page)?.rewards ?? []).map((r) => r.name)),
+    questFinals: finalsOf(questRootKeys, byKey, input.quests),
     questOptions,
     maxDepth,
     sparse: sparseQuests.length > 0,

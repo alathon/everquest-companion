@@ -2,6 +2,7 @@
 // ceiling: the step fields copied from the tree, the droppers, the shared count of one item from several steps, and what
 // each quest ends in. Pure.
 
+import type { QuestEntry } from '../types'
 import type { QuestGraphInput, QuestGraphNode } from './questGraphTypes'
 import { questDropsToo, questKillSources } from './questKillSources'
 import { questNeedLeft } from './questHeld'
@@ -154,7 +155,8 @@ export function setSourceWords(n: QuestGraphNode, items: QuestItemIndex, npcs: Q
 }
 
 /** What each quest ends in: its last step's rewards, or each piece of a set (questFinalReward.ts). */
-export function finalsOf(rootKeys: Record<string, string[]>, byKey: ReadonlyMap<string, QuestGraphNode>, listed: (page: string) => readonly string[] = () => []): Record<string, string[]> {
+export function finalsOf(rootKeys: Record<string, string[]>, byKey: ReadonlyMap<string, QuestGraphNode>, quests: readonly QuestEntry[] = []): Record<string, string[]> {
+  const listed = (page: string): string[] => (quests.find((q) => q.page === page)?.rewards ?? []).map((r) => r.name)
   const rewards = (k: string): string[] => {
     const n = byKey.get(k)
     return n?.rewards ?? (n?.item === undefined ? [] : [n.item])

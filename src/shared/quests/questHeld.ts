@@ -127,8 +127,11 @@ export function questEnoughFor(k: Partial<Pick<QuestGraphNode, 'item' | 'kind' |
   return count > 0 && (k.have ?? 0) >= count
 }
 
+/** How often the step is still to be done. */
+export const questRuns = (n: { need?: number; needLeft?: number }): number => n.needLeft ?? n.need ?? 1
+
 /** How many of kid `i` step `n` takes in all: the edge's count times how often the step is still done. */
-export const questKidAsks = (n: { kidCounts?: readonly number[]; need?: number; needLeft?: number }, i: number): number => (n.kidCounts?.[i] ?? 0) * questNeedLeft({ need: n.need ?? 1, needLeft: n.needLeft })
+export const questKidAsks = (n: { kidCounts?: readonly number[]; need?: number; needLeft?: number }, i: number): number => (n.kidCounts?.[i] ?? 0) * questRuns(n)
 
 /** A graph node's "have / need" ("2 / 4"), only where it says something: a count is needed or some is held.
  *  A step yielding several items counts the one held least (its hover names each, `questYieldsLine`). One of several

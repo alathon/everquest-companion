@@ -108,6 +108,9 @@ export function standInStep<T extends { t: TNode }>(kids: readonly T[], copy: TN
   return of.find((k) => npc !== undefined && same(npc, k.t.npc ?? k.t.from)) ?? of.find((k) => standInItem(k.t.item ?? '') === item && sameStandInStep(k.t, copy))
 }
 
+/** `t` is another page's step for the node `kept` was drawn from, with steps of its own under it. */
+export const otherPagesStep = (kept: TNode, t: TNode): boolean => kept !== t && kept.page !== t.page && t.kids.length > 0 && kept.kind !== 'gate' && kept.kind !== 'quest'
+
 /** Of a step's kids, the one another quest's step `t` under the same item is (questGraph.ts `joinKids`): the same item by
  *  `standInStep`, or with no item the same thing done with the same NPC. */
 export function joinedStep<T extends { t: TNode }>(kids: readonly T[], t: TNode): T | undefined {
