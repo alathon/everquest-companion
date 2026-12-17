@@ -164,7 +164,7 @@ export function QuestGraphTip({ show }: { show: RefObject<QuestShowTip | null> }
   }, [tip])
   if (tip === null) return null
   return createPortal(
-    <Box ref={ref} aria-hidden data-testid="quest-graph-tip" sx={{ position: 'fixed', visibility: 'hidden', boxSizing: 'border-box', overflowWrap: 'anywhere', zIndex: 'tooltip', pointerEvents: 'none', whiteSpace: 'pre-line', fontSize: 12, lineHeight: 1.4, px: 1, py: 0.75, borderRadius: 1, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.primary', boxShadow: 6 }}>
+    <Box ref={ref} aria-hidden data-testid="quest-graph-tip" sx={{ position: 'fixed', visibility: 'hidden', boxSizing: 'border-box', zIndex: 'tooltip', pointerEvents: 'none', whiteSpace: 'pre-line', fontSize: 12, lineHeight: 1.4, px: 1, py: 0.75, borderRadius: 1, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.primary', boxShadow: 6 }}>
       {tip.words}
     </Box>,
     document.body

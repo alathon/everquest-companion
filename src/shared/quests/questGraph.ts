@@ -18,7 +18,7 @@ import { questTreeNodes } from './questFinalReward'
 import { questGivenItems } from './questPrereqPlace'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
-import { parentsNeed, pieceOf, sameStandInStep, StandIns, standInItem, takenBy } from './questGraphStandIn'
+import { parentsNeed, pieceOf, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
 import { optionAsked, optionOwners } from './questGraphOptions'
 import { nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
@@ -42,6 +42,8 @@ interface Acc {
   own: Set<string>
   /** `<page>|q:<quest>` tick keys of the sub-quest nodes this planned quest's root stands in for */
   alsoTicks: Set<string>
+  /** tick keys of this key that another page gave another step (`lendCopy`): never read here */
+  notTicks: Set<string>
   /** parent key -> the page whose step reached this node through a stand-in, and which: a quest node (`mergedRoot`)
    *  or a copied hand-in (`plannedRootFor`) */
   mergedFrom: Map<string, { page: string; via: 'quest' | 'hand' }>
@@ -183,8 +185,12 @@ class Walker {
       this.walk(copy, sub)
       return
     }
-    const known = root.kidKeys.flatMap((k) => this.map.get(k) ?? []).find((k) => k.t.item !== undefined && standInItem(k.t.item) === item)
-    if (known === undefined || !sameStandInStep(known.t, copy) || known.lent.has(copy)) return
+    const kids = root.kidKeys.flatMap((k) => this.map.get(k) ?? [])
+    const known = standInStep(kids, copy, item)
+    // the node under the copy's key is another mob's: a tick made on the copy is not its
+    const other = this.map.get(copy.key)
+    if (other !== undefined && other !== known) other.notTicks.add(questTickKey(copy.page, copy.key))
+    if (known === undefined || known.lent.has(copy)) return
     known.lent.add(copy)
     this.takeTicks(known, copy)
     this.adoptCopyKids(copy, known, sub)
@@ -238,7 +244,7 @@ class Walker {
     let n = this.map.get(t.key)
     let expand = false
     if (!n) {
-      n = { key: t.key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), mergedFrom: new Map(), takes: new Map(), lent: new Set(), need: 0 }
+      n = { key: t.key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), notTicks: new Set(), mergedFrom: new Map(), takes: new Map(), lent: new Set(), need: 0 }
       this.map.set(t.key, n)
       expand = true
     } else if (!rich(n.t) && rich(t)) {
@@ -329,6 +335,11 @@ function parentsFirst(roots: readonly Acc[], map: Map<string, Acc>): Acc[] {
   return post.reverse()
 }
 
+/** Ticks stored under other keys that are the node's, and those under its own key that are another step's. */
+function tickFields(a: Acc): Pick<QuestGraphNode, 'alsoTicks' | 'notTicks'> {
+  return { ...(a.alsoTicks.size ? { alsoTicks: [...a.alsoTicks] } : {}), ...(a.notTicks.size ? { notTicks: [...a.notTicks] } : {}) }
+}
+
 function toNode(a: Acc, w: Walker): QuestGraphNode {
   const t = a.t
   const recipe = t.kind === 'item' && !!t.item && !!w.input.items[t.item]?.recipe?.ingredients.length
@@ -370,7 +381,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     from: t.from,
     qs: [],
     own: [...a.own],
-    ...(a.alsoTicks.size ? { alsoTicks: [...a.alsoTicks] } : {}),
+    ...tickFields(a),
     ...(a.mergedFrom.size ? { mergedParents: [...a.mergedFrom].map(([parent, m]) => ({ parent, ...m })) } : {}),
     kids: a.kidKeys,
     kidCounts: a.kidCounts,

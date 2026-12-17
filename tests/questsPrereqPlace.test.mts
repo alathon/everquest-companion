@@ -264,6 +264,12 @@ test('the Monk Epic Quest: the robe in the bags (looted from Brother Zephyl) lea
   for (const k of under('i:robe of the lost circle')) assert.ok(!['todo', 'ready'].includes(must(g.byKey, k).state), k)
 })
 
+test('TICKS, the two Metal Pipes: the epic\'s tick on the iksar betrayer\'s pipe stays on his, in the plan too', () => {
+  const ticks = { [`${MONK}|i:a metal pipe`]: true }
+  const g = buildQuestGraph({ quests: [MONK, ...CHAIN].map((p) => must(BY, p)), catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, inPlan: new Set([MONK, ...CHAIN]), progress: { ...EMPTY_QUEST_PROGRESS, ticks } })
+  assert.deepEqual([must(g.byKey, 'i:metal pipe'), must(g.byKey, 'i:a metal pipe')].map((n) => [n.npc, n.state]), [['an iksar betrayer', 'done'], ['a drolvarg pawbuster', 'todo']])
+})
+
 test('the whole pack: no quest has two places in one graph, and a box opened brings no count up', () => {
   for (const q of ENTRIES) {
     const g = real([q.page])

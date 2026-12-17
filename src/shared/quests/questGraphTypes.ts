@@ -208,6 +208,8 @@ export interface QuestGraphNode {
    * written with the node's own ticks.
    */
   alsoTicks?: string[]
+  /** tick keys of this node's own key that belong to another step (a page that named another mob's item the same) */
+  notTicks?: string[]
   /** parents whose edge reached this node through a stand-in (a planned quest's root), with the page whose step it
    *  was: one page's stand-in edges ask for one completion between them */
   mergedParents?: { parent: string; page: string; via: 'quest' | 'hand' }[]

@@ -33,11 +33,21 @@ const copyable = (t: TNode): t is TNode & { item: string; npc: string } =>
  *  scroll (the Monk Epic's combine beside Monks of The Whistling Fist's). */
 export const standInItem = (item: string): string => item.toLowerCase().replace(/^(?:song|spell):\s*/, '')
 
-/** Two pages' steps for one item are one step unless each names its own NPC: the Monk Epic's "A Metal Pipe" is the iksar
- *  betrayer's, The Lost Circle's the drolvarg pawbuster's. */
-export const sameStandInStep = (a: TNode, b: TNode): boolean => {
+/** Two pages' steps for one item are one step unless each names its own NPC. */
+const sameStandInStep = (a: TNode, b: TNode): boolean => {
   const [x, y] = [a.npc ?? a.from, b.npc ?? b.from]
   return x === undefined || y === undefined || same(x, y)
+}
+
+const noArticle = (item: string): string => item.replace(/^(?:an?|the) /, '')
+
+/** Of a hand-in's own steps, the one a copy of an `item` step is: the one with the copy's NPC, its name written with or
+ *  without an article (the Monk Epic's "A Metal Pipe (Fi)" from the iksar betrayer is The Lost Circle's "Metal Pipe", not
+ *  its "A Metal Pipe", the drolvarg pawbuster's), else the one of that item naming no other NPC. */
+export function standInStep<T extends { t: TNode }>(kids: readonly T[], copy: TNode, item: string): T | undefined {
+  const of = kids.filter((k) => k.t.item !== undefined && noArticle(standInItem(k.t.item)) === noArticle(item))
+  const npc = copy.npc ?? copy.from
+  return of.find((k) => npc !== undefined && same(npc, k.t.npc ?? k.t.from)) ?? of.find((k) => standInItem(k.t.item ?? '') === item && sameStandInStep(k.t, copy))
 }
 
 /** An item the game gives one of: Lore, No Drop or No Trade. */

@@ -36,8 +36,8 @@ function stageInventory(log: FixtureLog): void {
 
 async function openTab(page: Page): Promise<void> {
   await page.click('[data-testid="nav-quests"]', { timeout: 30_000 })
-  // the list, or the quest page the last session left open
-  await settle(() => has(page, '[data-testid="quests-row"], [data-testid="quests-page"]'), (h) => h, { timeoutMs: 60_000 })
+  // the list, or the page the last session left open
+  await settle(() => has(page, '[data-testid="quests-row"], [data-testid="quests-to-list"]'), (h) => h, { timeoutMs: 60_000 })
 }
 
 /** The list with its Epic quests chip on (epics only) or off. */
