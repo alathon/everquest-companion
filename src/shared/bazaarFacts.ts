@@ -52,6 +52,11 @@ export function asksWhatItIs(f: FactsFilter): boolean {
   return f.tradeskill !== '' || f.quest.trim() !== '' || (f.cls ?? '') !== '' || (f.kind ?? '') !== ''
 }
 
+/** Whether Hide No Drop keeps it off. */
+function noDrop(facts: BazaarFacts | undefined, f: FactsFilter, traded: boolean): boolean {
+  return f.hideNoTrade && !traded && facts?.noTrade === true
+}
+
 /** Who can use it and what sort of thing it is. */
 function useAndKind(facts: BazaarFacts | undefined, f: FactsFilter): boolean {
   const cls = f.cls ?? ''
@@ -62,10 +67,11 @@ function useAndKind(facts: BazaarFacts | undefined, f: FactsFilter): boolean {
 /**
  * Whether an item's facts pass the filters. An item the DB does not know (undefined) passes Hide
  * No Drop, which only leaves out what the wiki marks, and fails the others, which ask
- * for something the item is known to be.
+ * for something the item is known to be. `traded`: the player bought, sold or listed it himself, so a
+ * No Drop mark on its page is wrong and hides none of it.
  */
-export function factsPass(facts: BazaarFacts | undefined, f: FactsFilter): boolean {
-  if (f.hideNoTrade && facts?.noTrade === true) return false
+export function factsPass(facts: BazaarFacts | undefined, f: FactsFilter, traded = false): boolean {
+  if (noDrop(facts, f, traded)) return false
   if (f.tradeskill !== '' && !(facts?.tradeskills.includes(f.tradeskill) ?? false)) return false
   if (!useAndKind(facts, f)) return false
   const quest = f.quest.trim().toLowerCase()

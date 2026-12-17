@@ -4,7 +4,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { AhRow, AuctionHouseSnap } from '../src/shared/auctionHouse'
-import { askingRange, itemVerdict, ownTotals, summarizeAuctionItems, tradedItems, weekAverage, type AuctionShape } from '../src/shared/auctionItems'
+import { askingRange, itemVerdict, ledgerItem, ownItems, ownPriceText, ownTotals, pickedItem, summarizeAuctionItems, tradedItems, weekAverage, type AuctionShape } from '../src/shared/auctionItems'
+import { ledgerLines, ledgerOf, type LedgerQuery } from '../src/shared/auctionLedger'
 import { isOwn, offersIn, selectBazaarItems, summarizeBazaarItems, type BazaarItem, type BazaarQuery, type BazaarRow, type BazaarSnap, type OwnTrade } from '../src/shared/bazaar'
 import { ownHoursOf } from '../src/shared/bazaarHours'
 import { DEFAULT_TIER_RATE } from '../src/shared/bazaarTiers'
@@ -96,6 +97,10 @@ test('All tiers as one reads his prices at the asked tier too', () => {
   assert.deepEqual([at(2).own?.sold[0]?.price, at(2).own?.paid[0]?.price], [4000, 3000], 'one sold at 1,000 is worth 4,000 at +2')
   assert.deepEqual([at(2).own?.sold[0]?.each, at(2).own?.merchant], [1000, 53.569])
   assert.deepEqual(at(0).combined?.tiers.map((t) => [t.tier, t.sold, t.paid]), [[0, 1000, null], [2, null, 3000]])
+  // A price moved to another tier is an estimate and says so; one he really got or paid does not.
+  const moved = at(2)
+  assert.deepEqual([moved.own?.sold[0], moved.own?.paid[0]].map((t) => t && ownPriceText(t)), ['≈4,000p', '3,000p'])
+  assert.ok(itemVerdict(moved).includes('After the 5% you got ≈3,800p each; a merchant pays 53.6p.'), itemVerdict(moved))
 })
 
 test('All tiers as one lists the tiers only he traded, and the items only he did', () => {
@@ -117,7 +122,37 @@ test('the filters and columns reach his side: direction, price floor, sort', () 
   assert.deepEqual(keys(list({}, { sort: { key: 'paid', desc: true } })).slice(0, 2), ['Cloak|2', 'Bone Chips|0'])
   assert.deepEqual(keys(list({}, { sort: { key: 'merchant', desc: false } })).slice(0, 2), ['Bone Chips|0', 'Cloak|2'])
   assert.equal(keys(list({}, { sort: { key: 'src', desc: false } })).at(-1), 'Rain Caller|0')
-  assert.deepEqual(keys(list({}, { keep: (_i, _t, his) => his })), ['Bone Chips|0', 'Cloak|0', 'Cloak|2', 'Gold Ring|1'])
+})
+
+test('every item he traded, a taken down listing included, for Hide No Drop to leave alone', () => {
+  assert.deepEqual([...ownItems(ah)], ['Cloak', 'Bone Chips', 'Gold Ring'])
+  assert.equal(ownItems(null).size, 0)
+})
+
+test('a name in the ledger opens its item, whatever the By item list makes of the same filters', () => {
+  // Asked at 5p in chat today, and he sold one for 1,000p: at 1K and up the ledger has his sale, By item has no row.
+  const cheap: BazaarSnap = { rows: [offer('2026-12-16', 'Cloak', 0, [5]), offer('2026-12-16', 'Cloak', 2, [9000])] }
+  const all = summarizeAuctionItems(cheap, ah, shape).items
+  const asked = { text: '', dir: 'all' as const, minPrice: 1000 }
+  const q: LedgerQuery = { ...asked, src: 'both', days: 0, today: '2026-12-16', asksItem: false }
+  const rows = ledgerOf(ledgerLines(ah, cheap), q).rows
+  const listed = selectBazaarItems({ items: all, days: 1, offers: 2, lastDay: '2026-12-16' }, { ...everything, ...asked }).items
+  assert.deepEqual(keys(listed), ['Cloak|2'])
+  assert.ok(rows.some((r) => r.item === 'Cloak' && r.tier === 0))
+  assert.equal(ledgerItem(all, rows, 'Cloak|0')?.key, 'Cloak|0', 'not the +2 the list has')
+  assert.equal(ledgerItem(all, rows, 'Bone Chips|0'), null, 'an item with no line listed closes')
+  assert.equal(ledgerItem(all, rows, null), null)
+  assert.equal(pickedItem(all, 'Cloak|7')?.item, 'Cloak', 'All tiers as one was switched')
+})
+
+test('a purchase with no payment line is never shown as paid 0p', () => {
+  const unknown = { ...ah, rows: [own('2026-12-15', { kind: 'buy', item: 'Cloak', who: 'Leric' })] }
+  for (const combineTiers of [false, true]) {
+    const x = summarizeAuctionItems(chat, unknown, { ...shape, combineTiers }).items.find((i) => i.item === 'Cloak')
+    assert.deepEqual(x?.own?.paid, [])
+    assert.ok((x.combined?.tiers ?? []).every((t) => t.paid === null))
+    assert.equal(itemVerdict(x), '')
+  }
 })
 
 test('the panel: the week by copies sold, the totals, the range, and the sentences', () => {

@@ -8,7 +8,7 @@ import { selectBazaarItems, type BazaarItem } from '@shared/bazaar'
 import type { BazaarSavedSearch } from '@shared/bazaarSavedSearch'
 import { localDayKey } from '../../lib/formatDate'
 import { useWishlist } from '../wishlist/useWishlist'
-import { keepOf, keeperOf, tradedNames } from './bazaarKeep'
+import { keepOf, keeperOf, keptOwnItems, tradedNames } from './bazaarKeep'
 import { keptAuctionItems, useTradeSnaps } from './useAuctionItems'
 import { useBazaarWatch } from './useBazaarWatch'
 import { useItemFacts } from './useItemFacts'
@@ -30,6 +30,7 @@ export function useBazaarSavedSearch(s: BazaarSavedSearch): BazaarSavedRows {
   const { list: watch } = useBazaarWatch()
   const wished = useMemo(() => new Set(wishes.ready ? wishes.list.entries.map((e) => e.itemKey) : []), [wishes])
   const factsOf = useItemFacts(tradedNames(snaps.chat, snaps.ah))
+  const traded = keptOwnItems(snaps.ah)
   const { src, combineTiers, priceTier, sinceDays, ignoreOutliers } = s
   const today = localDayKey(Date.now())
   // Held per widget as well as in the tab's slot, so two widgets of different shapes do not
@@ -39,8 +40,8 @@ export function useBazaarSavedSearch(s: BazaarSavedSearch): BazaarSavedRows {
     [snaps, src, combineTiers, priceTier, sinceDays, ignoreOutliers, today]
   )
   const keep = useMemo(
-    () => keepOf(keeperOf(s.show, wished, watch), { hideNoTrade: s.hideNoTrade, tradeskill: s.tradeskill, quest: s.quest, cls: s.cls, kind: s.kind }, factsOf),
-    [s.show, s.hideNoTrade, s.tradeskill, s.quest, s.cls, s.kind, wished, watch, factsOf]
+    () => keepOf(keeperOf(s.show, wished, watch), { hideNoTrade: s.hideNoTrade, tradeskill: s.tradeskill, quest: s.quest, cls: s.cls, kind: s.kind }, factsOf, traded),
+    [s.show, s.hideNoTrade, s.tradeskill, s.quest, s.cls, s.kind, wished, watch, factsOf, traded]
   )
   const ready = (src === 'ah' || snaps.chat !== null) && (src === 'chat' || snaps.ah !== null)
   return useMemo(() => {

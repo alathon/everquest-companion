@@ -9,7 +9,7 @@
 // The running total is drawn only while the lines stand in time order with nobody picked out: in any other order the
 // figures beside each other would not add up.
 
-import { type JSX, memo, useMemo, useRef } from 'react'
+import { type JSX, type ReactNode, memo, useMemo, useRef } from 'react'
 import { Autocomplete, Box, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import { AWAY_SALE, DEFAULT_LEDGER_SORT, LEDGER_SRC_LABEL, coinText, firstLedgerSortDir, ledgerBy, ledgerPeople, sortLedger, type Ledger, type LedgerRow, type LedgerSortKey } from '@shared/auctionLedger'
 import { formatPlat } from '@shared/bazaar'
@@ -61,13 +61,12 @@ const NARROW = 840
 const FOLDED: readonly ColumnKey[] = ['count', 'src', 'who']
 
 const WIDTH: Record<ColumnKey, number | undefined> = { when: 100, item: undefined, count: 66, src: 108, dir: 104, price: 92, net: 88, balance: 84, who: 92, msg: undefined }
-const WIDTH_FOLDED: Partial<typeof WIDTH> = { when: 64, dir: 98, price: 84, net: 80, balance: 80 }
+const WIDTH_FOLDED: Partial<typeof WIDTH> = { when: 64, dir: 112, price: 84, net: 80, balance: 80 }
 
 /** Platinum for one: exact for his own, in italics when worked out from the money; as chat writes it for an offer. */
-function Each({ r }: { r: LedgerRow }): JSX.Element | null {
-  if (r.dir === 'down') return null
+function Each({ r }: { r: LedgerRow }): JSX.Element {
   if (r.price === null) return <Box component="span" sx={{ color: 'text.disabled' }}>{r.src === 'chat' ? 'no price' : '?'}</Box>
-  if (r.src === 'ah') return r.away ? <i title="Worked out from what you got">{coinText(r.price)}</i> : <>{coinText(r.price)}</>
+  if (r.src === 'ah') return r.away ? <i title="Worked out from what you got, for the whole listing: the log does not say how many it held">{coinText(r.price)}</i> : <>{coinText(r.price)}</>
   return (
     <>
       <Box component="span" sx={{ color: 'text.secondary' }}>
@@ -86,7 +85,7 @@ function underName(r: LedgerRow, narrow: boolean): string | null {
 
 function ItemCell({ r, iconId, narrow, onPick }: Omit<RowProps, 'shown'>): JSX.Element {
   const under = underName(r, narrow)
-  if (r.item === null) return <Box component="i" sx={{ color: 'text.secondary', pl: narrow ? 0 : 3.5 }}>{AWAY_SALE}</Box>
+  if (r.item === null) return <Box component="i" sx={{ color: 'text.secondary', pl: narrow ? 0 : 3.5, ...(narrow ? { display: 'block', whiteSpace: 'normal', lineHeight: 1.3 } : {}) }}>{AWAY_SALE}</Box>
   return (
     <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center', minWidth: 0 }}>
       <ItemIcon iconId={iconId} />
@@ -126,12 +125,17 @@ interface RowProps {
   onPick: (item: string, tier: number) => void
 }
 
+/** A short cell's words, which every width draws whole (the e2e spec's guard finds them by this id). */
+const Whole = ({ children }: { children: ReactNode }): JSX.Element => <span data-testid="bazaar-ledger-cell">{children}</span>
+
 /** Memoized: a tab redraw that changes no line redraws no row. */
 const LedgerTableRow = memo(function LedgerTableRow({ r, iconId, shown, narrow, onPick }: RowProps): JSX.Element {
   return (
     <TableRow hover sx={{ height: ROW_HEIGHT }} data-testid="bazaar-ledger-row" data-dir={r.dir}>
       <TableCell sx={{ color: 'text.secondary' }} title={r.away ? 'When you picked the money up' : undefined}>
-        <When r={r} narrow={narrow} />
+        <Whole>
+          <When r={r} narrow={narrow} />
+        </Whole>
       </TableCell>
       <TableCell>
         <ItemCell r={r} iconId={iconId} narrow={narrow} onPick={onPick} />
@@ -148,13 +152,13 @@ const LedgerTableRow = memo(function LedgerTableRow({ r, iconId, shown, narrow, 
             {LEDGER_SRC_LABEL[r.src]}
           </Typography>
         )}
-        <DirText dir={r.dir} />
+        <Whole>
+          <DirText dir={r.dir} />
+        </Whole>
       </TableCell>
-      <TableCell align="right">
-        <Each r={r} />
-      </TableCell>
-      {shown.has('net') && <TableCell align="right">{r.net !== null && <Money pp={r.net} bold />}</TableCell>}
-      {shown.has('balance') && <TableCell align="right">{r.balance === null ? '' : coinText(r.balance)}</TableCell>}
+      <TableCell align="right">{r.dir !== 'down' && <Whole><Each r={r} /></Whole>}</TableCell>
+      {shown.has('net') && <TableCell align="right">{r.net !== null && <Whole><Money pp={r.net} bold /></Whole>}</TableCell>}
+      {shown.has('balance') && <TableCell align="right">{r.balance !== null && <Whole>{coinText(r.balance)}</Whole>}</TableCell>}
       {shown.has('who') && <TableCell title={r.who ?? undefined}>{r.who ?? ''}</TableCell>}
     </TableRow>
   )
@@ -239,7 +243,7 @@ export default function AuctionLedger({ ledger, src, who, onWho, factsOf, onPick
       )}
       {src !== 'chat' && rows.length > 0 && (
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          Sale totals are what reached you, after the 5%. <i>Slanted</i> prices are worked out from the money. Trade chat lines are only asks and offers, so they have no total.
+          Sale totals are what reached you, after the 5%. <i>Slanted</i> prices are worked out from the money, for the whole listing. Trade chat lines are only asks and offers, so they have no total.
         </Typography>
       )}
     </Stack>

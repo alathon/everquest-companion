@@ -306,9 +306,10 @@ impl AuctionHouseModule {
         true
     }
 
-    /// The parcel line after a take-down names what came back.
+    /// The parcel line after a take-down names what came back. A sale's money comes in the same words
+    /// (`containing 1282 platinum  from Auction House!`) and can land between the two.
     fn parcel(&mut self, ev: &Event) -> bool {
-        if ev.str("npc") != Some(SENDER) {
+        if ev.str("npc") != Some(SENDER) || ev.str("item") == Some("platinum") {
             return false;
         }
         let Some(i) = self.down.take() else {

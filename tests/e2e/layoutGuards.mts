@@ -163,8 +163,9 @@ export async function expectNoBrokenWords(page: Page, root: string, label: strin
 
 /**
  * Every match of `selector` is drawn whole across: nothing that clips it (a card, a scroller, the window) cuts its left
- * or right side, no box around it scrolls sideways, and a text box shows its whole text. Asked of the few things a screen
- * must never lose at a narrow width (2026-12-16: Motes' "How many" and the spell set's name at 900 px).
+ * or right side, no box around it scrolls sideways, and a text box shows its whole text. A box that ends its text in dots
+ * (`text-overflow: ellipsis`) cuts inside its padding, so it is judged there. Asked of the few things a screen must never
+ * lose at a narrow width (2026-12-16: Motes' "How many", the spell set's name and the Auction House ledger at 900 px).
  */
 export async function expectShownWhole(page: Page, selector: string, label: string): Promise<void> {
   const { n, cut } = await page.evaluate((sel) => {
@@ -181,6 +182,8 @@ export async function expectShownWhole(page: Page, selector: string, label: stri
         const b = p.getBoundingClientRect()
         const where = p.getAttribute('data-testid') ?? p.tagName.toLowerCase()
         if (Math.max(b.left - r.left, r.right - b.right) > 1) why.push(`${name} is cut by ${where}`)
+        const s = getComputedStyle(p)
+        if (s.textOverflow === 'ellipsis' && Math.max(b.left + parseFloat(s.paddingLeft) - r.left, r.right - b.right + parseFloat(s.paddingRight)) > 0.5) why.push(`${name} ends in dots in ${where}`)
         if (p.scrollWidth > p.clientWidth + 1) why.push(`${where} scrolls sideways`)
       }
       return why

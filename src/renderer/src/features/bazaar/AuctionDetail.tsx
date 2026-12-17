@@ -5,7 +5,7 @@
 import { type JSX, type ReactNode, memo } from 'react'
 import { Box, Button, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { coinText, signedCoin, type LedgerLine } from '@shared/auctionLedger'
-import { askingRange, itemVerdict, ownTotals, weekAverage } from '@shared/auctionItems'
+import { askingRange, itemVerdict, ownPriceText, ownTotals, weekAverage } from '@shared/auctionItems'
 import { formatPlat, isOwn, offersIn, type BazaarItem, type OwnTrade } from '@shared/bazaar'
 import type { TradeSource } from '@shared/bazaarSavedSearch'
 import AuctionItemLines from './AuctionItemLines'
@@ -54,6 +54,7 @@ const exact = (pp: number | null | undefined): string => (pp == null ? '-' : coi
 function Prices({ item, src, today }: { item: BazaarItem; src: TradeSource; today: string }): JSX.Element {
   const own = item.own
   const week = (trades: readonly OwnTrade[] | undefined): string => exact(weekAverage(trades ?? [], today))
+  const last = (trades: readonly OwnTrade[] | undefined): string => (trades?.[0] === undefined ? '-' : ownPriceText(trades[0]))
   return (
     <Table size="small" sx={{ flex: '3 1 440px', width: 'auto', '& th, & td': { px: 1 } }} data-testid="bazaar-prices">
       <TableHead>
@@ -66,8 +67,8 @@ function Prices({ item, src, today }: { item: BazaarItem; src: TradeSource; toda
         </TableRow>
       </TableHead>
       <TableBody>
-        {src !== 'chat' && <PriceRow p={{ mark: 'sold', label: 'You sold', now: exact(own?.sold[0]?.price), week: week(own?.sold), predicted: '-' }} />}
-        {src !== 'chat' && <PriceRow p={{ mark: 'paid', label: 'You paid', now: exact(own?.paid[0]?.price), week: week(own?.paid), predicted: '-' }} />}
+        {src !== 'chat' && <PriceRow p={{ mark: 'sold', label: 'You sold', now: last(own?.sold), week: week(own?.sold), predicted: '-' }} />}
+        {src !== 'chat' && <PriceRow p={{ mark: 'paid', label: 'You paid', now: last(own?.paid), week: week(own?.paid), predicted: '-' }} />}
         {src !== 'ah' && <PriceRow p={{ mark: 'ask', label: 'Asking (selling)', now: formatPlat(item.asking), week: formatPlat(item.askingAvg), predicted: formatPlat(item.askingPredicted), move: item.askingMove }} />}
         {src !== 'ah' && <PriceRow p={{ mark: 'offer', label: 'Offered (buying)', now: formatPlat(item.offered), week: formatPlat(item.offeredAvg), predicted: formatPlat(item.offeredPredicted) }} />}
         {src !== 'chat' && <PriceRow p={{ label: 'A merchant pays', now: exact(own?.merchant) }} />}

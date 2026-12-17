@@ -135,6 +135,75 @@ fn a_take_down_is_named_by_the_parcel_after_it_and_listings_are_only_counted() {
 }
 
 #[test]
+fn a_sale_s_money_landing_between_a_take_down_and_its_parcel_does_not_name_it() {
+    // The parcel line came a second after the take-down twice in the owner's log (2026-12-15).
+    let s = state(&[
+        "[Sat Dec 12 16:04:42 2026] Your listing has been taken down. The item is on its way to your parcels.",
+        SOLD,
+        PARCEL,
+        "[Sat Dec 12 16:04:43 2026] You have received a new parcel delivery containing 3 Spell: Aegis from Auction House!",
+    ]);
+    let rows = bare(&s);
+    assert_eq!(
+        rows[0],
+        json!({ "kind": "down", "item": "Spell: Aegis", "tier": 0, "count": 3 })
+    );
+    assert_eq!(rows[1]["net"], 1282);
+}
+
+#[test]
+fn two_equal_sales_in_one_second_are_two_sales_and_their_money_settles_both() {
+    let picked = "[Sat Dec 12 16:20:00 2026] Klok Koglin hands you the Money (1282p) that was sent from Auction House.";
+    let s = state(&[SOLD, PARCEL, SOLD, PARCEL, picked, picked]);
+    let rows = s["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 2);
+    assert!(rows
+        .iter()
+        .all(|r| r["paid"].is_i64() && r["item"] == "Spell: Aegis of Ro"));
+}
+
+/// A restart in the middle of the log: the state saved at any line and read back goes on as if it
+/// never stopped, the sale waiting for its money and the take-down waiting for its name included.
+#[test]
+fn a_restart_at_any_line_changes_nothing() {
+    let mut lines = vec![SOLD, SOLD_TIER, SOLD];
+    lines.extend(BOUGHT);
+    lines.extend(DOWN);
+    lines.push("[Tue Dec 15 21:00:00 2026] Klok Koglin hands you the Money (1282p) that was sent from Auction House.");
+    lines.push("[Tue Dec 15 21:00:00 2026] Klok Koglin hands you the Money (71p) that was sent from Auction House.");
+    let whole = state(&lines);
+    for cut in 0..=lines.len() {
+        let mut first = AuctionHouseModule::new();
+        read(&mut first, &lines[..cut]);
+        let mut saved = Vec::new();
+        first.save_state(&mut saved).expect("saves");
+        let mut second = AuctionHouseModule::new();
+        second.restore_state(&saved).expect("restores");
+        read(&mut second, &lines[cut..]);
+        assert_eq!(second.snapshot()["state"], whole, "cut at line {cut}");
+    }
+}
+
+/// The clock put back an hour (or a trip west): sales in the hour read twice are all new ones.
+#[test]
+fn a_clock_set_back_loses_no_sale() {
+    let s = state(&[
+        SOLD,
+        "[Sat Dec 12 15:04:43 2026] Your Auction House listing of Malo x1 sold for 100 platinum. After commission, 95 platinum has been sent to your parcels.",
+        "[Sat Dec 12 15:30:00 2026] Klok Koglin hands you the Money (1282p) that was sent from Auction House.",
+        "[Sat Dec 12 15:30:00 2026] Klok Koglin hands you the Money (475p) that was sent from Auction House.",
+    ]);
+    let rows = s["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    assert!(
+        rows[0]["paid"].is_i64(),
+        "settled though its money is stamped earlier"
+    );
+    assert_eq!(rows[1]["item"], "Malo");
+    assert_eq!(rows[2]["net"], 475);
+}
+
+#[test]
 fn a_merchant_s_latest_offer_is_kept_per_name_and_an_offer_of_nothing_is_not() {
     let s = state(&[
         "[Sat Dec 12 12:00:00 2026] Klok Sass told you, 'I'll give you 50 platinum per Spell: Aegis of Ro'",

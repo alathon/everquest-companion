@@ -5,8 +5,8 @@
 
 import type { JSX } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
-import { coinText } from '@shared/auctionLedger'
-import type { BazaarItem } from '@shared/bazaar'
+import { ownPriceText } from '@shared/auctionItems'
+import type { BazaarItem, OwnTrade } from '@shared/bazaar'
 import { bazaarSearchLabel, type BazaarSavedSearch } from '@shared/bazaarSavedSearch'
 import { useBazaarSavedSearch } from '../bazaar/useBazaarSavedSearch'
 import { ItemName, priceOf } from '../bazaar/BazaarItemCells'
@@ -16,11 +16,11 @@ import { OpenTabButton } from './OpenTabButton'
 import { WidgetSettingsButton } from './WidgetSettingsButton'
 
 /** The player's own last price, sold before bought, or null. */
-function ownPrice(item: BazaarItem): { word: string; pp: number } | null {
+function ownPrice(item: BazaarItem): { word: string; trade: OwnTrade } | null {
   const sold = item.own?.sold[0]
   const paid = item.own?.paid[0]
-  if (sold !== undefined) return { word: 'you sold', pp: sold.price }
-  return paid === undefined ? null : { word: 'you paid', pp: paid.price }
+  if (sold !== undefined) return { word: 'you sold', trade: sold }
+  return paid === undefined ? null : { word: 'you paid', trade: paid }
 }
 
 /** The player's own price, then asking when anyone is selling, else what buyers offer, marked as such. */
@@ -33,7 +33,7 @@ function PriceCell({ item }: { item: BazaarItem }): JSX.Element {
           <Typography component="span" variant="caption" sx={{ color: 'text.secondary' }}>
             {own.word}
           </Typography>{' '}
-          {coinText(own.pp)}
+          {ownPriceText(own.trade)}
         </Typography>
       )}
       {(item.asking !== null || item.offered !== null || own === null) && <ChatPrice item={item} />}

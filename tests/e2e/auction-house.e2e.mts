@@ -10,16 +10,21 @@
  *   - one quiet row: the filters are closed as the tab opens, a filter that is on is a chip that takes it off;
  *   - Both / Auction House / Trade chat and Days narrow it; By item lists both sides' prices; a name opens its panel;
  *   - the graphs draw and fold away;
- *   - a watch, Ledger / By item and the folded graphs are still there after a reload; the alert ships off.
+ *   - at 900 px every short cell of the ledger is shown whole (2026-12-16: "Taken do..."), and a name pressed
+ *     with the page scrolled down brings its panel into view;
+ *   - a watch, Ledger / By item and the folded graphs are still there after a reload;
+ *   - the alert ships off and raises nothing; on, two equal sales in one second raise it twice and are two sales.
  *
  * Run: `npm run test:e2e -- auction-house`. `EQ_E2E_SHOTS=<folder>` takes pictures at 1280 and 900 px;
- * `EQ_E2E_AH_LOG=<file>` reads another log's lines instead (pictures only, no counts checked).
+ * `EQ_E2E_AH_LOG=<file>` reads another log's lines instead (pictures, and the ledger's cells at three widths; no counts checked).
  */
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
-import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle, sleep } from './appHarness.mjs'
 import { mainWindow } from './appWindow.mjs'
+import { tapOutput } from './engineSteps.mjs'
+import { expectShownWhole } from './layoutGuards.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 
 const at = (id: string): string => `[data-testid="${id}"]`
@@ -178,6 +183,32 @@ async function stepLedgerPick(p: Page): Promise<void> {
   check('Close shuts it', (await settle(() => countOf(p, at('bazaar-detail')), (n) => n === 0, { timeoutMs: 5_000 })) === 0)
 }
 
+/** The window's content to `width` x 860. */
+async function resize(p: Page, width: number): Promise<void> {
+  const win = await APP?.browserWindow(p)
+  await win?.evaluate((w, wd) => {
+    w.setContentSize(wd, 860)
+  }, width)
+  await settle(() => p.evaluate(() => window.innerWidth), (w) => Math.abs(w - width) < 24, { timeoutMs: 5_000 })
+}
+
+/** The folded ledger: no short cell cut, the away sale's words included, and a pressed name's panel on screen. */
+async function stepNarrow(p: Page): Promise<void> {
+  await resize(p, 900)
+  const folded = await settle(() => text(p, at('bazaar-ledger-sort-dir')), (t) => t.includes('Type and direction'), { timeoutMs: 5_000 })
+  check('at 900 px the ledger folds its columns', folded.includes('Type and direction'), folded)
+  await expectShownWhole(p, at('bazaar-ledger-cell'), 'the ledger at 900 px')
+  const away = await p.locator(ROW, { hasText: 'Sold while you were away' }).locator('td').nth(1).evaluate((el) => el.scrollWidth - el.clientWidth)
+  check('an away sale says its words whole', away <= 1, `${String(away)}px cut`)
+  await p.$eval(at('app-content'), (el) => el.scrollTo(0, 420))
+  await p.locator(ROW, { hasText: 'Bone Chips' }).locator(at('planner-donor-name')).click()
+  const top = (): Promise<number> => p.$eval(at('bazaar-detail'), (el) => el.getBoundingClientRect().top).catch(() => -9999)
+  const stood = await settle(top, (y) => y >= 0 && y < 400, { timeoutMs: 5_000 })
+  check('a name pressed with the page scrolled down brings its panel into view', stood >= 0 && stood < 400, `${String(Math.round(stood))}px from the top`)
+  await p.click(at('bazaar-close-detail'))
+  await resize(p, 1280)
+}
+
 async function stepGraphs(p: Page): Promise<void> {
   for (const g of ['money', 'sellers', 'bargains', 'busy']) check(`the ${g} graph draws`, await appears(p, `${at(`bazaar-graph-${g}`)} svg`, 5_000))
   check('what sells names the items, and says the nameless sale is not there', (await p.$eval(at('bazaar-graph-sellers'), (el) => el.textContent ?? '')).includes('Cobalt Gauntlets +1'))
@@ -188,12 +219,25 @@ async function stepGraphs(p: Page): Promise<void> {
   check('Hide graphs folds them away', (await settle(() => countOf(p, at('bazaar-graph-money')), (n) => n === 0, { timeoutMs: 5_000 })) === 0)
 }
 
-async function stepAlert(p: Page): Promise<void> {
+async function stepAlert(p: Page, log: FixtureLog): Promise<void> {
   await p.click(at('nav-alerts'))
   const row = p.locator(at('alert-row'), { hasText: 'Something sold at the Auction House' })
   const there = await settle(() => row.count(), (n) => n === 1, { timeoutMs: 15_000 })
-  if (check('the Something sold alert is on the Alerts tab', there === 1)) check('…and off', !(await row.locator('input[type="checkbox"]').first().isChecked()))
+  if (!check('the Something sold alert is on the Alerts tab', there === 1) || APP === null) return
+  const out = tapOutput(APP)
+  const fires = (): number => out.text().split('\n').filter((l) => l.includes('data-server fire: Something sold at the Auction House')).length
+  const onOff = row.locator('input[type="checkbox"]').first()
+  check('…and off', !(await onOff.isChecked()))
+  check('…so the sales so far raised nothing', fires() === 0, String(fires()))
+  await onOff.click()
+  await settle(() => onOff.isChecked(), (on) => on, { timeoutMs: 5_000 })
+  await sleep(1_000) // the engine is told of the change behind the switch
+  const sale = 'Your Auction House listing of Cobalt Gauntlets +1 x2 sold for 200 platinum. After commission, 190 platinum has been sent to your parcels.'
+  log.append(sale, sale)
+  const n = await settle(() => Promise.resolve(fires()), (x) => x >= 2, { timeoutMs: 15_000 })
+  check('on, it fires once for each of two equal sales in one second', n === 2, String(n))
   await p.click(at('nav-bazaar'))
+  await reads(p, 'and both are money in the ledger', at('bazaar-in'), '+1,615p')
 }
 
 async function stepKept(p: Page): Promise<void> {
@@ -211,6 +255,19 @@ async function tour(p: Page): Promise<void> {
   await settle(() => text(p, at('bazaar-ledger-count')), (t) => t !== '' && t !== '0 rows', { timeoutMs: 60_000 })
   console.log(`tour: ${(await text(p, at('bazaar-tiles'))).split('\n').join(' | ')} | ${await text(p, at('bazaar-ledger-count'))}`)
   await shoot(p, 'real-1-ledger')
+  for (const width of [1280, 1000, 900]) {
+    await resize(p, width)
+    for (const src of ['ah', 'chat', 'both']) {
+      await p.click(at(`bazaar-source-${src}`))
+      for (let y = 0; y < 12_000; y += 600) {
+        await p.$eval(at('bazaar-ledger-scroll'), (el, to) => el.scrollTo(0, to), y)
+        await sleep(80)
+        await expectShownWhole(p, at('bazaar-ledger-cell'), `${src} at ${String(width)} px, ${String(y)} down`)
+      }
+    }
+  }
+  await resize(p, 1280)
+  await p.$eval(at('bazaar-ledger-scroll'), (el) => el.scrollTo(0, 0))
   await p.click(at('bazaar-filters'))
   await choose(p, 'bazaar-dir', 'Sale')
   await choose(p, 'bazaar-class', 'Shaman')
@@ -234,8 +291,9 @@ async function walk(p: Page, log: FixtureLog): Promise<void> {
   await stepFilters(p)
   await stepItems(p)
   await stepLedgerPick(p)
+  await stepNarrow(p)
   await stepGraphs(p)
-  await stepAlert(p)
+  await stepAlert(p, log)
   await stepKept(p)
   const over = await p.$eval(at('app-content'), (el) => el.scrollWidth - el.clientWidth)
   check('the page never scrolls sideways', over <= 0, String(over))

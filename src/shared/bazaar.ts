@@ -209,8 +209,8 @@ export interface BazaarQuery {
   /** Keep items with offers, or trades of the player's own, in this direction. */
   dir: TradeDir | 'all'
   sort: BazaarSort
-  /** Keep only these items and tiers (the wish list, the watchlist). `own`: the player traded it at the Auction House. */
-  keep?: (item: string, tier: number, own: boolean) => boolean
+  /** Keep only these items and tiers (the wish list, the watchlist). */
+  keep?: (item: string, tier: number) => boolean
   /** Keep only items whose price now (asking, else offered, else the player's own last) is at least this, in platinum. */
   minPrice?: number
   /** One entry per item, every tier read as one tier (shared/bazaarTiers.ts). */
@@ -447,7 +447,7 @@ function matches(x: BazaarItem, q: Pick<BazaarQuery, 'keep' | 'dir'>, text: stri
   if (text !== '' && !x.item.toLowerCase().includes(text)) return false
   const keep = q.keep
   const tiers = x.combined === undefined ? [x.tier] : x.combined.tiers.map((t) => t.tier)
-  if (keep !== undefined && !tiers.some((tier) => keep(x.item, tier, isOwn(x)))) return false
+  if (keep !== undefined && !tiers.some((tier) => keep(x.item, tier))) return false
   return q.dir === 'all' || DIR_OFFERS[q.dir](x) > 0
 }
 

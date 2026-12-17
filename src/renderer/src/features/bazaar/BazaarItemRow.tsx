@@ -7,7 +7,8 @@
 
 import { type JSX, memo, useMemo } from 'react'
 import { Chip, Stack, TableCell, TableRow } from '@mui/material'
-import { formatPlat, isOwn, offersIn, sparkline, type BazaarItem } from '@shared/bazaar'
+import { formatPlat, isOwn, offersIn, sparkline, type BazaarItem, type OwnTrade } from '@shared/bazaar'
+import { ownPriceText } from '@shared/auctionItems'
 import { coinText } from '@shared/auctionLedger'
 import { SourceTag } from './AuctionCells'
 import { dayText } from './auctionText'
@@ -51,12 +52,12 @@ const platOrBlank = (pp: number | null): string => (pp === null ? '' : formatPla
 
 /** What the player got and paid for his last one, and what a merchant pays, for one each. */
 function OwnCells({ item }: { item: BazaarItem }): JSX.Element {
-  const price = (pp: number | null | undefined): string => (pp == null ? '' : coinText(pp))
+  const last = (trades: readonly OwnTrade[] | undefined): string => (trades?.[0] === undefined ? '' : ownPriceText(trades[0]))
   return (
     <>
-      <TableCell align="right">{price(item.own?.sold[0]?.price)}</TableCell>
-      <TableCell align="right">{price(item.own?.paid[0]?.price)}</TableCell>
-      <TableCell align="right">{price(item.own?.merchant)}</TableCell>
+      <TableCell align="right">{last(item.own?.sold)}</TableCell>
+      <TableCell align="right">{last(item.own?.paid)}</TableCell>
+      <TableCell align="right">{item.own?.merchant == null ? '' : coinText(item.own.merchant)}</TableCell>
     </>
   )
 }

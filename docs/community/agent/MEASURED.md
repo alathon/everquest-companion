@@ -2251,3 +2251,8 @@ The owner's logs, Aug 12 to Dec 16, deduped. Ground truth: `<You> has been remov
   (38) name nothing. Nobody else's listing is ever printed.
 - Totals: 108 sales +279,008p (70 away, 228,802p), 89 purchases -13,481p. Up to Dec 16 02:00: 102 / +270,363p
   (65 away, 220,347p). Re-measure: `AH_LOG=<lines> cargo test -p fold --test auction_house_lines -- --ignored --nocapture`.
+- Checked the same evening with a second parser written apart from the module (to 19:28: 109 sales +279,103p, 70 of them
+  away, 89 purchases -13,481p, 21 taken down): every row the same, and so are the ledger's totals over 2,625 mixes of
+  side, direction, days, price floor and search. Every other line that names the Auction House or a parcel is a pickup of
+  an item (110), a listing put up or repriced, `That listing no longer exists.` (2), the window's seller count (2), or `The
+  Auction House is closed.` (5). 13 pairs of equal pickups share a second.

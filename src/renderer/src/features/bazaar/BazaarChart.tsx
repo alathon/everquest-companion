@@ -9,7 +9,7 @@
 
 import { type JSX, useLayoutEffect, useRef, useState } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
-import { coinText } from '@shared/auctionLedger'
+import { ownPriceText } from '@shared/auctionItems'
 import { formatPlat, type BazaarItem, type BazaarPoint, type BazaarSide, type OwnTrade, type OwnTrades } from '@shared/bazaar'
 import { ChartTooltip, type TooltipRow } from '../../lib/ChartTooltip'
 import { ASK_COLOR, AXIS_TEXT, GRID, Mark, MarkIcon, OFFER_COLOR, OWN_COLOR, PLAIN_LINE, SURFACE, type MarkKind } from './auctionMarks'
@@ -213,7 +213,7 @@ function chatRows(p: BazaarPoint | undefined): TooltipRow[] {
 
 /** His own trades of the day: `You sold` · `950p x2`. */
 export function ownRow(kind: 'sold' | 'paid', t: OwnTrade): TooltipRow {
-  return { label: kind === 'sold' ? 'You sold' : 'You paid', value: `${coinText(t.price)}${t.count > 1 ? ` x${String(t.count)}` : ''}`, color: OWN_COLOR[kind] }
+  return { label: kind === 'sold' ? 'You sold' : 'You paid', value: `${ownPriceText(t)}${t.count > 1 ? ` x${String(t.count)}` : ''}`, color: OWN_COLOR[kind] }
 }
 
 function HoverCard({ hov, item }: { hov: Hover; item: BazaarItem }): JSX.Element {

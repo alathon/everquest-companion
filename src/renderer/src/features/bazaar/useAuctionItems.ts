@@ -13,7 +13,7 @@
 import { useMemo } from 'react'
 import { AUCTION_HOUSE_MODULE, type AuctionHouseSnap } from '@shared/auctionHouse'
 import { summarizeAuctionItems } from '@shared/auctionItems'
-import { BAZAAR_MODULE_ID, countBazaarItems, isOwn, selectBazaarItems, type BazaarItems, type BazaarQuery, type BazaarSnap, type BazaarSummary } from '@shared/bazaar'
+import { BAZAAR_MODULE_ID, countBazaarItems, selectBazaarItems, type BazaarItems, type BazaarQuery, type BazaarSnap, type BazaarSummary } from '@shared/bazaar'
 import type { FactsFilter } from '@shared/bazaarFacts'
 import type { BazaarSearchFields } from '@shared/bazaarSavedSearch'
 import { useModule } from '../../lib/useModule'
@@ -56,12 +56,12 @@ export function useAuctionItems(all: BazaarItems, q: BazaarQuery): BazaarSummary
  * How many entries Hide No Drop alone keeps off: what every other filter lists whose item the wiki marks
  * No Drop (owner, 2026-12-15: nothing is hidden without a way back). 0 with the switch off.
  */
-export function useNoDropHidden(all: BazaarItems, q: Omit<BazaarQuery, 'sort' | 'keep'>, by: { show: BazaarKeep; facts: FactsFilter; factsOf: (name: string) => ItemFacts | undefined }): number {
-  const { show, facts, factsOf } = by
+export function useNoDropHidden(all: BazaarItems, q: Omit<BazaarQuery, 'sort' | 'keep'>, by: { show: BazaarKeep; facts: FactsFilter; factsOf: (name: string) => ItemFacts | undefined; traded: ReadonlySet<string> }): number {
+  const { show, facts, factsOf, traded } = by
   const { text, dir, minPrice } = q
   return useMemo(() => {
     if (!facts.hideNoTrade) return 0
-    const keep = keepOf(show, { ...facts, hideNoTrade: false }, factsOf)
-    return countBazaarItems(all, { text, dir, keep, minPrice }, (x) => !isOwn(x) && factsOf(x.item)?.noTrade === true)
-  }, [all, text, dir, minPrice, show, facts, factsOf])
+    const keep = keepOf(show, { ...facts, hideNoTrade: false }, factsOf, traded)
+    return countBazaarItems(all, { text, dir, keep, minPrice }, (x) => !traded.has(x.item) && factsOf(x.item)?.noTrade === true)
+  }, [all, text, dir, minPrice, show, facts, factsOf, traded])
 }

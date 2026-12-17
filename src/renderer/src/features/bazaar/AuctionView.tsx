@@ -13,6 +13,7 @@ import { type JSX, useCallback, useDeferredValue, useEffect, useMemo, useRef, us
 import { Box, Button, Paper, Slider, Stack, Typography } from '@mui/material'
 import { AUCTION_HOUSE_MODULE, type MerchantPrice } from '@shared/auctionHouse'
 import { awaySales, itemLines, ledgerCsv, type Ledger, type LedgerLine } from '@shared/auctionLedger'
+import { ledgerItem, pickedItem } from '@shared/auctionItems'
 import { BAZAAR_MODULE_ID, type BazaarItem, type BazaarSort } from '@shared/bazaar'
 import { asksWhatItIs, questNamesOf, type FactsFilter } from '@shared/bazaarFacts'
 import { BAZAAR_MAX_PRICE_TIER, DEFAULT_BAZAAR_SORT, bazaarSavedSearchOf } from '@shared/bazaarSavedSearch'
@@ -35,7 +36,7 @@ import AuctionToolbar from './AuctionToolbar'
 import { AUCTION_START, cleared, narrowed, type AuctionControlState } from './auctionFilters'
 import { useDetailHidden } from './BazaarDetailToggle'
 import { useHeardAlerts } from './BazaarWatcher'
-import { keepOf, keeperOf, tradedNames } from './bazaarKeep'
+import { keepOf, keeperOf, keptOwnItems, tradedNames } from './bazaarKeep'
 import { clearBazaarSeed, peekBazaarSeed } from './bazaarSeed'
 import { keptAuctionItems, useAuctionItems, useNoDropHidden, useTradeSnaps } from './useAuctionItems'
 import { useBazaarWatch } from './useBazaarWatch'
@@ -112,13 +113,6 @@ function linesOf(lines: readonly LedgerLine[], x: BazaarItem | null, ctl: Pick<A
   return x === null ? [] : itemLines(lines, x.item, x.combined === undefined ? x.tier : null, { src: ctl.src, days: ctl.sinceDays, today })
 }
 
-/** The item a pick names: its own row, else the same item at another tier (All tiers as one was switched). */
-function pickedOf(items: readonly BazaarItem[], pick: string | null): BazaarItem | null {
-  if (pick === null) return null
-  const name = pick.split('|')[0]
-  return items.find((i) => i.key === pick) ?? items.find((i) => i.item === name) ?? null
-}
-
 async function exportCsv(ledger: Ledger, today: string): Promise<void> {
   await window.eq.saveBazaarCsv(ledgerCsv([...ledger.rows].reverse()), `auction-house-${today}.csv`)
 }
@@ -131,6 +125,7 @@ function useTrades(ctl: AuctionControlState, sort: BazaarSort, today: string) {
   const wished = useMemo(() => new Set(wishes.ready ? wishes.list.entries.map((e) => e.itemKey) : []), [wishes])
   const names = tradedNames(snaps.chat, snaps.ah)
   const factsOf = useItemFacts(names)
+  const traded = keptOwnItems(snaps.ah)
   // A getter: the fold runs when the Quest box opens (AuctionFilterPanel), not on every render here.
   const quests = useCallback(() => kept(questsSlot, [names, factsOf], () => questNamesOf(names, factsOf)), [names, factsOf])
   // Both boxes' text is deferred: the letter shows at once and the lists follow when React has a moment.
@@ -139,14 +134,14 @@ function useTrades(ctl: AuctionControlState, sort: BazaarSort, today: string) {
   const { hideNoTrade, tradeskill, cls, kind, src, dir, minPrice, sinceDays } = ctl
   const facts = useMemo<FactsFilter>(() => ({ hideNoTrade, tradeskill, quest, cls, kind }), [hideNoTrade, tradeskill, quest, cls, kind])
   const show = useMemo(() => keeperOf(ctl.show, wished, watch), [ctl.show, wished, watch])
-  const keep = useMemo(() => keepOf(show, facts, factsOf), [show, facts, factsOf])
+  const keep = useMemo(() => keepOf(show, facts, factsOf, traded), [show, facts, factsOf, traded])
   const lines = keptLedgerLines(snaps)
   const ledger = useLedger(lines, { src, dir, days: sinceDays, today, minPrice, text, asksItem: show !== undefined || asksWhatItIs(facts), itemKept: keep })
   const all = keptAuctionItems(snaps, ctl, today)
   const sum = useAuctionItems(all, { text, dir, sort, keep, minPrice })
   // Hide No Drop is on by default: the tab says how many items it alone keeps off (owner, 2026-12-15).
-  const noDrop = useNoDropHidden(all, { text, dir, minPrice }, { show, facts, factsOf })
-  return { snaps, merchants: snaps.ah?.merchant ?? NO_MERCHANTS, watch, wished, factsOf, quests, lines, ledger, sum, noDrop }
+  const noDrop = useNoDropHidden(all, { text, dir, minPrice }, { show, facts, factsOf, traded })
+  return { snaps, merchants: snaps.ah?.merchant ?? NO_MERCHANTS, watch, wished, factsOf, quests, lines, ledger, every: all.items, sum, noDrop }
 }
 
 /** Nothing to list: which module is still being read, or that nothing matches, with the way back. */
@@ -175,8 +170,14 @@ export default function AuctionView({ onOpenLoot }: { onOpenLoot: (item: string)
   const [shown, setShown] = useShown(seed !== null)
   const [detailHidden, setDetailHidden] = useDetailHidden()
   const today = localDayKey(Date.now())
-  const { snaps, merchants, watch, wished, factsOf, quests, lines, ledger, sum, noDrop } = useTrades(ctl, sort, today)
+  const { snaps, merchants, watch, wished, factsOf, quests, lines, ledger, every, sum, noDrop } = useTrades(ctl, sort, today)
   const detailRef = useRef<HTMLDivElement>(null)
+  // A pick brings its panel up once it is drawn: it stands over the list, so with the page scrolled down to the rows
+  // it opened out of sight and the press looked like it did nothing (review, 2026-12-16).
+  const [jump, setJump] = useState(0)
+  useEffect(() => {
+    if (jump > 0) detailRef.current?.scrollIntoView({ block: 'start' })
+  }, [jump])
   const graphsRef = useRef<HTMLDivElement>(null)
 
   const set = (patch: Partial<AuctionControlState>): void => {
@@ -200,7 +201,7 @@ export default function AuctionView({ onOpenLoot }: { onOpenLoot: (item: string)
     (key: string) => {
       setPick(key)
       setDetailHidden(false)
-      detailRef.current?.scrollIntoView({ block: 'nearest' })
+      setJump((n) => n + 1)
     },
     [setDetailHidden, setPick]
   )
@@ -210,7 +211,7 @@ export default function AuctionView({ onOpenLoot }: { onOpenLoot: (item: string)
 
   const byItem = shown === 'items'
   const toGraphs = (): void => graphsRef.current?.scrollIntoView({ block: 'start' })
-  const picked = pickedOf(sum.items, pick) ?? (byItem ? (sum.items.at(0) ?? null) : null)
+  const picked = byItem ? (pickedItem(sum.items, pick) ?? sum.items.at(0) ?? null) : ledgerItem(every, ledger.rows, pick)
   const pickedLines = useMemo(() => linesOf(lines, picked, { src: ctl.src, sinceDays: ctl.sinceDays }, today), [lines, picked, ctl.src, ctl.sinceDays, today])
   const nothing = <Nothing src={ctl.src} snaps={snaps} ctl={ctl} onClear={onClear} />
 

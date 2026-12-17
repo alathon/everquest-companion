@@ -70,7 +70,7 @@ export interface LedgerLine {
   who: string | null
   /** The chat line as said. */
   msg: string | null
-  /** A sale made while away: its price is worked out from its money. */
+  /** A sale made while away: its price is worked out from its money, for the whole listing, however many it held. */
   away: boolean
 }
 
@@ -127,7 +127,7 @@ export function inLastDays(day: string, days: number, today: string): boolean {
   return days <= 0 || (Date.parse(today) - Date.parse(day)) / DAY_MS < days
 }
 
-/** What the ledger keeps. `itemKept` answers for an item name; his own trades say so (`own`), for what never hides those. */
+/** What the ledger keeps. `itemKept` answers for an item name. */
 export interface LedgerQuery {
   src: LedgerSource | 'both'
   dir: TradeDir | 'all'
@@ -139,7 +139,7 @@ export interface LedgerQuery {
   text: string
   /** A filter beside the text asks what the item is, so a line with no item name cannot pass. */
   asksItem: boolean
-  itemKept?: (item: string, tier: number, own: boolean) => boolean
+  itemKept?: (item: string, tier: number) => boolean
 }
 
 export interface LedgerRow extends LedgerLine {
@@ -166,7 +166,7 @@ function passes(r: LedgerLine, q: LedgerQuery): boolean {
 function itemPasses(r: LedgerLine, q: LedgerQuery, text: string): boolean | null {
   if (r.item === null) return text !== '' || q.asksItem ? null : true
   if (text !== '' && !r.item.toLowerCase().includes(text)) return false
-  return q.itemKept?.(r.item, r.tier, r.src === 'ah') !== false
+  return q.itemKept?.(r.item, r.tier) !== false
 }
 
 /** The lines the query keeps, oldest first, each with the running total over them. */
@@ -289,9 +289,9 @@ function field(v: string | number | null): string {
   return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe
 }
 
-/** The CSV text, with a byte-order mark so Excel reads it as UTF-8. */
+/** The CSV text, with a byte-order mark so Excel reads it as UTF-8. An away sale's price is worked out, and not for one, so its column is empty. */
 export function ledgerCsv(rows: readonly LedgerLine[]): string {
-  const lines = rows.map((r) => [r.day, r.at, LEDGER_SRC_LABEL[r.src], LEDGER_DIR_LABEL[r.dir], r.item ?? AWAY_SALE, r.tier, r.count, r.price, r.net, r.who, r.msg].map(field).join(','))
+  const lines = rows.map((r) => [r.day, r.at, LEDGER_SRC_LABEL[r.src], LEDGER_DIR_LABEL[r.dir], r.item ?? AWAY_SALE, r.tier, r.count, r.away ? null : r.price, r.net, r.who, r.msg].map(field).join(','))
   return `${BOM}${[HEADER.join(','), ...lines].join('\r\n')}\r\n`
 }
 

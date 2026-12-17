@@ -1645,6 +1645,15 @@ Traps
   with no `src` reads trade chat only: `sourceOf` in `bazaarSavedSearch.ts`.
 - TRAP: a spacer row's colSpan over a `tableLayout: fixed` table must be the columns drawn; one more is a column of
   its own and takes the flexible column's width.
+- A name in the ledger opens its item out of EVERY entry (`ledgerItem`), never out of the filtered By item list: the two
+  ask a price floor of different prices, so a listed line's item can have no row there. An item he traded at any tier is
+  never hidden by Hide No Drop, his lines and chat's alike (`ownItems`).
+- An away sale's price is for the whole listing (the log gives no count): slanted in the ledger, empty in the CSV. A price
+  All tiers as one moved to another tier says so with a ≈ (`ownPriceText`).
+- A sale's money comes in the same parcel words as an item (`containing 1282 platinum  from Auction House!`, parsed as
+  an item named platinum), and can land between a take-down and the parcel line that names it.
+- TRAP: a cell with `text-overflow: ellipsis` ends its text in dots inside its padding, so a cut of a pixel never
+  reaches the cell's edge; `expectShownWhole` judges such a box at its content edge.
 - Owner ruling (2026-10-13): a wrong count is worse than a missing one. An offer the reader has to
   guess at is listed (line, speaker, time, direction) but never counted: `Offer::sure` false, no
   price, no day count, no median, no alert. A new parse rule that guesses marks its offers unsure

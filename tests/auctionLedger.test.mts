@@ -114,11 +114,6 @@ test('a filter on what the item is leaves the nameless sales out and says how ma
   assert.equal(ledger({ dir: 'bought', text: 'mana' }).leftOut, 0, 'nor does a filter they fail anyway')
 })
 
-test('his own trades say so to the item filter, which never hides those for being No Drop', () => {
-  const l = ledger({ itemKept: (_i, _t, his) => his })
-  assert.ok(l.rows.every((r) => r.src === 'ah'))
-})
-
 test('every column sorts both ways, a line with nothing in it last', () => {
   const order = (key: LedgerSortKey, dir: 'asc' | 'desc'): LedgerRow[] => sortLedger(ledger().rows, { key, dir })
   assert.equal(sortLedger(ledger().rows, DEFAULT_LEDGER_SORT)[0].day, '2026-12-16')
@@ -153,7 +148,7 @@ test('the directions follow the side; one the new side lacks goes back to All', 
   assert.equal(dirUnder('all', 'ah'), 'all')
 })
 
-test('the CSV opens in Excel, with nothing a chat line says read as a formula', () => {
+test('the CSV opens in Excel, with nothing a chat line says read as a formula, and no price for one where the count is not known', () => {
   const csv = ledgerCsv(ledger().rows)
   assert.equal(csv.charCodeAt(0), 0xfeff)
   assert.deepEqual(csv.slice(1).split('\r\n'), [
@@ -162,7 +157,7 @@ test('the CSV opens in Excel, with nothing a chat line says read as a formula', 
     '2026-12-12,16:04:43,Auction House,Sale,Spell: Aegis of Ro,0,18,75,1282,,',
     '2026-12-12,16:04:43,Trade chat,Selling,Cobalt Gauntlets,1,,20000,,Aaron,WTS Cobalt Gauntlets +1 20k',
     '2026-12-12,18:00:00,Trade chat,Selling,Cobalt Gauntlets,1,,,,Leric,"\'=WTS Cobalt Gauntlets +1, ""pst"""',
-    `2026-12-13,10:00:00,Auction House,Sale,${AWAY_SALE},0,,1000,950,,`,
+    `2026-12-13,10:00:00,Auction House,Sale,${AWAY_SALE},0,,,950,,`,
     '2026-12-15,20:04:55,Auction House,Taken down,Cobalt Gauntlets,1,1,,,,',
     '2026-12-16,00:19:45,Auction House,Sale,Cobalt Gauntlets,1,1,100,95,,',
     ''

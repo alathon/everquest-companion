@@ -21,6 +21,8 @@ test('Hide No Drop leaves out only what the wiki marks', () => {
   assert.equal(factsPass(sword, f), false)
   assert.equal(factsPass(meat, f), true)
   assert.equal(factsPass(undefined, f), true, 'an unknown item is not marked')
+  assert.equal(factsPass(sword, f, true), true, 'he sold one himself, so the mark is wrong')
+  assert.equal(factsPass(sword, { ...f, tradeskill: 'Baking' }, true), false, 'the other filters still ask')
 })
 
 test('Tradeskill keeps what that skill uses or makes; an unknown item is not known to', () => {
