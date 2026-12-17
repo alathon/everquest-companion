@@ -408,3 +408,13 @@ Waiting on the owner:
    `zoneRecommended.json` and `zoneLevelTable.json` are the 0.1.77 ones. To decide: how a zone with no range ranks,
    and what a range ending at 50 says to a player past 50. A one-level cell ("Chardok 50") is already read. The next
    edit of the page brings it in with the delta; `wiki-delta.sh --extra="Recommended Levels and ZEM List"` does too.
+
+Found by the release's gate:
+
+4. **`character-switch-storm.e2e.mts` fails about half its runs alone on 2026-12-17** ("ZERO module deltas reached the
+   renderer", 4 to 6 at the last reply). Not new: the same two lines failed in two gates of 2026-12-14, before 0.1.76.
+   No alert fired and no card showed in any run. Measured: with no switching nothing arrives in 8 s, so the batch
+   comes with the switches (an attach that meets the engine's heartbeat is the guess, not proved). The assertion is
+   left as it is. To do: find which modules are in the batch and whose character they are.
+5. **The release's lint step passed Node's 4 GB heap** on GitHub (run 50029014646). It has 8 GB now; what makes a
+   cold lint of the tree that large is worth a look.
