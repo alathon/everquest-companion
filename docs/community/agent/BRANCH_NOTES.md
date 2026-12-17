@@ -850,6 +850,11 @@ where one exists.
   of the page's `2/4/6`. The next `/alt list` on a Wizard combo settles the value. `levelAt` sets one rank's
   level in the `Requirements: Level` list (`withRankLevel`, `aaRankLists.ts`, which the parser's `Rank 4
   Granted at level 55` uses too).
+- UNBOUND VALUES FROM THE LISTS (owner, 2026-12-16, branch `small-fixes-1216`): `valueAt` fills one rank's `?` in the
+  effect list (`withRankValue`), from the owner's `/alt list` blocks only: Wrath 4 = 40, Cascade 4 = 40, Alacrity 4 = 12,
+  Companion 2 = 4. Every rank he was granted cost 0 in the log; the list's `Cost per Level: 5` for rank 4 is never
+  charged. NOT in the table: Unbound Drain has a rank 4 (the 12-08 10:33:29 SHD list: 8%, Cost 5) the page lacks, with no
+  purchase or grant line yet.
 - TIMER = A REUSE GROUP ID, NOT A TIME (2026-12-01). The Description's `Ability Timer(s): <n>` is the
   shared cooldown group (AAs with one number share a cooldown); `Refresh Time` is the duration. A
   `timer` entry (`WINDOW_TIMERS`, field `timer`) rewrites the number in `text`, so the row detail's
