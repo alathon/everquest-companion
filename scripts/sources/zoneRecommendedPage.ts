@@ -3,7 +3,7 @@
 //
 // THE LIST PAGE holds one table per region (Antonica, Odus, Faydwer, Planes, Kunark, Velious): the zone
 // link, a Type column in some tables only (City / Dungeon / Open, `;`-joined when mixed), the level range
-// as written ("5 - 15", "30-45", "60+", "1 - 25; 35-45", or empty), then one cell per level column
+// as written ("5 - 15", "30-45", "60+", "50", "1 - 25; 35-45", or empty), then one cell per level column
 // (1, 5, 10 ... 50 or 60) holding a legend icon or nothing. A row's trailing `*` points at the `*` line
 // under its table ("Cannot enter before level 46"). Rows are read line by line, not by `|-`: the Kunark
 // table has two rows with no separator between them.
@@ -43,7 +43,7 @@ function zoneLink(cell: string): { page: string; label?: string; starred: boolea
   return { page, ...(label !== undefined && label !== page ? { label } : {}), starred: m[3] !== undefined }
 }
 
-/** "5 - 15", "30-45", "60+", "1 - 25; 35-45" -> spans; null when a part is not a range. */
+/** "5 - 15", "30-45", "60+", "1 - 25; 35-45", "50" (one level, Kunark rows since rev 210665) -> spans; null when a part is not a range. */
 export function levelSpans(text: string): LevelSpan[] | null {
   const t = text.trim()
   if (t === '') return []
@@ -58,6 +58,10 @@ export function levelSpans(text: string): LevelSpan[] | null {
     m = /^(\d+)\s*\+$/.exec(p)
     if (m) {
       out.push({ min: Number(m[1]) })
+      continue
+    }
+    if (/^\d+$/.test(p)) {
+      out.push({ min: Number(p), max: Number(p) })
       continue
     }
     return null

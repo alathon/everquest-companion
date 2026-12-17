@@ -2,7 +2,7 @@
   "source": {
     "page": "Recommended Levels and ZEM List",
     "pageid": 4,
-    "revid": 210665
+    "revid": 201763
   },
   "levels": [
     {
@@ -1868,101 +1868,111 @@
     },
     {
       "page": "Field of Bone",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "region": "Kunark",
+      "levelText": "1 - 25",
+      "levels": [
+        {
+          "min": 1,
+          "max": 25
+        }
+      ],
       "marks": [],
       "stem": "fieldofbone"
     },
     {
       "page": "Swamp of No Hope",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "region": "Kunark",
+      "levelText": "1 - 25",
+      "levels": [
+        {
+          "min": 1,
+          "max": 25
+        }
+      ],
       "marks": [],
       "stem": "swampofnohope"
     },
     {
       "page": "Lake of Ill Omen",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "region": "Kunark",
+      "levelText": "1 - 30",
+      "levels": [
+        {
+          "min": 1,
+          "max": 30
+        }
+      ],
       "marks": [],
       "stem": "lakeofillomen"
     },
     {
-      "page": "Cabilis",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "page": "East Cabilis",
+      "region": "Kunark",
+      "levelText": "1 - 75",
+      "levels": [
+        {
+          "min": 1,
+          "max": 75
+        }
+      ],
       "marks": [],
       "stem": "cabeast"
     },
     {
+      "page": "West Cabilis",
+      "region": "Kunark",
+      "levelText": "1 - 75",
+      "levels": [
+        {
+          "min": 1,
+          "max": 75
+        }
+      ],
+      "marks": [],
+      "stem": "cabwest"
+    },
+    {
+      "page": "Kurn's Tower",
+      "region": "Kunark",
+      "levelText": "5 - 30",
+      "levels": [
+        {
+          "min": 5,
+          "max": 30
+        }
+      ],
+      "marks": [],
+      "stem": "kurn"
+    },
+    {
       "page": "Warsliks Woods",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "region": "Kunark",
+      "levelText": "5 - 30",
+      "levels": [
+        {
+          "min": 5,
+          "max": 30
+        }
+      ],
       "marks": [],
       "stem": "warslikswood"
     },
     {
       "page": "Timorous Deep",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "region": "Kunark",
+      "levelText": "1 - 20",
+      "levels": [
+        {
+          "min": 1,
+          "max": 20
+        }
+      ],
       "marks": [],
       "stem": "timorous"
     },
     {
-      "page": "Tomar's Terrorfields",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
-      "marks": [],
-      "stem": "firiona"
-    },
-    {
-      "page": "Frontier Mountains",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
-      "marks": [],
-      "stem": "frontiermtns"
-    },
-    {
-      "page": "Dalnir",
-      "region": "Rulers of Kunark",
-      "levelText": "20 - 25",
-      "levels": [
-        {
-          "min": 20,
-          "max": 25
-        }
-      ],
-      "marks": [
-        {
-          "level": 20,
-          "fit": "efficient"
-        },
-        {
-          "level": 25,
-          "fit": "efficient"
-        }
-      ],
-      "stem": "dalnir"
-    },
-    {
-      "page": "The Overthere",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
-      "marks": [],
-      "stem": "overthere"
-    },
-    {
-      "page": "Kaesora",
-      "region": "Rulers of Kunark",
+      "page": "Firiona Vie",
+      "region": "Kunark",
       "levelText": "20 - 35",
       "levels": [
         {
@@ -1970,185 +1980,227 @@
           "max": 35
         }
       ],
-      "marks": [
+      "marks": [],
+      "stem": "firiona"
+    },
+    {
+      "page": "Frontier Mountains",
+      "region": "Kunark",
+      "levelText": "20 - 45",
+      "levels": [
         {
-          "level": 20,
-          "fit": "efficient"
-        },
-        {
-          "level": 25,
-          "fit": "efficient"
-        },
-        {
-          "level": 30,
-          "fit": "efficient"
-        },
-        {
-          "level": 35,
-          "fit": "efficient"
+          "min": 20,
+          "max": 45
         }
       ],
+      "marks": [],
+      "stem": "frontiermtns"
+    },
+    {
+      "page": "Dalnir",
+      "region": "Kunark",
+      "levelText": "25 - 35",
+      "levels": [
+        {
+          "min": 25,
+          "max": 35
+        }
+      ],
+      "marks": [],
+      "stem": "dalnir"
+    },
+    {
+      "page": "The Overthere",
+      "region": "Kunark",
+      "levelText": "15 - 40",
+      "levels": [
+        {
+          "min": 15,
+          "max": 40
+        }
+      ],
+      "marks": [],
+      "stem": "overthere"
+    },
+    {
+      "page": "Kaesora",
+      "region": "Kunark",
+      "levelText": "30 - 50",
+      "levels": [
+        {
+          "min": 30,
+          "max": 50
+        }
+      ],
+      "marks": [],
       "stem": "kaesora"
     },
     {
       "page": "Trakanon's Teeth",
-      "region": "Rulers of Kunark",
-      "levelText": "20 - 30",
+      "region": "Kunark",
+      "levelText": "30 - 50",
       "levels": [
         {
-          "min": 20,
-          "max": 30
+          "min": 30,
+          "max": 50
         }
       ],
-      "marks": [
-        {
-          "level": 20,
-          "fit": "efficient"
-        },
-        {
-          "level": 25,
-          "fit": "efficient"
-        },
-        {
-          "level": 30,
-          "fit": "efficient"
-        }
-      ],
+      "marks": [],
       "stem": "trakanon"
     },
     {
       "page": "Emerald Jungle",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "region": "Kunark",
+      "levelText": "30 - 45",
+      "levels": [
+        {
+          "min": 30,
+          "max": 45
+        }
+      ],
       "marks": [],
       "stem": "emeraldjungle"
     },
     {
       "page": "Mines of Nurga",
-      "region": "Rulers of Kunark",
-      "levelText": "30 - 35",
+      "region": "Kunark",
+      "levelText": "40 - 55",
       "levels": [
         {
-          "min": 30,
-          "max": 35
+          "min": 40,
+          "max": 55
         }
       ],
-      "marks": [
-        {
-          "level": 30,
-          "fit": "efficient"
-        },
-        {
-          "level": 35,
-          "fit": "efficient"
-        }
-      ],
+      "marks": [],
       "stem": "nurga"
     },
     {
       "page": "Temple of Droga",
-      "region": "Rulers of Kunark",
-      "levelText": "30 - 35",
+      "region": "Kunark",
+      "levelText": "45 - 60",
       "levels": [
         {
-          "min": 30,
-          "max": 35
+          "min": 45,
+          "max": 60
         }
       ],
-      "marks": [
-        {
-          "level": 30,
-          "fit": "efficient"
-        },
-        {
-          "level": 35,
-          "fit": "efficient"
-        }
-      ],
+      "marks": [],
       "stem": "droga"
     },
     {
       "page": "Dreadlands",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "region": "Kunark",
+      "levelText": "35 - 50",
+      "levels": [
+        {
+          "min": 35,
+          "max": 50
+        }
+      ],
       "marks": [],
       "stem": "dreadlands"
     },
     {
-      "page": "Burning Wood",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "page": "City of Mist",
+      "region": "Kunark",
+      "levelText": "35 - 50",
+      "levels": [
+        {
+          "min": 35,
+          "max": 50
+        }
+      ],
+      "marks": [],
+      "stem": "citymist"
+    },
+    {
+      "page": "Burning Woods",
+      "region": "Kunark",
+      "levelText": "35 - 50",
+      "levels": [
+        {
+          "min": 35,
+          "max": 50
+        }
+      ],
       "marks": [],
       "stem": "burningwood"
     },
     {
       "page": "Karnor's Castle",
-      "region": "Rulers of Kunark",
-      "levelText": "40 - 45",
+      "region": "Kunark",
+      "levelText": "40 - 55",
       "levels": [
         {
           "min": 40,
-          "max": 45
+          "max": 55
         }
       ],
-      "marks": [
-        {
-          "level": 40,
-          "fit": "efficient"
-        },
-        {
-          "level": 45,
-          "fit": "efficient"
-        }
-      ],
+      "marks": [],
       "stem": "karnor"
     },
     {
       "page": "Skyfire Mountains",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "region": "Kunark",
+      "levelText": "45 - 60",
+      "levels": [
+        {
+          "min": 45,
+          "max": 60
+        }
+      ],
       "marks": [],
       "stem": "skyfire"
     },
     {
       "page": "Howling Stones",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "region": "Kunark",
+      "levelText": "40 - 60",
+      "levels": [
+        {
+          "min": 40,
+          "max": 60
+        }
+      ],
       "marks": [],
       "stem": "charasis"
     },
     {
-      "page": "Old Sebilis",
-      "region": "Rulers of Kunark",
-      "levelText": "45 - 50",
+      "page": "Chardok",
+      "region": "Kunark",
+      "levelText": "40 - 60",
       "levels": [
         {
-          "min": 45,
-          "max": 50
+          "min": 40,
+          "max": 60
         }
       ],
-      "marks": [
+      "marks": [],
+      "stem": "chardok"
+    },
+    {
+      "page": "Old Sebilis",
+      "region": "Kunark",
+      "levelText": "40 - 60",
+      "levels": [
         {
-          "level": 45,
-          "fit": "efficient"
-        },
-        {
-          "level": 50,
-          "fit": "efficient"
+          "min": 40,
+          "max": 60
         }
       ],
+      "marks": [],
       "stem": "sebilis"
     },
     {
       "page": "Veeshan's Peak",
-      "region": "Rulers of Kunark",
-      "levelText": "",
-      "levels": [],
+      "region": "Kunark",
+      "levelText": "60 - 75",
+      "levels": [
+        {
+          "min": 60,
+          "max": 75
+        }
+      ],
       "marks": [],
       "stem": "veeshan"
     },

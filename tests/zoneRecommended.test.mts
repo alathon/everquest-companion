@@ -135,6 +135,7 @@ test('the table shapes: Type only where the table has it, ranges, notes, links, 
 test('level spans: dash with or without spaces, an open top, parts, empty; anything else is not guessed', () => {
   assert.deepEqual(levelSpans('30-45'), [{ min: 30, max: 45 }])
   assert.deepEqual(levelSpans(' 60 + '), [{ min: 60 }])
+  assert.deepEqual(levelSpans('50'), [{ min: 50, max: 50 }])
   assert.deepEqual(levelSpans(''), [])
   assert.equal(levelSpans('1 - 25; ?'), null)
 })

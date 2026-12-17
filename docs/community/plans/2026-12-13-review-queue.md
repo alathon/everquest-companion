@@ -380,3 +380,31 @@ override, three quest overrides that drop page lines):
     remove now?
 12. Necromancer Sacrifice line ("You now have N unspent ability points"): read it once a log shows it?
 13. Item window: show the computed Dmg Bon line when the wiki page states none?
+
+## 13. After 0.1.78 (2026-12-17)
+
+Asked by the owner during the release, "not tonight, but for tomorrow":
+
+1. **The developer's route is a delta.** "we need to stop doing full recalculate of the dev log route / that
+   should only be a "delta" from the last release". It read all 5 logs again (64.7 s) because `dev-route.mts`
+   drops its cache whenever an engine file on its FORMULA list changes, and 2026-12-16 changed the respawn and
+   auction code, which the route does not read. Wanted: the pieces folded for the last release stand, only the
+   log written since is folded, and a full run happens only when the XP, level or coin rules themselves change.
+2. **More script, fewer tokens.** "we want to be scripting as much as possible in these processes to make them
+   faster and use less tokens in the future". What was done by hand in this release and can be a script:
+   - `wiki-delta.sh` has no flag to leave the Eye of Zomm download out (a scratch copy was run).
+   - After the quest review, a re-read that lost steps was put back by hand, page by page: compare old and new
+     steps, and when the page changed by a line or two keep the stored override with only that change taken in
+     (Monk Shackle Quests, Crusader's Tests, The Penance, Druid Epic Quest), and `--keep` the owner's own two
+     (Rogue and Shaman Epic Quest) without asking a reader at all.
+   - A new wiki page that is a mob in a quest category, and a delta's item titles, now pass `quests.json`'s test
+     only after `scrape-quests.ts --offline`; the delta can run that itself.
+
+Waiting on the owner:
+
+3. **Recommended Levels and ZEM List is held at revision 201763** (the wiki is at 210665). Its Kunark table was
+   rebuilt: most open zones have no level range now and no range passes 50, so Where to level put The Field of Bone
+   and Lake of Ill Omen above Chardok and Skyfire at 55. `page-4.wikitext`, its revision in `pages/index.json`,
+   `zoneRecommended.json` and `zoneLevelTable.json` are the 0.1.77 ones. To decide: how a zone with no range ranks,
+   and what a range ending at 50 says to a player past 50. A one-level cell ("Chardok 50") is already read. The next
+   edit of the page brings it in with the delta; `wiki-delta.sh --extra="Recommended Levels and ZEM List"` does too.

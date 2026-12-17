@@ -345,17 +345,14 @@ test('THE FOUR OWNER EXAMPLES, by name, off the committed corpus', () => {
   //    AC 30 loot. The rest of the report is exactly right — the pill on that page is on
   //    `[[Agent of Innoruuk]]`, a Plane of Hate REVAMP mob the wiki badges out of era — and that is
   //    why this edge is DEFINITIVE: a revamp replaces a zone's contents without adding a zone.
-  assert.deepEqual(of("life's guard"), {
-    basis: 'drop-mob',
-    verdict: 'out-of-era',
-    definitive: true,
-    target: 'Agent of Innoruuk',
-    detail: 'Agent of Innoruuk'
-  })
+  //    2026-12-17: the wiki now lists Life's Guard (and 15 more) on the classic mob's page, `An Agent of
+  //    Innoruuk`, so a dropper in era is known and the edge is silent. The rule itself is held by the
+  //    hand-written row in `tests/eraDerive.test.mts`.
+  assert.equal(of("life's guard"), undefined)
   const guard = CORPUS.find((r) => r.key === "life's guard")
   assert.ok(guard, "Life's Guard left the corpus")
-  assert.equal(guard.tag, 'Classic', 'its own page claims Classic — which is what the mob overrules')
-  assert.equal(layeredVerdict(guard.zones, guard.tag), 'in-era', 'and layers 1-2 really do call it farmable')
+  assert.equal(guard.tag, 'Classic', 'its own page claims Classic')
+  assert.equal(layeredVerdict(guard.zones, guard.tag), 'in-era', 'and layers 1-2 call it farmable')
 })
 
 /** The recipe wall: a made item whose named material drops only in zones the server has not opened. */
