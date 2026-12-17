@@ -9,8 +9,9 @@ import { itemCountKey } from '../src/renderer/src/lib/itemName'
 
 const T = 1_765_000_000_000
 const H = 3_600_000
-const base: CurrencyInputs = { screen: {}, runes: {}, exported: null, voidGiven: [], weekStart: T }
-const rows = (x: Partial<CurrencyInputs>) => currencyRows({ ...base, ...x }, itemCountKey)
+const base: CurrencyInputs = { screen: {}, runes: {}, exported: null, voidGiven: [], raidsDone: [], weekStart: T }
+/** A given line is a raid task done (shared/weeklyRaids.ts), so a test that states only given motes gets them as its raids. */
+const rows = (x: Partial<CurrencyInputs>) => currencyRows({ ...base, raidsDone: x.voidGiven ?? [], ...x }, itemCountKey)
 const row = (x: Partial<CurrencyInputs>, item: string) => rows(x).find((r) => r.item === item)
 
 test('the window lists 15 runes, 10 motes, 10 fragments, reclamation tokens and delivery vouchers', () => {
@@ -52,7 +53,7 @@ test('void motes: the week counts given lines since the reset; held is the expor
   const r = row({ exported: { 'void-touched potential': 3 }, exportAt: T - H, voidGiven: given }, VOID_MOTE)
   assert.equal(r?.source, 'estimate')
   assert.equal(r?.count, 3, 'capped at three')
-  assert.match(r?.note ?? '', /This week: 2 of 3/)
+  assert.match(r?.note ?? '', /Raid tasks this week: 2 of 3/)
   const quiet = row({ exported: { 'void-touched potential': 1 }, exportAt: T + 3 * H, voidGiven: given }, VOID_MOTE)
   assert.deepEqual([quiet?.count, quiet?.source], [1, 'export'])
 })
@@ -76,7 +77,7 @@ test('a read taken before the character was known goes over its stored reads, th
 
 test('void motes at the boundaries: one given at the reset instant is this week; one given at the export instant is in it', () => {
   const atReset = row({ exported: { 'void-touched potential': 0 }, exportAt: T - H, voidGiven: [T] }, VOID_MOTE)
-  assert.match(atReset?.note ?? '', /This week: 1 of 3/)
+  assert.match(atReset?.note ?? '', /Raid tasks this week: 1 of 3/)
   const atExport = row({ exported: { 'void-touched potential': 1 }, exportAt: T + H, voidGiven: [T + H] }, VOID_MOTE)
   assert.deepEqual([atExport?.count, atExport?.source], [1, 'export'], 'the export already holds it')
 })
@@ -113,8 +114,23 @@ test('what each row is for, in a few words', () => {
 test('the void estimate says its sum in the hover, the week under the name', () => {
   const r = row({ exported: { 'void-touched potential': 1 }, exportAt: T - H, voidGiven: [T + H] }, VOID_MOTE)
   assert.ok(r)
-  assert.equal(r.note, 'This week: 1 of 3')
+  assert.equal(r.note, 'Raid tasks this week: 1 of 3')
   assert.equal(currencyHint(r), 'Your export had 1, plus 1 given since. Spending one prints nothing.')
+})
+
+test('Kunark raid tasks print no given line: both void motes say the week in tasks, and an older export says to run a new one', () => {
+  // the owner's Dec 15: three tasks done, the export of 21:57 before the third, no given line
+  const x = { exported: { 'void-touched potential': 2, 'void fragment of the beyond': 2 }, exportAt: T + 3 * H, voidGiven: [T - 14 * 24 * H], raidsDone: [T - 14 * 24 * H, T + H, T + 2 * H, T + 4 * H] }
+  for (const item of [VOID_MOTE, VOID_BEYOND]) {
+    const r = row(x, item)
+    assert.ok(r)
+    assert.deepEqual([r.note, r.count, r.source], ['Raid tasks this week: 3 of 3', 2, 'export'], item)
+    assert.equal(currencyHint(r), '1 raid task done since this export. Run /outputfile inventory in game to count its motes.')
+  }
+  assert.deepEqual([row(x, VOID_MOTE)?.acquired, row(x, VOID_MOTE)?.acquiredAtLeast], [1, true], 'the total is a floor')
+  const after = row({ ...x, exportAt: T + 5 * H }, VOID_MOTE)
+  assert.ok(after)
+  assert.equal(currencyHint(after), undefined, 'an export after the last task holds its motes')
 })
 
 test('the paste line: received, then the result', async () => {
@@ -142,7 +158,7 @@ test("the owner's three void motes of Tue Dec 1 (Alaska time) are this week's: 3
   const weekStart = lockoutWindow(Date.parse('2026-12-06T15:00:00-09:00')).start
   assert.equal(new Date(weekStart).toISOString(), '2026-12-01T16:00:00.000Z', 'the week began Tue Dec 1, 08:00 Pacific')
   const r = row({ exported: { 'void-touched potential': 3 }, exportAt: Date.parse('2026-12-06T01:06:00-09:00'), voidGiven: given, weekStart }, VOID_MOTE)
-  assert.deepEqual([r?.note, r?.count, r?.source], ['This week: 3 of 3', 3, 'export'])
+  assert.deepEqual([r?.note, r?.count, r?.source], ['Raid tasks this week: 3 of 3', 3, 'export'])
 })
 
 test('total acquired (owner, 2026-12-06: "Add total looted or acquired if we can calculate from log, if not leave it with a dash")', () => {

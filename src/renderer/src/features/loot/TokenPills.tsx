@@ -69,7 +69,7 @@ export function TokenCard({ s }: { s: TokenStatus }): JSX.Element {
         <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
           <Item name={VOID_MOTE} />
           <Typography variant="body2" sx={{ fontVariantNumeric: 'tabular-nums', fontWeight: 700 }}>
-            {`${String(s.void.week)} of ${String(s.void.cap)} this week`}
+            {`${String(s.void.week)} of ${String(s.void.cap)} raid tasks this week`}
           </Typography>
         </Stack>
         <Meter n={s.void.week} of={s.void.cap} color="secondary.main" />

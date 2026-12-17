@@ -5,6 +5,7 @@
 import { useMemo } from 'react'
 import type { ProgressionSnap } from '@shared/types'
 import { tokenStatus, type TokenStatus } from '@shared/reincarnationTokens'
+import { weeklyRaidsDone } from '@shared/weeklyRaids'
 import { useModule } from '../../lib/useModule'
 import { foldInventory, itemCountKey } from '../../lib/itemName'
 import { useLockoutWeek } from '../bosses/useLockoutWeek'
@@ -26,6 +27,7 @@ export function useTokenStatus(): TokenStatus {
   // the week ticks, so a window left open over the Tuesday reset rolls to the new week
   const weekStart = useLockoutWeek(true).week.start
   const voidGiven = prog?.voidTs ?? NONE
+  const raidsDone = useMemo(() => weeklyRaidsDone(prog), [prog])
   const crawlTs = prog?.crawlTs ?? NONE
   const tokenTs = prog?.tokenTs ?? NONE
   const tokenStep = prog?.tokenStep ?? NO_STEPS
@@ -35,6 +37,7 @@ export function useTokenStatus(): TokenStatus {
     return tokenStatus(
       {
         voidGiven,
+        raidsDone,
         crawlTs,
         tokenTs,
         tokenStep,
@@ -44,5 +47,5 @@ export function useTokenStatus(): TokenStatus {
       },
       itemCountKey
     )
-  }, [progress, voidGiven, crawlTs, tokenTs, tokenStep, weekStart])
+  }, [progress, voidGiven, raidsDone, crawlTs, tokenTs, tokenStep, weekStart])
 }

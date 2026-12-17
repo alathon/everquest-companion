@@ -9,7 +9,8 @@
 // early, owner 2026-12-06), so nothing here is dated.
 //
 // THE WITNESSES, each the log's own line or the export:
-//   void      `You have been given: Void-Touched Potential` (voidTs), counted from the lockout week's start. The
+//   void      the weekly raid tasks done (shared/weeklyRaids.ts), counted from the lockout week's start: Kunark's
+//             print no `You have been given: Void-Touched Potential`, so the card counts tasks and says so. The
 //             Void-Touched Reincarnation Token comes from the 3rd weekly task; no line says it was refused, so
 //             "held" is the export's count (M2).
 //   crawls    `You have completed the Dungeon Crawl and earned reward loot!` (crawlTs), and the token task's lines
@@ -30,6 +31,8 @@ export const PLAIN_TOKEN = 'Token of Reincarnation'
 export interface TokenInputs {
   /** each `You have been given: Void-Touched Potential`, epoch ms */
   voidGiven: readonly number[]
+  /** each weekly raid task done (shared/weeklyRaids.ts `weeklyRaidsDone`), epoch ms */
+  raidsDone: readonly number[]
   /** each crawl completion, epoch ms */
   crawlTs: readonly number[]
   /** the token task's lines and the token's `given`, epoch ms, aligned with `tokenStep` */
@@ -44,7 +47,7 @@ export interface TokenInputs {
 }
 
 export interface VoidStatus {
-  /** void motes given this week */
+  /** weekly raid tasks done this week */
   week: number
   cap: number
   /** the export holds the Void-Touched Reincarnation Token; null with no export */
@@ -140,10 +143,10 @@ function crawlStatus(x: TokenInputs, key: Key): CrawlStatus {
 /** The card's numbers. `key` is the export's item key (`itemCountKey`). */
 export function tokenStatus(x: TokenInputs, key: Key): TokenStatus {
   const voidHeld = held(x, key, VOID_TOKEN)
-  const motes: CurrencyInputs = { screen: {}, runes: {}, exported: x.exported, voidGiven: x.voidGiven, weekStart: x.weekStart, ...(x.exportAt === undefined ? {} : { exportAt: x.exportAt }) }
+  const motes: CurrencyInputs = { screen: {}, runes: {}, exported: x.exported, voidGiven: x.voidGiven, raidsDone: x.raidsDone, weekStart: x.weekStart, ...(x.exportAt === undefined ? {} : { exportAt: x.exportAt }) }
   return {
     void: {
-      week: x.voidGiven.filter((t) => t >= x.weekStart).length,
+      week: x.raidsDone.filter((t) => t >= x.weekStart).length,
       cap: VOID_MOTES_PER_WEEK,
       tokenHeld: voidHeld === null ? null : voidHeld > 0,
       motesHeld: currencyRowFor(VOID_MOTE, motes, key)?.count ?? null,

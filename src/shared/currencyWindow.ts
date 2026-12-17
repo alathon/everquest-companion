@@ -56,7 +56,7 @@ export const CURRENCY_WINDOW: readonly CurrencyItem[] = [
 /** The void mote: an inventory item, the weekly raids' reward. */
 export const VOID_MOTE = 'Void-Touched Potential'
 /** The void mote of the Kunark raids: the same, and the only way from +10 to +11. No line says one was given (owner's log
- *  to 2026-12-16), so it is the export's count alone. */
+ *  to 2026-12-16), so its count is the export's alone, and the week is counted in raid tasks, not motes. */
 export const VOID_BEYOND = 'Void Fragment of the Beyond'
 
 /** The tokens and the void motes, which sit in the bags or bank, so the export holds them. */
@@ -85,6 +85,8 @@ export interface CurrencyRow extends CurrencyItem {
   hint?: string
   /** every one the log shows coming in, all time; null when no line the app reads tells (see the header) */
   acquired: number | null
+  /** more came in than the log says: raid tasks that print no `given` line (Kunark's) */
+  acquiredAtLeast?: boolean
 }
 
 /** A read of one window row: the game's number at `at`. */
@@ -114,6 +116,8 @@ export interface CurrencyInputs {
   exportAt?: number
   /** each `You have been given: Void-Touched Potential`, epoch ms */
   voidGiven: readonly number[]
+  /** each weekly raid task done (shared/weeklyRaids.ts `weeklyRaidsDone`), epoch ms */
+  raidsDone: readonly number[]
   /** the current lockout week's start (bosses/lockout.ts `lockoutWindow`), epoch ms */
   weekStart: number
   /** by item key, every arrival the log shows without a corpse (given, placed in your inventory, a parcel, bought
@@ -192,24 +196,40 @@ function windowRow(c: CurrencyItem, x: CurrencyInputs, key: Key): CurrencyRow {
 
 function tokenRow(c: CurrencyItem, x: CurrencyInputs, key: Key): CurrencyRow {
   if (c.item === VOID_MOTE) return voidMoteRow(c, x, key)
+  if (c.item === VOID_BEYOND) return { ...exportRow(c, x, key), ...raidWeek(x) }
+  return exportRow(c, x, key)
+}
+
+function exportRow(c: CurrencyItem, x: CurrencyInputs, key: Key): CurrencyRow {
   const arrived = arrivedIn(movesOf(x, key(c.item)))
   const acquired = arrived > 0 ? arrived : null
   if (x.exported === null) return { ...c, count: null, source: 'unknown', acquired }
   return { ...c, count: x.exported[key(c.item)] ?? 0, source: 'export', acquired, ...(x.exportAt === undefined ? {} : { at: x.exportAt }) }
 }
 
-/** The void mote: the export, plus what the log saw given since it, at most three; and the week's count. */
+/** Both void motes' week: the raid tasks done, for no line says which mote a Kunark task gave; and, over an export older
+ *  than a task that printed no mote, the hover that says to write a new one. */
+function raidWeek(x: CurrencyInputs): { note: string; hint?: string } {
+  const week = x.raidsDone.filter((t) => t >= x.weekStart).length
+  const note = `Raid tasks this week: ${String(week)} of ${String(VOID_MOTES_PER_WEEK)}`
+  const at = x.exportAt
+  const silent = x.exported === null || at === undefined ? 0 : x.raidsDone.filter((t) => t > at).length - x.voidGiven.filter((t) => t > at).length
+  if (silent <= 0) return { note }
+  return { note, hint: `${String(silent)} raid task${silent === 1 ? '' : 's'} done since this export. Run /outputfile inventory in game to count ${silent === 1 ? 'its' : 'their'} motes.` }
+}
+
+/** The void mote: the export, plus what the log saw given since it, at most three; and the week's raid tasks. */
 function voidMoteRow(c: CurrencyItem, x: CurrencyInputs, key: Key): CurrencyRow {
-  const week = x.voidGiven.filter((t) => t >= x.weekStart).length
-  const weekLine = `This week: ${String(week)} of ${String(VOID_MOTES_PER_WEEK)}`
+  const { note: weekLine, hint: stale } = raidWeek(x)
   const acquired = x.voidGiven.length
-  if (x.exported === null) return { ...c, count: null, source: 'unknown', note: weekLine, acquired }
+  const more = x.raidsDone.length > acquired ? { acquiredAtLeast: true } : {}
+  if (x.exported === null) return { ...c, count: null, source: 'unknown', note: weekLine, acquired, ...more }
   const held = x.exported[key(c.item)] ?? 0
   const since = x.exportAt === undefined ? 0 : x.voidGiven.filter((t) => t > (x.exportAt ?? 0)).length
-  if (since === 0) return { ...c, count: held, source: 'export', note: weekLine, acquired, ...(x.exportAt === undefined ? {} : { at: x.exportAt }) }
+  if (since === 0) return { ...c, count: held, source: 'export', note: weekLine, acquired, ...more, ...(stale === undefined ? {} : { hint: stale }), ...(x.exportAt === undefined ? {} : { at: x.exportAt }) }
   const count = Math.min(VOID_MOTES_PER_WEEK, held + since)
   const hint = `Your export had ${String(held)}, plus ${String(since)} given since. Spending one prints nothing.`
-  return { ...c, count, source: 'estimate', note: weekLine, hint, acquired, ...(x.exportAt === undefined ? {} : { at: x.exportAt }) }
+  return { ...c, count, source: 'estimate', note: weekLine, hint, acquired, ...more, ...(x.exportAt === undefined ? {} : { at: x.exportAt }) }
 }
 
 /** The table, window order first, then the tokens. */
@@ -258,6 +278,9 @@ export function currencySourceText(r: CurrencyRow): string {
 
 /** The hover on a dash in "Total acquired". */
 export const ACQUIRED_UNKNOWN_HINT = "The log doesn't show how this is earned"
+
+/** The hover on an "at least" total. */
+export const ACQUIRED_AT_LEAST_HINT = "Kunark raids give void motes without a log line, so there may be more"
 
 /** The hover on the "Total acquired" header. */
 export const ACQUIRED_HEAD_HINT = 'Every one your log shows you looting or being given, all time'

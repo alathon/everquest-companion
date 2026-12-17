@@ -26,8 +26,8 @@ const WEEK = Date.UTC(2026, 11, 1, 11) // the Tuesday reset
 const GIVEN = WEEK - 12 * D // Nov 19: the crawl token
 const EXPORT = WEEK + 4 * D + 14 * H // Dec 6 01:06
 
-const base: TokenInputs = { voidGiven: [], crawlTs: [], tokenTs: [], tokenStep: [], exported: null, weekStart: WEEK }
-const status = (x: Partial<TokenInputs>) => tokenStatus({ ...base, ...x }, itemCountKey)
+const base: TokenInputs = { voidGiven: [], raidsDone: [], crawlTs: [], tokenTs: [], tokenStep: [], exported: null, weekStart: WEEK }
+const status = (x: Partial<TokenInputs>) => tokenStatus({ ...base, raidsDone: x.voidGiven ?? [], ...x }, itemCountKey)
 
 const voidGiven = [WEEK + 9 * H, WEEK + 9.2 * H, WEEK + 9.6 * H]
 const crawls = [WEEK + 2 * H, WEEK + 3 * H, WEEK + 4 * H, WEEK + D, WEEK + D + H, WEEK + 4 * D, WEEK + 4 * D + H, WEEK + 4 * D + 2 * H]
@@ -113,10 +113,10 @@ test('the crawl that earns the token is not wasted: it completes in the same sec
 
 test('the Currencies rows get the token notes, the void mote keeps its week line (layout C)', () => {
   const s = status(owner)
-  const rows = withTokenNotes(currencyRows({ screen: {}, runes: {}, exported, exportAt: EXPORT, voidGiven, weekStart: WEEK }, itemCountKey), s)
+  const rows = withTokenNotes(currencyRows({ screen: {}, runes: {}, exported, exportAt: EXPORT, voidGiven, raidsDone: voidGiven, weekStart: WEEK }, itemCountKey), s)
   assert.equal(rows.find((r) => r.item === VOID_TOKEN)?.note, VOID_HELD_TEXT)
   assert.equal(rows.find((r) => r.item === CRAWL_TOKEN)?.note, 'Held: 8 crawls this week wasted')
-  assert.equal(rows.find((r) => r.item === VOID_MOTE)?.note, 'This week: 3 of 3')
+  assert.equal(rows.find((r) => r.item === VOID_MOTE)?.note, 'Raid tasks this week: 3 of 3')
   assert.equal(rows.find((r) => r.item === 'Token of Reincarnation')?.note, undefined)
 })
 

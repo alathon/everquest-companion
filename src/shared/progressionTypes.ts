@@ -154,6 +154,11 @@ export interface ProgressionSnap {
   tokenStep?: string[]
   /** each `You have been given: Void-Touched Potential` (a weekly raid task's void mote; engine since 2026-12-06) */
   voidTs?: number[]
+  /** the weekly raid tasks' lines (`Potential of the Void - <boss> - Weekly`, Kunark's `Fragment of the Void - ...`),
+   *  step `assigned` or `updated`; index-aligned (engine since 2026-12-16; read through shared/weeklyRaids.ts) */
+  raidTs?: number[]
+  raidTask?: string[]
+  raidStep?: string[]
   /** every item that reached you without a corpse or a purchase line (engine since 2026-12-06): `You have been
    *  given: X` (`given`), `X has been placed in your inventory!` (`inventory`), a parcel delivery (`parcel`) and an
    *  item bought with a currency (`bought`); index-aligned */

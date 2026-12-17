@@ -2,7 +2,7 @@
  * Headless Electron spec for THE LOOT TAB'S CURRENCIES SECTION (owner, 2026-12-06: "we add currencies tab to the loot";
  * requirements/loot-currencies.md). A Mote of Major Potential looted in the log stays unknown (spell and gear upgrades
  * spend motes without a line, so the app never counts them from the log); a Wind Rune looted counts from the log; a
- * void mote given counts toward "This week: N of 3". The words are plain (owner, 2026-12-06: "what the heck does looted
+ * void mote given and a Kunark raid task done (which prints no given line) both count toward "Raid tasks this week: N of 3". The words are plain (owner, 2026-12-06: "what the heck does looted
  * less handed in mean"): an unknown row says "Unknown", a rune "From your log". A picture dropped on the section is read
  * there ("Image received, processing…", then "Currencies updated: N rows"); the Paste screenshot button with no picture
  * on the clipboard says so; the picture inbox still reads app-wide; the search box narrows; a row opens the item's
@@ -129,7 +129,7 @@ async function totalAcquired(page: Page): Promise<void> {
   const rune = await rowOf(page, 'Wind Rune Heda')
   check("…a rune's loot", rune !== null && Number(rune.acquired) >= 1, JSON.stringify(rune))
   const vm = await rowOf(page, 'Void-Touched Potential')
-  check("…the void mote's given lines", vm !== null && Number(vm.acquired) >= 1, JSON.stringify(vm))
+  check("…the void mote's given lines", vm !== null && /^at least [1-9]/.test(vm.acquired), JSON.stringify(vm))
   const recl = await rowOf(page, 'Token of Reclamation')
   check('…and a dash where no line tells how it is earned', recl?.acquired === '-', JSON.stringify(recl))
 }
@@ -146,10 +146,10 @@ async function tokenCard(page: Page): Promise<void> {
   const pill = await settle(() => page.textContent('[data-testid="token-pill-crawl"]').catch(() => null), (t) => t !== null, { timeoutMs: 30_000 })
   check('the Overview strip has the crawl pill, saying the token is held (layout B)', pill?.includes('token held') === true, String(pill))
   const vpill = await page.textContent('[data-testid="token-pill-void"]').catch(() => null)
-  check('…and the void pill, counting this week', /Void [1-3]\/3/.test(String(vpill)), String(vpill))
+  check('…and the void pill, counting this week', /Void 2\/3/.test(String(vpill)), String(vpill))
   await page.click('[data-testid="token-pill-crawl"]')
   const card = await page.waitForSelector('[data-testid="token-card"]', { timeout: 15_000 }).then((c) => c.textContent(), () => null)
-  check('a pill opens the token card with the game-backed warning', card?.includes('use it to start earning the next') === true && !/Dec 8/.test(card), String(card).slice(0, 200))
+  check('a pill opens the token card with the game-backed warning', card?.includes('use it to start earning the next') === true && card.includes('2 of 3 raid tasks this week') && !/Dec 8/.test(card), String(card).slice(0, 200))
   await page.keyboard.press('Escape')
   await page.click(NAV_LOOT, { timeout: 30_000 })
   await page.click(TAB, { timeout: 30_000 })
@@ -163,6 +163,12 @@ async function main(): Promise<void> {
   try {
     page = await mainWindow(launched.app)
     await page.waitForSelector(NAV_OVERVIEW, { timeout: 60_000 })
+    // a minute before the given line: one in the same second would be that task's own, and count once
+    launched.log.appendAt(
+      new Date(Date.now() - 60_000),
+      "You have been assigned the task 'Fragment of the Void - Trakanon - Weekly'.",
+      "Your task 'Fragment of the Void - Trakanon - Weekly' has been updated."
+    )
     launched.log.appendAt(
       new Date(),
       "You looted 12 Mote of Major Potential from Reward Chest and stored it in your currency",
@@ -183,8 +189,10 @@ async function main(): Promise<void> {
     check('a Mote of Major Potential looted stays Unknown, never a log count', mote?.count === 'Unknown', JSON.stringify(mote))
     const shown = await page.evaluate(() => document.querySelectorAll('[data-testid="currency-row"]').length)
     check('every window row and token is listed (37 + 8)', shown === 45, String(shown))
-    const vm = await settle(() => rowOf(page as Page, 'Void-Touched Potential'), (r) => r !== null && /This week: [1-3] of 3/.test(r.text), { timeoutMs: 45_000 })
-    check('a void mote given today counts toward this week', vm !== null && /This week: [1-3] of 3/.test(vm.text), JSON.stringify(vm))
+    for (const item of ['Void-Touched Potential', 'Void Fragment of the Beyond']) {
+      const vm = await settle(() => rowOf(page as Page, item), (r) => r?.text.includes('Raid tasks this week: 2 of 3') === true, { timeoutMs: 45_000 })
+      check(`${item}: the old raid's mote and the Kunark task both count this week`, vm?.text.includes('Raid tasks this week: 2 of 3') === true, JSON.stringify(vm))
+    }
     await totalAcquired(page)
     await tokenCard(page)
     await dropTheWindow(page)

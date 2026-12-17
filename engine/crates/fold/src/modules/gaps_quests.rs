@@ -139,7 +139,7 @@ pub struct QuestFacts {
 }
 
 /// `Your task 'Q' has been updated.` / `You have been assigned the task 'Q'.` → `Q`.
-pub(super) fn task_of(text: &str) -> Option<&str> {
+pub(in crate::modules) fn task_of(text: &str) -> Option<&str> {
     let q = text
         .strip_prefix("Your task '")
         .and_then(|r| r.split_once("' has been "))
