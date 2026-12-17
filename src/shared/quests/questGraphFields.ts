@@ -32,6 +32,30 @@ export function placeFields(t: TNode): Pick<QuestGraphNode, 'folds' | 'shortcut'
   return { ...(t.folds === undefined ? {} : { folds: t.folds }), ...(t.shortcut === true ? { shortcut: true } : {}) }
 }
 
+/** A step this many feed is longer than the screen in page order. */
+const WIDE = 16
+
+/**
+ * The longest run first among the many steps of a wide box, so the graph's first column starts at the top of the screen:
+ * the Beastlord Epic's last step takes 36, and in page order the run it all leads to began 30 rows down, under an empty
+ * first screen (2026-12-16). Page order otherwise, and everywhere else.
+ */
+export function longestRunFirst(nodes: QuestGraphNode[]): QuestGraphNode[] {
+  const wide = nodes.filter((n) => n.kids.length > WIDE)
+  if (wide.length === 0) return nodes
+  const runs = new Map<string, number>()
+  // kids before parents: the nodes come parents first
+  for (const n of [...nodes].reverse()) runs.set(n.key, 1 + Math.max(0, ...n.kids.map((k) => runs.get(k) ?? 0)))
+  for (const n of wide) {
+    const top = n.kids.reduce((a, b) => ((runs.get(b) ?? 0) > (runs.get(a) ?? 0) ? b : a))
+    const i = n.kids.indexOf(top)
+    if (i <= 0) continue
+    n.kids = [top, ...n.kids.filter((k) => k !== top)]
+    n.kidCounts = [n.kidCounts[i], ...n.kidCounts.filter((_, j) => j !== i)]
+  }
+  return nodes
+}
+
 /** Whom the step spawns, and the steps spawning its NPC (by key, read once the tree is keyed). */
 export function spawnFields(t: TNode, keyOf: (x: TNode) => string): Pick<QuestGraphNode, 'spawns' | 'spawnedBy'> {
   return { ...(t.spawns === undefined ? {} : { spawns: t.spawns }), ...(t.spawnedBy === undefined ? {} : { spawnedBy: t.spawnedBy.map(keyOf) }) }

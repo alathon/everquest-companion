@@ -13,7 +13,7 @@ import { questTickKey } from './questProgressStore'
 import { markAway, markFetch } from './questAway'
 import { gateReading, makeStateCtx } from './questState'
 import { questGateYouLine } from './questFactionCon'
-import { addKillSources, finalsOf, parentsFirst, placeFields, setSourceWords, shareApart, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
+import { addKillSources, finalsOf, longestRunFirst, parentsFirst, placeFields, setSourceWords, shareApart, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
 import { questTreeNodes } from './questFinalReward'
 import { questGivenItems } from './questPrereqPlace'
 import { questTemplate } from './questStepTree'
@@ -490,7 +490,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   questTicksApart(w.map)
   const rootAccs = [...w.map.values()].filter((a) => !a.parentKeys.length)
   const order = parentsFirst(rootAccs, w.map)
-  const nodes = order.map((a) => toNode(a, w))
+  const nodes = longestRunFirst(order.map((a) => toNode(a, w)))
   const byKey = new Map(nodes.map((n) => [n.key, n]))
   const questOptions = optionQuests(input, questRootKeys)
   const needs = new QuestNeeds(byKey, (key) => w.map.get(key), new Set(questOptions.flatMap((p) => questRootKeys[p]))).fill(nodes)
