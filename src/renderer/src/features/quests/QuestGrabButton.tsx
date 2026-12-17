@@ -8,7 +8,7 @@ import { Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitl
 import { QUEST_GRAB_NOTE, questGrabFor, questGrabLeft, questGrabMixed, questGrabReady, questGrabText, questGrabTicked, type QuestGrab, type QuestGrabPlace, type QuestGrabRow, type QuestGrabTicks } from '@shared/quests/questGrabList'
 import OutputKindLine from '../../components/OutputKindLine'
 import { CopyButton } from '../combat/CopyButton'
-import { useHeldProgress } from '../posky/progressStore'
+import { useOwnedProgress } from '../posky/ownedProgress'
 import type { QuestTabData } from './questData'
 import { questAwayTime } from './QuestAwayTag'
 import { setQuestGrabTick, useQuestGrabTicks } from './questGrabTicks'
@@ -100,7 +100,7 @@ function ReadyChoice({ on, onChange }: { on: boolean; onChange: (on: boolean) =>
 
 function GrabDialog({ view, data, ticks, onClose }: Omit<RowsProps, 'onItem'> & { onClose: () => void }): JSX.Element {
   const [readyOnly, setReadyOnly] = useState(false)
-  const [progress] = useHeldProgress()
+  const [progress] = useOwnedProgress()
   const choice = questGrabMixed(view.list)
   const shown = choice && readyOnly ? questGrabReady(view.list) : view.list
   const onItem = (name: string): void => {

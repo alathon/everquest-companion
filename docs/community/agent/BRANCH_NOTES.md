@@ -3467,7 +3467,12 @@ Where things are
   bank, depot, hoard, probably moved, collection). A held node not on you carries `away` (yellow "In bank", never "In
   hand"), a ready node with such a kid carries `fetch` ("Get from bank first", yellow, Next rank 0.25), and "in hand"
   counts only inputs on you ("2 of 3 in hand · 1 in bank"). The graph reuse compares the `where` index by identity.
-  Key rings still count as carried, and the bank slot is not known (counts per storage only).
+  Key rings still count as carried, and these counts know no bank slot (per storage only).
+- GRAB FROM BANK (owner 2026-12-16; `questGrab.ts` builds, `questGrabList.ts` is what both windows draw): it counts
+  nothing itself. Need is `questPlanItemNeeds`, what is not on you is `questAwayOf`, the slots are the newest export's
+  carry rows, so a place from an older export names none. Its graph (`useGrabGraph`) opens every earlier quest and shuts
+  every recipe. The log prints a take only for the Tradeskill Depot (`ownedLog.ts`); a bank or Hoard row is ticked by
+  hand, kept under `eq.quests.grabbed` with the export's time, shared by the tab and the overlay.
 
 Laws
 - A player is never told a quest or a step is done when it is not. Holding a reward proves a quest

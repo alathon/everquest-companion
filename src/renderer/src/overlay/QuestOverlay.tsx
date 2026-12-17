@@ -124,7 +124,9 @@ function useGrabSwitch(list: QuestGrab | undefined): GrabSwitch | null {
   return list === undefined ? null : { list, ticks, on, left: questGrabLeft(list, ticks), toggle: () => setOn(!on) }
 }
 
-const overlayTitle = (grab: GrabSwitch | null, sort: QuestOverlaySort): string => (grab?.on === true ? 'Grab from bank' : sort === 'zone' ? 'Quests by zone' : 'Next quest steps')
+/** The title bar's words: the steps' name and count, or the list's. */
+const overlayHead = (grab: GrabSwitch | null, sort: QuestOverlaySort, tail: string | undefined): { title: string; tail: string | undefined } =>
+  grab?.on === true ? { title: 'Grab from bank', tail: `${String(grab.left)} to fetch` } : { title: sort === 'zone' ? 'Quests by zone' : 'Next quest steps', tail }
 
 /** The switches under the title bar, while the overlay takes clicks (the Zone & loot tools row). */
 function QuestTools({ k, set, noDrag, zoneKnown, grab }: { k: QuestOverlayKnobs; set: (v: KnobPatch) => void; noDrag: React.CSSProperties; zoneKnown: boolean; grab: GrabSwitch | null }): JSX.Element {
@@ -373,9 +375,8 @@ export default function QuestOverlay(): JSX.Element {
     >
       <OverlayHeader
         tag="QUEST"
-        title={overlayTitle(grab, sort)}
+        {...overlayHead(grab, sort, here === undefined ? questOverlayTail(view, ready) : questHereTail(payload.rows, here))}
         titleColor={ACCENT}
-        tail={here === undefined ? questOverlayTail(view, ready) : questHereTail(payload.rows, here)}
         tailTitle="Open steps of your Quests tab plan"
         iconAccentBg={ACCENT_BG}
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}

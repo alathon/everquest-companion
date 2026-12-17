@@ -33,7 +33,7 @@ const comes = (page: Page, sel: string, there: boolean): Promise<boolean> => set
 /** An inventory export like the owner's: some of the way through the headbands, the Idol in the bank. */
 function stageInventory(log: FixtureLog): void {
   const row = (...cells: string[]): string => cells.join('\t')
-  const items: [string, string, number][] = [['General 1', 'Gnoll Pup Scalp', 2], ['General 2', "Dareb's Skull", 1], ['General 3', 'Head of Shen', 1], ['General 4', 'Head of Ghanex Drah', 1], ['General 5', 'Code of Zan Fi', 1], ['General 6', 'Immortals', 1], ['General 7', 'Charred Scale', 1], ['Bank 1', 'The Idol', 1], ['Bank4', 'Storage Trunk', 1], ['Bank4-Slot44', 'Silk Swatch', 92], ['Bank5', 'Shadow Wolf Pelt', 3], ['Hoard 12', 'Rare Robe Pattern', 1]]
+  const items: [string, string, number][] = [['General 1', 'Gnoll Pup Scalp', 2], ['General 2', "Dareb's Skull", 1], ['General 3', 'Head of Shen', 1], ['General 4', 'Head of Ghanex Drah', 1], ['General 5', 'Code of Zan Fi', 1], ['Bank1-Slot2', 'Immortals', 1], ['General 7', 'Charred Scale', 1], ['Bank 1', 'The Idol', 1], ['Bank4', 'Storage Trunk', 1], ['Bank4-Slot44', 'Silk Swatch', 92], ['Bank5', 'Shadow Wolf Pelt', 3], ['Hoard 12', "Song: Jonthan's Whistling Warsong", 1]]
   writeFileSync(join(log.installDir, 'Primitive_freeport-Inventory.txt'), [row('Location', 'Name', 'ID', 'Count', 'Slots'), ...items.map(([at, name, n], i) => row(at, name, String(1000 + i), String(n), '0'))].join('\n'))
 }
 
