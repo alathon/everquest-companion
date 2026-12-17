@@ -6,6 +6,16 @@ import { dropText } from './planner/sourceText'
 import type { LootEvent } from './types'
 import { zoneBaseName } from './zones'
 
+/** A loot index with each item's array from the last index while its rows are the same: an item nothing was added to keeps
+ *  its array, so what is worked out from it stands. */
+export function keepSameRows(next: Map<string, LootEvent[]>, last: ReadonlyMap<string, LootEvent[]>): ReadonlyMap<string, LootEvent[]> {
+  for (const [key, rows] of next) {
+    const was = last.get(key)
+    if (was?.length === rows.length && was.every((e, i) => e === rows[i])) next.set(key, was)
+  }
+  return next
+}
+
 /** One place YOU looted an item: the corpse or chest, the zone whatever its tier, how often and when last. */
 export interface LootedPlace {
   source: string | undefined

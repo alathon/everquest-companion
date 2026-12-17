@@ -2,7 +2,7 @@
 // the wiki's, the zones the wiki adds, quests with later expansions last, and where the held copies are.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { heldLines, itemDroppers, heldSlots, heldTotal, itemQuests, laterQuest, lootBins, lootedNote, mobCount, mostSeen, otherZones, sortDroppers, viewDroppers, type DropperFacts } from '../src/shared/itemPage'
+import { heldLines, itemDroppers, heldSlots, heldTotal, unseenStorages, zoneCount, itemQuests, laterQuest, lootBins, lootedNote, mobCount, mostSeen, otherZones, sortDroppers, viewDroppers, type DropperFacts } from '../src/shared/itemPage'
 import type { ItemSource } from '../src/shared/itemSources'
 import { dropChance, killsThatCount } from '../src/shared/moteDropTiers'
 import { rankedDrops, rankedSellers, sellerName } from '../src/shared/planner/sourceText'
@@ -43,10 +43,36 @@ test('four mobs of one name: the page of the zone it was looted in is the one se
   assert.deepEqual(asked, ['true false'], 'its kills are asked for its own zone only')
 })
 
+test('a name the catalog shares: a page of another zone is another mob, with its own row and its own kills', () => {
+  const asked: string[] = []
+  const shared = { shared: () => true, killsOf: (_mob: string, inZone?: (zone: string | undefined) => boolean) => { asked.push(inZone === undefined ? 'all' : `${String(inZone('Trakanon\'s Teeth'))} ${String(inZone('The Ruins of Old Guk'))}`); return 0 } }
+  const knight = page('a test knight', ["Trakanon's Teeth"], { levelText: '37-41' })
+  const rows = itemDroppers(facts(loot('a test knight', 'The Ruins of Old Guk'), [knight], {}, shared))
+  assert.deepEqual(rows.map((r) => [r.seen, r.wiki, r.level, r.page, r.kills]), [[1, false, undefined, undefined, undefined], [0, true, '37-41', 'a test knight', 0]])
+  assert.deepEqual(asked, ['true false'])
+  // A page that cannot say where its mob is may be this one, and its kills are nobody's to count.
+  const various = page('a test knight', ['Various'], { levelText: '5' })
+  assert.deepEqual(itemDroppers(facts(loot('a test knight', 'The Ruins of Old Guk'), [various], {}, shared)).map((r) => [r.seen, r.wiki, r.level]), [[1, true, '5']])
+  assert.deepEqual(itemDroppers(facts([], [various], {}, shared)).map((r) => r.kills), [undefined])
+  // Two pages it could be: neither's level is said.
+  const twin = page('a test knight', ["Trakanon's Teeth"], { mobPage: 'A test knight (2)', levelText: '50' })
+  assert.deepEqual(itemDroppers(facts(loot('a test knight', "Trakanon's Teeth"), [knight, twin], {}, shared)).map((r) => [r.seen, r.wiki, r.level, r.page]), [[1, true, undefined, undefined]])
+})
+
+test('cut to a time or a zone, a mob that dropped it outside the cut never reads "none in N kills" or only on the wiki', () => {
+  const inside = loot('a test rat', 'Befallen')
+  const record = [...inside, ...loot('a test ghoul', 'Befallen', 8), ...loot('a test orc', 'Crushbone', 1, { disposition: 'destroyed' })]
+  const pages = [page('a test bat', ['Befallen']), page('a test ghoul', ['Befallen']), page('a test orc', ['Crushbone'])]
+  const rows = sortDroppers(itemDroppers(facts(inside, pages, { 'a test ghoul': 308, 'a test bat': 4, 'a test orc': 2 }, { record })), 'drops')
+  assert.deepEqual(rows.map((r) => [r.name, r.seen, r.outside, r.kills]), [['a test rat', 1, undefined, undefined], ['a test ghoul', 0, true, undefined], ['a test bat', 0, undefined, 4], ['a test orc', 0, undefined, 2]])
+  assert.deepEqual(viewDroppers(rows, 'wiki').map((r) => r.name), ['a test bat', 'a test orc'])
+})
+
 test('the Reward Chest and a line with no name are rows, never mobs', () => {
   const rows = itemDroppers(facts([...loot('Reward Chest', 'The Plane of Hate', 3), ...loot(undefined, 'The Plane of Hate'), ...loot('a test rat', 'The Plane of Hate')], []))
   assert.deepEqual(rows.map((r) => [r.kind, r.seen]), [['mob', 1], ['chest', 3], ['unnamed', 1]])
   assert.equal(mobCount(rows), 1)
+  assert.equal(zoneCount([{ zone: 'unknown' }, { zone: 'Befallen' }]), 1, 'loot with no zone is no zone')
 })
 
 test('where the copies dropped is counted, a raid with its tiers', () => {
@@ -76,6 +102,12 @@ test('the wiki adds only the zones the player never looted it in', () => {
   assert.deepEqual(otherZones(known, loot('x', 'The Plane of Hate - Group 4 (Refined)')), [{ zone: 'Crushbone', mobs: 2 }, { zone: 'Kael Drakkel', mobs: 1, later: 'Velious' }])
 })
 
+test('a zone open today waits with its droppers when every one of them there is still to come', () => {
+  const bat = page('a test bat', ['Misty Thicket'], { outOfEra: true, eraTag: 'Luclin' })
+  assert.deepEqual(otherZones(rankedDrops([bat], undefined), []), [{ zone: 'Misty Thicket', mobs: 1, later: 'Luclin' }])
+  assert.deepEqual(otherZones(rankedDrops([bat, page('a test rat', ['Misty Thicket'])], undefined), []), [{ zone: 'Misty Thicket', mobs: 2 }])
+})
+
 test('a quest of a later expansion goes last and is named, by its banner or by where it starts', () => {
   const uses = [
     { quest: 'Later', source: 'quests' as const, eraTag: 'Velious' },
@@ -100,6 +132,7 @@ test('the held copies by storage, every +N of the item, most first', () => {
     { storage: 'bank', words: 'in the bank', count: 1, at: 2, tiers: '1 at +5' }
   ])
   assert.deepEqual(heldLines(undefined, 'test gem', key), [])
+  assert.equal(unseenStorages({ carried: { at: 1, counts: {} }, bank: { at: 1, counts: {} } }), "Shared Bank, Tradeskill Depot, Dragon's Hoard", 'an export never wrote these: "none" says nothing of them')
   assert.equal(heldTotal(lines), 80)
   const row = (name: string, location: string, lane: string, socketOf?: string) => ({ name, searchKey: name.toLowerCase(), location, count: 1, lane, line: 1, ...(socketOf === undefined ? {} : { socketOf }) })
   const rows = [row('Test Gem +5*', 'Bank3-Slot2', 'bank'), row('Test Gem', 'Personal-Depot1', 'depot'), row('Test Gem', 'Ear-Slot7', 'worn', 'Other Gem'), row('Other Gem', 'Ear', 'worn')]

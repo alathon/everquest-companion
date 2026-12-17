@@ -11,7 +11,8 @@
  *      item in place;
  *   5. an item nobody looted and one the wiki does not know read as deliberate pages;
  *   6. the Mobs tab's dialog is the same page, and its Open in Loot goes there;
- *   7. nothing sticks out sideways at 1280 and 900 px.
+ *   7. nothing sticks out sideways at 1280 and 900 px;
+ *   8. a copy looted after the export counts, live; cut to a zone, a mob that dropped it elsewhere says so, never "none".
  *
  * Run: `npm run test:e2e -- item-page`. EQ_E2E_SHOTS=<dir> keeps pictures.
  */
@@ -232,6 +233,31 @@ async function dialog(app: ElectronApplication, page: Page): Promise<void> {
   check('…and Open in Loot goes to the page', title === GEM, title)
 }
 
+/** A copy looted after the export, then the page cut to one zone. */
+async function sinceAndPick(app: ElectronApplication, page: Page, logPath: string): Promise<void> {
+  appendFileSync(logPath, `${stamp(new Date())} ${loot(GEM, 'a spite golem')}\n`)
+  const held = await settle(() => textOf(page, id('item-held')), (t) => t.includes('You have 82'), { timeoutMs: 20_000 })
+  check('a copy looted since the export is in the number', held.includes('You have 82') && held.includes('1 more since, by your log'), held)
+  const top = await settle(() => textsOf(page, ROW), (r) => r[0].includes('3 times'), { timeoutMs: 10_000 })
+  check('…and on its mob', top[0].startsWith('a spite golem') && top[0].includes('3 times'), top[0])
+
+  await toList(page)
+  await page.click(`${id('loot-zone')} input`)
+  await page.fill(`${id('loot-zone')} input`, 'crushbone')
+  await page.locator('[role="option"]', { hasText: 'Crushbone' }).first().click()
+  await openItem(page, GEM)
+  const facts = await settle(() => textOf(page, id('item-facts')), (t) => t.includes('in Crushbone'), { timeoutMs: 10_000 })
+  check('cut to a zone, the totals are that zone’s and say so', facts.startsWith('1 looted 1 mob 1 zone') && facts.includes('as picked on the Loot list'), facts)
+  await page.click(id('item-droppers-all'))
+  const rows = await textsOf(page, ROW)
+  const revenant = rows.find((r) => r.startsWith('a forsaken revenant')) ?? 'none'
+  check('a mob that dropped it elsewhere says so', revenant.includes('looted outside this pick') && !revenant.includes('none in'), revenant)
+  await shootBoth(app, page, 'picked-zone')
+  await page.locator(`${id('loot-quest-reward')} [role="button"]`).nth(1).click()
+  const none = await settle(() => textOf(page, id('item-facts')), (t) => t.startsWith('None looted.'), { timeoutMs: 15_000 })
+  check('…and an item with nothing in the pick claims no more than that', /^None looted\. Counted over .*Crushbone/.test(none), none)
+}
+
 async function shootBoth(app: ElectronApplication, page: Page, name: string): Promise<void> {
   for (const width of [900, 1280]) {
     await resizeMainWindow(app, page, { width, height: 1000 })
@@ -261,6 +287,7 @@ async function main(): Promise<void> {
     await links(page)
     await kinds(run.app, page)
     await dialog(run.app, page)
+    await sinceAndPick(run.app, page, log.logPath)
     if (failures.length) await dumpArtifacts(page, 'item-page-FAIL')
   } finally {
     await run.close()

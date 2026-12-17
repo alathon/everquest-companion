@@ -31,7 +31,7 @@ export function ItemFacts({ looted, mobs, zones, period }: { looted: readonly Lo
   return (
     <ItemPanel testId="item-facts">
       {looted.length === 0 ? (
-        <Nothing>You have not looted this yet.</Nothing>
+        <Nothing>{period === undefined ? 'You have not looted this yet.' : 'None looted.'}</Nothing>
       ) : (
         <Stack direction="row" useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'baseline', columnGap: 3.5, rowGap: 0.5 }}>
           <Fact value={looted.length} word="looted" note={lootedNote(looted)} testId="item-fact-looted" />
@@ -46,7 +46,7 @@ export function ItemFacts({ looted, mobs, zones, period }: { looted: readonly Lo
       )}
       {period !== undefined && (
         <Typography variant="caption" data-testid="item-facts-period" sx={{ color: 'text.secondary' }}>
-          {`Only ${period}, as picked on the Loot list.`}
+          {`Counted over ${period}, as picked on the Loot list.`}
         </Typography>
       )}
     </ItemPanel>

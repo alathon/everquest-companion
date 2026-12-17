@@ -12,7 +12,7 @@
 // crawl runs (shared/lootPlace.ts). A place split by it is two lines: the same corpse in a crawl and in the open world.
 
 import { useMemo, type JSX } from 'react'
-import { lootedPlaceText, lootedPlaces, lootedWhereText } from '@shared/droppedBy'
+import { keepSameRows, lootedPlaceText, lootedPlaces, lootedWhereText } from '@shared/droppedBy'
 import { CRAWL_KILLS_MODULE, asCrawlKillsSnap } from '@shared/crawlKills'
 import { crawlStays, placeTitle, type DropPlace } from '@shared/lootPlace'
 import { perObject } from '@shared/gapMemo'
@@ -27,6 +27,8 @@ import { useModule } from './useModule'
 
 const NONE: readonly LootEvent[] = []
 
+let lastIndex: ReadonlyMap<string, LootEvent[]> = new Map()
+
 const byItem = perObject((history: readonly LootEvent[]): ReadonlyMap<string, LootEvent[]> => {
   const out = new Map<string, LootEvent[]>()
   for (const e of history) {
@@ -35,10 +37,12 @@ const byItem = perObject((history: readonly LootEvent[]): ReadonlyMap<string, Lo
     if (rows === undefined) out.set(key, [e])
     else rows.push(e)
   }
-  return out
+  lastIndex = keepSameRows(out, lastIndex)
+  return lastIndex
 })
 
-/** This character's loot rows for an item, every `+N` of it, oldest first. */
+/** This character's loot rows for an item, every `+N` of it, oldest first: the same array until one more is looted, so an
+ *  open item page works nothing out again for every other thing picked up. */
 export function lootOf(history: readonly LootEvent[], item: string): readonly LootEvent[] {
   return byItem(history).get(itemCountKey(item)) ?? NONE
 }

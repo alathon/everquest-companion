@@ -12,6 +12,7 @@ import { ShowAllButton } from '../../../components/ShowAllButton'
 import { ViewToggle } from '../../../components/ViewToggle'
 import { MobPlaceChips } from '../../../lib/mobPlaces'
 import { PlaceChips } from '../../../lib/PlaceChips'
+import { sameValue } from '../../../lib/viewHistory'
 import { dayOf } from './ItemFacts'
 import type { ItemView, SetItemView } from './itemView'
 import { ItemPanel, LaterChip, MobName, Nothing, OnWikiChip, PILL_PX, ROW_SX, ZoneNames, type ItemPageDoors } from './parts'
@@ -29,7 +30,8 @@ function Quiet({ children, title }: { children: string; title?: string }): JSX.E
   )
 }
 
-/** "8 times 2.6% of 308 kills" for a mob seen; "none in 12 kills" or "not killed yet" for one only the wiki names. */
+/** "8 times 2.6% of 308 kills" for a mob seen; "none in 12 kills" or "not killed yet" for one only the wiki names; a drop
+ *  outside the Loot list's time or zone pick is said, never "none". */
 function Count({ row }: { row: DropperRow }): JSX.Element | null {
   if (row.seen > 0) {
     return (
@@ -39,6 +41,7 @@ function Count({ row }: { row: DropperRow }): JSX.Element | null {
       </>
     )
   }
+  if (row.outside === true) return <Quiet title="You looted it from this mob, but not in the time or zone picked on the Loot list.">looted outside this pick</Quiet>
   if (row.kills === undefined) return null
   return <Quiet>{row.kills === 0 ? 'not killed yet' : `none in ${row.kills.toLocaleString()} ${row.kills === 1 ? 'kill' : 'kills'}`}</Quiet>
 }
@@ -63,7 +66,7 @@ function DropperName({ row, doors }: { row: DropperRow; doors: ItemPageDoors }):
   )
 }
 
-/** Kept while its row stands: the page draws again on every line the log adds, and a list can be shown 300 long. */
+/** Kept while its row says the same: a kill works the whole list out again, and it can be shown 300 long. */
 const DropperLine = memo(function DropperLine({ row, most, doors }: { row: DropperRow; most: number; doors: ItemPageDoors }): JSX.Element {
   const seen = row.seen > 0
   return (
@@ -87,13 +90,15 @@ const DropperLine = memo(function DropperLine({ row, most, doors }: { row: Dropp
       )}
     </Box>
   )
-})
+}, (was, now) => was.most === now.most && was.doors === now.doors && sameValue(was.row, now.row))
 
 interface DroppersProps {
   rows: readonly DropperRow[]
   view: ItemView
   setView: SetItemView
   doors: ItemPageDoors
+  /** the rows are cut to the Loot list's time or zone pick */
+  cut: boolean
   /** the item's own "out of era" mark, beside the title */
   era?: JSX.Element
 }
@@ -117,7 +122,7 @@ function Choices({ rows, view, setView }: Pick<DroppersProps, 'rows' | 'view' | 
           testId="item-droppers-view"
           asWritten
           options={[
-            { value: 'all', label: `All ${String(seen + wiki)}`, testId: 'item-droppers-view-all' },
+            { value: 'all', label: `All ${String(mobCount(rows))}`, testId: 'item-droppers-view-all' },
             { value: 'seen', label: `You saw ${String(seen)}`, testId: 'item-droppers-view-seen' },
             { value: 'wiki', label: `Only on the wiki ${String(wiki)}`, testId: 'item-droppers-view-wiki' }
           ]}
@@ -141,7 +146,7 @@ function Choices({ rows, view, setView }: Pick<DroppersProps, 'rows' | 'view' | 
   )
 }
 
-export function ItemDroppers({ rows, view: picked, setView, doors, era }: DroppersProps): JSX.Element {
+export function ItemDroppers({ rows, view: picked, setView, doors, cut, era }: DroppersProps): JSX.Element {
   // A pick kept from when there was a choice never leaves the list empty with no control to bring it back.
   const view = bothKinds(rows) ? picked : { ...picked, droppers: 'all' as const }
   const listed = useMemo(() => sortDroppers(viewDroppers(rows, view.droppers), view.sort), [rows, view.droppers, view.sort])
@@ -149,7 +154,7 @@ export function ItemDroppers({ rows, view: picked, setView, doors, era }: Droppe
   return (
     <ItemPanel title="Who drops it" aside={era} testId="item-droppers">
       <Choices rows={rows} view={view} setView={setView} />
-      {rows.length === 0 && <Nothing>No mob the wiki knows of, and you have not seen one drop it.</Nothing>}
+      {rows.length === 0 && <Nothing>{`No mob the wiki knows of, and ${cut ? 'none dropped it for you in this pick' : 'you have not seen one drop it'}.`}</Nothing>}
       {(view.mobs ? listed : listed.slice(0, ROWS_SHOWN)).map((row) => (
         <DropperLine key={row.key} row={row} most={most} doors={doors} />
       ))}

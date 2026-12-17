@@ -319,6 +319,7 @@ function LootDetailTakeover(p: TakeoverProps): JSX.Element {
   // Every +N of the item, as the hover card's "You looted it" and the copies you hold count them; the page says which.
   const itemHistory = lootOf(history, item)
   const whole = events === history
+  const cut = useMemo(() => (whole ? itemHistory : sliceLedger(itemHistory, slice, ledgerSpan(itemHistory))), [whole, itemHistory, slice])
   return (
     <ItemDetailPane
       item={item}
@@ -328,7 +329,7 @@ function LootDetailTakeover(p: TakeoverProps): JSX.Element {
       held={invByKey.get(itemCountKey(item))}
       // SLICED, like the ledger it came from: the drill-down's counts, its mob table and its
       // per-zone rates all describe the stretch the control says they do.
-      events={whole ? itemHistory : sliceLedger(itemHistory, slice, ledgerSpan(itemHistory))}
+      events={cut}
       chanceEvents={whole ? undefined : itemHistory}
       slice={slice}
       stats={itemStats[itemCountKey(item)]}

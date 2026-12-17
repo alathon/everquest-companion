@@ -10781,11 +10781,16 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - One body, two chromes: `loot/ItemDetailDialog.tsx ItemDetailContent`, in the Loot tab's pane and the Mobs tab's dialog. The
   panels are `loot/itemPage/`; every list is worked out in `shared/itemPage.ts` (pure), never in a panel.
 - Widths are container queries (`itempage`, `item`), not window breakpoints: the menu and the dialog leave it narrower.
-- A log mob joins a wiki one by `sourceMobId` (case, quotes, article); with several pages of that name, by the zone it was
-  looted in. A wiki mob that shares its name counts kills in its own zones only. TRAP: "not killed yet" must come from a kill
-  record that was read (`mobKillsOf`); no snapshot yet says nothing.
-- "You have" counts as `foldInventory` does (the export's `*` dropped); motes, fragments and runes are in no export.
-- TRAP: `lootOf` hands the same array back per item, which keeps the page's memos; a fresh `filter` per render undoes them.
+- A log mob joins a wiki one by `sourceMobId` (case, quotes, article). Where the CATALOG has several pages of that name
+  (`mobNameShared`, not only several that drop the item), by the zone it was looted in: a page of another zone stays its own
+  row, and its kills count in its own zones only, unsaid when its zone names no map (`Various`, `Commonlands`). TRAP: "not
+  killed yet" must come from a kill record that was read (`mobKillsOf`); no snapshot yet says nothing.
+- Cut to a time or zone, `itemDroppers` still reads the item's whole record: a mob that dropped it outside the cut says so,
+  never "none in N kills".
+- "You have" is the Loot table's In inventory number (`row.net`, under the export count source), its lines the export's; "none"
+  names the storages no export has listed. Motes, fragments and runes are in no export.
+- `lootOf` hands the same array back per item until one more is looted (`keepSameRows`), which keeps the page's memos; a
+  fresh `filter` per render undoes them.
 
 ## Spells to share (PR #35, requirements/spell-copytext.md)
 

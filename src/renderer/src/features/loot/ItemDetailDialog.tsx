@@ -2,7 +2,7 @@ import { type Dispatch, type JSX, type SetStateAction, useCallback, useEffect, u
 import { Box, Button, Chip, CircularProgress, Dialog, DialogContent, DialogTitle, IconButton, Stack, Typography } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
 import { isNotUpgradeable } from '@shared/itemNotUpgradeable'
-import { itemDroppers, mobCount, otherZones, viewDroppers } from '@shared/itemPage'
+import { itemDroppers, mobCount, otherZones, viewDroppers, zoneCount } from '@shared/itemPage'
 import { ITEM_MERGE_MAX_TIER, itemBaseName } from '@shared/itemStats'
 import { itemFlavor } from '@shared/itemFlavor'
 import { itemDisplayName } from '@shared/itemDisplayName'
@@ -13,7 +13,7 @@ import type { Timeslice } from '@shared/timeslice'
 import type { ItemUpgradeState } from '@shared/itemUpgrade'
 import { isAcquisition } from '@shared/lootDisposition'
 import { wikiPageUrl } from '@shared/wiki'
-import { sourceItemKey, sourcesFor } from '../../lib/itemSources'
+import { mobNameShared, sourceItemKey, sourcesFor } from '../../lib/itemSources'
 import { EQ_ITEM_COLORS } from '../../lib/ItemWindow'
 import { heldItemKnowledge, rememberItemKnowledge } from '../../lib/KnownItemTooltip'
 import { useCrawlStays } from '../../lib/lootedByYou'
@@ -255,7 +255,7 @@ function useItemPage(p: Pick<ItemDetailProps, 'item' | 'events' | 'slice' | 'cha
     void met
     return rankedDrops(sourcesFor(sourceItemKey(item)), data?.dropsFrom)
   }, [item, data, met])
-  const droppers = useMemo(() => itemDroppers({ looted, crawls, known, chanceOf, killsOf }), [looted, crawls, known, chanceOf, killsOf])
+  const droppers = useMemo(() => itemDroppers({ looted, record: chanceEvents, crawls, known, shared: mobNameShared, chanceOf, killsOf }), [looted, chanceEvents, crawls, known, chanceOf, killsOf])
   const wikiZones = useMemo(() => otherZones(known, looted), [known, looted])
   return { looted, zoneRates, droppers, wikiZones }
 }
@@ -325,7 +325,7 @@ export function ItemDetailContent({
         </Box>
         <Box sx={{ containerType: 'inline-size', containerName: 'item', minWidth: 0 }}>
           <Stack spacing={2}>
-            <ItemFacts looted={looted} mobs={mobCount(viewDroppers(droppers, 'seen'))} zones={zoneRates.rows.length} period={periodOf(slice)} />
+            <ItemFacts looted={looted} mobs={mobCount(viewDroppers(droppers, 'seen'))} zones={zoneCount(zoneRates.rows)} period={periodOf(slice)} />
             {data !== null && <ItemUses data={data} {...picks} />}
             {data === null && loading && (
               <ItemPanel title="What it is for" testId="item-uses-loading">
@@ -333,7 +333,7 @@ export function ItemDetailContent({
               </ItemPanel>
             )}
             <Box sx={PAIR_SX} data-testid="loot-db-sources">
-              <ItemDroppers rows={droppers} {...picks} era={<EraChip subject={eraSubject(item, data)} outOnly />} />
+              <ItemDroppers rows={droppers} {...picks} cut={chanceEvents !== undefined} era={<EraChip subject={eraSubject(item, data)} outOnly />} />
               <ItemZones rows={zoneRates.rows} clipped={zoneRates.clipped} looted={looted.length > 0} wiki={wikiZones} {...picks} />
             </Box>
             <LootedOverTime looted={looted} />

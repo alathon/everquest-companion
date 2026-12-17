@@ -56,7 +56,8 @@ export function dropChanceOf(item: string, dropsBySource: Map<string, DropSeen[]
 }
 
 /** A mob's kills that could have dropped the item (in one zone only, with `inZone`): 0 for one never killed, undefined when the
- *  record cannot say. A wiki page may leave out the article the log prints. */
+ *  record cannot say (a mote's mob killed only at other difficulties: killed, but never where it drops). A wiki page may
+ *  leave out the article the log prints. */
 export type MobKillsOf = (mob: string, inZone?: (zone: string | undefined) => boolean) => number | undefined
 
 export function mobKillsOf(item: string, killsByKey: ReadonlyMap<string, KillInfo>): MobKillsOf {
@@ -64,7 +65,9 @@ export function mobKillsOf(item: string, killsByKey: ReadonlyMap<string, KillInf
   for (const [key, info] of killsByKey) if (!byId.has(sourceMobId(key))) byId.set(sourceMobId(key), info)
   return (mob, inZone) => {
     const info = killsByKey.get(mobKey(mob)) ?? byId.get(sourceMobId(mob))
-    return info === undefined ? 0 : killsThatCount(item, info, inZone)
+    if (info === undefined) return 0
+    const n = killsThatCount(item, info, inZone)
+    return n === 0 && inZone === undefined && info.count > 0 ? undefined : n
   }
 }
 

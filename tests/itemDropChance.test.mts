@@ -11,7 +11,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import type { KillsSnap } from '../src/shared/kills'
 import type { LootEvent } from '../src/shared/types'
-import { dropChanceOf, dropsBySourceOf, killsByMobKey } from '../src/renderer/src/features/loot/useItemDropChance'
+import { dropChanceOf, dropsBySourceOf, killsByMobKey, mobKillsOf } from '../src/renderer/src/features/loot/useItemDropChance'
 
 const HOUR = 3_600_000
 const NOW = Date.UTC(2026, 11, 13, 20)
@@ -57,10 +57,17 @@ test('a destroyed copy is no drop, and a line with no mob joins nothing', () => 
   assert.deepEqual(dropsBySourceOf(looted).get(MOB), [{ ts: NOW, zone: 'Befallen' }])
 })
 
+test('a mob only the wiki names: killed, never killed, or killed only where a mote tier never drops', () => {
+  const byKey = killsByMobKey({ mobs: { 'a test ghast': { count: 5, display: 'a test ghast', zones: { Befallen: 5 } } } } as unknown as KillsSnap)
+  assert.equal(mobKillsOf('Test Gem', byKey)('test ghast'), 5, 'the page may leave out the article')
+  assert.equal(mobKillsOf('Test Gem', byKey)('a test rat'), 0)
+  assert.equal(mobKillsOf('Mote of Major Potential', byKey)('a test ghast'), undefined, 'five open world kills are not "not killed yet"')
+})
+
 test('WIRING: the Loot tab hands the drill-down the whole ledger for the chance, and the body uses it', () => {
   const view = readFileSync('src/renderer/src/features/loot/LootView.tsx', 'utf8')
   assert.match(view, /const itemHistory = lootOf\(history, item\)/, 'the item\'s whole record is cut from the unsliced ledger')
-  assert.match(view, /events=\{whole \? itemHistory : sliceLedger\(itemHistory, slice, ledgerSpan\(itemHistory\)\)\}/, 'the counts read the slice, by the shared rule')
+  assert.match(view, /\(whole \? itemHistory : sliceLedger\(itemHistory, slice, ledgerSpan\(itemHistory\)\)\)[\s\S]*events=\{cut\}/, 'the counts read the slice, by the shared rule')
   assert.match(view, /chanceEvents=\{whole \? undefined : itemHistory\}/, 'LootView no longer passes the whole record for the chance')
   assert.match(view, /events: sliced, history, slice/, 'the takeover lost the whole ledger')
   const pane = readFileSync('src/renderer/src/features/loot/ItemDetailPane.tsx', 'utf8')

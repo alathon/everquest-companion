@@ -7,11 +7,13 @@ import type { CarryRow } from './carryAll'
 import { lootedPlaces } from './droppedBy'
 import { sourceMobId, type WitnessedSource } from './itemSources'
 import { itemTierFromName } from './itemStats'
+import { isAcquisition } from './lootDisposition'
 import { PLACE_ORDER, type DropPlace } from './lootPlace'
+import { UNKNOWN_ZONE } from './lootRates'
 import { mobKey } from './mobKey'
 import type { DropChance } from './moteDropTiers'
 import { parseItemName } from './outputs/inventory'
-import { HELD_STORAGES, type HeldStorage, type StorageSnapshots } from './outputs/storageSnapshots'
+import { HELD_STORAGES, HELD_STORAGE_LABEL, type HeldStorage, type StorageSnapshots } from './outputs/storageSnapshots'
 import { currentEra, eraBadgeOverrides, eraFromTag, eraVerdict, questStartsLater, zoneEra } from './planner/era'
 import { laterWord } from './planner/sourceText'
 import { isRewardChest } from './rewardChest'
@@ -53,12 +55,18 @@ export interface DropperRow {
   chance?: DropChance
   /** a mob only the wiki names: its kills; 0 never killed; undefined when the record cannot say */
   kills?: number
+  /** the player looted it from this mob, but outside the time or zone the rows are cut to */
+  outside?: true
 }
 
 export interface DropperFacts {
   /** the player's acquisitions of the item */
   looted: readonly LootEvent[]
+  /** the item's whole record, when `looted` is cut to a time or a zone */
+  record?: readonly LootEvent[] | undefined
   crawls: ReadonlySet<number>
+  /** does the mob catalog have several pages of this name? (four mobs are called `a bandit`) */
+  shared?: (mob: string) => boolean
   /** the wiki's droppers, surest first, those of a later expansion last (`rankedDrops`) */
   known: readonly { s: WitnessedSource; later: string | undefined }[]
   chanceOf: (mob: string) => DropChance | undefined
@@ -132,35 +140,49 @@ function knownByName(known: readonly Known[]): ReadonlyMap<string, readonly Know
   return out
 }
 
-/** The wiki's pages a seen mob is: those of its name in a zone it was looted in, else every page of the name (four mobs
- *  are called `a bandit`, each with its own page and zone). */
-function pagesOf(mob: SeenMob, byName: ReadonlyMap<string, readonly Known[]>): readonly Known[] {
+/** Do a page's zones say where its mob is? `Various`, `Commonlands` and a page with none do not. */
+const placed = (zones: readonly string[]): boolean => zones.length > 0 && zones.every((z) => zoneShortNameFromCatalog(z) !== null)
+
+/** The wiki's pages a seen mob is: every page of its name; where several mobs have that name (four are called `a bandit`,
+ *  each with its own page and zone), those of a zone it was looted in, else those that cannot say where they are. A page
+ *  of another zone is another mob and keeps its own row. */
+function pagesOf(mob: SeenMob, byName: ReadonlyMap<string, readonly Known[]>, f: DropperFacts): readonly Known[] {
   const named = byName.get(sourceMobId(mob.name)) ?? []
-  if (named.length < 2) return named
+  if (named.length === 0 || (named.length === 1 && f.shared?.(mob.name) !== true)) return named
   const seenIn = new Set(zonesOf(mob.rows).map(placeKey))
+  if (seenIn.size === 0) return named
   const here = named.filter((k) => k.s.zones.some((z) => seenIn.has(placeKey(z))))
-  return here.length > 0 ? here : named
+  return here.length > 0 ? here : named.filter((k) => !placed(k.s.zones))
 }
 
 function seenRow(mob: SeenMob, pages: readonly Known[], f: DropperFacts): DropperRow {
-  const first = pages.at(0)?.s
+  // Two pages it could be: neither's level nor link is given as its own.
+  const only = pages.length === 1 ? pages[0].s : undefined
   const chance = f.chanceOf(mob.name)
   return {
     key: `seen:${mobKey(mob.name)}`,
     name: mob.name,
     kind: 'mob',
     ...seenPart(mob.rows, f.crawls),
-    wiki: first !== undefined,
-    ...(first?.levelText === undefined ? {} : { level: first.levelText }),
-    ...(first?.mobPage === undefined ? {} : { page: first.mobPage }),
+    wiki: pages.length > 0,
+    ...(only?.levelText === undefined ? {} : { level: only.levelText }),
+    ...(only?.mobPage === undefined ? {} : { page: only.mobPage }),
     ...(chance === undefined ? {} : { chance })
   }
 }
 
-/** A mob only the wiki names. `shared`: another row has its name, so its kills count in its own zones only. */
-function wikiRow(k: Known, shared: boolean, f: DropperFacts): DropperRow {
+/** The kills of a mob only the wiki names. `shared`: other mobs have its name, so only those in its own zones are its. */
+function wikiKills(k: Known, shared: boolean, f: DropperFacts): number | undefined {
+  if (k.later !== undefined) return undefined
+  if (!shared) return f.killsOf(k.s.mob)
+  if (!placed(k.s.zones)) return undefined
   const here = new Set(k.s.zones.map(placeKey))
-  const kills = k.later !== undefined ? undefined : shared ? f.killsOf(k.s.mob, (z) => z !== undefined && here.has(placeKey(z))) : f.killsOf(k.s.mob)
+  return f.killsOf(k.s.mob, (z) => z !== undefined && here.has(placeKey(z)))
+}
+
+/** A mob only the wiki names, or one the player looted it from outside the pick. */
+function wikiRow(k: Known, is: { shared: boolean; outside: boolean }, f: DropperFacts): DropperRow {
+  const kills = is.outside ? undefined : wikiKills(k, is.shared, f)
   return {
     key: `wiki:${k.s.mobPage ?? ''}:${k.s.mob}:${k.s.zones.join('|')}`,
     name: k.s.mob,
@@ -173,7 +195,8 @@ function wikiRow(k: Known, shared: boolean, f: DropperFacts): DropperRow {
     ...(k.s.levelText === undefined ? {} : { level: k.s.levelText }),
     ...(k.s.mobPage === undefined ? {} : { page: k.s.mobPage }),
     ...(k.later === undefined ? {} : { later: k.later }),
-    ...(kills === undefined ? {} : { kills })
+    ...(kills === undefined ? {} : { kills }),
+    ...(is.outside ? { outside: true as const } : {})
   }
 }
 
@@ -187,16 +210,18 @@ export function itemDroppers(f: DropperFacts): DropperRow[] {
   const joined = new Set<Known>()
   const byName = knownByName(f.known)
   const seen = mobs.map((mob) => {
-    const pages = pagesOf(mob, byName)
+    const pages = pagesOf(mob, byName, f)
     for (const p of pages) joined.add(p)
     return seenRow(mob, pages, f)
   })
+  const outside = new Set(f.record === undefined ? [] : seenBySource(f.record.filter(isAcquisition)).mobs.flatMap((mob) => pagesOf(mob, byName, f)))
   const names = new Map<string, number>()
   for (const id of [...mobs.map((m) => sourceMobId(m.name)), ...f.known.filter((k) => !joined.has(k)).map((k) => sourceMobId(k.s.mob))]) names.set(id, (names.get(id) ?? 0) + 1)
   const rest = new Map<string, DropperRow>()
   for (const k of f.known) {
     if (joined.has(k)) continue
-    const row = wikiRow(k, (names.get(sourceMobId(k.s.mob)) ?? 0) > 1, f)
+    const shared = f.shared?.(k.s.mob) === true || (names.get(sourceMobId(k.s.mob)) ?? 0) > 1
+    const row = wikiRow(k, { shared, outside: outside.has(k) }, f)
     if (!rest.has(row.key)) rest.set(row.key, row)
   }
   const apart = (kind: 'chest' | 'unnamed', name: string, rows: readonly LootEvent[]): DropperRow[] =>
@@ -207,23 +232,29 @@ export function itemDroppers(f: DropperFacts): DropperRow[] {
 export type DropperSort = 'drops' | 'chance'
 
 /** The player's rows first, by most drops (then the latest) or by the best chance (then most drops; a mob with too few kills to
- *  judge last); the mobs only the wiki names keep their order after them. */
+ *  judge last), then those looted outside the pick; the mobs only the wiki names keep their order after them. */
 export function sortDroppers(rows: readonly DropperRow[], by: DropperSort): DropperRow[] {
   const chance = (r: DropperRow): number => (by === 'chance' ? (r.chance?.p ?? -1) : 0)
   const mine = rows.filter((r) => r.seen > 0)
   mine.sort((a, b) => chance(b) - chance(a) || b.seen - a.seen || (b.lastTs ?? 0) - (a.lastTs ?? 0))
-  return [...mine, ...rows.filter((r) => r.seen === 0)]
+  const rest = rows.filter((r) => r.seen === 0)
+  return [...mine, ...rest.filter((r) => r.outside === true), ...rest.filter((r) => r.outside !== true)]
 }
 
 export type DropperView = 'all' | 'seen' | 'wiki'
 
-/** The rows a view lists: all, the player's own, or the mobs only the wiki names. */
+/** The rows a view lists: all, the player's own, or the mobs only the wiki names (one looted from outside the pick is in
+ *  `all` alone). */
 export function viewDroppers(rows: readonly DropperRow[], view: DropperView): DropperRow[] {
-  return view === 'all' ? [...rows] : rows.filter((r) => r.seen > 0 === (view === 'seen'))
+  if (view === 'all') return [...rows]
+  return rows.filter((r) => (view === 'seen' ? r.seen > 0 : r.seen === 0 && r.outside !== true))
 }
 
 /** How many MOBS a view lists: the chest and a nameless line are rows, never mobs. */
 export const mobCount = (rows: readonly DropperRow[]): number => rows.filter((r) => r.kind === 'mob').length
+
+/** How many ZONES the rows name: loot from before the log's first zone line is a row, never a zone. */
+export const zoneCount = (rows: readonly { zone: string }[]): number => rows.filter((r) => r.zone !== UNKNOWN_ZONE).length
 
 /** The most any one of them dropped, which the bars are drawn against. */
 export const mostSeen = (rows: readonly DropperRow[]): number => rows.reduce((n, r) => Math.max(n, r.seen), 1)
@@ -236,20 +267,29 @@ export interface WikiZone {
   later?: string
 }
 
+/** The expansion a zone of the list waits for: its own, or its droppers' when every one of them there is still to come. */
+function zoneLater(zone: string, there: readonly Known[]): string | undefined {
+  if (eraVerdict([zone]) === 'out-of-era') return laterWord([zoneEra(zone)])
+  return there.every((k) => k.later !== undefined) ? there[0]?.later : undefined
+}
+
 /** The zones the wiki's droppers live in that the player never looted it in, most mobs first, later expansions last. */
 export function otherZones(known: DropperFacts['known'], looted: readonly LootEvent[]): WikiZone[] {
   const mine = new Set([...new Set(looted.map((e) => e.zone ?? ''))].filter((z) => z !== '').map(placeKey))
-  const out = new Map<string, WikiZone>()
-  for (const { s } of known) {
-    const here = new Map(s.zones.map((z) => [placeKey(z), z]))
-    for (const [key, zone] of here) {
+  const places = new Map<string, { zone: string; there: Known[] }>()
+  for (const k of known) {
+    for (const [key, zone] of new Map(k.s.zones.map((z) => [placeKey(z), z]))) {
       if (mine.has(key)) continue
-      const had = out.get(key)
-      if (had !== undefined) had.mobs++
-      else out.set(key, { zone, mobs: 1, ...(eraVerdict([zone]) === 'out-of-era' ? { later: laterWord([zoneEra(zone)]) } : {}) })
+      const had = places.get(key)
+      if (had === undefined) places.set(key, { zone, there: [k] })
+      else had.there.push(k)
     }
   }
-  return [...out.values()].sort((a, b) => Number(a.later !== undefined) - Number(b.later !== undefined) || b.mobs - a.mobs || a.zone.localeCompare(b.zone))
+  const out = [...places.values()].map(({ zone, there }): WikiZone => {
+    const later = zoneLater(zone, there)
+    return { zone, mobs: there.length, ...(later === undefined ? {} : { later }) }
+  })
+  return out.sort((a, b) => Number(a.later !== undefined) - Number(b.later !== undefined) || b.mobs - a.mobs || a.zone.localeCompare(b.zone))
 }
 
 // ---- its quests ------------------------------------------------------------------------------
@@ -361,6 +401,11 @@ export function heldLines(storages: StorageSnapshots | undefined, key: string, k
 }
 
 export const heldTotal = (lines: readonly HeldLine[]): number => lines.reduce((n, l) => n + l.count, 0)
+
+/** The storages no export has ever listed ("Bank, Dragon's Hoard"): an export writes a storage only when the game has it
+ *  loaded, so "you have none" says nothing of these. */
+export const unseenStorages = (storages: StorageSnapshots | undefined): string =>
+  HELD_STORAGES.filter((s) => s !== 'keyring' && storages?.[s] === undefined).map((s) => HELD_STORAGE_LABEL[s]).join(', ')
 
 /** The lanes whose slot says something: a depot's number is no place to look. */
 const SLOT_LANES: ReadonlySet<string> = new Set(['worn', 'bags', 'bank'])
