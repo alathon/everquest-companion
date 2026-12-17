@@ -9,21 +9,21 @@ import { classDisplayName } from '@shared/spellLevels'
 import type { SpellCopytextFilters, SpellCopytextResult, SpellCopytextRow } from '@shared/spellCopytext'
 import { tickedSpells } from '@shared/spellOffers'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
+import { LevelRange, levelsReversed, type Levels } from '../../components/LevelRange'
 import OutputKindLine from '../../components/OutputKindLine'
 import { ClearFilters } from '../../lib/ClearFilters'
 import { useFilterState } from '../../lib/useViewHistory'
-import { LevelRange, levelRangeOf, type LevelDraft } from './LevelRange'
 import { SpellOfferMessage } from './SpellOfferMessage'
 import { SpellOfferWants } from './SpellOfferWants'
 import { useSpellCopytext } from './useSpellCopytext'
 
 const NO_ROWS: readonly SpellCopytextRow[] = []
 const NO_CLASSES: ClassAbbr[] = []
-const NO_LEVELS: LevelDraft = { min: '', max: '' }
+const NO_LEVELS: Levels = { min: null, max: null }
 
 /** Why there is no list to show; null when there is one. */
 function ListStatus({ valid, result }: { valid: boolean; result: SpellCopytextResult | null }): JSX.Element | null {
-  if (!valid) return <Alert severity="warning">Use whole levels of 1 or higher, with the minimum no greater than the maximum.</Alert>
+  if (!valid) return <Alert severity="warning">The minimum level is above the maximum.</Alert>
   if (result === null) return <Typography role="status">Reading inventory…</Typography>
   if (result.status === 'missing') return <Alert severity="info">No inventory export for this character. Type /outputfile inventory in game.</Alert>
   if (result.status === 'error') return <Alert severity="error">Could not read the inventory. Try Refresh.</Alert>
@@ -57,11 +57,12 @@ function ScrollList({ rows, off, onToggle }: { rows: readonly SpellCopytextRow[]
 
 export default function SpellCopytextView(): JSX.Element {
   const [classes, setClasses] = useFilterState<ClassAbbr[]>('spellCopytext', 'classes', NO_CLASSES)
-  const [levels, setLevels] = useFilterState<LevelDraft>('spellCopytext', 'levels', NO_LEVELS)
+  const [levels, setLevels] = useFilterState<Levels>('spellCopytext', 'levels', NO_LEVELS)
   const [off, setOff] = useState<ReadonlySet<string>>(new Set())
   const filters = useMemo((): SpellCopytextFilters | null => {
-    const range = levelRangeOf(levels)
-    return range === null ? null : { ...(classes.length === 0 ? {} : { classes }), ...range }
+    if (levelsReversed(levels)) return null
+    const { min, max } = levels
+    return { ...(classes.length === 0 ? {} : { classes }), ...(min === null ? {} : { minLevel: min }), ...(max === null ? {} : { maxLevel: max }) }
   }, [classes, levels])
   const { result, refresh } = useSpellCopytext(filters)
   const rows = result?.rows ?? NO_ROWS
@@ -89,7 +90,7 @@ export default function SpellCopytextView(): JSX.Element {
           <Typography variant="subtitle2">Spell scrolls you carry</Typography>
           <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap', alignItems: 'center' }}>
             <ChipMultiSelect options={CLASS_ABBRS} value={classes} onChange={setClasses} label="Classes" placeholder="every class" optionLabel={classDisplayName} minWidth={220} testId="spell-copytext-classes" />
-            <LevelRange draft={levels} onChange={setLevels} testId="spell-copytext" />
+            <LevelRange value={levels} onChange={setLevels} testId="spell-copytext" />
             <Button size="small" variant="outlined" onClick={() => { setAll(true) }} data-testid="spell-copytext-all">Tick all</Button>
             <Button size="small" variant="outlined" onClick={() => { setAll(false) }} data-testid="spell-copytext-none">Untick all</Button>
             <ClearFilters view="spellCopytext" />

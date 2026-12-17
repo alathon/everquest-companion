@@ -6,23 +6,26 @@
 // SUPER SLOW"). This box keeps what is typed as its own text, and hands the value on once typing
 // pauses (`delayMs`), or at once on Enter or when the box loses focus. A value the parser refuses
 // (an empty box, a half-typed number) is never handed on; on blur the box shows the value in force.
+// A box that may stand empty takes `number | null` and a parser that reads '' as null (LevelRange.tsx).
 
 import { useEffect, useRef, useState, type JSX } from 'react'
 import { TextField, type TextFieldProps } from '@mui/material'
 
-export interface DraftNumberFieldProps extends Omit<TextFieldProps, 'value' | 'onChange' | 'onBlur' | 'onKeyDown' | 'type'> {
+const shown = (value: number | null): string => (value === null ? '' : String(value))
+
+export interface DraftNumberFieldProps<V extends number | null = number> extends Omit<TextFieldProps, 'value' | 'onChange' | 'onBlur' | 'onKeyDown' | 'type'> {
   /** the value in force */
-  value: number
+  value: V
   /** the typed text as a value, or undefined while it is not one (clamping goes here) */
-  parse: (text: string) => number | undefined
+  parse: (text: string) => V | undefined
   /** called with a parsed value that differs from `value` */
-  onCommit: (value: number) => void
+  onCommit: (value: V) => void
   /** quiet time before a typed value is handed on (default 400 ms) */
   delayMs?: number
 }
 
-export default function DraftNumberField({ value, parse, onCommit, delayMs = 400, ...rest }: DraftNumberFieldProps): JSX.Element {
-  const [text, setText] = useState(String(value))
+export default function DraftNumberField<V extends number | null = number>({ value, parse, onCommit, delayMs = 400, ...rest }: DraftNumberFieldProps<V>): JSX.Element {
+  const [text, setText] = useState(shown(value))
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // the latest props for the timer and the unmount flush, so neither hands on a stale value
   const latest = useRef({ value, parse, onCommit, text })
@@ -41,7 +44,7 @@ export default function DraftNumberField({ value, parse, onCommit, delayMs = 400
 
   // the value changed from outside (a chip, a reset, another window): show it, unless a commit is pending
   useEffect(() => {
-    if (timer.current === null) setText(String(value))
+    if (timer.current === null) setText(shown(value))
   }, [value])
   // leaving the page mid-typing still keeps what was typed (through a ref: the unmount must see the last props)
   const flushRef = useRef(flush)
@@ -65,7 +68,7 @@ export default function DraftNumberField({ value, parse, onCommit, delayMs = 400
       onBlur={() => {
         flush()
         const next = latest.current.parse(latest.current.text)
-        setText(String(next ?? latest.current.value))
+        setText(shown(next === undefined ? latest.current.value : next))
       }}
     />
   )

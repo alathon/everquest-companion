@@ -38,7 +38,7 @@ async function main(): Promise<void> {
     assert.deepEqual(await settle(() => message(page), (m) => m[0]?.startsWith('Spells') === true), ['Spells available: Gate, Minor Healing'])
     await rows.first().click()
     assert.deepEqual(await settle(() => message(page), (m) => m[0]?.includes('Gate') === false), ['Spells available: Minor Healing'], 'an unticked spell leaves the message')
-    await page.locator('[data-testid="spell-copytext-max"] input').fill('1')
+    await page.locator('[data-testid="spell-copytext-max"]').fill('1')
     assert.equal(await settle(() => rows.count(), (n) => n === 1), 1, 'the level range narrows the list')
 
     // The filter outlives a tab switch, and the one Clear filters button empties it.

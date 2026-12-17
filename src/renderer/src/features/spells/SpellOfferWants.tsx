@@ -10,8 +10,8 @@ import { classDisplayName } from '@shared/spellLevels'
 import { SPELL_OFFER_ALERT_ID } from '@shared/spellOffers'
 import type { AlertDef } from '@shared/types'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
+import { LevelRange, levelsReversed, type Levels } from '../../components/LevelRange'
 import { currentDefs, onAlertStoreChange, refreshAlertStore } from '../alerts/player'
-import { LevelRange, levelRangeOf, type LevelDraft } from './LevelRange'
 import { setSpellOfferPrefs, useSpellOfferPrefs } from './spellOfferPrefs'
 
 /** The seeded alert as the Alerts tab has it; undefined before the list is read, null once the player deleted it. */
@@ -53,7 +53,7 @@ function Tick(p: { label: string; checked: boolean; disabled?: boolean; onChange
 export function SpellOfferWants(): JSX.Element {
   const prefs = useSpellOfferPrefs()
   const alert = useOfferAlert()
-  const [levels, setLevels] = useState<LevelDraft>({ min: String(prefs.minLevel ?? ''), max: String(prefs.maxLevel ?? '') })
+  const [levels, setLevels] = useState<Levels>({ min: prefs.minLevel ?? null, max: prefs.maxLevel ?? null })
   return (
     <Stack spacing={1} data-testid="spell-offer-wants">
       <Typography variant="subtitle2">Offers I want to know about</Typography>
@@ -74,12 +74,11 @@ export function SpellOfferWants(): JSX.Element {
           testId="spell-wants-classes"
         />
         <LevelRange
-          draft={levels}
+          value={levels}
           testId="spell-wants"
           onChange={(next) => {
             setLevels(next)
-            const range = levelRangeOf(next)
-            if (range !== null) setSpellOfferPrefs({ minLevel: range.minLevel, maxLevel: range.maxLevel })
+            if (!levelsReversed(next)) setSpellOfferPrefs({ minLevel: next.min ?? undefined, maxLevel: next.max ?? undefined })
           }}
         />
       </Stack>
