@@ -10721,3 +10721,18 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Left out, with reason: the Gaps tab (its item rows are the wiki's gaps, often the icon id itself); item names inside a
   sentence (quest step text, graph nodes: node boxes are measured from text; chat messages); the Event log overlay and the
   zone loot overlay (no item-marks bridge in the overlay preload); the item card itself (the item window draws the icon).
+
+## Spells to share (PR #35, requirements/spell-copytext.md)
+
+- Law: what another player typed is never shown. A line is read only when its message OPENS with `Spells available: ` or
+  `EQLCE:SpellsAvail - `, and only spell names the app's own list holds come out (`shared/spellOffers.ts`,
+  `main/spellOfferWatch.ts`). Both markers are a wire format other installs read: never change them, add a new one.
+- Law: the message is cut at `LINE_MAX` (255), the marker repeated on every line, so each line reads alone.
+- Trap: a fire's `message` is the whole log line, timestamp first. The unit tests passed without it and the app heard nothing
+  (2026-12-16); the test lines carry the stamp now.
+- The Event log switch is `SpellOfferPrefs.log` (localStorage `eq.spellOffers`), the alert's is the Alerts tab's own def
+  (`spell-offer`). They are independent: the quest item warning's "no enabled alert, no line" is not the rule here.
+- The lines share the quest item warning's list (`eq.questItemLog`); `questStatusLines` leaves them out of the Quests overlay.
+  `useLogCharacter` is mounted by `SpellOfferWatcher`, always, for both.
+- Nothing is read until an offer arrives: `Judge` mounts the spellbook and held-count readers for that offer only.
+- Not seen on screen by the owner. Not built: `Song:` scrolls, offers typed by hand or as item links.

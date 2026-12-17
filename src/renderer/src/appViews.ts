@@ -183,7 +183,7 @@ export const VIEW_LABELS: Record<View, string> = {
   spells: 'Spellbook',
   spellUpgrades: 'Upgrades',
   spellLines: 'Spell sets',
-  spellCopytext: 'Spell copytext'
+  spellCopytext: 'Spells to share'
 }
 
 /** The Spells nav row's own name, which is the AREA's name and not its first tab's. */

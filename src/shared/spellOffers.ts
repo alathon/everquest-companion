@@ -1,0 +1,201 @@
+// shared/spellOffers.ts - SPELL SCROLLS OFFERED IN CHAT: the message the Spells to share tab writes, and the same message
+// read back out of any channel (owner, 2026-12-16, on PR #35: "the app can automatically read the log and map it against
+// spells you have potentially, and then you can enable a warning/alert for specific classes or spells"). Pure.
+//
+// TWO FORMS, the sender's choice (owner, same day: "maybe they are sending it to someone who doesn't use the app and so #12
+// means nothing to a normal player"):
+//   Spells available: Torpor, Malo            words, for anyone
+//   EQLCE:SpellsAvail - #1576,#1578           the game's own spell ids (spells_us.txt), several times as many to a line
+//
+// WHAT ANOTHER PLAYER TYPED IS NEVER SHOWN. A line is read only when it opens with one of the two markers, and only the
+// spells this app already knows come out of it: the Event log line and the alert are built from those names, so a message
+// cannot put words of its own in either.
+
+import type { ClassAbbr } from './classCombo'
+import { isClassAbbr } from './classCombo'
+import { LINE_MAX } from './macros/limits'
+import { spellUpgrade } from './spellKey'
+import type { SpellClassLevel } from './spellLevels'
+import { spellNameVariants } from './spellRenames'
+
+const WORDS_MARK = 'Spells available: '
+const CODES_MARK = 'EQLCE:SpellsAvail - '
+
+/** The engine's pattern for a line worth reading (an app-owned raw alert, main/spellOfferWatch.ts: live lines only). */
+export const SPELL_OFFER_LINE_REGEX = `, '(?:${CODES_MARK}|${WORDS_MARK})`
+
+/** Spells read from one message at most: a 255 character line of ids holds about 45. */
+const MAX_OFFERED = 60
+
+// ---- writing --------------------------------------------------------------------------------
+
+export const OFFER_CHANNELS = ['say', 'guild', 'reply', 'text'] as const
+export type OfferChannel = (typeof OFFER_CHANNELS)[number]
+export const OFFER_CHANNEL_LABEL: Record<OfferChannel, string> = { say: 'Say', guild: 'Guild', reply: 'Reply', text: 'Text only' }
+const COMMAND: Record<OfferChannel, string> = { say: '/say ', guild: '/guild ', reply: '/reply ', text: '' }
+
+export type OfferForm = 'words' | 'codes'
+
+/** The offer as lines the game takes: none longer than its 255 characters, each opening with the command and the marker. */
+export function offerMessages(spells: readonly { name: string; id?: number }[], channel: OfferChannel, form: OfferForm): string[] {
+  const open = COMMAND[channel] + (form === 'words' ? WORDS_MARK : CODES_MARK)
+  const parts = form === 'words' ? spells.map((s) => s.name) : spells.flatMap((s) => (s.id === undefined ? [] : [`#${String(s.id)}`]))
+  const join = form === 'words' ? ', ' : ','
+  const out: string[] = []
+  for (const part of parts) {
+    const last = out.at(-1)
+    if (last !== undefined && last.length + join.length + part.length <= LINE_MAX) out[out.length - 1] = last + join + part
+    else out.push(open + part)
+  }
+  return out
+}
+
+/** The scrolls still ticked. */
+export const tickedSpells = <T extends { name: string }>(rows: readonly T[], off: ReadonlySet<string>): T[] => rows.filter((r) => !off.has(r.name))
+
+/** The spells a message in numbers has to leave out: the install's spell file names no id for them. */
+export const unnumberedSpells = (spells: readonly { name: string; id?: number }[]): string[] => spells.flatMap((s) => (s.id === undefined ? [s.name] : []))
+
+// ---- reading --------------------------------------------------------------------------------
+
+/** What one line offers, before its ids and names are looked up. */
+export interface RawSpellOffer {
+  who: string
+  /** `guild`, `group`, `General` */
+  channel: string
+  ids: number[]
+  names: string[]
+}
+
+const CLAUSES: readonly [RegExp, string][] = [
+  [/^tells you$/, 'tell'],
+  [/^tells the (?:group|party)$/, 'group'],
+  [/^tells the guild$/, 'guild'],
+  [/^tells the raid$/, 'raid'],
+  [/^says out of character$/, 'ooc'],
+  [/^says$/, 'say'],
+  [/^shouts$/, 'shout'],
+  [/^auctions$/, 'auction']
+]
+
+function channelOf(clause: string): string | undefined {
+  const numbered = /^tells ([A-Za-z0-9]+):\d+$/.exec(clause)
+  return numbered ? numbered[1] : CLAUSES.find(([re]) => re.test(clause))?.[1]
+}
+
+/** A live chat line as an offer by another player, on any channel; null for every other line, your own included. */
+export function parseSpellOffer(line: string): RawSpellOffer | null {
+  // a fire carries the line as the log has it, timestamp first
+  const said = /^([A-Za-z`]+) (.+?), '(.*)$/.exec(line.replace(/^\[[^\]]+\]\s+/, '').trim())
+  if (said === null || said[1] === 'You') return null
+  const channel = channelOf(said[2])
+  if (channel === undefined) return null
+  const text = said[3].replace(/'$/, '')
+  if (text.startsWith(CODES_MARK)) {
+    const ids = [...text.slice(CODES_MARK.length).matchAll(/#(\d{1,6})/g)].map((m) => Number(m[1]))
+    return ids.length === 0 ? null : { who: said[1], channel, ids: [...new Set(ids)].slice(0, MAX_OFFERED), names: [] }
+  }
+  if (!text.startsWith(WORDS_MARK)) return null
+  const names = text.slice(WORDS_MARK.length).split(',').map((n) => n.trim()).filter((n) => n !== '')
+  return names.length === 0 ? null : { who: said[1], channel, ids: [], names: [...new Set(names)].slice(0, MAX_OFFERED) }
+}
+
+/** An offer with its spells known: what main tells the main window. */
+export interface SpellOffer {
+  who: string
+  channel: string
+  ts: number
+  spells: OfferedSpell[]
+}
+
+export interface OfferedSpell {
+  name: string
+  classes: SpellClassLevel[]
+}
+
+// ---- which ones matter ------------------------------------------------------------------------
+
+/** The player's choice of offers worth knowing about. The alert has its own switch, the Alerts tab's. */
+export interface SpellOfferPrefs {
+  /** none = every class */
+  classes: ClassAbbr[]
+  minLevel?: number
+  maxLevel?: number
+  /** leave out a spell that is scribed or whose scroll is held */
+  missingOnly: boolean
+  /** write each one in the Event log */
+  log: boolean
+}
+
+/** Owner, 2026-12-16: "The user can OPT OUT of these and by default alerts off and only event log". */
+export const DEFAULT_SPELL_OFFER_PREFS: SpellOfferPrefs = { classes: [], missingOnly: true, log: true }
+export const SPELL_OFFER_PREFS_KEY = 'eq.spellOffers'
+
+const levelOf = (v: unknown): number | undefined => (typeof v === 'number' && Number.isSafeInteger(v) && v >= 1 ? v : undefined)
+
+export function readSpellOfferPrefs(raw: string | null): SpellOfferPrefs {
+  try {
+    const o = JSON.parse(raw ?? '{}') as Record<string, unknown> | null
+    const minLevel = levelOf(o?.minLevel)
+    const maxLevel = levelOf(o?.maxLevel)
+    return {
+      classes: Array.isArray(o?.classes) ? (o.classes as unknown[]).filter(isClassAbbr) : [],
+      ...(minLevel === undefined ? {} : { minLevel }),
+      ...(maxLevel === undefined ? {} : { maxLevel }),
+      missingOnly: o?.missingOnly !== false,
+      log: o?.log !== false
+    }
+  } catch {
+    return DEFAULT_SPELL_OFFER_PREFS
+  }
+}
+
+/** Classes and a level range, both met by ONE class of the spell: `MAG, ENC` from 50 takes ENC 59 and not ENC 12. No choice takes everything. */
+export function classLevelMatches(classes: readonly SpellClassLevel[], want: { classes?: readonly ClassAbbr[]; minLevel?: number; maxLevel?: number }): boolean {
+  const any = (want.classes?.length ?? 0) === 0
+  if (any && want.minLevel === undefined && want.maxLevel === undefined) return true
+  return classes.some(({ cls, level }) => (any || want.classes?.includes(cls) === true) && level >= (want.minLevel ?? 1) && level <= (want.maxLevel ?? Infinity))
+}
+
+/** A spell's keys for "do I have it": a spell the game renamed is had under either name (shared/spellRenames.ts). */
+export const spellKeysOf = (name: string): string[] => spellNameVariants(name).map((v) => spellUpgrade(v).key)
+
+/** The offered spells the player wants. `have`: the scribed and held ones' keys. */
+export function wantedSpells(offer: SpellOffer, prefs: SpellOfferPrefs, have: ReadonlySet<string>): OfferedSpell[] {
+  return offer.spells.filter((s) => classLevelMatches(s.classes, prefs) && !(prefs.missingOnly && spellKeysOf(s.name).some((k) => have.has(k))))
+}
+
+// ---- the words --------------------------------------------------------------------------------
+
+/** Spells a line names before "and N more". */
+const NAMED = 5
+
+/** The seeded alert (main/alertSpellOfferSeed.ts): its id, which the tab's own switch turns on and off. */
+export const SPELL_OFFER_ALERT_ID = 'spell-offer'
+
+/** The alert's message as seeded; its tokens are `spellOfferCaptures`' keys. */
+export const SPELL_OFFER_BANNER = '{who} has {spells} that you want'
+
+export function spellOfferCaptures(offer: SpellOffer, wanted: readonly OfferedSpell[], prefs: Pick<SpellOfferPrefs, 'classes'>): { who: string; spells: string; channel: string } {
+  const one = (s: OfferedSpell): string => {
+    const at = s.classes.filter((c) => prefs.classes.length === 0 || prefs.classes.includes(c.cls)).map((c) => `${c.cls} ${String(c.level)}`)
+    return `Spell: ${s.name}${at.length === 0 ? '' : ` (${at.join(', ')})`}`
+  }
+  const rest = wanted.length - NAMED
+  return { who: offer.who, spells: wanted.slice(0, NAMED).map(one).join(', ') + (rest > 0 ? ` and ${String(rest)} more` : ''), channel: offer.channel }
+}
+
+/** The Event log's line: the alert's words, and where it was said. */
+export const spellOfferLine = (c: { who: string; spells: string; channel: string }): string => `${c.who} has ${c.spells} that you want (${c.channel})`
+
+/** The same player offering the same spells again inside this is the same news (a guild line repeated in General). */
+export const SPELL_OFFER_REPEAT_MS = 10 * 60_000
+
+/** Is this offer new? Remembers it in `seen` when it is. */
+export function isNewOffer(seen: Map<string, number>, offer: SpellOffer, wanted: readonly OfferedSpell[]): boolean {
+  for (const [k, ts] of seen) if (offer.ts - ts > SPELL_OFFER_REPEAT_MS) seen.delete(k)
+  const key = `${offer.who.toLowerCase()}|${wanted.map((s) => s.name.toLowerCase()).sort().join('|')}`
+  if (seen.has(key)) return false
+  seen.set(key, offer.ts)
+  return true
+}

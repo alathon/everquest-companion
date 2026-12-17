@@ -13,6 +13,7 @@
 
 import { ipcRenderer } from 'electron'
 import { IPC } from '../shared/ipc'
+import type { SpellOffer } from '../shared/spellOffers'
 import type { SpellCopytextFilters, SpellCopytextResult } from '../shared/spellCopytext'
 import type { ItemKnowledge, MobKnowledge, SpellCatalog } from '../shared/types'
 import type { ItemMarks } from '../shared/itemKnowledge'
@@ -32,6 +33,12 @@ import type { GapVerdicts } from '../shared/gaps'
 export const knowledgeBridge = {
   spellCopytext: (filters: SpellCopytextFilters): Promise<SpellCopytextResult> =>
     ipcRenderer.invoke(IPC.spellCopytext, filters),
+  /** Another player offered spell scrolls in chat, live. Returns the unsubscribe. */
+  onSpellOffer: (cb: (o: SpellOffer) => void): (() => void) => {
+    const listener = (_e: unknown, o: SpellOffer): void => cb(o)
+    ipcRenderer.on(IPC.onSpellOffer, listener)
+    return () => ipcRenderer.removeListener(IPC.onSpellOffer, listener)
+  },
   /** Suggested-alerts wizard (Task #38): the searchable spell catalog + live usage. */
   getSpellCatalog: (): Promise<SpellCatalog> => ipcRenderer.invoke(IPC.spellsCatalog),
   /**

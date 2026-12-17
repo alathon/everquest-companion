@@ -291,7 +291,9 @@ export const APP_SIGNAL_CAPTURES: Record<AppSignal, readonly string[]> = {
   // The quest item warning (plan D31, shared/quests/questLootWarn.ts).
   questItemKeep: ['item', 'quest', 'have', 'need'],
   questItemOffer: ['item', 'quest', 'have', 'need', 'merchant'],
-  questItemLost: ['item', 'quest', 'have', 'need', 'verb', 'count']
+  questItemLost: ['item', 'quest', 'have', 'need', 'verb', 'count'],
+  // A spell scroll offered in chat (shared/spellOffers.ts spellOfferCaptures).
+  spellOffer: ['who', 'spells', 'channel']
 }
 
 /**
@@ -313,7 +315,8 @@ export const APP_SIGNAL_SAMPLE_CAPTURES: Record<AppSignal, Record<string, string
   aaPointsUnspent: { points: '45', cap: '50' },
   questItemKeep: { item: 'Bat Wing', quest: 'Bat Wing Soup', have: '2', need: '4' },
   questItemOffer: { item: 'Bat Wing', quest: 'Bat Wing Soup', have: '2', need: '4', merchant: 'Klok Koglin' },
-  questItemLost: { item: 'Bat Wing', quest: 'Bat Wing Soup', have: '1', need: '4', verb: 'sold', count: '1' }
+  questItemLost: { item: 'Bat Wing', quest: 'Bat Wing Soup', have: '1', need: '4', verb: 'sold', count: '1' },
+  spellOffer: { who: 'Genektik', spells: 'Spell: Avatar (SHM 60)', channel: 'guild' }
 }
 
 /**

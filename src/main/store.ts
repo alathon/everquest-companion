@@ -60,6 +60,7 @@ import { seedAlertsWith } from './alertSeeds'
 import { seedBazaarAlertOnce, withBazaarAlert } from './alertBazaarSeed'
 import { seedRespawnAlertOnce, withRespawnAlert } from './alertRespawnSeed'
 import { seedAaPointsAlertOnce, withAaPointsAlert } from './alertAaPointsSeed'
+import { seedSpellOfferAlertOnce } from './alertSpellOfferSeed'
 import { recolorQuestItemAlertsOnce, seedQuestItemAlertsOnce, silenceQuestItemAlertsOnce, withQuestItemAlerts } from './alertQuestItemSeed'
 // The persisted SHAPE lives in ./storeShape.ts (this file is at its factoring ceiling). Nothing
 // moved but the declaration; every accessor below is still written against it.
@@ -753,9 +754,9 @@ export function getAlerts(): AlertDef[] {
     // migration ever re-runs against a store that was born current.
     store.set('alertSoundMigration', ALERT_SOUND_MIGRATION_VERSION)
     store.set('alertTriggerMigration', ALERT_TRIGGER_MIGRATION_VERSION)
-    return recolorQuestItemAlertsOnce(silenceQuestItemAlertsOnce(seedQuestItemAlertsOnce(seedAaPointsAlertOnce(seedRespawnAlertOnce(seedBazaarAlertOnce(seeded, store), store), store), store), store), store)
+    return seedSpellOfferAlertOnce(recolorQuestItemAlertsOnce(silenceQuestItemAlertsOnce(seedQuestItemAlertsOnce(seedAaPointsAlertOnce(seedRespawnAlertOnce(seedBazaarAlertOnce(seeded, store), store), store), store), store), store), store)
   }
-  return recolorQuestItemAlertsOnce(silenceQuestItemAlertsOnce(seedQuestItemAlertsOnce(seedAaPointsAlertOnce(seedRespawnAlertOnce(seedBazaarAlertOnce(migrateStoredAlertTriggers(migrateStoredAlertSounds(existing)), store), store), store), store), store), store)
+  return seedSpellOfferAlertOnce(recolorQuestItemAlertsOnce(silenceQuestItemAlertsOnce(seedQuestItemAlertsOnce(seedAaPointsAlertOnce(seedRespawnAlertOnce(seedBazaarAlertOnce(migrateStoredAlertTriggers(migrateStoredAlertSounds(existing)), store), store), store), store), store), store), store)
 }
 
 /**

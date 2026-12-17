@@ -1,11 +1,16 @@
+// shared/spellCopytext.ts - the spell scrolls you carry, for the Spells to share tab (PR #35, alathon; the owner's changes of
+// 2026-12-16 on top: several classes at once, the game's spell ids). The message itself is shared/spellOffers.ts.
+
 import { isClassAbbr, type ClassAbbr } from './classCombo'
 import type { CarryRow } from './carryAll'
 import { scrollSpellName } from './scrollSpell'
 import { foldName } from './spellKey'
-import { parseSpellClasses, type SpellClassLevel } from './spellLevels'
+import { parseSpellClasses } from './spellLevels'
+import { classLevelMatches } from './spellOffers'
 
 export interface SpellCopytextFilters {
-  class?: ClassAbbr
+  /** none = every class */
+  classes?: ClassAbbr[]
   minLevel?: number
   maxLevel?: number
 }
@@ -14,11 +19,12 @@ export interface SpellCopytextRow {
   name: string
   count: number
   classLevels: string
+  /** the game's own id, when the install's spell file names the spell */
+  id?: number
 }
 
 interface SpellCopytextData {
   rows: SpellCopytextRow[]
-  copyText: string
   /** Inventory dump modification time, not the time we read it. */
   loadedAt: number | null
 }
@@ -26,29 +32,19 @@ interface SpellCopytextData {
 export type SpellCopytextResult = SpellCopytextData & (
   | { status: 'ready' }
   | { status: 'missing' }
-  | { status: 'error'; message: string }
+  | { status: 'error' }
 )
+
+const isLevel = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 1
 
 /** Validate renderer input before reading the active character's inventory. */
 export function isSpellCopytextFilters(value: unknown): value is SpellCopytextFilters {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
   const filters = value as Record<string, unknown>
-  if (filters.class !== undefined && !isClassAbbr(filters.class)) return false
-  for (const key of ['minLevel', 'maxLevel']) {
-    const level = filters[key]
-    if (level !== undefined && (typeof level !== 'number' || !Number.isSafeInteger(level) || level < 1)) return false
-  }
+  if (filters.classes !== undefined && !(Array.isArray(filters.classes) && filters.classes.every(isClassAbbr))) return false
+  if (![filters.minLevel, filters.maxLevel].every((level) => level === undefined || isLevel(level))) return false
   return filters.minLevel === undefined || filters.maxLevel === undefined ||
     (filters.minLevel as number) <= (filters.maxLevel as number)
-}
-
-function matches(classes: SpellClassLevel[], filters: SpellCopytextFilters): boolean {
-  if (filters.class === undefined && filters.minLevel === undefined && filters.maxLevel === undefined) return true
-  return classes.some(({ cls, level }) =>
-    (filters.class === undefined || cls === filters.class) &&
-    (filters.minLevel === undefined || level >= filters.minLevel) &&
-    (filters.maxLevel === undefined || level <= filters.maxLevel)
-  )
 }
 
 /** Carried scrolls only: the positional Location table, equipment and general bags. */
@@ -66,15 +62,11 @@ export function spellCopytextRows(
     if (name === undefined) continue
     const key = foldName(name)
     const classes = parseSpellClasses(catalog.get(key)?.classes)
-    if (!matches(classes, filters)) continue
+    if (!classLevelMatches(classes, filters)) continue
     const existing = rows.get(key)
     const count = entry.count > 0 ? entry.count : 1
     if (existing) existing.count += count
     else rows.set(key, { name, count, classLevels: classes.map(({ cls, level }) => `${cls} ${String(level)}`).join(', ') })
   }
   return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name))
-}
-
-export function spellCopytextResult(rows: SpellCopytextRow[], loadedAt: number): SpellCopytextResult {
-  return { status: 'ready', rows, copyText: rows.map((row) => row.name).join(', '), loadedAt }
 }

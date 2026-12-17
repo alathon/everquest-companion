@@ -21,6 +21,9 @@ import { ALERT_BANNER_COLOR_HEX } from '../alertBanner'
 import type { AlertDef, FeedEvent } from '../types'
 import type { QuestItemSignal, QuestItemWarning } from './questLootWarn'
 
+/** What a line is about: a quest item, or (2026-12-16) a spell scroll someone offered in chat (shared/spellOffers.ts). */
+export type EventLineSignal = QuestItemSignal | 'spellOffer'
+
 export const QUEST_ITEM_LOG_KEY = 'eq.questItemLog'
 
 /** Lines kept: the Event log shows them all, the Status section the newest two. */
@@ -34,7 +37,7 @@ export interface QuestItemLogEntry {
   /** unique within the list: the React key */
   id: string
   ts: number
-  signal: QuestItemSignal
+  signal: EventLineSignal
   /** "Keep: Bat Wing, 2 of 4" / "Needed: Bat Wing offered to a merchant" / "Sold: Bat Wing, now 1 of 4" */
   line: string
   /** the plan quests it serves ("Bat Wing Soup", "X and 2 more") */
@@ -55,11 +58,17 @@ export interface QuestItemLog {
 export const EMPTY_QUEST_ITEM_LOG: QuestItemLog = { entries: [] }
 
 /** Each signal's colour when its alert names none: the colour it was seeded with. */
-const SIGNAL_COLOR: Record<QuestItemSignal, keyof typeof ALERT_BANNER_COLOR_HEX> = { questItemKeep: 'orange', questItemOffer: 'red', questItemLost: 'red' }
+const SIGNAL_COLOR: Record<EventLineSignal, keyof typeof ALERT_BANNER_COLOR_HEX> = { questItemKeep: 'orange', questItemOffer: 'red', questItemLost: 'red', spellOffer: 'blue' }
 
 /** The enabled alert that listens for the signal, or null: no enabled alert, no line (and no fire). */
 export function questItemAlertFor(defs: readonly Pick<AlertDef, 'enabled' | 'trigger' | 'bannerColor'>[], signal: QuestItemSignal): Pick<AlertDef, 'bannerColor'> | null {
   return defs.find((d) => d.enabled && d.trigger.type === 'app' && d.trigger.signal === signal) ?? null
+}
+
+/** A spell offer's line. It has its own switch (SpellOfferPrefs.log), so it needs no alert; a colour chosen for the alert is used. */
+export function spellOfferLogEntry(line: string, alert: Pick<AlertDef, 'bannerColor'> | undefined, ts: number, seq: number): QuestItemLogEntry {
+  const named = alert?.bannerColor !== undefined && alert.bannerColor !== 'default' ? alert.bannerColor : SIGNAL_COLOR.spellOffer
+  return { id: `${String(ts)}:offer:${String(seq)}`, ts, signal: 'spellOffer', line, quest: '', color: ALERT_BANNER_COLOR_HEX[named] }
 }
 
 /** The line a warning writes, in its alert's colour. `seq` keeps two lines of one millisecond apart. */
@@ -77,7 +86,7 @@ export function appendQuestItemLog(log: QuestItemLog, entry: QuestItemLogEntry, 
 /** The empty list for a character (a start, a character switch). */
 export const freshQuestItemLog = (character: string | undefined): QuestItemLog => (character === undefined ? EMPTY_QUEST_ITEM_LOG : { character, entries: [] })
 
-const SIGNALS = new Set<string>(['questItemKeep', 'questItemOffer', 'questItemLost'])
+const SIGNALS = new Set<string>(['questItemKeep', 'questItemOffer', 'questItemLost', 'spellOffer'])
 const HEX = /^#[0-9a-f]{6}$/i
 
 /** An epic line's page, when the stored line has one. */
@@ -88,7 +97,7 @@ function readEntry(v: unknown): QuestItemLogEntry | null {
   const o = v as Record<string, unknown>
   if (typeof o.id !== 'string' || typeof o.ts !== 'number' || !Number.isFinite(o.ts) || typeof o.line !== 'string' || o.line === '') return null
   if (typeof o.signal !== 'string' || !SIGNALS.has(o.signal)) return null
-  const signal = o.signal as QuestItemSignal
+  const signal = o.signal as EventLineSignal
   const color = typeof o.color === 'string' && HEX.test(o.color) ? o.color : ALERT_BANNER_COLOR_HEX[SIGNAL_COLOR[signal]]
   return { id: o.id, ts: o.ts, signal, line: o.line, quest: typeof o.quest === 'string' ? o.quest : '', color, ...pageOf(o.page) }
 }
@@ -114,7 +123,8 @@ export function questStatusLines(log: QuestItemLog, now: number, o: { max?: numb
   const max = o.max ?? QUEST_STATUS_MAX
   const age = o.maxAgeMs ?? QUEST_STATUS_MAX_AGE_MS
   return log.entries
-    .filter((e) => now - e.ts <= age && e.ts <= now + 60_000)
+    // a spell offer is no quest's news: the Event log's alone
+    .filter((e) => e.signal !== 'spellOffer' && now - e.ts <= age && e.ts <= now + 60_000)
     .sort((a, b) => b.ts - a.ts)
     .slice(0, max)
 }

@@ -88,6 +88,8 @@ export interface StoreShape {
   alertAaPointsSeed?: boolean
   /** True once the quest item warning's three alerts were seeded (src/main/alertQuestItemSeed.ts). */
   alertQuestItemSeed?: boolean
+  /** True once the spell offer alert was seeded (src/main/alertSpellOfferSeed.ts). */
+  alertSpellOfferSeed?: boolean
   /** True once the first build's quest item alerts were made silent (owner 2026-12-02: sound is opt-in). */
   alertQuestItemQuiet?: boolean
   /** True once the quest item alerts still on their old default colours were moved (owner 2026-12-06: the loot

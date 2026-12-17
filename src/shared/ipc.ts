@@ -184,7 +184,10 @@ export const IPC = {
   // renderer -> main: the game's saved spell sets, every character file's [SpellLoadouts] section
   // with names for the spell ids (fork #13, P0). Reads only; no argument. Returns SpellSetFiles.
   spellSetFiles: 'spells:setFiles',
+  // renderer -> main: the spell scrolls carried, with the filters. Payload: SpellCopytextFilters. Resolves to SpellCopytextResult (PR #35).
   spellCopytext: 'spells:copytext',
+  // main -> the main window: another player offered spell scrolls in chat, live. Payload: SpellOffer (main/spellOfferWatch.ts).
+  onSpellOffer: 'spells:offer',
   // renderer -> main: the active character's saved /advl loot filters, the names set to Sell
   // (userdata/LF_<Character>_<server>.ini; main/lootFilters.ts). Reads only; no argument; one stat,
   // the file re-read only when it changed. Returns LootFilterResult (PR #21).

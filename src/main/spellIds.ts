@@ -3,7 +3,7 @@
 // 38 MB read is off-thread and the scan yields, so the thread tailing the log is not held up.
 
 import { readFile, stat } from 'node:fs/promises'
-import { type IndexedSpell, type SpellIdReply, idsForNames, readSpellIdAsk, readSpellRows, searchSpells } from '../shared/macros/spellIds'
+import { type IndexedSpell, type SpellIdReply, type SpellIdRow, idsForNames, readSpellIdAsk, readSpellRows, searchSpells } from '../shared/macros/spellIds'
 import { spellTablePath } from './resist/spellTable'
 
 const LINES_A_TURN = 2000
@@ -44,6 +44,25 @@ async function index(): Promise<Held> {
   }
   held = await loading.done
   return held
+}
+
+/** The spells of these ids, in order, an unknown one left out; none when the game's spell file cannot be read. Uncapped: for main's own use. */
+export async function spellsByIds(ids: readonly number[]): Promise<SpellIdRow[]> {
+  try {
+    const byId = new Map((await index()).rows.map((r) => [r.id, r]))
+    return ids.flatMap((id) => byId.get(id) ?? [])
+  } catch {
+    return []
+  }
+}
+
+/** Exact names to ids; an unknown name left out, and none when the file cannot be read. */
+export async function idsBySpellName(names: readonly string[]): Promise<Record<string, number>> {
+  try {
+    return idsForNames((await index()).rows, names)
+  } catch {
+    return {}
+  }
 }
 
 /** Never rejects: an install with no spell file answers `available: false`. */

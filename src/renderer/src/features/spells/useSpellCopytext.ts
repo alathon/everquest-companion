@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SpellCopytextFilters, SpellCopytextResult } from '@shared/spellCopytext'
 
-/** A filter or character change invalidates both the visible list and its clipboard payload. */
+/** A filter or character change invalidates both the visible list and the message made from it. */
 export function useSpellCopytext(filters: SpellCopytextFilters | null): {
   result: SpellCopytextResult | null
   refresh: () => void
@@ -19,7 +19,7 @@ export function useSpellCopytext(filters: SpellCopytextFilters | null): {
       },
       () => {
         if (sequence.current === request) {
-          setAnswer({ filters, result: { status: 'error', message: 'Could not read the inventory.', rows: [], copyText: '', loadedAt: null } })
+          setAnswer({ filters, result: { status: 'error', rows: [], loadedAt: null } })
         }
       }
     )

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { parseInventoryDump } from '../src/main/outputs/inventoryParse.ts'
 import { carryAll } from '../src/shared/carryAll.ts'
-import { isSpellCopytextFilters, spellCopytextResult, spellCopytextRows } from '../src/shared/spellCopytext.ts'
+import { isSpellCopytextFilters, spellCopytextRows } from '../src/shared/spellCopytext.ts'
 
 // Synthetic inventory rows use the graduated output format to exercise storage boundaries.
 const dump = parseInventoryDump([
@@ -38,31 +38,28 @@ test('carried Spell scrolls are deduplicated and sorted; banks, depot, songs and
     { name: 'Alpha', count: 1 }, { name: 'Rune I', count: 3 },
     { name: 'Rune II', count: 1 }, { name: 'Unknown', count: 1 }
   ])
-  assert.deepEqual(spellCopytextResult(rows, 123), {
-    status: 'ready', rows, loadedAt: 123, copyText: 'Alpha, Rune I, Rune II, Unknown'
-  })
 })
 
 test('class and inclusive levels must match the same class row', () => {
-  assert.equal(spellCopytextRows(carried, spells, { class: 'CLR', minLevel: 20 }).length, 0)
+  assert.equal(spellCopytextRows(carried, spells, { classes: ['CLR'], minLevel: 20 }).length, 0)
   assert.deepEqual(spellCopytextRows(carried, spells, { minLevel: 30, maxLevel: 30 }).map((r) => r.name), ['Alpha'])
-  assert.deepEqual(spellCopytextRows(carried, spells, { class: 'CLR', maxLevel: 10 }).map((r) => r.name), ['Alpha'])
+  assert.deepEqual(spellCopytextRows(carried, spells, { classes: ['CLR'], maxLevel: 10 }).map((r) => r.name), ['Alpha'])
 })
 
 test('exact names preserve spell numerals and unknown class levels never satisfy a filter', () => {
-  assert.deepEqual(spellCopytextRows(carried, spells, { class: 'ENC', minLevel: 12 }).map((r) => r.name), ['Rune II'])
-  assert.deepEqual(spellCopytextRows(carried, [{ name: 'Rune', classes: '* Enchanter - Level 1' }], { class: 'ENC' }), [])
+  assert.deepEqual(spellCopytextRows(carried, spells, { classes: ['ENC'], minLevel: 12 }).map((r) => r.name), ['Rune II'])
+  assert.deepEqual(spellCopytextRows(carried, [{ name: 'Rune', classes: '* Enchanter - Level 1' }], { classes: ['ENC'] }), [])
   assert.equal(spellCopytextRows(carried, spells, { minLevel: 1 }).some((r) => r.name === 'Unknown'), false)
   assert.equal(spellCopytextRows(carried, spells, {})[0].classLevels, 'CLR 10, DRU 30')
-  assert.equal(spellCopytextResult([], 123).copyText, '')
+  assert.deepEqual(spellCopytextRows(carried, spells, { classes: ['CLR', 'ENC'] }).map((r) => r.name), ['Alpha', 'Rune I', 'Rune II'], 'several classes at once')
 })
 
 test('IPC filters reject invalid shapes, classes and level ranges', () => {
-  for (const value of [null, undefined, [], 'CLR', { class: 'invalid' }, { minLevel: '10' },
+  for (const value of [null, undefined, [], 'CLR', { classes: ['invalid'] }, { classes: 'CLR' }, { minLevel: '10' },
     { minLevel: 0 }, { minLevel: 1.5 }, { maxLevel: NaN }, { maxLevel: Infinity }, { minLevel: 20, maxLevel: 10 }]) {
     assert.equal(isSpellCopytextFilters(value), false)
   }
-  for (const value of [{}, { class: 'CLR' }, { minLevel: 1 }, { minLevel: 10, maxLevel: 10 }]) {
+  for (const value of [{}, { classes: ['CLR', 'MAG'] }, { classes: [] }, { minLevel: 1 }, { minLevel: 10, maxLevel: 10 }]) {
     assert.equal(isSpellCopytextFilters(value), true)
   }
 })

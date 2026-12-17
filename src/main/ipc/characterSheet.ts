@@ -23,9 +23,10 @@
 // rewrites mid-session on purpose, and a cache would hand the renderer the answer from before
 // they typed the command. No dump ⇒ `null`, which is the instructions card, never an error.
 
-import { isSpellCopytextFilters, spellCopytextResult, spellCopytextRows, type SpellCopytextResult } from '../../shared/spellCopytext'
-import { appSpellDb } from '../appSpellDb'
 import { ipcMain } from 'electron'
+import { appSpellDb } from '../appSpellDb'
+import { idsBySpellName } from '../spellIds'
+import { isSpellCopytextFilters, spellCopytextRows, type SpellCopytextResult } from '../../shared/spellCopytext'
 import { IPC } from '../../shared/ipc'
 import { carryAll } from '../../shared/carryAll'
 import {
@@ -91,19 +92,18 @@ function wornOf(cell: SheetCellView): WornItemBlock {
 }
 
 
-/** Read only the active character's latest /outputfile inventory snapshot. */
-function currentSpellCopytext(filters: unknown): SpellCopytextResult {
-  const empty = { rows: [], copyText: '', loadedAt: null }
-  if (!isSpellCopytextFilters(filters)) return { ...empty, status: 'error', message: 'Choose valid class and level filters.' }
+/** The spell scrolls the active character carries, from the latest /outputfile inventory, with the game's ids (PR #35). */
+async function currentSpellCopytext(filters: unknown): Promise<SpellCopytextResult> {
+  if (!isSpellCopytextFilters(filters)) return { status: 'error', rows: [], loadedAt: null }
   try {
     const character = getActiveCharacter()
-    if (!character) return { ...empty, status: 'missing' }
-    const loaded = loadInventoryDump(character.name, character.server)
-    if (!loaded) return { ...empty, status: 'missing' }
+    const loaded = character ? loadInventoryDump(character.name, character.server) : null
+    if (!loaded) return { status: 'missing', rows: [], loadedAt: null }
     const rows = spellCopytextRows(carryAll(loaded.dump).rows, appSpellDb().spells, filters)
-    return spellCopytextResult(rows, Date.parse(loaded.loadedAt))
+    const ids = await idsBySpellName(rows.map((r) => r.name))
+    return { status: 'ready', rows: rows.map((r) => (ids[r.name] === undefined ? r : { ...r, id: ids[r.name] })), loadedAt: Date.parse(loaded.loadedAt) }
   } catch {
-    return { ...empty, status: 'error', message: 'Could not read the inventory snapshot. Refresh to try again.' }
+    return { status: 'error', rows: [], loadedAt: null }
   }
 }
 
