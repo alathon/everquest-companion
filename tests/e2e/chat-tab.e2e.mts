@@ -113,14 +113,14 @@ async function polish(page: Page): Promise<void> {
   })
   check('a left-out channel reads "not": a minus, struck through', struck !== null && struck.text.startsWith('−') && struck.deco.includes('line-through'), JSON.stringify(struck))
   await page.click('[data-testid="chat-channel-chan:General"]')
-  await page.click('[data-testid="chat-hide-mine"] input')
+  await page.click('[data-testid="chat-hide-mine"]')
   const notMine = await settle(
     () => tableMessages(page),
     (m) => !has(m, 'omw, 2 min') && has(m, 'want a port?'),
     { timeoutMs: 10_000 }
   )
   check('Hide mine drops the lines you wrote and keeps the rest', !has(notMine ?? [], 'omw, 2 min') && has(notMine ?? [], 'want a port?'), JSON.stringify(notMine))
-  await page.click('[data-testid="chat-hide-mine"] input')
+  await page.click('[data-testid="chat-hide-mine"]')
   const groupColor = await page.evaluate(() => {
     const td = document.querySelector('[data-testid="chat-row"][data-channel="group"] td:nth-child(2)')
     return td === null ? null : getComputedStyle(td).color

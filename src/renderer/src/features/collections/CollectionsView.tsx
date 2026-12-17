@@ -8,7 +8,7 @@
 // Every count and filter comes from shared/collections/view.ts; this file draws.
 
 import { type JSX, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { Box, Button, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { searchCollections, type CollectionHit } from '@shared/collections/search'
 import { chapterPages, collectionsSummary, hiddenChapters, hiddenCompleted, shownChapter, visibleBooks, visiblePages, type CollectionFilter, type PageView } from '@shared/collections/view'
 import OutputKindLine from '../../components/OutputKindLine'
@@ -20,8 +20,15 @@ import { useCollections } from './useCollections'
 import { CollectionItemOpenContext } from './collectionsOpen'
 // The chapter, the filter, the search and the scroll ride the history entry a link leaves (lib/viewHistory.ts).
 import { useHistoryScroll, useFilterState, useHistoryState, useResettable } from '../../lib/useViewHistory'
+import { FilterChip } from '../../components/FilterChip'
+import { ViewToggle, type ViewChoiceOption } from '../../components/ViewToggle'
 
-const FILTERS: readonly [CollectionFilter, string][] = [['all', 'All'], ['miss', 'Missing'], ['have', 'Have it'], ['spare', 'Spare copy']]
+const FILTERS: readonly ViewChoiceOption<CollectionFilter>[] = [
+  { value: 'all', label: 'All', testId: 'collections-filter-all' },
+  { value: 'miss', label: 'Missing', testId: 'collections-filter-miss' },
+  { value: 'have', label: 'Have it', testId: 'collections-filter-have' },
+  { value: 'spare', label: 'Spare copy', testId: 'collections-filter-spare' }
+]
 const gridSx = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(318px, 1fr))', gap: 1.75, alignItems: 'start' } as const
 
 function PageCase({ pv, prefs, onFold }: { pv: PageView; prefs: CompactPrefs; onFold: (k: string) => void }): JSX.Element {
@@ -95,7 +102,7 @@ function LookControls({ s }: { s: ReturnType<typeof useTabState> }): JSX.Element
         <ToggleButton value="list" data-testid="collections-look-list">Simple list</ToggleButton>
       </ToggleButtonGroup>
       {s.look === 'case' && (
-        <Button size="small" variant={s.prefs.all ? 'contained' : 'outlined'} onClick={s.compactAll} aria-pressed={s.prefs.all} data-testid="collections-compact-all">Compact cases</Button>
+        <FilterChip label="Compact cases" on={s.prefs.all} onChange={s.compactAll} testId="collections-compact-all" />
       )}
     </Box>
   )
@@ -105,11 +112,9 @@ function LookControls({ s }: { s: ReturnType<typeof useTabState> }): JSX.Element
 function PagesHead({ s, shown, hidden }: { s: ReturnType<typeof useTabState>; shown: number; hidden: number }): JSX.Element {
   return (
     <>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }} role="group" aria-label="Show">
-        {FILTERS.map(([f, label]) => (
-          <Button key={f} size="small" variant={s.filter === f ? 'contained' : 'outlined'} aria-pressed={s.filter === f} onClick={() => s.setFilter(f)} data-testid={`collections-filter-${f}`}>{label}</Button>
-        ))}
-        <Button size="small" variant={s.showCompleted ? 'contained' : 'outlined'} aria-pressed={s.showCompleted} onClick={s.toggleCompleted} data-testid="collections-show-completed" sx={{ ml: 1 }}>Show completed</Button>
+      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, alignItems: 'center' }} role="group" aria-label="Show">
+        <ViewToggle label="Which items" value={s.filter} options={FILTERS} onChange={s.setFilter} />
+        <FilterChip label="Show completed" on={s.showCompleted} onChange={s.toggleCompleted} testId="collections-show-completed" />
       </Box>
       <Legend />
       <HiddenByFiltersNote count={hidden} reason={hidden === 1 ? 'completed page' : 'completed pages'} onShow={s.toggleCompleted} testId="collections-completed-hidden" />

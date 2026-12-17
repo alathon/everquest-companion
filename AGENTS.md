@@ -1121,6 +1121,16 @@ the full per-lane evidence lives in docs/agents-archive.md.
   where it is worn or held, tagged "replaced by X", never as an offer); say so
   where such a removal is made. The audit of every list and what is still open:
   `docs/community/audits/2026-12-15-silent-hides.md`.
+- **WHICH CONTROL (owner, 2026-12-16: "we need to conform, some pages have
+  buttons for filters, some have toggles, etc").** What narrows or widens a LIST,
+  or is an on/off extra on it (merge versions, show done), is a pressable chip,
+  `components/FilterChip.tsx`, filled when on, up with the tab's other filters
+  and over everything on the tab it names. One of several views or groupings is a
+  joined toggle group (`components/ViewToggle.tsx`) or a select. A Switch is only
+  for a SETTING that takes effect and stays (Preferences, overlays, an alert, what
+  the engine tracks); a checkbox picks rows or is a field of a form. An action is
+  an outlined button. `tests/filterChip.test.mts` lists every file that draws a
+  Switch with its reason; a new one joins the list or is a chip.
 - **State, never process**: no methodology captions, no script references,
   no how-it-works panels. Chips convey state (db/observed, permanent,
   inferred, casting…, ~ambiguous).

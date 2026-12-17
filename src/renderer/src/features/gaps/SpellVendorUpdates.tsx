@@ -20,6 +20,7 @@ import { useLevelUnlocks } from '../leveling/useLevelUnlocks'
 import { CopyButton } from '../combat/CopyButton'
 import { PAGE_EXTRAS } from './useGapsData'
 import { toggleSpellVendorDone, useSpellVendorDone } from './spellVendorDoneStore'
+import { FilterChip } from '../../components/FilterChip'
 
 const SEEN_ONCE_TITLE =
   "Your log saw this merchant offer it on one visit only, and it is no known spell vendor of the spell's classes: it may be a scroll a player sold to it. Check in game before adding."
@@ -111,25 +112,16 @@ export default function SpellVendorUpdates(): JSX.Element | null {
           {shown ? '▾' : '▸'} Spell vendors missing from the wiki: {total} ({kunark} Kunark 51+)
         </Button>
         {shown && (
-          <Chip
-            size="small"
-            label={`Show done (${String(doneCount)})`}
-            color={showDone ? 'primary' : 'default'}
-            variant={showDone ? 'filled' : 'outlined'}
-            onClick={() => setShowDone(!showDone)}
-            title="Entries you marked Done: hidden unless this is on."
-            data-testid="spell-vendor-show-done"
-          />
+          <FilterChip label="Show done" count={doneCount} on={showDone} onChange={setShowDone} title="Entries you marked Done: hidden unless this is on." testId="spell-vendor-show-done" />
         )}
         {shown && seenOnce > 0 && (
-          <Chip
-            size="small"
-            label={`Show seen-once (${String(seenOnce)})`}
-            color={showSeenOnce ? 'primary' : 'default'}
-            variant={showSeenOnce ? 'filled' : 'outlined'}
-            onClick={() => setShowSeenOnce(!showSeenOnce)}
+          <FilterChip
+            label="Show seen-once"
+            count={seenOnce}
+            on={showSeenOnce}
+            onChange={setShowSeenOnce}
             title="Pairs your log saw on one visit only at a merchant that is no known spell vendor of the spell's classes: maybe a scroll a player sold to it."
-            data-testid="spell-vendor-show-seen-once"
+            testId="spell-vendor-show-seen-once"
           />
         )}
       </Stack>

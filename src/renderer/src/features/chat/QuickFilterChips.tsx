@@ -6,7 +6,7 @@
 import type { JSX } from 'react'
 import { Stack } from '@mui/material'
 import { MENTION_CHIPS, isNameKind, type MentionKind } from '@shared/chatMentions'
-import { TagChip } from '../../lib/TagChip'
+import { FilterChip } from '../../components/FilterChip'
 
 export function QuickFilterChips({
   on,
@@ -28,15 +28,13 @@ export function QuickFilterChips({
         // a name chip's count is known only once main has been asked; while it answers, the count so far and "…"
         const count = name && unanswered === null ? '' : ` ${counts[c.kind].toLocaleString()}${name && unanswered !== null && unanswered > 0 ? '…' : ''}`
         return (
-          <TagChip
+          <FilterChip
             key={c.kind}
-            size="clickable"
             label={`${c.label}${count}`}
-            variant={active ? 'filled' : 'outlined'}
-            aria-pressed={active}
+            on={active}
+            onChange={(next) => onChange(next ? [...on, c.kind] : on.filter((k) => k !== c.kind))}
             title={name && unanswered === null ? `${c.hint}. Click to filter; the count appears once names are matched.` : `${c.hint}. Click to ${active ? 'stop filtering' : 'show only these'}.`}
-            onClick={() => onChange(active ? on.filter((k) => k !== c.kind) : [...on, c.kind])}
-            data-testid={`chat-quick-${c.kind}`}
+            testId={`chat-quick-${c.kind}`}
           />
         )
       })}

@@ -86,6 +86,7 @@ import {
 import { launchApp, mainWindow, makeUserData, removeUserData } from './appWindow.mjs'
 // The remount guard (JOS-279) — see `skyMount` below and that module's header for the argument.
 import { mountGuard, type MountGuard } from './viewRemount.mjs'
+import { chipOn } from './chips.mjs'
 
 const NAV_SKY = '[data-testid="nav-posky"]'
 const NAV_OVERVIEW = '[data-testid="nav-overview"]'
@@ -134,13 +135,8 @@ const UNSTAR = '[aria-label="Unfavorite this quest"]'
  */
 const PAGE = 40
 
-/** Is the box ticked? `null` when it is not mounted — never confused with "unticked". */
-function boxState(page: Page, box: string = BOX): Promise<boolean | null> {
-  return page.evaluate(
-    (sel) => (document.querySelector(`${sel} input`) as HTMLInputElement | null)?.checked ?? null,
-    box
-  )
-}
+/** Is the chip on? `null` when it is not mounted, never confused with off. */
+const boxState = (page: Page, box: string = BOX): Promise<boolean | null> => chipOn(page, box)
 
 /** What the renderer has actually stored, verbatim. `null` when the key was never written. */
 function storedValue(page: Page, key: string = KEY): Promise<string | null> {

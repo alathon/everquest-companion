@@ -10,9 +10,7 @@
 import { type JSX, type ReactNode, useCallback, useDeferredValue, useMemo, useState } from 'react'
 import {
   Box,
-  FormControlLabel,
   Stack,
-  Switch,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -49,6 +47,8 @@ import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 import { ClearFilters } from '../../lib/ClearFilters'
 import { useEraView } from '../../lib/useEraFilter'
 import { EraFilterChip } from '../../components/EraFilterChip'
+import { FilterChip, FilterChips } from '../../components/FilterChip'
+import { ViewToggle } from '../../components/ViewToggle'
 
 /**
  * The two readings of the same roster (JOS-74). OVERALL is the default: it is the view this tab
@@ -138,7 +138,7 @@ function EraRoster({
       </Typography>
     )
   }
-  // THE SWITCH REACHES THE CARDS, NOT ONLY THE TARGETS (JOS-237). Sectioning by loadout splits a
+  // THE CHIP REACHES THE CARDS, NOT ONLY THE TARGETS (JOS-237). Sectioning by loadout splits a
   // target into one card per tier run, so filtering the roster alone would leave a card describing
   // kills that took no lockout this week sitting under "Defeated this week" — grey, chipped `open`,
   // and drawn only because ANOTHER of the target's runs was cleared. The same predicate, applied at
@@ -188,6 +188,12 @@ interface ViewChoice {
   onDensityChange: (d: BossDensity | null) => void
 }
 
+/** How the cards are sectioned: by the zones of each era, or by the class loadout the kills were made with. */
+const SECTION_OPTIONS = [
+  { value: 'zone', label: 'By zone', testId: 'boss-by-zone' },
+  { value: 'loadout', label: 'By class loadout', testId: 'boss-by-loadout' }
+] as const
+
 const DENSITY_LABEL: Record<BossDensity, string> = { compact: 'Compact', medium: 'Medium', comfortable: 'Comfortable', large: 'Large' }
 
 function ViewToggles({ view }: { view: ViewChoice }): JSX.Element {
@@ -234,7 +240,7 @@ function BossToolbar({
   onModeChange: (m: Mode | null) => void
   query: string
   onQueryChange: (q: string) => void
-  /** The switches, bundled so the toolbar keeps a readable parameter list. */
+  /** The filters, bundled so the toolbar keeps a readable parameter list. */
   filters: {
     defeatedOnly: boolean
     onDefeatedOnlyChange: (v: boolean) => void
@@ -246,7 +252,7 @@ function BossToolbar({
     minisNote: string | null
     /** "N hidden: mini bosses · Show" and "N hidden: unticked releases · Show" (BoardHiddenNotes). */
     notes: ReactNode
-    /** How many targets are hidden (issue #32). Zero ⇒ the switch is not drawn at all. */
+    /** How many targets are hidden (issue #32). Zero ⇒ the chip is not drawn at all. */
     hiddenCount: number
     showHidden: boolean
     onShowHiddenChange: (v: boolean) => void
@@ -278,58 +284,36 @@ function BossToolbar({
         sx={{ minWidth: 200 }}
       />
       <ClearFilters view="bosses" />
-      <EraFilterChip tab="bosses" later={false} />
-      <FormControlLabel
-        control={
-          <Switch
-            data-testid="boss-defeated-only"
-            checked={filters.defeatedOnly}
-            onChange={(e) => filters.onDefeatedOnlyChange(e.target.checked)}
-          />
-        }
-        // THE LABEL FOLLOWS THE MODE (JOS-237). The switch filters on what "defeated" means in
-        // the view you are standing in (rosterFilter.ts), so on the week view it must SAY so —
-        // "Defeated only" beside a roster of this week's clears reads as the all-time filter it
-        // used to be, which is the wrong answer written the wrong way round.
-        label={mode === 'week' ? 'Defeated this week' : 'Defeated only'}
+      <ViewToggle
+        label="Sections"
+        value={filters.byLoadout ? 'loadout' : 'zone'}
+        options={SECTION_OPTIONS}
+        onChange={(v) => filters.onByLoadoutChange(v === 'loadout')}
       />
-      <FormControlLabel
-        control={
-          <Switch
-            data-testid="boss-by-loadout"
-            checked={filters.byLoadout}
-            onChange={(e) => filters.onByLoadoutChange(e.target.checked)}
-          />
-        }
-        label="By class loadout"
-      />
-      <FormControlLabel
-        control={<Switch data-testid="boss-show-minis" checked={filters.showMinis} onChange={(e) => filters.onShowMinisChange(e.target.checked)} />}
-        label={SHOW_MINIS_LABEL}
-        title={`${SHOW_MINIS_LABEL}: off (the default) shows the raid bosses alone, and every count follows; a search still finds a mini boss.`}
-      />
+      <FilterChips>
+        <EraFilterChip tab="bosses" later={false} />
+        {/* THE LABEL FOLLOWS THE MODE (JOS-237). The chip filters on what "defeated" means in the view you are
+            standing in (rosterFilter.ts), so on the week view it must SAY so: "Defeated only" beside a roster of
+            this week's clears reads as the all-time filter it used to be. */}
+        <FilterChip label={mode === 'week' ? 'Defeated this week' : 'Defeated only'} on={filters.defeatedOnly} onChange={filters.onDefeatedOnlyChange} testId="boss-defeated-only" />
+        <FilterChip
+          label={SHOW_MINIS_LABEL}
+          on={filters.showMinis}
+          onChange={filters.onShowMinisChange}
+          title={`${SHOW_MINIS_LABEL}: off (the default) shows the raid bosses alone, and every count follows; a search still finds a mini boss.`}
+          testId="boss-show-minis"
+        />
+        {/* The hide flag's peek (issue #32): drawn only while something IS hidden, with the count, because the
+            number is the whole reason to flip it. While on, hidden cards render dimmed with their restore control;
+            the set itself moves only on the card's own button. */}
+        {filters.hiddenCount > 0 && <FilterChip label="Hidden" count={filters.hiddenCount} on={filters.showHidden} onChange={filters.onShowHiddenChange} testId="boss-show-hidden" />}
+      </FilterChips>
       {filters.minisNote !== null && (
         <Typography data-testid="boss-minis-note" variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
           {filters.minisNote}
         </Typography>
       )}
       {filters.notes}
-      {/* THE HIDE FLAG'S PEEK (issue #32): drawn only while something IS hidden, so the toolbar
-          pays nothing until the feature is used, and labelled with the count because the number
-          is the whole reason to flip it — "what am I not seeing". While on, hidden cards render
-          dimmed with their restore control; the set itself moves only on the card's own button. */}
-      {filters.hiddenCount > 0 && (
-        <FormControlLabel
-          control={
-            <Switch
-              data-testid="boss-show-hidden"
-              checked={filters.showHidden}
-              onChange={(e) => filters.onShowHiddenChange(e.target.checked)}
-            />
-          }
-          label={`Hidden (${String(filters.hiddenCount)})`}
-        />
-      )}
       <ViewToggles view={view} />
       <Box sx={{ flexGrow: 1 }} />
       <Typography data-testid="boss-tally" variant="body2" sx={{ color: 'text.secondary' }}>
@@ -460,7 +444,7 @@ export default function BossView({ onOpenMob, onOpenMapZone }: { onOpenMob: (t: 
   const manualClear = useMemo(() => (mode === 'week' ? weekManualClear(weekClears, week) : undefined), [mode, week, weekClears])
 
   /**
-   * WHAT THE SWITCH FILTERS ON, and the whole of JOS-237 (rosterFilter.ts carries the argument).
+   * WHAT THE CHIP FILTERS ON, and the whole of JOS-237 (rosterFilter.ts carries the argument).
    * The all-time flag is right for the OVERALL roster and wrong for the week view, which is about
    * this reset week and nothing else — so the predicate is the mode's, not the roster's.
    */

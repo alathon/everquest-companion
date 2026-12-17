@@ -9001,7 +9001,7 @@ test that failed before the fix.
   Versions are plain 0.1.N from 0.1.55. The first CE release bridges the previous blockmap to its
   `-ce-` name.
 - **Loot order.** The flat ledger is newest first within a second, on append and full read (measured).
-  A character switch remounts the Loot tab and Group by item returns to on, so a spec reading rows
+  A character switch remounts the Loot tab and By item returns to on, so a spec reading rows
   after a switch reads the grouped table, where ties sort A to Z. That was the "oldest first" report.
 - **Gaps save on leaving.** `switchController.ts leaveLog` runs the one `setBeforeSwitch` slot;
   `gapsSaver.leaving(ms)` is bounded at 2 s, never rejects, and a timed-out attempt is dropped so it
@@ -10622,10 +10622,15 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - A page title is `components/AreaTitle.tsx` (h6 as h1, help caption beside it, extras after). A page whose top is a
   tab bar has no title row.
 - Toolbars are MUI `small` throughout; the theme makes every `Switch` small by default. Kinds of control by meaning: an
-  action is an outlined button (gold); a lone on/off filter is a `Switch` in a `FormControlLabel`; a row of several
-  flags, presets or multi-picks is chips (EraFilterChip, ChipTermSearch, Quests' FlagChip row, Chat's quick filters);
-  an exclusive mode is a ToggleButtonGroup. A switch's `data-testid` lands on the span holding the input, so
-  `[data-testid=x] input` and `.click()` work as they did on a Checkbox.
+  action is an outlined button (gold); every on/off list filter, lone or not, is `components/FilterChip.tsx` (owner,
+  2026-12-16; it was a `Switch` when lone); a few named views are `components/ViewToggle.tsx`; a `Switch` is a setting.
+  The rule: AGENTS.md "WHICH CONTROL". `FilterChip`'s hover is a native `title`, so it may sit on the Loot and Sky
+  toolbars (JOS-127, JOS-143). In a spec a chip is pressed by its own test id and read by `aria-pressed`
+  (`tests/e2e/chips.mts`), never by an `input`.
+- LOOT "Hide tradeskill items": one rule (`shared/itemKnowledge.ts isTradeskillOnlyMarks`, minus what an epic takes,
+  handed out by `useLootRows isTradeskill`) for the table, the held-only tail and Notable pickups. Off by default; the
+  stored key is the old strip switch's (`eq.loot.showTradeskill`, now absent = show), so a stored '0' hides on the whole
+  tab. Marks on their way hide nothing. Something with an equip slot is never "tradeskill-only" (rusty weapons smelt).
 - The shared time-slice strip (timeslice/SliceBar.tsx: All / Zone / Custom, New session) keeps its compact 11 px buttons
   on purpose: the same strip sits inside Leveling's and Alt. Adv.'s cards.
 - A page whose sub-tabs differ in height puts `data-stable-gutter` on its root (Pet Den does); `app-content`
