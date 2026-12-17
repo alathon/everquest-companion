@@ -13,7 +13,7 @@ import { questTickKey } from './questProgressStore'
 import { markAway, markFetch } from './questAway'
 import { gateReading, makeStateCtx } from './questState'
 import { questGateYouLine } from './questFactionCon'
-import { addKillSources, finalsOf, longestRunFirst, parentsFirst, placeFields, setSourceWords, shareApart, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
+import { addKillSources, finalsOf, longestRunFirst, parentsFirst, placeFields, shareApart, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
 import { questTreeNodes } from './questFinalReward'
 import { questGivenItems } from './questPrereqPlace'
 import { questTemplate } from './questStepTree'
@@ -22,10 +22,8 @@ import { questApartKey, questChainOnly, questGivenApart, questTicksApart } from 
 import { boxRoots, boxStandsFor, boxTakes, boxWith, joinedStep, otherPagesStep, pieceOf, plannedBoxEdges, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
 import { QuestNeeds } from './questGraphNeeds'
 import { optionQuests } from './questGraphOptions'
-import { must, settleGraph } from './questGraphSettle'
+import { must, settleGraph, wordNodes } from './questGraphSettle'
 import { questTrimmed } from './questGraphTrim'
-import { nodeLines, nodeVerb } from './questText'
-import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from './types'
 import type { QuestItemNeed } from './types'
@@ -523,16 +521,9 @@ function drawGraph(w: Walker, questRoots: Record<string, string>, questRootKeys:
   assignZones(nodes, input.items, input.npcs)
   addKillSources(nodes, input, (n) => w.map.get(n.key)?.t.prereq !== true)
   // a gate's "You:" line reads the same reading as its state (questFactionCon.ts, rule 21)
-  const textCtx = { items: input.items, npcs: input.npcs, gateYou: (n: QuestGraphNode) => questGateYouLine(gateReading(n, n.parents.map((k) => must(byKey, k)), sc)) }
-  for (const n of nodes) {
-    n.col = maxDepth - n.depth
-    const kids = n.kids.map((k) => must(byKey, k))
-    n.lines = nodeLines(n, textCtx, kids)
-    setSourceWords(n, input.items, input.npcs)
-    n.verb = nodeVerb(n, kids, n.parents.map((k) => must(byKey, k)), input.items)
-    const takes = questTakes(n, byKey)
-    if (takes.length > 1) n.takes = takes
-  }
+  const gateYou = (n: QuestGraphNode): string => questGateYouLine(gateReading(n, n.parents.map((k) => must(byKey, k)), sc))
+  wordNodes(nodes, byKey, { items: input.items, npcs: input.npcs, gateYou })
+  for (const n of nodes) n.col = maxDepth - n.depth
   const sparseQuests = input.quests.filter((q) => w.template(q.page)?.sparse).map((q) => q.page)
   return {
     nodes,

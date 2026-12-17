@@ -2,7 +2,8 @@
  * Headless Electron test of a quest whose page leads through other quests (owner, 2026-12-16, the Monk Epic Quest): one
  * place per quest, the last box named by what it gives, no "Next" box pointing back; "Expand earlier quests" in the
  * Graph and the List, kept over a relaunch; a hovered box's lines lit; a step beside what it feeds with Group by zone and
- * Hide complete on (owner, the same day); Grab from bank, in the tab and the overlay (owner, the same day). WIRING ONLY; the rules are tests/questsPrereqPlace.test.mts,
+ * Hide complete on (owner, the same day); one way to the robe, the other on its box, kept over a relaunch
+ * (questWaysSteps.mts); Grab from bank, in the tab and the overlay (owner, the same day). WIRING ONLY; the rules are tests/questsPrereqPlace.test.mts,
  * tests/questsEarlier.test.mts, tests/questsLinks.test.mts and tests/questsRows.test.mts.
  *
  * Run: `npm run test:e2e -- quest-earlier`. Set `EQ_E2E_SHOTS=<folder>` for pictures at 2300 and 1280 px.
@@ -16,6 +17,7 @@ import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs
 import { nodeSel, openQuest } from './questsSteps.mjs'
 import { stepLargest } from './questEarlierLargeSteps.mjs'
 import { capture, resize, type App } from './questEarlierShots.mjs'
+import { stepOneOf, stepWays } from './questWaysSteps.mjs'
 import { stepGrab, stepGrabOverlay } from './questGrabSteps.mjs'
 
 const MONK = 'Monk Epic Quest'
@@ -63,7 +65,7 @@ async function stepOnePlace(page: Page): Promise<void> {
   const last = await text(page, nodeSel(`r:${MONK}`))
   check('the last box gives the Celestial Fists', last.includes('Celestial Fists') && !last.includes('Robe'), last)
   check('the robe step names the quest it is', (await text(page, nodeSel('i:robe of the lost circle'))).includes('Monks of The Whistling Fist'))
-  check('the quicker way stands beside it: "Or kill Brother Zephyl"', (await text(page, '[data-testid="quest-node"][data-key$="~or"]')).startsWith('Or kill Brother Zephyl'))
+  check('the quicker way is on its box', (await text(page, '[data-testid="quest-node-box"][data-key="i:robe of the lost circle"]')).includes('or kill Brother Zephyl or Brother Qwinn'))
   check('no "Next" box leads back to a quest before this one', !(await has(page, '[data-testid="quest-used-by"]')))
 }
 
@@ -203,6 +205,7 @@ async function firstRun(log: FixtureLog, userData: string): Promise<void> {
     await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
     await openTab(page)
     if (!check('the Monk Epic Quest opens', await openEpic(page))) throw new Error('nothing below can be asserted')
+    await stepWays(app.app, page)
     await stepOnePlace(page)
     await capture(app.app, page, 'monk-graph-2300')
     await page.click('[data-testid="quest-mode-list"]')
@@ -221,6 +224,8 @@ async function firstRun(log: FixtureLog, userData: string): Promise<void> {
     await shots(app.app, page)
     await resize(app.app, 2300, 1500)
     await stepLargest(app.app, page, log)
+    await listWithEpics(page, true)
+    if (await openQuest(page, 'Shaman Epic Quest')) await stepOneOf(app.app, page)
     await openEpic(page)
     await stepGrabOverlay(app.app, page)
     if ((process.env.EQ_E2E_SHOTS ?? '') !== '') await planShots(app.app, page)
@@ -255,7 +260,7 @@ async function secondRun(log: FixtureLog, userData: string): Promise<void> {
     const page = await mainWindow(app.app)
     await page.waitForSelector('[data-testid="nav-overview"]', { timeout: 60_000 })
     await openTab(page)
-    check('after a relaunch the earlier quests are open again', (await openEpic(page)) && (await comes(page, nodeSel('i:gnoll pup scalp'), true)))
+    check('after a relaunch the way picked is kept, and the earlier quests are open again', (await openEpic(page)) && (await comes(page, nodeSel('i:gnoll pup scalp'), true)))
     await page.click(BUTTON)
     check('"Fold earlier quests" shuts them all', (await comes(page, nodeSel('i:gnoll pup scalp'), false)) && !(await has(page, nodeSel('r:Monk Sash Quests'))) && (await text(page, BUTTON)) === 'Expand earlier quests (2)')
   } finally {

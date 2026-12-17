@@ -30,6 +30,8 @@ const CAT = new Map<string, QuestEntry>((questsJson.quests as QuestEntry[]).map(
 interface Opts {
   evidence?: Partial<QuestEvidence>
   progress?: QuestProgressState
+  /** the ways not shown and the optional steps too (questGraphTrim.ts) */
+  everyWay?: boolean
 }
 
 const graph = (pages: readonly string[], o: Opts = {}): QuestGraph =>
@@ -42,7 +44,7 @@ const graph = (pages: readonly string[], o: Opts = {}): QuestGraph =>
     inPlan: new Set(pages.length > 1 ? pages : []),
     evidence: { ...EMPTY_QUEST_EVIDENCE, ...o.evidence },
     progress: o.progress ?? EMPTY_QUEST_PROGRESS,
-    options: { countKey: questCountKey }
+    options: { countKey: questCountKey, everyWay: o.everyWay === true }
   })
 
 /** What the Keep line and the Sell warnings read. */
@@ -108,17 +110,30 @@ const copiesOf = (list: readonly Taker[]): number =>
     return same ? sum : sum + t.n
   }, 0)
 
-test('every quest: an item is asked for as often as its steps take it, or the copies are the same one', () => {
+test('every quest, with every way and optional step drawn: an item is asked for as often as its steps take it, or the copies are the same one', () => {
   for (const q of CAT.values()) {
     const d = PACK.details[q.page]
     // a list of options asks the most one option takes (questCountsOptions.test.mts)
     if (d?.options === true) continue
-    const asked = keeps([q.page])
+    const asked = keeps([q.page], { everyWay: true })
     const rewards = new Set((q.rewards ?? []).map((r) => questCountKey(r.name)))
     for (const [key, list] of takersOf(d?.steps ?? [])) {
       const [have, copies] = [asked.get(key)?.need ?? 0, copiesOf(list)]
       assert.ok(rewards.has(key) || have >= copies, `${q.page}: ${list[0].item} asked ${String(have)}, its steps take ${String(copies)}`)
     }
+  }
+})
+
+test('every quest: what is drawn with one way shown is asked for as often as with all of them, where nothing it feeds went', () => {
+  for (const page of CAT.keys()) {
+    const g = graph([page])
+    if (g.full === undefined) continue
+    const full = g.full
+    const same = (key: string): boolean => {
+      const [a, b] = [must(g.byKey, key), must(full.byKey, key)]
+      return a.ways === undefined && a.parents.length === b.parents.length && a.parents.every((p, i) => p === b.parents[i] && must(g.byKey, p).kidCounts[must(g.byKey, p).kids.indexOf(key)] === must(full.byKey, p).kidCounts[must(full.byKey, p).kids.indexOf(key)] && same(p))
+    }
+    for (const n of g.nodes) if (same(n.key)) assert.deepEqual([n.need, n.yieldsNeed], [must(full.byKey, n.key).need, must(full.byKey, n.key).yieldsNeed], `${page}: ${n.key}`)
   }
 })
 

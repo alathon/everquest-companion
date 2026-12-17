@@ -106,7 +106,11 @@ function waysToItems(p: QuestGraphNode, links: QuestLinks): { item: string; node
     if (k === undefined || k.kind === 'gate' || k.kind === 'coin') continue
     for (const item of new Set(questNodeYields(k).map(lower))) by.set(item, [...(by.get(item) ?? []), k])
   }
+  // the step's own item given by a step under it is no choice of that step's (Geozite Tool Quest: three warlords in one line)
+  const taken = new Set((p.gives ?? []).map((g) => lower(g.item)))
+  const own = new Set(questNodeYields(p).map(lower).filter((y) => !taken.has(y)))
   return [...by].flatMap(([item, list]) => {
+    if (own.has(item)) return []
     const counted = list.filter((n) => links.count(p.key, n.key) > 0)
     const mains = counted.length === 1 ? counted : counted.filter((n) => !otherWay(n))
     if (mains.length !== 1) return []

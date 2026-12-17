@@ -209,7 +209,8 @@ test('the real files: nothing goes but a way the box offers back and what its pa
     assert.ok(offered || (g.optionalSteps ?? 0) > 0, `${page}: a control brings it back`)
     if (!offered) assert.equal(all.nodes.length, g.full.nodes.length, `${page}: the switch shows every step`)
     for (const r of Object.values(g.questRootKeys).flat()) assert.ok(g.byKey.has(r), `${page}: its last step`)
-    for (const n of g.nodes) for (const k of [...n.kids, ...n.parents]) assert.ok(g.byKey.has(k), `${page}: ${n.key} names ${k}`)
+    const named = g.nodes.flatMap((n) => [...n.kids, ...n.parents])
+    assert.deepEqual(named.filter((k) => !g.byKey.has(k)), [], `${page}: no step names one that went`)
     for (const n of gone) assert.ok(allowed(g, page, n), `${page}: "${n.text ?? n.key}" is gone with no word for it`)
   }
   console.log(`${String(said.length)} quests: ${said.join('; ')}`)
