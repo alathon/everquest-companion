@@ -333,37 +333,78 @@ function Backups({ file, writer }: { file: CharacterFileMacros; writer: GameWrit
   )
 }
 
-interface BarProps extends SendProps {
-  game: GameFilesState
+interface StatusProps extends SendProps {
   /** Throw every unsent change away (Discard). */
   onDiscard: () => void
 }
 
-/** Always under the buttons: do they match the game, the send when they do not, and the backups. */
-export function GameBar({ file, changes, clashes, writer, game, onDiscard }: BarProps): JSX.Element {
+/** Whether the buttons match the game, and the send and the discard when they do not. */
+function GameStatus({ file, changes, clashes, writer, onDiscard }: StatusProps): JSX.Element {
   const matches = changes.total === 0
+  return (
+    <>
+      <Typography variant="body2" sx={{ color: matches ? 'text.secondary' : 'warning.main', fontWeight: 600 }} data-testid="macro-game-status">
+        {matches ? 'Matches the game.' : changesText(changes.total)}
+      </Typography>
+      {!matches && <SendToGame file={file} changes={changes} clashes={clashes} writer={writer} />}
+      {!matches && <DiscardChanges changes={changes} onDiscard={onDiscard} />}
+    </>
+  )
+}
+
+interface FileProps {
+  file: CharacterFileMacros
+  writer: GameWriter
+  game: GameFilesState
+}
+
+/** Read again, In the game now and Backups. */
+export function GameFileTools({ file, writer, game }: FileProps): JSX.Element {
+  return (
+    <>
+      <Tooltip title="Read this character's macros from the game folder again.">
+        <span>
+          <Button size="small" onClick={game.reload} disabled={game.reading} data-testid="macro-files-reload">
+            Read again
+          </Button>
+        </span>
+      </Tooltip>
+      <GameNow file={file} />
+      <Backups file={file} writer={writer} />
+    </>
+  )
+}
+
+const ROW_SX = { alignItems: 'center', flexWrap: 'wrap' } as const
+
+/** Always under the buttons: do they match the game, the send when they do not, and the backups. */
+export function GameBar({ game, ...status }: StatusProps & FileProps): JSX.Element {
+  const { file, writer } = status
   return (
     <Stack spacing={1} sx={{ flexShrink: 0, pt: 1 }} data-testid="macro-game-bar">
       <Outcome writer={writer} />
       <Paper variant="outlined" sx={{ px: 1.5, py: 0.75 }}>
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
-          <Typography variant="body2" sx={{ color: matches ? 'text.secondary' : 'warning.main', fontWeight: 600 }} data-testid="macro-game-status">
-            {matches ? 'Matches the game.' : changesText(changes.total)}
-          </Typography>
-          {!matches && <SendToGame file={file} changes={changes} clashes={clashes} writer={writer} />}
-          {!matches && <DiscardChanges changes={changes} onDiscard={onDiscard} />}
+        <Stack direction="row" spacing={1.5} sx={ROW_SX} useFlexGap>
+          <GameStatus {...status} />
           <Box sx={{ flexGrow: 1 }} />
-          <Tooltip title="Read this character's macros from the game folder again.">
-            <span>
-              <Button size="small" onClick={game.reload} disabled={game.reading} data-testid="macro-files-reload">
-                Read again
-              </Button>
-            </span>
-          </Tooltip>
-          <GameNow file={file} />
-          <Backups file={file} writer={writer} />
+          <GameFileTools file={file} writer={writer} game={game} />
         </Stack>
       </Paper>
     </Stack>
+  )
+}
+
+/**
+ * Side by side: each side's own status and send, over its buttons so which side has unsent changes is seen without
+ * scrolling. One row whether it has changes or not, so a drop never moves the buttons.
+ */
+export function SideGameStatus(status: StatusProps): JSX.Element {
+  return (
+    <>
+      <Outcome writer={status.writer} />
+      <Stack direction="row" spacing={1.5} sx={{ ...ROW_SX, minHeight: 32, px: 0.5 }} useFlexGap>
+        <GameStatus {...status} />
+      </Stack>
+    </>
   )
 }

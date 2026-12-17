@@ -42,6 +42,9 @@ export type View =
   // already in the title bar's menu and in Preferences, drawn from the same components.
   | 'overlays'
   | 'loot'
+  // INVENTORY (fork #34, 2026-12-16; the owner: "I think inventory as a tab"): what the newest inventory
+  // export lists, what each item is for, and the player's keep and junk marks.
+  | 'inventory'
   // BAZAAR (2026-10-06): what trade chat asked and offered per item, per day.
   | 'bazaar'
   // CHAT (owner, 2026-12-06, after upstream PR #42's idea): every chat message the log holds, searchable.
@@ -145,6 +148,7 @@ export const VIEW_LABELS: Record<View, string> = {
   macros: 'Macros',
   overlays: 'Overlays',
   loot: 'Loot',
+  inventory: 'Inventory',
   bazaar: 'Bazaar',
   chat: 'Chat',
   // "Wiki Gaps" (owner, 2026-10-19): what the tab lists is what the WIKI lacks. Label only; the view id stays `gaps`.
@@ -224,6 +228,7 @@ const KNOWN_VIEWS: View[] = [
   'macros',
   'overlays',
   'loot',
+  'inventory',
   'bazaar',
   'chat',
   'gaps',
@@ -247,9 +252,10 @@ const KNOWN_VIEWS: View[] = [
 
 /**
  * A stored view id this build no longer draws, and where it lands instead. The Loadout tab folded
- * into Spell sets on 2026-11-30; the Inventory feature into Loot (Task #55).
+ * into Spell sets on 2026-11-30. (`inventory` was one, Loot's since Task #55, until it became a tab
+ * again on 2026-12-16.)
  */
-const RETIRED_VIEWS: Readonly<Partial<Record<string, View>>> = { inventory: 'loot', spellLoadout: 'spellLines' }
+const RETIRED_VIEWS: Readonly<Partial<Record<string, View>>> = { spellLoadout: 'spellLines' }
 
 /** The remembered tab, or null when none is remembered or this build no longer draws it. Where the
  *  app then goes is `landingView` (appLanding.ts): the front door, which a hidden Overview moves. */

@@ -23,6 +23,7 @@ import type { ItemMarks } from '@shared/itemKnowledge'
 import { epicOwnersOf, type EpicOwner } from '../../../../shared/quests/questEpicKeep'
 import type { Tradeskill } from '@shared/tradeskills'
 import { useItemMarks } from '../../lib/itemMarks'
+import { TagChip } from '../../lib/TagChip'
 import { useTradeskillLink } from '../../lib/tradeskillLink'
 import { useEpicOwners } from '../quests/questEpicKeepData'
 import { laterEraOf } from '../../../../shared/itemEra'
@@ -60,10 +61,10 @@ const BADGE_SX = { height: 18, fontSize: 10, flexShrink: 0 } as const
  * The `tradeskill` chip. With a tradeskill to open and the door in hand it is clickable, and the
  * click stays off the row under it (the row's own click opens the item's page).
  */
-function TradeskillChip({ name, tradeskill }: { name: string; tradeskill: Tradeskill | undefined }): JSX.Element {
+export function TradeskillChip({ name, tradeskill, title }: { name: string; tradeskill: Tradeskill | undefined; title?: string }): JSX.Element {
   const open = useTradeskillLink()
   if (open === null || tradeskill === undefined) {
-    return <Chip size="small" color="info" variant="outlined" label="tradeskill" sx={BADGE_SX} />
+    return <Chip size="small" color="info" variant="outlined" label="tradeskill" title={title} sx={BADGE_SX} />
   }
   return (
     <Chip
@@ -72,7 +73,7 @@ function TradeskillChip({ name, tradeskill }: { name: string; tradeskill: Trades
       variant="outlined"
       label="tradeskill"
       clickable
-      title={`Open in ${tradeskill}`}
+      title={title === undefined ? `Open in ${tradeskill}` : `${title}\nClick to open in ${tradeskill}`}
       data-testid="loot-tradeskill-badge"
       onClick={(e) => {
         e.stopPropagation()
@@ -81,6 +82,21 @@ function TradeskillChip({ name, tradeskill }: { name: string; tradeskill: Trades
       sx={BADGE_SX}
     />
   )
+}
+
+/** The epic chip: the first epic, "+N" for the rest, each with its count on hover. */
+export function EpicChip({ owners }: { owners: readonly EpicOwner[] }): JSX.Element {
+  return <Chip size="small" color="success" label={epicChipLabel(owners)} title={epicChipTitle(owners)} data-testid="loot-epic-badge" sx={BADGE_SX} />
+}
+
+/** The `quest` chip; the Inventory tab's says which quests on hover. */
+export function QuestChip({ title }: { title?: string }): JSX.Element {
+  return <Chip size="small" color="secondary" variant="outlined" label="quest" title={title} sx={BADGE_SX} />
+}
+
+/** The Plane of Sky chip. */
+export function SkyChip({ title }: { title?: string }): JSX.Element {
+  return <TagChip color="primary" variant="outlined" label="PoSky" title={title} />
 }
 
 /** The era chip's hover: the expansions the item belongs to ("A Classic and Kunark item"). */
@@ -123,23 +139,10 @@ export function useKnowledgeChips(name: string, isPosky: boolean): ChipSpec[] {
     out.push({ key: 'lore', label: 'LORE', node: <Chip size="small" color="warning" variant="outlined" label="LORE" sx={BADGE_SX} /> })
   }
   if (isEpic) {
-    out.push({
-      key: 'epic',
-      label: epicChipLabel(epics),
-      node: (
-        <Chip
-          size="small"
-          color="success"
-          label={epicChipLabel(epics)}
-          title={epicChipTitle(epics)}
-          data-testid="loot-epic-badge"
-          sx={BADGE_SX}
-        />
-      )
-    })
+    out.push({ key: 'epic', label: epicChipLabel(epics), node: <EpicChip owners={epics} /> })
   }
   if (flags.showQuest) {
-    out.push({ key: 'quest', label: 'quest', node: <Chip size="small" color="secondary" variant="outlined" label="quest" sx={BADGE_SX} /> })
+    out.push({ key: 'quest', label: 'quest', node: <QuestChip /> })
   }
   const later = laterEraOf(m?.eras)
   if (later !== undefined) out.push({ key: 'era', label: ERA_LABEL[later], node: <EraChip eras={m?.eras} /> })

@@ -30,6 +30,7 @@ import CheckroomIcon from '@mui/icons-material/Checkroom'
 import GitHubIcon from '@mui/icons-material/GitHub'
 import HandshakeIcon from '@mui/icons-material/Handshake'
 import AutoStoriesIcon from '@mui/icons-material/AutoStories'
+import Inventory2Icon from '@mui/icons-material/Inventory2'
 import UpdateChip from './UpdateChip'
 import AaNavBadge from '../features/aa/AaNavBadge'
 import { useNavMenu } from './useNavMenu'
@@ -77,7 +78,9 @@ const GROUPS: NavGroup[] = [
     rows: [
       { view: 'combat', icon: <BarChartIcon /> },
       { view: 'loot', icon: <ReceiptLongIcon /> },
-      // BAZAAR sits under Loot: what you got, then what it is worth to other players.
+      // INVENTORY sits under Loot: what you got, then what you still hold and what it is for.
+      { view: 'inventory', icon: <Inventory2Icon /> },
+      // BAZAAR sits under them: what it is worth to other players.
       { view: 'bazaar', icon: <StorefrontIcon /> },
       // CHAT sits under Bazaar, which reads trade chat: every channel, searchable.
       { view: 'chat', icon: <ForumIcon /> },

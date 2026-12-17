@@ -80,12 +80,13 @@ const EXPECTED: Record<string, readonly string[]> = {
   // Raid Targets
   bosses: ['byLoadout', 'defeatedOnly', 'query', 'showHidden'],
   timers: ['query', 'scope'],
+  inventory: ['place', 'query', 'scroll', 'use'],
   bazaar: ['controls', 'pick', 'sort'],
   chat: ['hidden', 'mine', 'q', 'quick', 'source', 'who'],
   gaps: ['folded', 'open'],
   aa: ['maxLevel', 'open', 'query', 'scope', 'summarySort', 'tab'],
   buffs: ['conflictsOpen', 'query'],
-  macros: ['libraryQuery', 'libraryTags', 'macro', 'spot'],
+  macros: ['besideSpot', 'libraryQuery', 'libraryTags', 'macro', 'spot'],
   alerts: ['query'],
   preferences: ['query']
 }
