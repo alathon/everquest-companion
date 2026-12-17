@@ -1,0 +1,247 @@
+/**
+ * Headless Electron spec for THE AUCTION HOUSE TAB (owner, 2026-12-16; it was the Bazaar tab, whose view id and test
+ * ids it keeps; requirements/bazaar-tab.md).
+ *
+ * The numbers are pinned without a window (tests/auctionLedger.test.mts, tests/auctionItems.test.mts) and the line
+ * shapes by the engine (engine/crates/fold/tests/auction_house_lines.rs). This proves the WIRING:
+ *   - a log's own sales, purchases and take-downs reach the ledger through the engine beside its trade chat offers,
+ *     the tiles add up his money alone, and a sale made while away says so;
+ *   - a sale printed while the app runs arrives by itself;
+ *   - one quiet row: the filters are closed as the tab opens, a filter that is on is a chip that takes it off;
+ *   - Both / Auction House / Trade chat and Days narrow it; By item lists both sides' prices; a name opens its panel;
+ *   - a watch and Ledger / By item are still there after a reload.
+ *
+ * Run: `npm run test:e2e -- auction-house`. `EQ_E2E_SHOTS=<folder>` takes pictures at 1280 and 900 px;
+ * `EQ_E2E_AH_LOG=<file>` reads another log's lines instead (pictures only, no counts checked).
+ */
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import type { ElectronApplication, Page } from 'playwright-core'
+import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
+import { mainWindow } from './appWindow.mjs'
+import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
+
+const at = (id: string): string => `[data-testid="${id}"]`
+const VIEW = at('bazaar-view')
+const ROW = at('bazaar-ledger-row')
+const HOUR = 3_600_000
+
+let APP: ElectronApplication | null = null
+
+/** Three days of trades: two sales while playing, one while away, a purchase, a take-down, and two chat offers. */
+function trades(log: FixtureLog): void {
+  const now = Date.now()
+  const line = (hoursAgo: number, ...said: string[]): void => {
+    log.appendAt(new Date(now - hoursAgo * HOUR), ...said)
+  }
+  line(
+    60,
+    'You have received a new parcel delivery containing 4 Bone Chips from Auction House!',
+    'You send80 platinum to Soandso.',
+    'You successfully purchased 4 Bone Chips(s) from Soandso. The item has been sent to your parcels.'
+  )
+  line(59, "Klok Koglin told you, 'I'll give you 3 copper per Bone Chips'")
+  line(58, "Leric tells General:1, 'WTS Fleeting Quiver 20k pst'")
+  line(57, "Aaron tells General:1, 'WTB Fleeting Quiver 15k'")
+  line(56, 'Your Auction House listing of Spell: Malo x1 sold for 100 platinum. After commission, 95 platinum has been sent to your parcels.')
+  line(30, 'Klok Koglin hands you the Money (95p) that was sent from Auction House.', 'Klok Koglin hands you the Money (950p) that was sent from Auction House.')
+  line(29, 'Your listing has been taken down. The item is on its way to your parcels.', 'You have received a new parcel delivery containing 1 Fleeting Quiver from Auction House!')
+  line(28, 'Your item is now listed at the Auction House.')
+}
+
+/** A picture of the hidden window at a width (docs/community/agent/WORKFLOW.md, "Screenshots of the hidden app"). */
+async function shoot(p: Page, name: string, widths: readonly number[] = [1280, 900]): Promise<void> {
+  const dir = process.env.EQ_E2E_SHOTS
+  if (dir === undefined || dir === '' || APP === null) return
+  mkdirSync(dir, { recursive: true })
+  for (const width of widths) {
+    try {
+      const win = await APP.browserWindow(p)
+      const b64 = await win.evaluate(async (w, size) => {
+        w.setContentSize(size, 860)
+        const rect = { x: 0, y: 0, width: size, height: 860 }
+        for (const ms of [500, 300]) {
+          w.webContents.invalidate()
+          await w.webContents.capturePage(rect, { stayHidden: true })
+          await new Promise((r) => setTimeout(r, ms))
+        }
+        w.webContents.invalidate()
+        return (await w.webContents.capturePage(rect, { stayHidden: true })).toPNG().toString('base64')
+      }, width)
+      writeFileSync(join(dir, `${name}-${String(width)}.png`), Buffer.from(b64, 'base64'))
+    } catch (err) {
+      console.log(`shot ${name}: ${String(err)}`)
+    }
+  }
+}
+
+const text = (p: Page, sel: string): Promise<string> => p.$eval(sel, (el) => (el as HTMLElement).innerText).catch(() => '')
+const appears = (p: Page, sel: string, ms = 30_000): Promise<boolean> =>
+  p.waitForSelector(sel, { timeout: ms }).then(
+    () => true,
+    () => false
+  )
+const reads = async (p: Page, name: string, sel: string, want: string): Promise<boolean> => {
+  const got = await settle(() => text(p, sel), (t) => t === want, { timeoutMs: 15_000 })
+  return check(name, got === want, got)
+}
+/** A select of the Filters panel: opened, and one of its choices pressed. */
+async function choose(p: Page, id: string, label: string): Promise<void> {
+  await p.locator(`.MuiTextField-root:has(${at(id)}) [role="combobox"]`).click()
+  await p.getByRole('option', { name: label, exact: true }).click()
+}
+
+async function openTab(p: Page): Promise<boolean> {
+  if (!check('the app lands on the nav', await appears(p, at('nav-bazaar'), 60_000))) return false
+  check('the side menu says Auction House', (await text(p, at('nav-bazaar'))).includes('Auction House'))
+  await p.click(at('nav-bazaar'), { timeout: 30_000 })
+  return check('the tab opens', await appears(p, VIEW))
+}
+
+async function stepLedger(p: Page): Promise<void> {
+  await reads(p, 'every trade and offer is a row', at('bazaar-ledger-count'), '6 rows')
+  await reads(p, 'In is what reached him, the sale made while away included', at('bazaar-in'), '+1,045p')
+  await reads(p, 'Out is what he paid', at('bazaar-out'), '-80p')
+  await reads(p, 'Net is one less the other, whatever chat asked', at('bazaar-net'), '+965p')
+  await reads(p, 'the chat offers are counted apart', at('bazaar-offers-count'), '2')
+  const rows = await text(p, at('bazaar-ledger-scroll'))
+  check('money with no item says why', rows.includes('Sold while you were away'))
+  check('the take-down is named by its parcel', (await text(p, `${ROW}[data-dir="down"]`)).includes('Fleeting Quiver'))
+  check('a chat line shows what was said', rows.includes('WTS Fleeting Quiver 20k pst'))
+  check('the running total ends on the net', (await text(p, ROW)).length > 0 && rows.includes('965p'))
+  check('the filters are closed, with nothing under the row', (await countOf(p, at('bazaar-filter-panel'))) + (await countOf(p, at('bazaar-active-filters'))) === 0)
+  await shoot(p, '1-ledger')
+}
+
+async function stepLive(p: Page, log: FixtureLog): Promise<void> {
+  log.append('Your Auction House listing of Cobalt Gauntlets +1 x2 sold for 200 platinum. After commission, 190 platinum has been sent to your parcels.')
+  await reads(p, 'a sale while the app runs arrives by itself', at('bazaar-in'), '+1,235p')
+  check('…as the newest row, with its tier', /Cobalt Gauntlets\s*\+1/.test(await text(p, ROW)))
+}
+
+async function stepFilters(p: Page): Promise<void> {
+  await p.click(at('bazaar-source-ah'))
+  await reads(p, 'Auction House shows his own trades only', at('bazaar-ledger-count'), '5 rows')
+  check('…and no tile for the offers', (await countOf(p, at('bazaar-tile-offers'))) === 0)
+  await p.click(at('bazaar-source-chat'))
+  await reads(p, 'Trade chat shows the offers only', at('bazaar-ledger-count'), '2 rows')
+  check('…with no money on screen', (await countOf(p, at('bazaar-tile-in'))) === 0)
+  await p.click(at('bazaar-source-both'))
+  await p.click(at('bazaar-filters'))
+  await choose(p, 'bazaar-dir', 'Sale')
+  await reads(p, 'Direction: Sale lists the three sales', at('bazaar-ledger-count'), '3 rows')
+  await choose(p, 'bazaar-kind', 'Spell scrolls')
+  await reads(p, 'Item type: Spell scrolls leaves one', at('bazaar-ledger-count'), '1 row')
+  check('…and says the nameless sale is left out', (await text(p, at('bazaar-left-out'))).includes('1 sale made while you were away, 950p, is left out'))
+  check('the button counts them', (await text(p, at('bazaar-filter-count'))).includes('2'))
+  await shoot(p, '2-filters')
+  await p.click(at('bazaar-filters'))
+  await p.click(at('bazaar-active-kind'))
+  await reads(p, 'a chip takes its filter off, with the panel closed', at('bazaar-ledger-count'), '3 rows')
+  await p.click(at('bazaar-clear-filters'))
+  await reads(p, 'Clear all takes off the rest', at('bazaar-ledger-count'), '7 rows')
+  await p.click(at('bazaar-days-1'))
+  const today = await settle(() => text(p, at('bazaar-in')), (t) => t !== '+1,235p', { timeoutMs: 10_000 })
+  check('Today drops the older sales', today === '+190p', today)
+  await p.click(at('bazaar-days-0'))
+}
+
+async function stepItems(p: Page): Promise<void> {
+  await p.click(at('bazaar-view-items'))
+  check('By item lists a row per item', await appears(p, at('bazaar-row-Fleeting Quiver|0'), 10_000))
+  check('Popular and All tiers as one are there, and only there', (await countOf(p, at('bazaar-popular'))) + (await countOf(p, at('bazaar-combine-tiers'))) === 2)
+  const quiver = await text(p, at('bazaar-row-Fleeting Quiver|0'))
+  check('…with chat prices', quiver.includes('20k') && quiver.includes('15k'), quiver)
+  check('…and his own beside them', (await text(p, at('bazaar-row-Bone Chips|0'))).includes('20p'))
+  await p.click(at('bazaar-row-Fleeting Quiver|0'))
+  const panel = await settle(() => text(p, at('bazaar-detail')), (t) => t.includes('Fleeting Quiver'), { timeoutMs: 10_000 })
+  check('a row opens its prices', panel.includes('Asking (selling)') && panel.includes('A merchant pays'), panel.slice(0, 200))
+  check('the two price charts draw', (await appears(p, `${at('bazaar-chart')} svg`, 5_000)) && (await appears(p, `${at('bazaar-hours-chart')} svg`, 5_000)))
+  check('who is offering, and his take-down in the same list', panel.includes('Leric') && panel.includes('Taken down'))
+  await shoot(p, '3-by-item')
+  await p.click(at('bazaar-watch-on'))
+  check('a watch chips the row', await appears(p, `${at('bazaar-row-Fleeting Quiver|0')} ${at('bazaar-watch-chip')}`, 10_000))
+  await p.click(at('bazaar-combine-tiers'))
+  check('All tiers as one shows the Price at slider and the tiers', (await appears(p, at('bazaar-price-tier'), 5_000)) && (await appears(p, at('bazaar-tiers'), 5_000)))
+  await p.click(at('bazaar-combine-tiers'))
+  await p.click(at('bazaar-hide-detail'))
+  check('Hide details folds the panel to a bar', await appears(p, at('bazaar-detail-hidden'), 5_000))
+}
+
+async function stepLedgerPick(p: Page): Promise<void> {
+  await p.click(at('bazaar-view-ledger'))
+  await p.locator(ROW, { hasText: 'Bone Chips' }).locator(at('planner-donor-name')).click()
+  const panel = await settle(() => text(p, at('bazaar-detail')), (t) => t.includes('Bone Chips'), { timeoutMs: 10_000 })
+  check('a name in the ledger opens the same panel over it', panel.includes('You last paid 20p; a merchant pays 3c.'), panel.slice(0, 200))
+  await p.click(at('bazaar-close-detail'))
+  check('Close shuts it', (await settle(() => countOf(p, at('bazaar-detail')), (n) => n === 0, { timeoutMs: 5_000 })) === 0)
+}
+
+async function stepKept(p: Page): Promise<void> {
+  await p.click(at('bazaar-view-items'))
+  await p.reload()
+  if (!(await openTab(p))) return
+  check('By item is remembered', await appears(p, at('bazaar-scroll'), 15_000))
+  check('the watch is still on the row', await appears(p, `${at('bazaar-row-Fleeting Quiver|0')} ${at('bazaar-watch-chip')}`, 15_000))
+  await p.click(at('bazaar-view-ledger'))
+}
+
+/** Pictures of another log: each state at both widths. */
+async function tour(p: Page): Promise<void> {
+  await settle(() => text(p, at('bazaar-ledger-count')), (t) => t !== '' && t !== '0 rows', { timeoutMs: 60_000 })
+  console.log(`tour: ${(await text(p, at('bazaar-tiles'))).split('\n').join(' | ')} | ${await text(p, at('bazaar-ledger-count'))}`)
+  await shoot(p, 'real-1-ledger')
+  await p.click(at('bazaar-filters'))
+  await choose(p, 'bazaar-dir', 'Sale')
+  await choose(p, 'bazaar-class', 'Shaman')
+  await choose(p, 'bazaar-min-price', '100P and up')
+  await shoot(p, 'real-2-filters')
+  await p.click(at('bazaar-clear-filters'))
+  await p.click(at('bazaar-filters'))
+  await p.click(at('bazaar-view-items'))
+  await shoot(p, 'real-3-items')
+  await p.click(at('bazaar-hide-detail'))
+  await shoot(p, 'real-4-items-folded')
+}
+
+async function walk(p: Page, log: FixtureLog): Promise<void> {
+  await stepLedger(p)
+  await stepLive(p, log)
+  await stepFilters(p)
+  await stepItems(p)
+  await stepLedgerPick(p)
+  await stepKept(p)
+  const over = await p.$eval(at('app-content'), (el) => el.scrollWidth - el.clientWidth)
+  check('the page never scrolls sideways', over <= 0, String(over))
+}
+
+async function main(): Promise<void> {
+  buildIfStale()
+  const other = process.env.EQ_E2E_AH_LOG
+  const log = stageFixture('e2e-copy.log')
+  if (other === undefined) trades(log)
+  else appendFileSync(log.logPath, readFileSync(other))
+  try {
+    const launched = await launchOnFixture(log)
+    APP = launched.app
+    try {
+      const page = await mainWindow(launched.app)
+      const errors: string[] = []
+      page.on('console', (m) => {
+        if (m.type() === 'error') errors.push(m.text())
+      })
+      page.on('pageerror', (e) => errors.push(String(e)))
+      if (await openTab(page)) await (other === undefined ? walk(page, log) : tour(page))
+      check('no renderer console errors', errors.length === 0, errors.slice(0, 3).join(' | '))
+      await dumpArtifacts(page, failures.length ? 'auction-house-FAIL' : 'auction-house-pass')
+    } finally {
+      await launched.close()
+      APP = null
+    }
+  } finally {
+    await log.dispose()
+  }
+  reportRun()
+}
+
+void main()

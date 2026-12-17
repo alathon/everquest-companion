@@ -108,7 +108,7 @@ const VIEWS = [
   'features/timers/TimersView.tsx',
   'features/loot/LootChrome.tsx',
   'features/gaps/GapsView.tsx',
-  'features/bazaar/BazaarView.tsx',
+  'features/bazaar/AuctionView.tsx',
   'features/skills/SkillsView.tsx',
   'features/aa/AaView.tsx'
 ]
@@ -165,14 +165,15 @@ test('Loot: "No loot parsed yet" is reached only past the waiting line, and serv
   assert.match(hook, /export function useLootServed\(\): boolean \{\s*return useModule<LootSnap>\('loot'\) !== null\s*\}/)
 })
 
-test('Gaps and Bazaar: with no snapshot they draw the line, not a bare spinner or "Reading your log"', () => {
+test('Gaps and Auction House: with no snapshot they draw the line, not a bare spinner or "Reading your log"', () => {
   const gaps = source('features/gaps/GapsView.tsx')
   assert.match(gaps, /if \(!snap\) return <GapsWaiting \/>/)
   assert.match(gaps, /const line = useTabLine\(GAPS_MODULE_ID, false\)\s*if \(line\?\.kind !== 'waiting'\) return <CircularProgress size=\{20\} \/>/)
   assert.match(gaps, /data-testid="log-read-inline"/)
-  const bazaar = source('features/bazaar/BazaarView.tsx')
-  assert.match(bazaar, /\{snap === null \? \(\s*<LogReadInline module=\{BAZAAR_MODULE_ID\} served=\{false\} \/>/)
-  assert.doesNotMatch(bazaar, /Reading your log/)
+  const auction = source('features/bazaar/AuctionView.tsx')
+  assert.match(auction, /if \(src !== 'chat' && snaps\.ah === null\) return <LogReadInline module=\{AUCTION_HOUSE_MODULE\} served=\{false\} \/>/)
+  assert.match(auction, /if \(src !== 'ah' && snaps\.chat === null\) return <LogReadInline module=\{BAZAAR_MODULE_ID\} served=\{false\} \/>/)
+  assert.doesNotMatch(auction, /Reading your log/)
 })
 
 test('the component draws through the tested hook: one rule, and the id the e2e run looks for', () => {

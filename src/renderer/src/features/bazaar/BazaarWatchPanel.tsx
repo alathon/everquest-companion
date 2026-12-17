@@ -106,7 +106,7 @@ export default function BazaarWatchPanel({ item }: { item: BazaarItem }): JSX.El
             </Typography>
           )}
           <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            Blank prices alert on any offer; a WTB naming no price always alerts. Sound, voice and banner: the &quot;Bazaar watchlist match&quot; alert in the Alerts tab.
+            Alerts hear trade chat only, never an Auction House listing. Blank prices alert on any offer; a WTB naming no price always alerts. Sound, voice and banner: the &quot;Bazaar watchlist match&quot; alert in the Alerts tab.
           </Typography>
         </>
       )}

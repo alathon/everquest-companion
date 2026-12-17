@@ -80,9 +80,9 @@ const GROUPS: NavGroup[] = [
       { view: 'loot', icon: <ReceiptLongIcon /> },
       // INVENTORY sits under Loot: what you got, then what you still hold and what it is for.
       { view: 'inventory', icon: <Inventory2Icon /> },
-      // BAZAAR sits under them: what it is worth to other players.
+      // AUCTION HOUSE (view id `bazaar`) sits under them: what it sells for, and to whom chat offers it.
       { view: 'bazaar', icon: <StorefrontIcon /> },
-      // CHAT sits under Bazaar, which reads trade chat: every channel, searchable.
+      // CHAT sits under the Auction House, which reads trade chat: every channel, searchable.
       { view: 'chat', icon: <ForumIcon /> },
       // GAPS sits under Loot: what the log named that the app's data does not know.
       { view: 'gaps', icon: <FindInPageIcon /> },

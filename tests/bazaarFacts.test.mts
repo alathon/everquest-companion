@@ -2,7 +2,7 @@
 // what the item marks say, and the Quest box's choices.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { factsAsked, factsPass, questNamesOf, type BazaarFacts } from '../src/shared/bazaarFacts.ts'
+import { asksWhatItIs, factsAsked, factsPass, questNamesOf, type BazaarFacts } from '../src/shared/bazaarFacts.ts'
 import { countBazaarItems, selectBazaarItems, summarizeBazaarItems } from '../src/shared/bazaar.ts'
 
 const none = { hideNoTrade: false, tradeskill: '', quest: '' }
@@ -29,6 +29,17 @@ test('Tradeskill keeps what that skill uses or makes; an unknown item is not kno
   assert.equal(factsPass(sword, f), false)
   assert.equal(factsPass(undefined, f), false)
   assert.equal(factsPass(meat, { ...none, tradeskill: 'Pottery' }), false)
+})
+
+test('Class and Item type read the trade facts; ALL is every class', () => {
+  const scroll: BazaarFacts = { noTrade: false, tradeskills: [], quests: [], kind: 'spell', classes: ['SHM'] }
+  const potion: BazaarFacts = { ...scroll, kind: 'trade', classes: ['ALL'] }
+  assert.equal(factsAsked({ ...none, cls: 'SHM' }), true)
+  assert.equal(asksWhatItIs({ ...none, hideNoTrade: true }), false)
+  assert.equal(asksWhatItIs({ ...none, kind: 'spell' }), true)
+  assert.deepEqual([scroll, potion, meat, undefined].map((x) => factsPass(x, { ...none, cls: 'SHM' })), [true, true, false, false])
+  assert.equal(factsPass(scroll, { ...none, cls: 'WAR' }), false)
+  assert.deepEqual([scroll, potion, meat, undefined].map((x) => factsPass(x, { ...none, kind: 'spell' })), [true, false, false, false])
 })
 
 test('Quest matches part of a quest name, any case, and stacks with the others', () => {

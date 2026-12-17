@@ -42,7 +42,7 @@ export function sortQuotes(quotes: readonly DayQuote[], sort: QuoteSort): DayQuo
 }
 
 /** Everyone who posted in these quotes, most offers first, then A to Z. */
-export function quoteSpeakers(quotes: readonly DayQuote[]): string[] {
+export function quoteSpeakers(quotes: readonly Pick<DayQuote, 'who'>[]): string[] {
   const n = new Map<string, number>()
   for (const q of quotes) n.set(q.who, (n.get(q.who) ?? 0) + 1)
   return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([who]) => who)
