@@ -19,6 +19,22 @@ export function padRankLists(text: string, from: number, ranks: number): string 
   return at < 0 ? padded : padded + text.slice(at)
 }
 
+/** The same list with `?` for the ranks no source states (`10/20/30/?%`). */
+const OPEN_LIST = /(?:\d+(?:\.\d+)?|\?)%?(?:\s*\/\s*(?:\d+(?:\.\d+)?|\?)%?)+/g
+
+/** The Description with one rank's `?` filled in its effect list of `ranks` values; null when no such list
+ *  holds a `?` there (stated already). Used by a correction's `valueAt` (aaOfficial.ts). */
+export function withRankValue(text: string, ranks: number, rank: number, value: number): string | null {
+  const at = text.search(/Requirements:|\bRequires\b/)
+  const body = at < 0 ? text : text.slice(0, at)
+  const filled = body.replace(OPEN_LIST, (list) => {
+    const parts = list.split('/')
+    if (parts.length !== ranks || rank > ranks || !parts[rank - 1].includes('?')) return list
+    return parts.map((p, i) => (i === rank - 1 ? p.replace('?', String(value)) : p)).join('/')
+  })
+  return filled === body ? null : filled + text.slice(body.length)
+}
+
 /** The Description's `Requirements: Level <list>`: one level for every rank, or one a rank (`12/30/50`, `51/?/?`). */
 const LEVELS = /(Requirements:\s*Level\s+)((?:\d+|\?)(?:\s*\/\s*(?:\d+|\?))*)/i
 

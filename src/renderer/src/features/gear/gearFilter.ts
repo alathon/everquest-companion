@@ -620,6 +620,9 @@ export type GearSortKey = 'name' | GearDropSortKey | GearListSortKey | 'RATIO' |
 /** The identity columns between Item and the numbers, sortable since 2026-12-03 (owner: every column sorts). */
 export type GearListSortKey = 'wish' | 'source' | 'slot' | 'classes' | 'owned'
 
+/** Every column but Item that is no stat: what the Columns picker hides by name (gearColumns.HIDEABLE_COLUMNS). */
+export type GearHideableKey = GearListSortKey | GearDropSortKey
+
 export function isListSortKey(key: GearSortKey): key is GearListSortKey {
   return key === 'wish' || key === 'source' || key === 'slot' || key === 'classes' || key === 'owned'
 }

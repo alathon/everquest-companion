@@ -91,13 +91,17 @@ const timerOf = (text: string): string => /Ability Timer\(s\):\s*(\d+)/i.exec(te
 const said = (row: AaTableRow, field: AaField): string =>
   ({ row: 'no row', name: row.name, ranks: plural(row.ranks, 'rank'), cost: `cost ${row.cost}`, text: 'a Description without it', hk: 'a hotkey cell without it', timer: `ability timer ${timerOf(row.text)}`, removed: 'the AA as current', header: 'the header' })[field]
 
+/** What the corrected Description should say: a rank's value, or the words added. */
+const textShould = (c?: AaCorrection): string =>
+  c?.valueAt === undefined ? `the Description adds "${c?.append ?? ''}"` : `the Description gives rank ${String(c.valueAt.rank)}'s value, ${String(c.valueAt.value)}`
+
 /** What the corrected row should say of one field. */
 function should(row: AaRow, field: AaField, c?: AaCorrection): string {
   if (field === 'row') return `a ${aaTableName(row.section, row.class)} row: ${plural(row.ranks, 'rank')}${row.cost === '' ? '' : `, cost ${row.cost}`}`
   if (field === 'name') return row.name
   if (field === 'ranks') return plural(row.ranks, 'rank')
   if (field === 'cost') return `cost ${row.cost}`
-  if (field === 'text') return `the Description adds "${c?.append ?? ''}"`
+  if (field === 'text') return textShould(c)
   if (field === 'hk') return `the hotkey cell adds "${c?.hkNote ?? ''}"`
   if (field === 'timer') return `ability timer ${timerOf(row.text)}`
   return 'the AA marked removed'
@@ -182,7 +186,10 @@ class Builder {
       note(acc, issueOf(acc, 'row', 'no row', should(acc.fixed, 'row')), sourceEvidence(c))
       return
     }
-    if (target !== undefined && !correctionAgrees(target, c)) this.fix(target, c)
+    if (target === undefined) return
+    // Against the row as already fixed: a rank's value (`valueAt`) fills the `?` an earlier raise made (Unbound Alacrity).
+    const asFixed = this.accs.get(rowKey(target))?.fixed ?? target
+    if (!correctionAgrees(asFixed, c)) this.fix(target, c)
   }
 
   /** A page row's fields one correction changes: an issue each, with the correction's evidence. */

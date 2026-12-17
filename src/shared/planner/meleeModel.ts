@@ -30,7 +30,7 @@
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import type { ClassAbbr } from '../classCombo'
-import { WEAPON_PICK_LABEL, WEAPON_TYPES, weaponTypeOf, type WeaponType } from './weaponType'
+import { gearHandedness, WEAPON_PICK_LABEL, WEAPON_TYPES, weaponTypeOf, type WeaponType } from './weaponType'
 
 /**
  * THE CHARACTER'S OWN SKILLS, from its log (owner, 2026-12-12: use the player's real skills; *"it
@@ -90,6 +90,37 @@ export const BENCHMARK_HIT = 2
 export function wikiDamageBonus(level: number, dmg: number, delay: number, hand: Hand): number {
   if (level < BONUS_FROM_LEVEL || !(delay > 0)) return 0
   return HAND_MODIFIER[hand] * Math.max(level, dmg) * (Math.min(delay, BONUS_DELAY_CAP) / 40) * (level / 100)
+}
+
+/** What an item block says of its weapon: the four fields the window's bonus is read from. */
+export interface WindowWeapon {
+  skill?: string
+  dmg?: number
+  atkDelay?: number
+  dmgBonus?: number
+}
+
+/**
+ * THE ITEM WINDOW'S "Dmg Bonus" WHERE THE WIKI PAGE STATES NONE (owner, 2026-12-16: "make sure it's italic
+ * or something so they can see it's different with hover text"): `wikiDamageBonus` at the viewer's own
+ * level, FLOORED as the window prints it. `dmg` is the drawn one, at its tier (max(level, DMG) reads it).
+ *
+ * CHECKED (2026-12-16, MEASURED.md "The item window's damage bonus"): all 10 of the owner's own level-55 windows; 38 of
+ * the 73 weapon pages that state one at exactly level 50, 68 at some level from 46 to 55 (a page states the bonus
+ * its editor saw, mostly with no level beside it). Weapons only casters can use fit too: it is no class's bonus.
+ *
+ * Null where it cannot be known: a page that states its own (that one is drawn), no level from the log, a
+ * level below 28 (the wiki calls the start unconfirmed), no DMG or delay, and a skill that is not a one-hand
+ * or two-hand melee one (no bow or throwing page states a bonus; archery uses the main hand's).
+ */
+export function windowDamageBonus(weapon: WindowWeapon, level: number | null | undefined): number | null {
+  const hand = gearHandedness(weapon.skill)
+  if (weapon.dmgBonus !== undefined || hand === null || level === null || level === undefined) return null
+  const { dmg, atkDelay } = weapon
+  if (dmg === undefined || atkDelay === undefined || !(dmg > 0)) return null
+  // The epsilon: 0.8 x 50 x 20/40 x 0.5 is 10, whatever the doubles say.
+  const bonus = Math.floor(wikiDamageBonus(level, dmg, atkDelay, hand) + 1e-9)
+  return bonus > 0 ? bonus : null
 }
 
 /** A main-hand (or two-handed) weapon's ratio with its bonus: `DMG/delay + bonus/(2 x delay)`. */

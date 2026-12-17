@@ -271,13 +271,12 @@ function useTableRows(
     sort: GearSort
     deps: GearFilterDeps
     chosen: GearSortKey[] | null
-    showDrops: boolean
     /** the identity columns hidden from the Columns picker: a sort on one falls to a drawn column */
     hidden: ReadonlySet<string>
     marks: GearSortMarks
   }
 ): TableState {
-  const { sort, deps, chosen, showDrops, hidden: hiddenCols, marks } = opts
+  const { sort, deps, chosen, hidden: hiddenCols, marks } = opts
   // The index is one array per window, the plus-state is two numbers, and the two together are the
   // whole of what a scaled row is.
   // The Amplified box is part of it at +11 (`isAmplified`): without it a tick re-drew nothing.
@@ -295,7 +294,7 @@ function useTableRows(
   const fix = useMemo(() => (filtered.length > 0 ? null : gearSearchFix(scaled, filters, deps)), [filtered, scaled, filters, deps])
   const shown = fix?.rows ?? filtered
   const columns = useMemo(() => columnsFor(chosen, sort), [chosen, sort])
-  const inForce = useMemo(() => sortWithin(sort, columns, showDrops, hiddenCols), [sort, columns, showDrops, hiddenCols])
+  const inForce = useMemo(() => sortWithin(sort, columns, hiddenCols), [sort, columns, hiddenCols])
   // The worn haste rides in `deps` beside the two injected verdicts - the same seam, for the same
   // reason: it comes off the dump. The knobs are in the key only for a column that READS them
   // (`readsDerivedOpts`): an AC sort is the same order whatever the dump says about haste.
@@ -686,7 +685,7 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
   const deps = useFilterDeps(filters, visible, ownership, { byKey: compare.byKey, tier })
   const deity = deps.deity
   const marks = useSortMarks(wishes.wished, ownership.map)
-  const shape = { chosen: prefs.columns, showDrops: prefs.dropCols, hidden: prefs.hiddenSet }
+  const shape = { chosen: prefs.columns, hidden: prefs.hiddenSet }
   const table = useTableRows(rows, state, filters, { sort, deps, ...shape, marks })
   const win = useWindowedRows({ count: table.rows.length, rowHeight: ROW_HEIGHT, scrollRef })
   const paneWidth = useElementWidth(scrollRef)
@@ -773,7 +772,6 @@ export default function GearView({ onOpenLoot, onOpenMob, onOpenMapZone }: GearV
           // options the sort just ranked by — the haste opt-out, the worn haste AND the class
           // picks, so a casting stat nobody picked can use scores nothing (the 1000-INT-warrior case).
           derived={derivedOpts(filters, deps.ownedHaste, deps.tier)}
-          showDrops={prefs.dropCols}
           hidden={prefs.hiddenSet}
           paneWidth={paneWidth}
           // JOS-338 — hovering a row opens the comparison card. Passed always: the card is useful

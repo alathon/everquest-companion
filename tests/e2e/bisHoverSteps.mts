@@ -1,8 +1,8 @@
 /**
  * THE SLOT HOVER, LIGHTER (owner, 2026-12-14, on the CHEST hover: "i don't see what the skill mod is doing, too much
  * going on here"): the steps bis-sheet.e2e.mts runs, kept here so the spec stays under the size ceiling. What is proven
- * is the wiring: a runner-up's skill mod line (`Block 3% ≈ +1 AC (est.)`) reaches its hover as a table row marked an
- * estimate, with the same stand-in amount in its Diff; the slider line waits behind Details. The amounts, and that
+ * is the wiring: a runner-up's skill mod line (`Block 3% ≈ +1 AC (est.)`; `Offense 5% ≈ +11 Attack`, measured since
+ * 2026-12-16, with no `est.`) reaches its hover as a table row, marked an estimate where it is one, with the same stand-in amount in its Diff; the slider line waits behind Details. The amounts, and that
  * they are the score's own, are unit-tested (tests/bisSkillMods.test.mts).
  */
 import type { Page } from 'playwright-core'
@@ -72,14 +72,15 @@ export async function stepSkillModHover(page: Page, shoot: (page: Page, name: st
 async function hoverModRow(page: Page, cell: string, index: number, shoot: (page: Page, name: string) => Promise<void>): Promise<void> {
   const row = page.locator(`${card(cell)} [data-testid="bis-next-row"]`).nth(index)
   const line = ((await row.locator('[data-testid="bis-skill-mod-estimate"]').textContent()) ?? '').trim()
-  check('…in its stand-in\'s points, marked an estimate (no bare "skill mods est.")', amountOf(line) !== '' && line.endsWith('(est.)'), line)
+  const measured = line.startsWith('Offense')
+  check(`…in its stand-in's points, ${measured ? 'the measured Offense no estimate' : 'marked an estimate'}`, amountOf(line) !== '' && line.endsWith('(est.)') === !measured, line)
   // On the name, as a player points at an item; a row is one line since 2026-12-16, and its centre can fall on a mark
   // whose own hover keeps the compare shut. The card's own compare (its pick's mods) can still be on screen while the
-  // row's opens, so the step waits for the row's: every open compare's estimate Diffs are read.
+  // row's opens, so the step waits for the row's: every open compare's skill mod Diffs are read.
   await row.locator('[data-testid="bis-next-name-text"]').hover()
   const fits = (d: string): boolean => amountOf(d) === amountOf(line) || d === '='
   const diffs = await settle(
-    () => page.evaluate((q) => Array.from(document.querySelectorAll(q)).map((el) => el.textContent ?? ''), `${COMPARE} tr[data-estimate="true"] [data-testid="bis-diff"]`),
+    () => page.evaluate((q) => Array.from(document.querySelectorAll(q)).map((el) => el.textContent ?? ''), `${COMPARE} tr[data-chip="SKILL_MOD"]${measured ? ':not([data-estimate])' : '[data-estimate="true"]'} [data-testid="bis-diff"]`),
     (all) => all.some(fits),
     { timeoutMs: 10_000 }
   )

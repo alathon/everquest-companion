@@ -10,7 +10,7 @@ import type { GearRow } from '../src/shared/planner/gear'
 import { buildBisSheet } from '../src/shared/planner/bisSheet'
 import { uniformBoard } from '../src/shared/planner/tierChips'
 import { buildTierModel, cellRatio, ratioWeight } from '../src/shared/planner/tierWeights'
-import { doubleAttackSkill, dualWieldSkill, handsRatio, mainHandRatio, offHandWeight, tripleAttackSkill, weaponSkillGap, wikiDamageBonus } from '../src/shared/planner/meleeModel'
+import { doubleAttackSkill, dualWieldSkill, handsRatio, mainHandRatio, offHandWeight, tripleAttackSkill, weaponSkillGap, wikiDamageBonus, windowDamageBonus } from '../src/shared/planner/meleeModel'
 import { gearEffectiveRatio } from '../src/shared/planner/gearScale'
 import { chipHint, offHandText, termText, weaponSkillText } from '../src/renderer/src/features/gear/bisText'
 import { loggedSkillsOf } from '../src/shared/skills'
@@ -39,6 +39,35 @@ test('damage bonus: within a point of every Legends value the wiki lists, but th
     [32, 24, '1h', 5], [48, 24, '1h', 12], [50, 24, '1h', 13]
   ]
   for (const [level, delay, hand, observed] of seen) near(wikiDamageBonus(level, 10, delay, hand), observed, 1, `L${String(level)} d${String(delay)} ${hand}`)
+})
+
+// THE ITEM WINDOW'S BONUS FOR A PAGE THAT STATES NONE (owner, 2026-12-16), against his own windows at level 55 (/who, Dec 15).
+test("the calculated damage bonus is the number the owner's own windows print", () => {
+  const windows: [string, string, number, number, number][] = [
+    // Two versions of one claw, a point of delay apart (2026-12-16).
+    ['Claw of the Savage Spirit', 'Hand to Hand', 13, 22, 13],
+    ['Claw of the Savage Spirit', 'Hand to Hand', 13, 21, 12],
+    ["Wu's Fist of Mastery +11", 'Hand to Hand', 36, 22, 13],
+    ['Rod of Annihilation +4', '1H Blunt', 84, 40, 36],
+    ['Rod of Annihilation +10', '1H Blunt', 120, 40, 52],
+    ['Rod of Annihilation +11', '1H Blunt', 138, 40, 60],
+    ['Bo Staff of Trorsmang +3', '2H Blunt', 55, 35, 29],
+    ['Bo Staff of Trorsmang +5', '2H Blunt', 63, 35, 33],
+    ['Bo Staff of Trorsmang +11', '2H Blunt', 88, 35, 46],
+    ['Bo Staff of Trorsmang +11 amplified', '2H Blunt', 96, 35, 50]
+  ]
+  for (const [name, skill, dmg, atkDelay, shown] of windows) assert.equal(windowDamageBonus({ skill, dmg, atkDelay }, 55), shown, name)
+})
+
+test('the calculated damage bonus says nothing it cannot know', () => {
+  const blade = { skill: '1H Slashing', dmg: 12, atkDelay: 36 }
+  assert.equal(windowDamageBonus(blade, 50), 18)
+  assert.equal(windowDamageBonus({ ...blade, dmgBonus: 17 }, 50), null, "the page's own number stands")
+  assert.equal(windowDamageBonus(blade, null), null, 'no level in the log')
+  assert.equal(windowDamageBonus(blade, 27), null, 'below 28')
+  for (const skill of ['Archery', 'Throwing', undefined]) assert.equal(windowDamageBonus({ ...blade, skill }, 50), null, String(skill))
+  assert.equal(windowDamageBonus({ skill: '1H Slashing', dmg: 12 }, 50), null, 'no delay')
+  assert.equal(windowDamageBonus({ skill: '1H Slashing', dmg: 4, atkDelay: 20 }, 50), 10, 'a whole number stays whole (0.8 x 50 x 0.5 x 0.5)')
 })
 
 test('the main-hand ratio adds bonus / (2 x delay); the page`s Dmg Bon is not read', () => {

@@ -223,8 +223,9 @@ where one exists.
   - Headers are centred; only the sorted column draws its arrow (`hideSortIcon`), in flow, so an
     unsorted label is exactly centred. The header DOM measure in a fit is the text alone (the arrow
     is an SVG, which `contentWidth` does not count); the floor pays for the arrow.
-  - Hide: `HIDEABLE_COLUMNS` (wish, owned, source, slot, classes) stored as the HIDDEN list at
+  - Hide: `HIDEABLE_COLUMNS` (wish, owned, source, slot, classes, zone, level, mob) stored as the HIDDEN list at
     `eq.gear.hiddenCols` (`sanitizeHiddenColumns`), so a new identity column is drawn by default.
+    The Drop columns chip is a shortcut over Zone, Level and Mob in that list (2026-12-16), never a flag of its own.
     `gearColumnIds(..., hidden)` is the roster the header renders from (GearHead takes `ids`), the
     body's `IdentityCells` follows it, and `sortWithin(..., hidden)` drops a sort on a hidden column.
     The Columns chip's count is still the stat columns; its menu has the identity group on top.
@@ -320,14 +321,15 @@ where one exists.
   - SKILL MODS CHIP (owner, 2026-12-13: "maybe add it as a item to drag between the tiers? F->S", in place of a "use
     skill mods" button). `SKILL_MOD` is the last chip in `CHIP_KEYS` (board text one letter longer; an older line leaves
     it where it was). ONE MODEL WITH THE PLAN TAB, the owner-asked exception to the "nothing reads roleWeights" law:
-    `skillModWorth.skillModWorth` gives a mod's stand-in points (Offense 5% = 3.75 ATK); the Plan prices them at its focus's
+    `skillModWorth.skillModWorth` gives a mod's stand-in points (Offense 5% = 11 ATK, measured since 2026-12-16 and never worded as an
+    estimate, `isSkillModMeasured`; every other skill keeps the 0.3 share and its "(est.)"); the Plan prices them at its focus's
     weight on the stand-in, `planner/bisSkillMods.ts` at the board's lane for the stand-in (ATTACK, AC, BACKSTAB, DEX, or
     MANA through the casting-stat conversion) times the chip's lane (C = 1). The Plan's gates read off the board: a
     stand-in in Unassigned scores 0, Archery/Throwing need `RATIO_RANGED` in a tier, Channeling a mana class. It has no
     value in `deriveChips` (so no unit, budget, totals, cap or target; its compare rows are its own, below: `aimStats` and `CAP_KEYS` leave it
     out, `capRules` skips it); `tierTerms` adds its term after the stat chips (after the Ammo return, so Ammo still
     counts nothing). `BisPick.skillMods` carries the counted mods for the card's note (`bisText.skillModNote`, the
-    Plan hover's words via `skillModEstimateText`). Starts in `SKILL_MOD_DEFAULT_TIER` (C) in `defaultBoard`; a stored
+    Plan hover's words via `skillModScoreText`). Starts in `SKILL_MOD_DEFAULT_TIER` (C) in `defaultBoard`; a stored
     or saved board without it gets C in `bisPrefs.sanitizeBoard`, never wiped. Hit my targets: card scores are
     `aimTerms` (no mod); mods only rank what the targets leave open (`spendTheRest`). Tests: `bisSkillMods.test.mts`.
   - WHAT A SKILL MOD COUNTS AS, IN WORDS (owner, 2026-12-14, CHEST hover: "i don't see what the skill mod is doing,
@@ -703,11 +705,14 @@ where one exists.
     wiki's 2 x DMG benchmark (`BENCHMARK_HIT`). `AVG_HIT_MULTIPLIER` 17 is retired. UNCONFIRMED, NOT
     USED: the owner's log averages ~5 x DMG a punch (17,236 hits, Dec 9-11).
   - The corpus `DMG_BONUS` ("Dmg Bon") is NOT scored: it is the item window's bonus at the viewer's
-    level (the 66 pages fit the formula at 50). Shown as text; the DMG bonus chip stays on the board
+    level (MEASURED.md "The item window's damage bonus"). Shown as text; the DMG bonus chip stays on the board
     (text format) and no item fills it. It also follows the item's DMG at its tier once that passes the
     viewer's level (`max(level, DMG)`; Rod of Annihilation reads 36 at +4 and 52 at +10 for one level-55
     viewer, MEASURED.md). The score already uses the scaled DMG; the drawn page text does not move with the
-    tier (needs the viewer's level; not built, 2026-12-14).
+    tier.
+  - A page that states NONE (2026-12-16): the item window draws `meleeModel.windowDamageBonus`, floored, at the level the log
+    states and the drawn DMG, in italics, hover "Calculated, missing from the wiki". `ObservedItemWindow` passes the level, so
+    the overlays' own cards draw none. Nothing for bows, throwing, no known level, or below 28.
   - Off hand: plain ratio x weight, weight = DW skill / 400 (x 1.32 Ambidexterity, at most 1) x
     (1 + pDA) / (1 + pDA + pDA x pTA). Best picked class's cap (WAR/RNG/BRD/BST 210, ROG 210, MNK
     252 at 50; per-level L x 5 (6 ROG, 7 MNK) + 5). Berserker is NOT a dual wielder (wiki list; its
@@ -849,6 +854,11 @@ where one exists.
   of the page's `2/4/6`. The next `/alt list` on a Wizard combo settles the value. `levelAt` sets one rank's
   level in the `Requirements: Level` list (`withRankLevel`, `aaRankLists.ts`, which the parser's `Rank 4
   Granted at level 55` uses too).
+- UNBOUND VALUES FROM THE LISTS (owner, 2026-12-16, branch `small-fixes-1216`): `valueAt` fills one rank's `?` in the
+  effect list (`withRankValue`), from the owner's `/alt list` blocks only: Wrath 4 = 40, Cascade 4 = 40, Alacrity 4 = 12,
+  Companion 2 = 4. Every rank he was granted cost 0 in the log; the list's `Cost per Level: 5` for rank 4 is never
+  charged. NOT in the table: Unbound Drain has a rank 4 (the 12-08 10:33:29 SHD list: 8%, Cost 5) the page lacks, with no
+  purchase or grant line yet.
 - TIMER = A REUSE GROUP ID, NOT A TIME (2026-12-01). The Description's `Ability Timer(s): <n>` is the
   shared cooldown group (AAs with one number share a cooldown); `Refresh Time` is the duration. A
   `timer` entry (`WINDOW_TIMERS`, field `timer`) rewrites the number in `text`, so the row detail's
@@ -1175,6 +1185,8 @@ where one exists.
   the open world, or a catalog mob with a zone that is no raid target (not when the player only ever looted it in
   raids); Dungeon Crawl = own loot in a completed crawl. Non-crawl instance loot places nothing here. The renderer
   hook is `lib/mobPlaces.tsx` (`useMobPlaces`, `MobPlaceChips`; corpse map folded once per history and runs).
+  The wiki's zone alone is a GUESS (owner, 2026-12-16): `openGuess`, chip `Open world ?`. `open` stays in `places`, so the
+  Normal view and the card face (never Raid loot beside a guess) read it as before; nothing in main reads `mobPlaces`.
 - ONE LOOK: `lib/PlaceChips.tsx` (MUI-free pills, the SpellCard era pill's shape, identity hues, not good / bad
   tokens), hover `placeTitle` or the evidence sentence. Drawn on: "You looted it" (`lootedByYou.tsx`, one line per
   place), "Where to get it" (`BisParts.SourceLine` `mob` = `sourceMob(row)`, BiS and Pet Den), the Gear Source card
