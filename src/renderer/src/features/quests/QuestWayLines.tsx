@@ -5,9 +5,9 @@
 // is kept per character and the overlay follows it.
 
 import type { JSX, MouseEvent } from 'react'
-import { Box, Link } from '@mui/material'
-import type { QuestGraphNode } from '@shared/quests/questGraphTypes'
-import { questOptionalWords, questTakeWay, questWayLines, type QuestWayLine } from '@shared/quests/questOtherWays'
+import { Box, Button, Link } from '@mui/material'
+import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
+import { questOptionalWords, questTakeWay, questWayLines, questWayNotes, type QuestWayLine } from '@shared/quests/questOtherWays'
 import { WAY_LINE } from '@shared/quests/questLayout'
 import { useQuestStepView } from './questStepContext'
 
@@ -58,6 +58,26 @@ export function QuestWayBoxLines({ n }: { n: WayNode }): JSX.Element | null {
         <Line key={String(i)} n={n} l={l} />
       ))}
     </Box>
+  )
+}
+
+/** In the steps bar: the steps a shortcut hides, or the shortcut not taken, each with its button. A link on one box was not
+ *  enough when twelve steps went with it (owner 2026-12-16: "that is NOT obvious"). */
+export function QuestWayNotes({ graph }: { graph: QuestGraph }): JSX.Element | null {
+  const { setTick, loading } = useQuestStepView()
+  const notes = questWayNotes(graph)
+  if (notes.length === 0) return null
+  return (
+    <>
+      {notes.map(({ key, text, button, take }) => (
+        <Box key={key} data-testid="quest-way-note" sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', columnGap: 1, rowGap: 0.5, flexBasis: '100%', fontSize: 13, px: 1.25, py: 0.5, border: 1, borderColor: 'primary.main', borderRadius: 1.5 }}>
+          <span>{text}</span>
+          <Button size="small" variant="outlined" disabled={loading} onClick={() => questTakeWay(take, setTick)} data-testid="quest-way-note-take">
+            {button}
+          </Button>
+        </Box>
+      ))}
+    </>
   )
 }
 

@@ -84,6 +84,9 @@ export interface QuestOtherWay {
 /** A step whose item the page offers another way to: this way is shown, the others are on its box. */
 export interface QuestNodeWays {
   item: string
+  /** said above the graph, with a button: the quest steps this kill hides, or the kill that would replace these steps
+   *  (`key` of the other way). Owner 2026-12-16, twelve steps gone with one small link on a box: "that is NOT obvious" */
+  note?: { text: string; button: string; key: string }
   /** one kill or loot in place of this many quest steps */
   replaces?: number
   /** this way's own faction loss, in words (a kill) */
