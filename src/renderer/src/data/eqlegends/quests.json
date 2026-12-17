@@ -19269,7 +19269,8 @@
         }
       ],
       "requiredItems": [
-        "Xalgozian Fang"
+        "Xalgozian Fang",
+        "Green Jade Chokidai Prod"
       ],
       "expReward": true
     },
@@ -23864,12 +23865,21 @@
         "Flaxen Lock of Hair",
         "Large Tassel Bookmark",
         "Barbed Scale Whip",
+        "Ixpacan's Tome",
         "Brittle Bone",
+        "Poisoned Soul",
+        "Fiery Orb",
+        "Gem of Reflection",
+        "Rogue Marauder's Head",
+        "Glosk's Sack",
         "Mt. Death Mineral Salts",
         "Green Goblin Skin",
         "Spiroc Bone Dust",
         "Essence of Rathe",
-        "Blue Slumber Fungus"
+        "Blue Slumber Fungus",
+        "Pure Essence",
+        "Ixpacan's Tome-Full",
+        "Child of Charasis Remains"
       ],
       "factions": [
         {
