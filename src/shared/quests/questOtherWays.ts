@@ -84,7 +84,7 @@ interface Loss {
 }
 
 const lower = (s: string): string => s.toLowerCase()
-const finished = (n: QuestGraphNode): boolean => questNodeFinished(n.state)
+const finished = (n: Pick<QuestGraphNode, 'state'>): boolean => questNodeFinished(n.state)
 
 /** Another way by the page's words, its heading, or the pack's optional mark on a step with its own NPC. */
 const wordedWay = (n: QuestGraphNode): boolean => n.text !== undefined && questWordedOtherWay(n.text) && !questSecondReminder(n.text)
@@ -338,9 +338,10 @@ const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
  *  12 steps done" (a press takes it), with that way's loss under it; and what makes a planned quest optional. A loss the
  *  wiki states is the step's own mark already. `brief` (a graph box, 160 px a line): "5 of 12 done", and more than
  *  two others are one line, "or 3 others"; the step's panel has each in full. */
-export function questWayLines(n: Pick<QuestGraphNode, 'ways' | 'optionalFor'>, brief = false): QuestWayLine[] {
+export function questWayLines(n: Pick<QuestGraphNode, 'ways' | 'optionalFor'> & Partial<Pick<QuestGraphNode, 'state'>>, brief = false): QuestWayLine[] {
   const optional: QuestWayLine[] = n.optionalFor === undefined ? [] : [{ kind: 'optional', text: `Optional for ${n.optionalFor.page}` }]
-  return n.ways === undefined ? optional : [...optional, ...ownLines(n.ways), ...otherLines(n.ways.others, brief)]
+  // had or done, there is nothing left to choose (owner 2026-12-16, the robe looted and its box still asking)
+  return n.ways === undefined || (n.state !== undefined && questNodeFinished(n.state)) ? optional : [...optional, ...ownLines(n.ways), ...otherLines(n.ways.others, brief)]
 }
 
 function ownLines(w: QuestNodeWays): QuestWayLine[] {

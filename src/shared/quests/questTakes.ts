@@ -13,11 +13,15 @@ import { questNodeFinished } from './questLegend'
 import { questEnoughFor, questNeedLeft, questRuns } from './questHeld'
 import { questAwaySummary, questAwayTag } from './questAway'
 
+/** " ×4", or whose copy it is where each of several steps gives its own. */
+const countFrom = (count: number, from: string | undefined): string => (count > 1 ? ` ×${String(count)}` : '') + (from === undefined ? '' : ` from ${from}`)
+
 /**
  * The step's inputs (coin first, then its `gives`), each done when its own step is finished. One item taken from two
  * or more steps is ONE input (owner 2026-12-08, Monk Epic Quest: Brother Balatin's "A Metal Pipe ×2", from an iksar
- * betrayer and a drolvarg pawbuster, and Robe of the Lost Circle: "0 of 2 in hand"), done once its finished steps
- * cover its count (another way to the one copy, an edge of 0, covers one).
+ * betrayer and a drolvarg pawbuster), done once its finished steps cover its count (another way to the one copy, an edge
+ * of 0, covers one). But where every one of those steps gives its own one copy (the two pipes are two things of one name),
+ * each is an input: he takes three things, and with one pipe and the robe the step read "1 of 2" (owner 2026-12-16).
  */
 export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'> & Partial<Pick<QuestGraphNode, 'need' | 'needLeft'>>, byKey: ReadonlyMap<string, QuestGraphNode>): QuestNodeInput[] {
   const groups = new Map<string, QuestBringRow[]>()
@@ -27,7 +31,8 @@ export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives
     const key = item === undefined || k.kind === 'coin' ? `#${String(i)}` : item.toLowerCase()
     groups.set(key, [...(groups.get(key) ?? []), row])
   })
-  return [...groups.values()].map((rows) => {
+  const lists = [...groups.values()].flatMap((rows) => (rows.length > 1 && rows.every(([k, c]) => c === 1 && k.kind !== 'coin') ? rows.map((r) => ({ rows: [r], from: r[0].npc })) : [{ rows, from: undefined }]))
+  return lists.map(({ rows, from }) => {
     const [k, , item] = rows[0]
     const count = Math.max(rows.length > 1 ? 1 : 0, rows.reduce((t, [, c]) => t + c, 0))
     const covered = rows.reduce((t, [r, c, it]) => t + (questInputDone(r, it) ? Math.max(1, c) : 0), 0)
@@ -36,7 +41,7 @@ export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives
     const away = done ? rows.find(([r]) => r.away !== undefined)?.[0].away?.place : undefined
     return {
       key: item === undefined || item === k.item ? k.key : k.key + '#' + item.toLowerCase(),
-      label: (k.coin ?? item ?? k.lines[1]) + (count > 1 ? ` ×${String(count)}` : ''),
+      label: (k.coin ?? item ?? k.lines[1]) + countFrom(count, from),
       done,
       ...(away === undefined ? {} : { away })
     }

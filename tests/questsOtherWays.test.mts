@@ -118,6 +118,7 @@ test('progress on the quest is said on the kill, never switched to; a robe made 
   assert.equal(must(made.byKey, ROBE).state, 'done')
   const held = graph([MONK], { held: { 'robe of the lost circle': 1 } })
   assert.equal(kill(held).state, 'held')
+  assert.deepEqual([questWayLines(kill(held)), questWayLines(kill(held), true)], [[], []], 'held: no choice left to offer')
   assert.ok(held.full?.nodes.filter((n) => [ROBE, BAND, 'i:needle of the void'].includes(n.key)).every((n) => n.state === 'held' || n.state === 'done'), 'both ways read done')
 })
 

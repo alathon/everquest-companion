@@ -15,7 +15,7 @@ export type { QuestBubble, QuestBubbleRect, Rect } from './questBubbles'
 
 /** What the layout reads of a graph (the property tests build these by hand). */
 export interface LayoutGraph {
-  nodes: readonly (Pick<QuestGraphNode, 'key' | 'kids' | 'col' | 'zone'> & Partial<Pick<QuestGraphNode, 'ways' | 'optionalFor'>>)[]
+  nodes: readonly (Pick<QuestGraphNode, 'key' | 'kids' | 'col' | 'zone'> & Partial<Pick<QuestGraphNode, 'ways' | 'optionalFor' | 'state'>>)[]
   roots: readonly string[]
   maxDepth: number
 }
