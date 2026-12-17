@@ -6,10 +6,11 @@
 // Relative imports, no hooks: the unit tests draw it (`tests/planEraHidden.test.mts`). The chip's state is `planData.ts usePlanDeity`.
 
 import type { JSX } from 'react'
-import { Chip, Stack } from '@mui/material'
+import { Stack } from '@mui/material'
 import { deityLabel } from '../../../../shared/planner/deity'
 import type { PlanEraHidden } from '../../../../shared/planner/planEraHidden'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
+import { FilterChip } from '../../components/FilterChip'
 
 /** The Deity chip's state: the log's deity, the stored switch (on by default), and the deity that gates. */
 export interface PlanDeity {
@@ -25,14 +26,12 @@ function DeityPart({ god, hidden }: { god: PlanDeity; hidden: number }): JSX.Ele
   if (known === null) return null
   return (
     <>
-      <Chip
-        size="small"
+      <FilterChip
         label={`Deity: ${deityLabel(known)}`}
-        data-testid="plan-deity-toggle"
+        on={on}
+        onChange={setOn}
         title={on ? 'Hiding items your deity cannot use. Click to show them.' : 'Click to hide items your deity cannot use.'}
-        color={on ? 'primary' : 'default'}
-        variant={on ? 'filled' : 'outlined'}
-        onClick={() => setOn(!on)}
+        testId="plan-deity-toggle"
       />
       <HiddenByFiltersNote count={on ? hidden : 0} reason={`not for your deity (${deityLabel(known)})`} onShow={() => setOn(false)} testId="plan-deity-hidden" />
     </>

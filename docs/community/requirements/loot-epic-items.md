@@ -3,7 +3,7 @@
 Every request this feature has taken, newest at the bottom. Read it before changing the feature;
 nothing listed here is removed or narrowed without the owner's word (RULES.md, rule 19).
 
-The Loot tab's epic chip and "Only epic items" switch: which looted (or held) items an epic takes, and
+The Loot tab's epic chip and "Only epic items" chip: which looted (or held) items an epic takes, and
 which epic. Related: the epic keep list in quests.md (2026-12-04), whose warnings speak for the keep
 choice; this chip is identification and reads the whole list.
 

@@ -1,11 +1,11 @@
 // buffs/OverlayDiagnostics.tsx — the Buffs tab's diagnostics table (read-only): each message the overlay reads, with
 // its verdict. Split out of BuffsView.tsx, which sits at the 400-code-line ceiling. 'unknown' verdicts are hidden by
-// default behind a "Hide unknown" switch, and the table lists the first 200 rows; NOTHING IS HIDDEN WITHOUT A WAY
+// default behind a "Hide unknown" chip, and the table lists the first 200 rows; NOTHING IS HIDDEN WITHOUT A WAY
 // BACK (owner, 2026-12-15, AGENTS.md "UI conventions"), so each says how many it keeps off, with a Show (overlayRows.ts).
 
 import type { JSX } from 'react'
 import { useMemo, useState } from 'react'
-import { Box, Chip, Collapse, FormControlLabel, IconButton, Paper, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Box, Chip, Collapse, IconButton, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow } from '@mui/material'
 import ScienceOutlinedIcon from '@mui/icons-material/ScienceOutlined'
 import type { MessageOverlay, OverlayMessage, OverlayVerdict } from '@shared/types'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
@@ -17,6 +17,7 @@ import { Tooltip } from '../../lib/Tooltip'
 import { HiddenByFiltersNote } from '../../components/HiddenByFiltersNote'
 import { useBoolPref } from '../combat/useCombatPrefs'
 import { OVERLAY_ROW_CAP, overlayRows, type OverlayRows } from './overlayRows'
+import { FilterChip } from '../../components/FilterChip'
 
 /** Where "Hide unknown" is remembered (on by default: the unread messages are most of the list). */
 const HIDE_UNKNOWN_KEY = 'eq.buffs.diagHideUnknown'
@@ -71,11 +72,7 @@ function messageValue(m: OverlayMessage, k: MessageCol): SortValue {
 function TableRules({ shown, hideUnknown, setHideUnknown, onShowAll }: { shown: OverlayRows; hideUnknown: boolean; setHideUnknown: (on: boolean) => void; onShowAll: () => void }): JSX.Element {
   return (
     <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', flexWrap: 'wrap' }} useFlexGap>
-      <FormControlLabel
-        sx={{ mr: 0 }}
-        control={<Switch size="small" checked={hideUnknown} onChange={(_e, on) => setHideUnknown(on)} data-testid="buff-messages-hide-unknown" />}
-        label={<Typography variant="caption">Hide unknown</Typography>}
-      />
+      <FilterChip label="Hide unknown" on={hideUnknown} onChange={setHideUnknown} testId="buff-messages-hide-unknown" />
       <HiddenByFiltersNote count={shown.unknown} reason="unknown" onShow={() => setHideUnknown(false)} testId="buff-messages-unknown-hidden" />
       <HiddenByFiltersNote count={shown.more} reason={`past the first ${String(OVERLAY_ROW_CAP)}`} onShow={onShowAll} testId="buff-messages-more" />
     </Stack>

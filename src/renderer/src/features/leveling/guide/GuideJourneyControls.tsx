@@ -1,10 +1,11 @@
 import type { JSX } from 'react'
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControlLabel, Stack, Switch, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import type { GuideJourneyState } from './useGuideJourney'
 import { useJourneyRestart } from './useJourneyRestart'
 import { formatDate, formatDateTime } from '../../../lib/formatDate'
 import { GameCommand } from '../../../lib/GameCommand'
 import type { GuideJourney } from '@shared/guideJourney'
+import { FilterChip } from '../../../components/FilterChip'
 
 /** The run's trio, and when it is carried from the last stretch that named all three, when that was
  *  and how to confirm it (owner, 2026-12-06: "ask them to do /who or use the last indication"). */
@@ -14,18 +15,14 @@ function RunTrio({ run }: { run: GuideJourney }): JSX.Element {
   return <span data-testid="guide-run-last-seen">{trio} (last seen {formatDate(run.lastSeen)}; type <GameCommand cmd="/who" /> to confirm)</span>
 }
 
-/** "Current trio & journey": one checkbox, one Start run, and the time the cells show. */
+/** "Current trio & journey": one chip, one Start run, and the time the cells show. */
 export default function GuideJourneyControls({ journey }: { journey: GuideJourneyState }): JSX.Element {
   const { run } = journey
   const restart = useJourneyRestart(journey.identity, run?.startTs ?? null, journey.start)
   return (
     <Stack spacing={0.5} data-testid="guide-journey">
       <Stack direction="row" useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-        <FormControlLabel label="Current trio & journey" control={<Switch
-          checked={journey.enabled}
-          onChange={(_event, checked) => { journey.setEnabled(checked) }}
-          slotProps={{ input: { 'aria-label': 'Current trio & journey' } }}
-        />} />
+        <FilterChip label="Current trio & journey" on={journey.enabled} onChange={journey.setEnabled} title="Only what this run of your three classes did" testId="guide-journey-only" />
         <Button size="small" variant="outlined" disabled={run === null} onClick={restart.request} data-testid="guide-start-run">Start run</Button>
       </Stack>
       {!journey.enabled ? null : run === null ? (

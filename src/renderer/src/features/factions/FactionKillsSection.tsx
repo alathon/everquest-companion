@@ -10,7 +10,7 @@
 // keeps the mobs within 5 levels of the level the log last stated.
 
 import { type JSX, useMemo, useState } from 'react'
-import { Box, FormControlLabel, Switch, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
+import { Box, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
 import { factionKillRows, groupKills, killGroupSortValue, type KillGroup, type KillGroupColumn } from '@shared/factionKills'
@@ -21,6 +21,7 @@ import FactionKillMobs, { levelText } from './FactionKillMobs'
 import { HitList } from './FactionReceipt'
 import { ShowAllButton, type WorkPanelLinks } from './FactionWorkPanel'
 import { killsOf, type RaiseContext } from './useFactionKills'
+import { FilterChip } from '../../components/FilterChip'
 
 /** How many families the table shows before "Show all N" (owner, 2026-12-04: the best 10). */
 export const GROUP_CAP = 10
@@ -100,19 +101,20 @@ function GroupRow({ g, open, onToggle, links }: { g: KillGroup; open: boolean; o
   )
 }
 
-/** The "Around my level" switch, greyed with the reason while the log has stated no level. */
+/** The "Around my level" chip, greyed with the reason while the log has stated no level. */
 function AroundSwitch({ ctx }: { ctx: RaiseContext }): JSX.Element {
   const lvl = ctx.level
   const range = ctx.filters.around
   const label = range === null ? 'Around my level' : `Around my level (${String(range.lo)}-${String(range.hi)})`
   return (
-    <Box component="span" title={lvl === null ? 'No level yet: the log has not stated one (a ding, or /who on yourself)' : `Only mobs within 5 levels of ${String(lvl)}; a mob whose page states no level stays`}>
-      <FormControlLabel
-        data-testid="factions-kills-around"
-        control={<Switch size="small" checked={ctx.aroundOn && lvl !== null} disabled={lvl === null} onChange={(_e, on) => ctx.onAround(on)} />}
-        label={<Typography variant="caption">{label}</Typography>}
-        onClick={(e) => e.stopPropagation()}
-        sx={{ ml: 0, mr: 0 }}
+    <Box component="span" onClick={(e) => e.stopPropagation()}>
+      <FilterChip
+        label={label}
+        on={ctx.aroundOn && lvl !== null}
+        onChange={ctx.onAround}
+        disabled={lvl === null}
+        title={lvl === null ? 'No level yet: the log has not stated one (a ding, or /who on yourself)' : `Only mobs within 5 levels of ${String(lvl)}; a mob whose page states no level stays`}
+        testId="factions-kills-around"
       />
     </Box>
   )

@@ -7,13 +7,14 @@
 // come last, so turning the layer on or off never moves a chip under the pointer.
 
 import { useState, type JSX } from 'react'
-import { Box, Chip, IconButton, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
+import { Box, IconButton, MenuItem, Stack, TextField, ToggleButton, ToggleButtonGroup } from '@mui/material'
 import TuneIcon from '@mui/icons-material/Tune'
 import { WORLD_STYLES, WORLD_STYLE_LABEL, type WorldStyle } from '@shared/worldMap/linePrefs'
 import { ROUTE_MODES, type RouteMode } from '@shared/worldMap/route'
 import { setWorldPrefs, useWorldPrefs } from './worldPrefs'
 import { WorldLineSettings } from './WorldLineSettings'
 import { WorldFilters, type FiltersProps } from './WorldFilters'
+import { FilterChip } from '../../../components/FilterChip'
 
 const MODE_LABEL: Readonly<Record<RouteMode, string>> = { short: 'Fewest hops', near: 'Nearest next', gain: 'Most per hop' }
 const MODE_HINT: Readonly<Record<RouteMode, string>> = {
@@ -33,7 +34,7 @@ export interface ControlsProps {
 }
 
 function Toggle({ label, on, onClick, testId, title }: { label: string; on: boolean; onClick: () => void; testId: string; title: string }): JSX.Element {
-  return <Chip label={label} size="small" variant={on ? 'filled' : 'outlined'} color={on ? 'secondary' : 'default'} onClick={onClick} data-testid={testId} aria-pressed={on} title={title} />
+  return <FilterChip label={label} on={on} onChange={onClick} testId={testId} title={title} />
 }
 
 /** Where the route starts, its order and whether it shows: only while Plan quests is on. */

@@ -221,12 +221,12 @@ async function stepFavoriteOnFactions(page: Page): Promise<string | null> {
   await page.fill(SEARCH, '')
   const before = await settle(() => shownCount(page), (n) => n > 1, { timeoutMs: 15_000 })
   await openMoreFilters(page)
-  await page.click('[data-testid="factions-favorites-only"] input')
+  await page.click('[data-testid="factions-favorites-only"]')
   const after = await settle(() => shownCount(page), (n) => n < before, { timeoutMs: 15_000 })
   check('Favorites only shrinks the table to the factions a favorite moves', after >= 1 && after < before, `${String(before)} -> ${String(after)}`)
   const only = await settle(() => questLines(page), (l) => l.length === 1, { timeoutMs: 15_000 })
   check('and the open row lists the favorite alone', only.length === 1 && only[0].page === target, JSON.stringify(only))
-  await page.click('[data-testid="factions-favorites-only"] input')
+  await page.click('[data-testid="factions-favorites-only"]')
   return target
 }
 

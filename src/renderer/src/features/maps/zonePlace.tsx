@@ -8,7 +8,7 @@
 // memoized rows redraw only when the view's answer moves.
 
 import { createContext, useContext, useMemo, useSyncExternalStore, type JSX } from 'react'
-import { Box, Chip, Link, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
+import { Box, Link, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import { JUNK_TITLE } from '@shared/junkItem'
 import { perObject } from '@shared/gapMemo'
 import { mobKey } from '@shared/planner/itemSupply'
@@ -17,6 +17,7 @@ import { PLACE_MODES, PLACE_MODE_LABEL, PLACE_MODE_TITLE, lootByCorpse, seenInMo
 import { useLootHistory } from '../loot/useLootHistory'
 import { useCrawlStays } from '../../lib/lootedByYou'
 import type { PaneHiddenCounts } from './paneHidden'
+import { FilterChip } from '../../components/FilterChip'
 
 export const PLACE_MODE_KEY = 'eq.maps.placeMode'
 
@@ -83,21 +84,11 @@ export function useHideJunk(): boolean {
   return useSyncExternalStore(subscribe, loadHideJunk)
 }
 
-/** The pane's "Hide junk" switch (a chip, filled when on). */
+/** The pane's "Hide junk" chip. */
 export function HideJunkChip(): JSX.Element {
   const on = useHideJunk()
   return (
-    <Chip
-      size="small"
-      variant={on ? 'filled' : 'outlined'}
-      data-testid="maps-hide-junk"
-      data-on={on ? 'true' : 'false'}
-      label="Hide junk"
-      title={`${on ? 'On' : 'Off'}. ${JUNK_TITLE}`}
-      onClick={() => {
-        saveHideJunk(!on)
-      }}
-    />
+    <FilterChip label="Hide junk" on={on} onChange={saveHideJunk} title={`${on ? 'On' : 'Off'}. ${JUNK_TITLE}`} testId="maps-hide-junk" />
   )
 }
 
@@ -131,22 +122,18 @@ export function useNamedOnly(): boolean {
   return useSyncExternalStore(subscribe, loadNamedOnly)
 }
 
-/** The pane's "Named only" switch; its hover says how many common mobs it hides. */
+/** The pane's "Named only" chip; its hover says how many common mobs it hides. */
 export function NamedOnlyChip(): JSX.Element {
   const on = useNamedOnly()
   const { namedHidden } = useContext(ZonePlaceContext)
   const hid = on && namedHidden > 0 ? ` ${String(namedHidden)} common ${namedHidden === 1 ? 'mob' : 'mobs'} hidden.` : ''
   return (
-    <Chip
-      size="small"
-      variant={on ? 'filled' : 'outlined'}
-      data-testid="maps-named-only"
-      data-on={on ? 'true' : 'false'}
+    <FilterChip
       label={on ? `Named only${namedHidden > 0 ? ` (-${String(namedHidden)})` : ''}` : 'Named only'}
+      on={on}
+      onChange={saveNamedOnly}
       title={`${on ? 'On' : 'Off'}: list and pin only named mobs (a proper name, not a common one like "Di\`zok elite guard") and raid targets; a mob that drops a wish-list item stays.${hid}`}
-      onClick={() => {
-        saveNamedOnly(!on)
-      }}
+      testId="maps-named-only"
     />
   )
 }
