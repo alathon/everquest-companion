@@ -42,3 +42,16 @@ export function respawnLatestMs(r: RespawnReading): number | undefined {
   const left = (r.due ? -r.overdueMs : (r.remainingMs ?? 0)) + r.lateMs
   return left > 0 ? left : undefined
 }
+
+/** `m:ss`, the minutes uncapped: a range is two times on one line, so each is as short as it goes. */
+export function clockMmSs(ms: number): string {
+  const s = Math.max(0, Math.round(ms / 1000))
+  return `${String(Math.floor(s / 60))}:${String(s % 60).padStart(2, '0')}`
+}
+
+/** `4:27 to 7:09`, then `now to 2:38` once the first time has passed; undefined for one number. */
+export function respawnRangeText(r: RespawnReading): string | undefined {
+  const latest = respawnLatestMs(r)
+  if (latest === undefined) return undefined
+  return `${r.due ? 'now' : clockMmSs(r.remainingMs ?? 0)} to ${clockMmSs(latest)}`
+}

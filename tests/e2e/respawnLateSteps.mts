@@ -12,7 +12,7 @@ import type { FixtureLog } from './logFixture.mjs'
 /** Killed by nothing else in the spec, and no page states its respawn: the two kills give 21m 30s. */
 const MOB = 'crypt caretaker'
 const ZONE = 'The Ruins of Sebilis 3 (Fused)'
-const RANGE = /\d+m \d\ds to \d+m \d\ds/
+const RANGE = /\d+:\d\d to \d+:\d\d/
 
 const rowText = (page: Page, testid: string): Promise<string> =>
   page.evaluate(

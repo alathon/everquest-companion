@@ -36,7 +36,7 @@ import {
   respawnSeenLabel,
   respawnZoneKey
 } from '../../../../shared/respawn'
-import { respawnLatestMs } from '../../../../shared/respawnLate'
+import { clockMmSs, respawnLatestMs, respawnRangeText } from '../../../../shared/respawnLate'
 import { ZONES, zoneShortName } from '../../../../shared/zones'
 import { mobKey } from '../../../../shared/mobKey'
 import { fmtDuration } from '../buffs/format'
@@ -146,10 +146,9 @@ export function timerPinLabels(t: TimerPin, nowMs: number): TimerPinLabels {
   }
   // You left the zone since: the earliest and the latest, as the Timers tab draws them.
   const latest = respawnLatestMs(r)
-  if (latest !== undefined) {
-    const late = formatRespawnDuration(latest / 1000)
-    if (r.due) return { text: `${t.display} - respawn due, in ${late} at the latest`, clock: 'due' }
-    const range = `${formatRespawnDuration((r.remainingMs ?? 0) / 1000)} to ${late}`
+  const range = respawnRangeText(r)
+  if (latest !== undefined && range !== undefined) {
+    if (r.due) return { text: `${t.display} - respawn due, in ${clockMmSs(latest)} at the latest`, clock: 'due' }
     return { text: `${t.display} - respawns in ${range}`, clock: range }
   }
   if (r.due) {

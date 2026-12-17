@@ -32,7 +32,7 @@ import {
   type RespawnRow,
   type RespawnSnap
 } from './respawn'
-import { respawnLatestMs } from './respawnLate'
+import { clockMmSs, respawnLatestMs } from './respawnLate'
 import type { RespawnOverlaySort } from './respawnOverlayConfig'
 import { zoneBaseName, zoneKey } from './zones'
 
@@ -300,11 +300,6 @@ export function respawnTierEmptyText(view: RespawnTierView, zone: string): strin
   const where = zone.length > 0 ? zone.replace(INSTANCE_TAG_RE, '') : 'this zone'
   const mobs = `Tracking ${String(view.tracked)} ${view.tracked === 1 ? 'mob' : 'mobs'}, none killed in ${where} yet`
   return view.elsewhere > 0 ? `${mobs} - ${String(view.elsewhere)} running elsewhere.` : `${mobs}.`
-}
-
-function clockMmSs(ms: number): string {
-  const s = Math.max(0, Math.round(ms / 1000))
-  return `${String(Math.floor(s / 60))}:${String(s % 60).padStart(2, '0')}`
 }
 
 /**

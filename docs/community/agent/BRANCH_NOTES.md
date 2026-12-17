@@ -6365,6 +6365,9 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
   TypeScript. `joinRow` keeps the smaller of the two sides' `agreedMs`; it does not re-test
   agreement over the joined gaps. `tests/respawnAgreed.test.mts` and `respawn_places_tests.rs` hold
   the same ladder cases.
+- Law (2026-12-16, fork #33): a clock's base and estimate never move for time spent out of its zone. The engine
+  carries it on the row (`respawn_away.rs`: `awayMs`, `awaySince`) and `shared/respawnLate.ts` draws the range; a
+  surface that prints a clock reads `respawnLatestMs` too. `due`, the order and the alert keep the earliest time.
 - `respawnFloored` is true only when the wiki time is the floor in force (no `agreedMs` under
   `wikiMs`); the label and the hover both key off it and off `agreedUnderWiki`.
 - An archive segment captured before this build has no `agreedMs`: an archived-only row keeps the

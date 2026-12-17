@@ -351,7 +351,7 @@
 // writes through) gets the same promise: main restores a kept number onto a name the list newly
 // watches and sets aside the number of one it stopped watching (`respawnWithWatchList`).
 
-import { RESPAWN_LATE_LABEL, respawnIsRange, respawnLateMs, respawnLatestMs } from './respawnLate'
+import { respawnLateMs, respawnRangeText } from './respawnLate'
 
 /** Which rung of the ladder produced the estimate on a row. `'none'` = no rung had anything. */
 export type RespawnSource = 'custom' | 'observed' | 'wiki' | 'none'
@@ -1195,8 +1195,8 @@ export function respawnClockLabel(
   if (r.seen) return 'UP'
   if (r.stale) return row.estimateMs === undefined ? RESPAWN_AWAITING_LABEL : RESPAWN_LONG_DUE_LABEL
   if (row.estimateMs === undefined) return `+${fmt(r.elapsedMs)}`
-  const latest = respawnLatestMs(r)
-  if (latest !== undefined) return `${r.due ? 'now' : fmt(r.remainingMs ?? 0)} to ${fmt(latest)}`
+  const range = respawnRangeText(r)
+  if (range !== undefined) return range
   return r.due ? `due ${fmt(r.overdueMs - (r.lateMs ?? 0))} ago` : fmt(r.remainingMs ?? 0)
 }
 
@@ -1228,11 +1228,8 @@ export function respawnSeenLabel(
  * It is a LABEL and not a sentence (round 5): it sits in a run of chips beside the zone and the
  * rung, where "clock started from your confirmed sighting" was a caption pretending to be one.
  */
-export function respawnBasisLabel(row: RespawnRow, nowMs: number): string {
-  const from = row.basis === 'sighting' ? 'from your sighting' : ''
-  // Why the clock is a range, for as long as it is one.
-  const late = respawnIsRange(respawnReading(row, nowMs)) ? RESPAWN_LATE_LABEL : ''
-  return [from, late].filter((s) => s !== '').join(' · ')
+export function respawnBasisLabel(row: RespawnRow): string {
+  return row.basis === 'sighting' ? 'from your sighting' : ''
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
