@@ -11,6 +11,7 @@ import type { FireMessage } from '../shared/dataServer/protocol.generated'
 import { parseSpellClasses } from '../shared/spellLevels'
 import { foldName } from '../shared/spellKey'
 import { parseSpellOffer, SPELL_OFFER_LINE_REGEX, type OfferedSpell, type RawSpellOffer, type SpellOffer } from '../shared/spellOffers'
+import { spellsByAnyName } from '../shared/spellRenames'
 import { appSpellDb } from './appSpellDb'
 import { DEFAULT_ALERT_PACK_ID, DEFAULT_ALERT_SOUNDS } from './data/defaultPacks'
 import { setOwnFires } from './dataServer/ownFires'
@@ -30,7 +31,7 @@ const OFFER_DEF: AlertDef = {
 /** The spells the message names, as the app spells them, each with its classes. */
 async function offeredSpells(raw: RawSpellOffer): Promise<OfferedSpell[]> {
   const names = raw.ids.length > 0 ? (await spellsByIds(raw.ids)).map((r) => r.name) : raw.names
-  const known = new Map(appSpellDb().spells.map((s) => [foldName(s.name), s]))
+  const known = spellsByAnyName(appSpellDb().spells)
   const found = new Map(names.flatMap((n) => {
     const spell = known.get(foldName(n))
     return spell === undefined ? [] : [[spell.name, { name: spell.name, classes: parseSpellClasses(spell.classes) }] as const]

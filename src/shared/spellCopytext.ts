@@ -7,6 +7,7 @@ import { scrollSpellName } from './scrollSpell'
 import { foldName } from './spellKey'
 import { parseSpellClasses } from './spellLevels'
 import { classLevelMatches } from './spellOffers'
+import { spellsByAnyName } from './spellRenames'
 
 export interface SpellCopytextFilters {
   /** none = every class */
@@ -25,7 +26,7 @@ export interface SpellCopytextRow {
 
 interface SpellCopytextData {
   rows: SpellCopytextRow[]
-  /** Inventory dump modification time, not the time we read it. */
+  /** When the app read the export, for the export line's "loaded" stamp; the line shows the file's own age beside it. */
   loadedAt: number | null
 }
 
@@ -53,7 +54,7 @@ export function spellCopytextRows(
   spells: readonly { name: string; classes?: string }[],
   filters: SpellCopytextFilters
 ): SpellCopytextRow[] {
-  const catalog = new Map(spells.map((spell) => [foldName(spell.name), spell]))
+  const catalog = spellsByAnyName(spells)
   const rows = new Map<string, SpellCopytextRow>()
   for (const entry of carried) {
     if (entry.lane !== 'bags' && entry.lane !== 'worn') continue

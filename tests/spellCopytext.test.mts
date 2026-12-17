@@ -63,3 +63,9 @@ test('IPC filters reject invalid shapes, classes and level ranges', () => {
     assert.equal(isSpellCopytextFilters(value), true)
   }
 })
+
+test('a scroll the game renamed keeps its classes, so the class filter finds it', () => {
+  const scroll = carryAll(parseInventoryDump('Location\tName\tID\tCount\tSlots\nGeneral 1\tSpell: Circle of Skyfire Mountains\t1\t1\t0')).rows
+  const rows = spellCopytextRows(scroll, [{ name: 'Wind of the North', classes: '* Druid - Level 39' }], { classes: ['DRU'] })
+  assert.deepEqual(rows.map((r) => [r.name, r.classLevels]), [['Circle of Skyfire Mountains', 'DRU 39']])
+})
