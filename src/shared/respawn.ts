@@ -351,6 +351,8 @@
 // writes through) gets the same promise: main restores a kept number onto a name the list newly
 // watches and sets aside the number of one it stopped watching (`respawnWithWatchList`).
 
+import { respawnLateMs, respawnRangeText } from './respawnLate'
+
 /** Which rung of the ladder produced the estimate on a row. `'none'` = no rung had anything. */
 export type RespawnSource = 'custom' | 'observed' | 'wiki' | 'none'
 
@@ -704,6 +706,10 @@ export interface RespawnRow {
   wikiPage?: string
   /** How many deaths of this mob this fold has counted in this zone. */
   kills: number
+  /** How long you were out of the clock's place since `baseTs`, in absences that ended (`respawn_away.rs`). */
+  awayMs?: number
+  /** Since when you are out of it now. Absent while you stand in it. */
+  awaySince?: number
 }
 
 /** A mob you recently killed, offered in the view as a one-click watch. */
@@ -849,6 +855,12 @@ export interface RespawnReading {
   /** How long ago it came due. Zero until it does. */
   overdueMs: number
   /**
+   * HOW MUCH LATER THAN THE ESTIMATE IT CAN STILL BE, because you were out of the place and nobody
+   * may have stayed (`respawnLate.ts`). Absent when the estimate stands alone. `remainingMs` and `due` stay
+   * the EARLIEST time: the clock itself never moves on a guess about who was in the zone.
+   */
+  lateMs?: number
+  /**
    * THE LOG HAS NAMED THIS MOB SINCE THE CLOCK STARTED, RECENTLY ENOUGH TO STILL MEAN IT. This is
    * the one thing on the row that is an OBSERVATION rather than an estimate, so every surface leads
    * with it — see the header. It is true whether or not the clock has run out: a sighting while the
@@ -898,12 +910,14 @@ export function respawnReading(row: RespawnRow, nowMs: number): RespawnReading {
     return { elapsedMs, fraction: 0, due: false, overdueMs: 0, seen, seenAgoMs, stale }
   }
   const left = row.estimateMs - elapsedMs
+  const lateMs = respawnLateMs(row, row.estimateMs, nowMs)
   return {
     elapsedMs,
     remainingMs: left > 0 ? left : 0,
     fraction: Math.min(1, Math.max(0, left / row.estimateMs)),
     due: left <= 0,
     overdueMs: left < 0 ? -left : 0,
+    ...(lateMs > 0 ? { lateMs } : {}),
     seen,
     seenAgoMs,
     stale: !seen && -left > RESPAWN_LINGER_MS
@@ -1052,6 +1066,9 @@ export function respawnProvenance(row: RespawnRow, fmt: (ms: number | null | und
   if (respawnFloored(row)) parts.push('The wiki floor lifted it.')
   if (row.source === 'observed' && agreedUnderWiki(row)) parts.push('Your kills agree, so the wiki time is not used.')
   if (row.basis === 'sighting') parts.push('Re-based on a sighting you confirmed.')
+  if (row.awayMs !== undefined || row.awaySince !== undefined) {
+    parts.push('You left the zone since. An empty zone respawns slower: the later time is for that, the first for a zone somebody stayed in.')
+  }
   parts.push(`Killed ${String(row.kills)} time${row.kills === 1 ? '' : 's'} here.`)
   return parts.join(' ')
 }
@@ -1178,7 +1195,9 @@ export function respawnClockLabel(
   if (r.seen) return 'UP'
   if (r.stale) return row.estimateMs === undefined ? RESPAWN_AWAITING_LABEL : RESPAWN_LONG_DUE_LABEL
   if (row.estimateMs === undefined) return `+${fmt(r.elapsedMs)}`
-  return r.due ? `due ${fmt(r.overdueMs)} ago` : fmt(r.remainingMs ?? 0)
+  const range = respawnRangeText(r)
+  if (range !== undefined) return range
+  return r.due ? `due ${fmt(r.overdueMs - (r.lateMs ?? 0))} ago` : fmt(r.remainingMs ?? 0)
 }
 
 /**

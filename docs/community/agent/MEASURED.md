@@ -497,7 +497,8 @@ wiki.project1999.com refused the fetch (403).
 - Mana from WIS (CLR DRU SHM PAL RNG BST) or INT (NEC WIZ MAG ENC SHD BRD): S' = S, or 200 +
   (S-200)/2 above 200, plus 1.5*(S'-100) above 100; Mana = S'*15L/200 + 15L. Per point at 60: 4.5
   below 100, 11.25 from 100 to 200 (Legends wiki observed 11.27), 5.6 above 200. Hybrids get none
-  before level 9. Multiclass rule: unpublished (eqlegendstools says INT and/or WIS by class mix).
+  before level 9. Multiclass rule: unpublished (eqlegendstools says INT and/or WIS by class mix); the app builds the
+  owner's statement, only the higher of the two counts ("INT or WIS for a mix that casts from both" below).
 - STR: melee offense, skill + ATK + (2*STR-150)/3 at STR 75+; raises the average hit, not the max.
   No effect on archery in Legends: eqlwiki Skill_Archery test, STR 199 to 299 gave no gain (the P99
   wiki says otherwise for P99).
@@ -595,6 +596,18 @@ nothing of theirs is copied, and their "best 2 of 3" was not taken on their word
 - `Resources/skillcaps.txt` (no header; `class ^ skill ^ level ^ cap ^ 0`, 16 classes x 78 skills x 130 levels; WAR
   Defense, skill 15, 230 at 50 and 250 at 55): backed up, not read.
 
+- **INT or WIS for a mix that casts from both: the owner's statement, NOT MEASURED** (2026-12-16: "NOTE the game
+  supposedly uses your best highest state for mana, so if you have 300 int and 200 wis, it uses the int and the wis does
+  nothing"). Looked for the same day, nothing found that confirms or contradicts it: the client's attribute texts
+  (`eqstr_us.txt` 3336 and 3337) say only which classes each is "the primary spell-casting attribute" for and that it
+  "affects how much mana these classes have"; `dbstr_us.txt` has no text on it; `basedata.txt` has one row per class, no
+  combining rule; the cached wiki (Statistics, the class pages, the patch notes) has only the same class lists; the Game
+  Mechanics page itself is not in the cache. eqlegendstools' "INT and/or WIS by class mix" is the one other voice, and
+  it can be read either way. The one window with a maximum mana on record (`spellUpgrade.ts`, 2026-09-10: WIS 163 to 168,
+  mana 2208 to 2287, 15.8 a point where the file x 2.5 gives 11.3 at 50) states neither the classes nor the INT.
+  TO MEASURE: a character whose classes cast from both, the Stats window with and without an item or buff that adds only
+  to the LOWER of the two. Maximum mana that does not move proves it.
+
 **Built** (branch `sheet-pools-1215`): Best in slot's HP and Mana chips (and the Gear tab's BEST, same board) read
 the file when main finds it in the install: 1 STA = the two largest class pools' HP per STA, added (WAR/MNK/SHM at
 55: 5.833 + 4.958 = 10.8, was 5.5 by the classic F); 1 WIS or INT = the best class of that stat's mana per point x
@@ -602,7 +615,8 @@ the file when main finds it in the install: 1 STA = the two largest class pools'
 classic formulas, as before. **Client-file formula, not yet checked against a window**: no owner window states HP,
 mana or endurance with known stats (the only stat windows on record read attributes, Attack and Velocity).
 
-**Not built, not known:** how mana pools combine for two casters of one stat (one pool kept, as before); the
+**Not built, not known:** how mana pools combine for two casters of one stat (one pool kept, as before; INT against WIS is
+the statement above, built 2026-12-16 on branch `mana-highest-stat-1216`); the
 WIS/INT bands (2.5 kept from classic; the file states one factor); endurance's inputs; the constant and the STA
 knee at 255 the emulators use; Natural Durability's percent in the score (known for the owner's rank, not wired);
 whole-character HP, mana and endurance totals (they need all of those, so the Character tab still shows gear only);
@@ -683,7 +697,7 @@ that has only AC gives the rate past the AC cap and the units the cap is in.
   alone misses it; the completion line is the sure sign. The respawn time is the same in every place of a zone (owner).
 - **Respawn across a visit elsewhere runs longer** (Corrupted Kedgespawn, open-world Lake Nerius 4,
   2026-11-03): death to first sighting 12:11-13:15 in one stay; 14:55-15:03 when you left the zone
-  and came back (the owner waiting at the spawn).
+  and came back (the owner waiting at the spawn). Why: "A zone nobody is in runs its respawns slower".
 - **Motes:** grade order Infinitesimal < Minor < Lesser < Major < Greater (< Superior). Yellow/red
   cons drop ~7-10 per 100 kills vs blue 4.2, green 3.1. Player level caps grade (~1 tier per 5
   levels). Party XP lines carry the percent: `You gain party experience! (0.718%)`.
@@ -2218,6 +2232,32 @@ The owner's logs, Aug 12 to Dec 16, deduped. Ground truth: `<You> has been remov
   was this zone's, at any tier; walking in from another zone lands in the open version (4 of 4 cases: Sky 3, Hate 1).
 - Its known misses: an evac inside the instance (Sebilis, 2026-12-08 17:49:03), and `/pickzone` from the open +0 to the
   instance's own tier within the hour (Lake Nerius 4, 2026-11-08 14:10:13): the log prints the same lines for both.
+  The 5 minute `/pickzone` wait can settle some of them (below): two picks are never under 5 minutes apart, and
+  `You must wait 5 minutes between switching zones using /pickzone.  Remaining wait: 115 seconds.` dates the last one.
+
+### A zone nobody is in runs its respawns slower (2026-12-16, fork #33)
+
+Asked by the reporter: an instance left for more than 4 minutes "pauses the respawn timer or something like that". The
+owner's log and archives, Aug 12 to Dec 16 (the `.bak` adds no line), and Malkil's, Aug 7 to Dec 5. Read: a mob with a steady
+respawn, killed, its zone left, the player back BEFORE it was due; how much later than the one-stay respawn it was first named.
+- **It does not stop and it does not run on: it runs at about 73% speed while you are out, from the first second.** A respawn
+  comes 0.27 of the time away later (0.270 x away - 0.4 s, all within 5 s, 20 cases, 4:53 to 13:31 away, 4 days, 2
+  players). Corrupted Kedgespawn (12:10) and Discarded Experiment (12:07), Lake Nerius.
+- Open +2, +3 and +4, 34 cases: 20 on that line, 14 later (nobody was looking), NONE earlier. None within 10 s of the
+  plain 12:10 or 12:07, so "runs on" is wrong. "Stops after 4 minutes" is contradicted by 31 of 34 (seen up too early).
+- Open +0, 10 cases: 5 between the two times, never before the first. Other players pass through +0, which is why it
+  reads as "a zone with nobody in it" and not as "a zone you are not in"; that reason is inferred, not proven.
+- Private instances: 124 whose zone line came up again before they closed, 28 with a kill to judge by, 3 of use. Which side of
+  the instance each line is was read from movement alone (the pick wait, the removal line). On EVERY reading those three contradict
+  a stop after 4 minutes (Nov 8 #87 and #88, the owner alone; Oct 23 #166, Malkil grouped): the grace would have to be over 8, 7
+  and 10 minutes. The slow clock contradicts none of the 28 and fits the three, 5 sightings within 6 s: 9:51 away, named after
+  14:44 and 14:49; 11:24 away, 15:12; 9:29 away, 14:40; 14:45 away, 16:15.
+- The crypt caretaker: 21:40 after 41 s out (Dec 14, #3956). The reporter's 28 minutes for a 21:30 is what 24 minutes out gives.
+- NOT known: any other zone or mob (no other log case has the player back before the mob was due); more than 15 minutes
+  away; whether an instance starts over after a long absence (every mob was due by then, so a reset and a finished clock
+  look the same; after 9:51 away it had not, the mobs came on the slow clock's second). A group mate inside was never provable.
+- The module over the owner's Nov 3 and Nov 8 lines: 18 of 65 clocks with a minute or more out were first named within 10 s of the
+  latest time. The 14 named before the earliest are all in instances #81, #87 and #88: the tracker's known miss above.
 
 ## Spells offered in ordinary chat (2026-12-16, the owner's log, archives and .bak, Aug 12 to Dec 16, Malkil's Aug 7 to Dec 5)
 

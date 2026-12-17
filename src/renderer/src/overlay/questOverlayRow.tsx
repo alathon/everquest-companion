@@ -12,7 +12,7 @@
 //
 // MUI-FREE, plain divs and inline styles, like every file in this bundle.
 
-import { type JSX, useState } from 'react'
+import { type JSX, type ReactNode, useEffect, useRef, useState } from 'react'
 import type { QuestMarkColors } from '@shared/quests/questLegend'
 import { questMarkBadges, questMarkLines } from '@shared/quests/questMarks'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
@@ -22,7 +22,7 @@ import { questOverlayAfterLine, questOverlayPlaceLine, questOverlayWarnLine, que
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
 import { ICONS, RowIcon } from './zoneLootIcons'
-import { QuestSayButtons, type QuestSayCopyState } from './questSayCopy'
+import { QuestSayButtons, QuestSayList, questSayListed, type QuestSayCopyState } from './questSayCopy'
 import { questSayCommand, questSayTip } from '@shared/quests/questSay'
 import { GOOD_BAD_STANDARD, goodBadVar } from '@shared/goodBad'
 import { questRaidShort } from '@shared/quests/questRaidMark'
@@ -88,7 +88,7 @@ function questOverlayLackLine(l: QuestLack): string {
 
 /** The hover card: what the step takes and gives (its first line), the step, the marks in words (loud
  *  first), what is missing, the quest, the NPC's spot. */
-function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): JSX.Element {
+function RowCard({ row, m, listed }: { row: QuestOverlayViewRow; m: QuestMarkColors; listed: boolean }): JSX.Element {
   const line: React.CSSProperties = { display: 'flex', gap: 5, alignItems: 'baseline', lineHeight: 1.35 }
   return (
     <div data-testid="quest-overlay-card" style={{ background: 'rgba(14,17,21,0.97)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '6px 8px', fontSize: 10.5, color: TEXT, maxWidth: 260 }}>
@@ -107,7 +107,7 @@ function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): 
       ))}
       {row.quests.length > 0 && <div style={{ ...line, color: DIM }}>{`${row.quests.length === 1 ? 'Quest' : 'Quests'}: ${row.quests.join(', ')}`}</div>}
       {row.gone === true && <div style={{ ...line, color: SHORT }}>No longer in game (the wiki marks the quest for deletion)</div>}
-      {(row.says ?? []).map((s, i) => (
+      {(listed ? [] : (row.says ?? [])).map((s, i) => (
         <div key={`s${String(i)}`} data-testid="quest-overlay-card-say" style={{ ...line, fontFamily: 'Consolas, "Cascadia Mono", monospace' }}>
           {questSayCommand(s)}
         </div>
@@ -222,10 +222,11 @@ export const TWO_LINES: React.CSSProperties = {
   overflowWrap: 'anywhere'
 }
 
-/** The say lines the step's words do not show, whole and in order, as text (no tooltips on overlays): a wrong answer
+/** The say lines the step's words do not show, whole and in order, as text (no tooltips on overlays; `listed`: they stand
+ *  under it with a chip each instead): a wrong answer
  *  ends the talk (owner 2026-12-08, the Shaman Epic's lesser spirit). */
-function SayLine({ row }: { row: QuestOverlayRow }): JSX.Element | null {
-  const say = row.state === 'done' ? '' : questOverlaySayLine(row)
+function SayLine({ row, listed }: { row: QuestOverlayRow; listed: boolean }): JSX.Element | null {
+  const say = row.state === 'done' || listed ? '' : questOverlaySayLine(row)
   // a hand-in's follow-up: what to do before the say, visible (owner 2026-12-08, Bondl Felligan)
   const after = row.state === 'done' ? '' : questOverlayAfterLine(row)
   // the walkthrough's warnings, one short line in the danger colour (owner 2026-12-08, Ooglyn's wait spot)
@@ -280,7 +281,7 @@ function UnderVerb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'f
   )
 }
 
-function Verb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'for'; whole: boolean }): JSX.Element {
+function Verb({ row, sub, whole, says }: { row: QuestOverlayRow; sub: 'zone' | 'for'; whole: boolean; says: ReactNode }): JSX.Element {
   const done = row.state === 'done'
   const dim = !done && !questOverlayRowReady(row)
   // what a waiting step waits on, on its own small line (owner, 2026-12-05: a bare "lacks 1" said nothing)
@@ -289,7 +290,8 @@ function Verb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'for'; 
     <span style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexShrink: 1, minWidth: 0, lineHeight: 1.25 }}>
       <span data-testid="quest-overlay-verb" style={{ ...(whole ? { whiteSpace: 'normal', overflowWrap: 'anywhere' } : TWO_LINES), fontSize: 11, color: done ? DIM : TEXT, opacity: dim ? 0.72 : 1, textDecoration: done ? 'line-through' : undefined }}>{row.verb}</span>
       <UnderVerb row={row} sub={sub} whole={whole} />
-      <SayLine row={row} />
+      <SayLine row={row} listed={says !== null} />
+      {says}
       <RaidLine row={row} />
       {tag !== '' && (
         <span data-testid="quest-overlay-missing" style={{ ...CLIP, fontSize: 9, color: SHORT }}>
@@ -379,12 +381,53 @@ function ReadyDot({ row, m }: { row: QuestOverlayRow; m: QuestMarkColors }): JSX
   )
 }
 
-export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, focus = false, level = 0, context = false, onWay, say, num, whole = false }: QuestOverlayRowProps): JSX.Element {
+/** The mouse rests on a row this long before its card opens: crossing rows on the way to a button opens none. */
+const CARD_WAIT_MS = 500
+
+/** The row's hover card: the element it stands by while open, and the two ways in and out. */
+function useRowCard(): { anchor: HTMLElement | null; enter: (el: HTMLElement) => void; leave: () => void } {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
   const leave = (): void => {
+    clearTimeout(timer.current)
     setAnchor(null)
   }
+  const enter = (el: HTMLElement): void => {
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setAnchor(el), CARD_WAIT_MS)
+  }
+  return { anchor, enter, leave }
+}
+
+type SaySeam = Pick<QuestSayCopyState, 'copied' | 'copy'> | undefined
+
+/** The lines to say under the step's words, or null. THE CARD GOES WHILE THE MOUSE IS ON SOMETHING TO PRESS (`leave`), here
+ *  and on the row's end: on a small overlay it stands over the row (owner, 2026-12-16: "i can't click on the say commands
+ *  because the popup is in the way"). */
+function sayList(row: QuestOverlayRow, interactive: boolean, say: SaySeam, leave: () => void): JSX.Element | null {
+  if (say === undefined || !questSayListed(row, interactive, say)) return null
+  return (
+    <span onMouseEnter={leave} style={{ display: 'block', minWidth: 0 }}>
+      <QuestSayList row={row} say={say} />
+    </span>
+  )
+}
+
+/** What the row's end can copy: its one line to say, its spot. */
+function RowActs({ row, interactive, say, onWay, leave }: Pick<QuestOverlayRowProps, 'row' | 'interactive' | 'say' | 'onWay'> & { leave: () => void }): JSX.Element {
+  return (
+    <span onMouseEnter={leave} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
+      <QuestSayButtons row={row} interactive={interactive} say={say} />
+      <WayButton row={row} interactive={interactive} onWay={onWay} />
+    </span>
+  )
+}
+
+export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, focus = false, level = 0, context = false, onWay, say, num, whole = false }: QuestOverlayRowProps): JSX.Element {
+  const { anchor, enter, leave } = useRowCard()
   const stripe = questOverlayStripe(row.marks)
+  const says = sayList(row, interactive, say, leave)
   return (
     <div
       data-testid="quest-overlay-row"
@@ -395,7 +438,7 @@ export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, f
       data-level={level}
       data-zone={row.zone ?? ''}
       data-context={context ? 'true' : undefined}
-      onMouseEnter={interactive ? (e) => setAnchor(e.currentTarget) : undefined}
+      onMouseEnter={interactive ? (e) => enter(e.currentTarget) : undefined}
       onMouseLeave={interactive ? leave : undefined}
       style={rowStyle(index, stripe, m, context)}
     >
@@ -404,14 +447,13 @@ export function QuestOverlayRowLine({ row, index, m, sub, interactive, onTick, f
       <RowNumber num={num} />
       <DoneBox row={row} onTick={onTick} />
       <ReadyDot row={row} m={m} />
-      <Verb row={row} sub={sub} whole={whole} />
+      <Verb row={row} sub={sub} whole={whole} says={says} />
       <NotInGame row={row} />
       <RowTail row={row} m={m} />
-      <QuestSayButtons row={row} interactive={interactive} say={say} />
-      <WayButton row={row} interactive={interactive} onWay={onWay} />
+      <RowActs row={row} interactive={interactive} say={say} onWay={onWay} leave={leave} />
       {anchor !== null && (
         <HoverCardLayer anchor={anchor} onDismiss={leave}>
-          <RowCard row={row} m={m} />
+          <RowCard row={row} m={m} listed={says !== null} />
         </HoverCardLayer>
       )}
     </div>

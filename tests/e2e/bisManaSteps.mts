@@ -5,6 +5,11 @@
  * placed and INT in Unassigned, whose hover says it gives these classes no mana; each chip moves on its own; the totals
  * keep one Mana row; a line of board text from before the split puts both in one lane with the same picks and total. The
  * board is left as it was found.
+ *
+ * ONLY THE HIGHER OF INT AND WIS GIVES MANA (owner, 2026-12-16: "if you have 300 int and 200 wis, it uses the int and the wis
+ * does nothing"; tests/manaHighest.test.mts has the search): `stepManaHighest` picks classes that cast from both and
+ * reads the board's line, the totals row, the cards and the losing chip's menu, then that the sheet turns to the
+ * other attribute when only its Mana stat is in a tier. The classes and the board are put back.
  */
 import type { Page } from 'playwright-core'
 import { check, countOf, settle } from './appHarness.mjs'
@@ -32,6 +37,69 @@ const sheet = (page: Page): Promise<string> =>
   page.evaluate(() => [document.querySelector('[data-testid="bis-summary"]')?.textContent ?? '', ...[...document.querySelectorAll('[data-testid="bis-cell"]')].map((c) => `${c.getAttribute('data-cell') ?? ''} ${c.querySelector('[data-testid="bis-cell-item"]')?.textContent ?? ''}`)].join(' | '))
 
 const rowLabel = (page: Page, want: string): Promise<string> => settle(async () => (await page.textContent(ROW)) ?? '', (t) => t === want, { timeoutMs: 15_000 })
+
+const NOTE = '[data-testid="bis-mana-note"]'
+const LINE = /^Your (INT|WIS) is higher \((\d+) to (\d+)\), so (INT|WIS) gives no mana\.$/
+
+/** The board's line once it reads so. */
+const noteText = (page: Page, ok: (m: RegExpExecArray) => boolean = () => true): Promise<string> =>
+  settle(async () => ((await countOf(page, NOTE)) === 1 ? ((await page.textContent(NOTE)) ?? '') : ''), (t) => {
+    const m = LINE.exec(t)
+    return m !== null && ok(m)
+  }, { timeoutMs: 30_000 })
+
+/** Opens the tab with other classes picked; the stored classes and board as they were, for putting back. */
+async function withClasses(page: Page, classes: readonly string[], open: (page: Page) => Promise<boolean>): Promise<[string, string | null][]> {
+  const was = await page.evaluate((c) => {
+    const held = ['eq.gear.classes', 'eq.gear.tiers'].map((k): [string, string | null] => [k, localStorage.getItem(k)])
+    localStorage.setItem('eq.gear.classes', JSON.stringify({ '*': c }))
+    return held
+  }, classes)
+  await page.reload()
+  await open(page)
+  return was
+}
+
+export async function stepManaHighest(page: Page, shoot: (page: Page, name: string) => Promise<void>, open: (page: Page) => Promise<boolean>): Promise<void> {
+  check('classes that cast from one attribute get no line about it', (await countOf(page, NOTE)) === 0)
+  const was = await withClasses(page, ['SHM', 'WIZ', 'MNK'], open)
+  // The board is the trio's, WIS alone in a tier; the preset puts both Mana stats in S for these classes.
+  await page.click('[data-testid="bis-reset"]', { timeout: 15_000 })
+  check('classes that cast from both start with both Mana stats placed', (await laneIs(page, 'INT', 'S')) && (await laneIs(page, 'WIS', 'S')))
+  const line = await noteText(page)
+  const m = LINE.exec(line)
+  const [wins, high, low, loses] = [m?.[1] ?? '', Number(m?.[2]), Number(m?.[3]), m?.[4] ?? '']
+  check('the board says which of INT and WIS gives the mana, and why', m !== null && wins !== loses && high > low, line)
+  const row = (await page.textContent(ROW)) ?? ''
+  check('the totals row names the one that counts, with the same line', row === `Mana (with ${wins})${line}`, row)
+  await page.locator(ROW).scrollIntoViewIfNeeded()
+  await shoot(page, '0-mana-highest-totals')
+  const cards = await sheet(page)
+  const reasons = await page.evaluate(() => document.querySelector('[data-testid="bis-view"]')?.textContent ?? '')
+  check('no card credits the other with mana', !new RegExp(`Mana \\+\\d+ \\([^)]*${loses} `).test(reasons) && reasons.includes(`(${wins} `), cards.slice(0, 160))
+  await page.click(chip(loses as 'INT' | 'WIS'), { timeout: 15_000 })
+  const menu = await settle(async () => ((await countOf(page, '[data-testid="bis-chip-menu"]')) === 1 ? ((await page.textContent('[data-testid="bis-chip-menu"]')) ?? '') : ''), (t) => t !== '', { timeoutMs: 10_000 })
+  check("the losing stat's menu says it gives no mana", menu.includes(`Your ${wins} is higher, so ${loses} gives no mana.`), menu.slice(0, 200))
+  await shoot(page, '0-mana-highest')
+  await page.keyboard.press('Escape')
+  await settle(async () => countOf(page, '[data-testid="bis-chip-menu"]'), (n) => n === 0, { timeoutMs: 10_000 })
+
+  // Only the other stat in a tier: the sheet builds for it, and it becomes the higher one.
+  await move(page, wins as 'INT' | 'WIS', 'Off')
+  await move(page, loses as 'INT' | 'WIS', 'S')
+  const turned = await noteText(page, (x) => x[1] === loses)
+  check('with only the other stat in a tier the sheet builds for it', LINE.exec(turned)?.[1] === loses, turned)
+  await shoot(page, '0-mana-highest-one')
+  await page.evaluate((held) => {
+    for (const [k, v] of held) {
+      if (v === null) localStorage.removeItem(k)
+      else localStorage.setItem(k, v)
+    }
+  }, was)
+  await page.reload()
+  check('back on the trio', await open(page))
+  check('…with no line again', (await countOf(page, NOTE)) === 0)
+}
 
 export async function stepManaChips(page: Page, shoot: (page: Page, name: string) => Promise<void>): Promise<void> {
   check('a shaman trio starts with Mana (with WIS) placed', await laneIs(page, 'WIS', 'S'), (await page.textContent(chip('WIS'))) ?? '')

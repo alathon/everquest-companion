@@ -57,6 +57,7 @@ impl RespawnModule {
         let (estimate_ms, source) =
             resolve_respawn(custom_ms, min_gap_ms, samples, floor_of(wiki_ms, agreed_ms));
         let base = base_of(h);
+        let away = self.away.since(&h.zone, base);
         let mut row = RespawnRow {
             id: format!("{}::{}", id_key(&h.zone), h.key),
             key: h.key.clone(),
@@ -84,6 +85,8 @@ impl RespawnModule {
             // the reader cannot open is half a provenance.
             wiki_page: wiki_row.map(|w| w.page.clone()),
             agreed_ms,
+            away_ms: Some(away.ms).filter(|ms| *ms > 0),
+            away_since: away.since,
         };
         // A mention from the fight that KILLED the mob is not a sighting of the spawn that follows,
         // so a row must never open in the seen state.

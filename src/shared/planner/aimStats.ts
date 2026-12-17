@@ -52,11 +52,13 @@ export const aimLane = (stat: AimStat, { board }: Pick<TierSetup, 'board'>): Tie
  * (`tierDefaults`), but a target typed on that attribute ("553 all stats") is still the player's own ask: it
  * takes the other Mana chip's lane, as it did while the two were one chip.
  */
-export function aimSetup<T extends Pick<TierSetup, 'board'>>(setup: T, conv: Pick<Conversions, 'manaPerInt' | 'manaPerWis'>): T {
+export function aimSetup<T extends Pick<TierSetup, 'board'>>(setup: T, conv: Pick<Conversions, 'manaPerInt' | 'manaPerWis' | 'idle'>): T {
   const { board } = setup
   const lane = laneOf(board, 'MANA')
-  const fill = (own: Tier, perPoint: number): Tier => (own === 'Off' && perPoint === 0 ? lane : own)
-  const [MANA_INT, MANA_WIS] = [fill(board.MANA_INT, conv.manaPerInt), fill(board.MANA_WIS, conv.manaPerWis)]
+  // An attribute that gives no mana only because the other is the higher (`idle`) is one these classes cast from: the
+  // player put its chip in Unassigned, so it stays there.
+  const fill = (own: Tier, perPoint: number, stat: 'INT' | 'WIS'): Tier => (own === 'Off' && perPoint === 0 && conv.idle?.stat !== stat ? lane : own)
+  const [MANA_INT, MANA_WIS] = [fill(board.MANA_INT, conv.manaPerInt, 'INT'), fill(board.MANA_WIS, conv.manaPerWis, 'WIS')]
   return MANA_INT === board.MANA_INT && MANA_WIS === board.MANA_WIS ? setup : { ...setup, board: { ...board, MANA_INT, MANA_WIS } }
 }
 

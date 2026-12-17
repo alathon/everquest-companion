@@ -18,6 +18,7 @@ import { Link, Stack, Typography } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
 import { cellScore, type BisCell, type CellScore } from '@shared/planner/bisSheet'
 import type { GearRow } from '@shared/planner/gear'
+import { manaStatOf } from '@shared/planner/manaStat'
 import type { TierSetup } from '@shared/planner/tierChips'
 import { cellValues, itemBudget, modelOffHand, type TierModel } from '@shared/planner/tierWeights'
 import { sourceMob, sourceText } from '@shared/planner/sourceText'
@@ -91,6 +92,7 @@ function tableRows({ cell, model, setup, classes }: Pick<BisCompareProps, 'cell'
     ratioShown: () => true,
     best: pick?.row,
     worn: wornRow,
+    mana: manaStatOf(model.conv) ?? null,
     mods: modsOf(cell, pick?.row, wornRow, { setup, units: model.units, conv: model.conv })
   })
 }
