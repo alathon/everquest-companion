@@ -2,7 +2,7 @@
 // Auction House trades and what trade chat asks and offers, in one place.
 //
 // One quiet row of controls (AuctionToolbar.tsx). Under it, what the filters add up to; then the ledger, every trade
-// and offer as a line with money and a running total, or the same things By item. A name opens that
+// and offer as a line with money and a running total, or the same things By item; then the graphs. A name opens that
 // item's prices, charts and watch over the list. Every number is worked out in shared/auctionLedger.ts and
 // shared/auctionItems.ts, the chat's by the Bazaar's own rules (shared/bazaar.ts), from two engine modules:
 // `auctionHouse` (his own lines) and `bazaar` (trade chat).
@@ -10,8 +10,8 @@
 // The view id, the stored keys and the test ids keep the name `bazaar`, so nothing a player saved is lost.
 
 import { type JSX, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import { Box, Paper, Slider, Stack, Typography } from '@mui/material'
-import { AUCTION_HOUSE_MODULE } from '@shared/auctionHouse'
+import { Box, Button, Paper, Slider, Stack, Typography } from '@mui/material'
+import { AUCTION_HOUSE_MODULE, type MerchantPrice } from '@shared/auctionHouse'
 import { awaySales, itemLines, ledgerCsv, type Ledger, type LedgerLine } from '@shared/auctionLedger'
 import { BAZAAR_MODULE_ID, type BazaarItem, type BazaarSort } from '@shared/bazaar'
 import { asksWhatItIs, questNamesOf, type FactsFilter } from '@shared/bazaarFacts'
@@ -27,6 +27,7 @@ import { useFilterState, useHistoryState } from '../../lib/useViewHistory'
 import { useRawPref } from '../combat/useCombatPrefs'
 import { useWishlist } from '../wishlist/useWishlist'
 import { AuctionDetail } from './AuctionDetail'
+import { AuctionGraphs } from './AuctionGraphs'
 import AuctionItemList from './AuctionItemList'
 import AuctionLedger from './AuctionLedger'
 import { AuctionTiles } from './AuctionTiles'
@@ -43,6 +44,7 @@ import { keptLedgerLines, useLedger } from './useLedger'
 
 type Shown = 'ledger' | 'items'
 const VIEW_KEY = 'eq.bazaar.view'
+const NO_MERCHANTS: readonly MerchantPrice[] = []
 
 /** Ledger or By item, remembered; an Overview search opens on the items it lists. */
 function useShown(fromSearch: boolean): [Shown, (v: Shown) => void] {
@@ -144,7 +146,7 @@ function useTrades(ctl: AuctionControlState, sort: BazaarSort, today: string) {
   const sum = useAuctionItems(all, { text, dir, sort, keep, minPrice })
   // Hide No Drop is on by default: the tab says how many items it alone keeps off (owner, 2026-12-15).
   const noDrop = useNoDropHidden(all, { text, dir, minPrice }, { show, facts, factsOf })
-  return { snaps, watch, wished, factsOf, quests, lines, ledger, sum, noDrop }
+  return { snaps, merchants: snaps.ah?.merchant ?? NO_MERCHANTS, watch, wished, factsOf, quests, lines, ledger, sum, noDrop }
 }
 
 /** Nothing to list: which module is still being read, or that nothing matches, with the way back. */
@@ -173,8 +175,9 @@ export default function AuctionView({ onOpenLoot }: { onOpenLoot: (item: string)
   const [shown, setShown] = useShown(seed !== null)
   const [detailHidden, setDetailHidden] = useDetailHidden()
   const today = localDayKey(Date.now())
-  const { snaps, watch, wished, factsOf, quests, lines, ledger, sum, noDrop } = useTrades(ctl, sort, today)
+  const { snaps, merchants, watch, wished, factsOf, quests, lines, ledger, sum, noDrop } = useTrades(ctl, sort, today)
   const detailRef = useRef<HTMLDivElement>(null)
+  const graphsRef = useRef<HTMLDivElement>(null)
 
   const set = (patch: Partial<AuctionControlState>): void => {
     const next = { ...ctl, ...patch }
@@ -206,6 +209,7 @@ export default function AuctionView({ onOpenLoot }: { onOpenLoot: (item: string)
   const fold = useMemo(() => ({ hidden: detailHidden, setHidden: setDetailHidden }), [detailHidden, setDetailHidden])
 
   const byItem = shown === 'items'
+  const toGraphs = (): void => graphsRef.current?.scrollIntoView({ block: 'start' })
   const picked = pickedOf(sum.items, pick) ?? (byItem ? (sum.items.at(0) ?? null) : null)
   const pickedLines = useMemo(() => linesOf(lines, picked, { src: ctl.src, sinceDays: ctl.sinceDays }, today), [lines, picked, ctl.src, ctl.sinceDays, today])
   const nothing = <Nothing src={ctl.src} snaps={snaps} ctl={ctl} onClear={onClear} />
@@ -227,6 +231,9 @@ export default function AuctionView({ onOpenLoot }: { onOpenLoot: (item: string)
         />
         {byItem && <ItemTools ctl={ctl} set={set} />}
         <HiddenByFiltersNote count={noDrop} reason="No Drop" onShow={() => set({ hideNoTrade: false })} testId="bazaar-notrade-hidden" />
+        <Button size="small" onClick={toGraphs} sx={{ ml: 'auto' }} data-testid="bazaar-go-graphs">
+          Go to graphs
+        </Button>
       </Stack>
       <Box ref={detailRef} sx={{ '&:empty': { display: 'none' } }}>
         {picked !== null && (
@@ -249,6 +256,7 @@ export default function AuctionView({ onOpenLoot }: { onOpenLoot: (item: string)
       ) : (
         <AuctionLedger ledger={ledger} src={ctl.src} who={who} onWho={setWho} factsOf={factsOf} onPick={onPickName} empty={nothing} />
       )}
+      <AuctionGraphs ledger={ledger} src={ctl.src} today={today} merchants={merchants} top={graphsRef} />
     </Stack>
   )
 }

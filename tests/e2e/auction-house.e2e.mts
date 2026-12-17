@@ -9,7 +9,8 @@
  *   - a sale printed while the app runs arrives by itself;
  *   - one quiet row: the filters are closed as the tab opens, a filter that is on is a chip that takes it off;
  *   - Both / Auction House / Trade chat and Days narrow it; By item lists both sides' prices; a name opens its panel;
- *   - a watch and Ledger / By item are still there after a reload.
+ *   - the graphs draw and fold away;
+ *   - a watch, Ledger / By item and the folded graphs are still there after a reload; the alert ships off.
  *
  * Run: `npm run test:e2e -- auction-house`. `EQ_E2E_SHOTS=<folder>` takes pictures at 1280 and 900 px;
  * `EQ_E2E_AH_LOG=<file>` reads another log's lines instead (pictures only, no counts checked).
@@ -177,12 +178,31 @@ async function stepLedgerPick(p: Page): Promise<void> {
   check('Close shuts it', (await settle(() => countOf(p, at('bazaar-detail')), (n) => n === 0, { timeoutMs: 5_000 })) === 0)
 }
 
+async function stepGraphs(p: Page): Promise<void> {
+  for (const g of ['money', 'sellers', 'bargains', 'busy']) check(`the ${g} graph draws`, await appears(p, `${at(`bazaar-graph-${g}`)} svg`, 5_000))
+  check('what sells names the items, and says the nameless sale is not there', (await p.$eval(at('bazaar-graph-sellers'), (el) => el.textContent ?? '')).includes('Cobalt Gauntlets +1'))
+  check('…in words', (await text(p, at('bazaar-graph-sellers'))).includes('1 sale made while you were away is not here'))
+  await p.click(at('bazaar-go-graphs'))
+  await shoot(p, '4-graphs')
+  await p.click(at('bazaar-graphs-toggle'))
+  check('Hide graphs folds them away', (await settle(() => countOf(p, at('bazaar-graph-money')), (n) => n === 0, { timeoutMs: 5_000 })) === 0)
+}
+
+async function stepAlert(p: Page): Promise<void> {
+  await p.click(at('nav-alerts'))
+  const row = p.locator(at('alert-row'), { hasText: 'Something sold at the Auction House' })
+  const there = await settle(() => row.count(), (n) => n === 1, { timeoutMs: 15_000 })
+  if (check('the Something sold alert is on the Alerts tab', there === 1)) check('…and off', !(await row.locator('input[type="checkbox"]').first().isChecked()))
+  await p.click(at('nav-bazaar'))
+}
+
 async function stepKept(p: Page): Promise<void> {
   await p.click(at('bazaar-view-items'))
   await p.reload()
   if (!(await openTab(p))) return
   check('By item is remembered', await appears(p, at('bazaar-scroll'), 15_000))
   check('the watch is still on the row', await appears(p, `${at('bazaar-row-Fleeting Quiver|0')} ${at('bazaar-watch-chip')}`, 15_000))
+  check('the graphs are still folded', (await countOf(p, at('bazaar-graphs'))) === 1 && (await countOf(p, at('bazaar-graph-money'))) === 0)
   await p.click(at('bazaar-view-ledger'))
 }
 
@@ -202,6 +222,10 @@ async function tour(p: Page): Promise<void> {
   await shoot(p, 'real-3-items')
   await p.click(at('bazaar-hide-detail'))
   await shoot(p, 'real-4-items-folded')
+  await p.click(at('bazaar-go-graphs'))
+  await shoot(p, 'real-5-graphs')
+  await p.$eval(at('app-content'), (el) => el.scrollTo(0, el.scrollHeight))
+  await shoot(p, 'real-6-graphs-end')
 }
 
 async function walk(p: Page, log: FixtureLog): Promise<void> {
@@ -210,6 +234,8 @@ async function walk(p: Page, log: FixtureLog): Promise<void> {
   await stepFilters(p)
   await stepItems(p)
   await stepLedgerPick(p)
+  await stepGraphs(p)
+  await stepAlert(p)
   await stepKept(p)
   const over = await p.$eval(at('app-content'), (el) => el.scrollWidth - el.clientWidth)
   check('the page never scrolls sideways', over <= 0, String(over))
