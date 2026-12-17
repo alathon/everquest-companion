@@ -91,10 +91,11 @@ function seenBySource(looted: readonly LootEvent[]): { mobs: SeenMob[]; chest: L
   return { mobs: [...mobs.values()], chest, unnamed }
 }
 
+/** The zones of these lines without their tiers, each once. Each printed zone is worked out once: a common item has thousands of lines. */
 const zonesOf = (rows: readonly LootEvent[]): string[] => {
   const out = new Map<string, string>()
-  for (const e of rows) {
-    const zone = e.zone === undefined ? '' : zoneBaseName(e.zone)
+  for (const printed of new Set(rows.map((e) => e.zone ?? ''))) {
+    const zone = zoneBaseName(printed)
     if (zone !== '' && !out.has(placeKey(zone))) out.set(placeKey(zone), zone)
   }
   return [...out.values()]
@@ -117,12 +118,24 @@ function seenPart(rows: readonly LootEvent[], crawls: ReadonlySet<number>): Pick
   }
 }
 
-const idsOf = (k: Known): string[] => [k.s.mob, k.s.mobPage ?? ''].map(sourceMobId).filter((id) => id !== '')
+/** The wiki's droppers by the names they go by: the mob's and its page's. Built once per list, not asked per mob seen. */
+function knownByName(known: readonly Known[]): ReadonlyMap<string, readonly Known[]> {
+  const out = new Map<string, Known[]>()
+  for (const k of known) {
+    for (const id of new Set([k.s.mob, k.s.mobPage ?? ''].map(sourceMobId))) {
+      if (id === '') continue
+      const had = out.get(id)
+      if (had === undefined) out.set(id, [k])
+      else had.push(k)
+    }
+  }
+  return out
+}
 
 /** The wiki's pages a seen mob is: those of its name in a zone it was looted in, else every page of the name (four mobs
  *  are called `a bandit`, each with its own page and zone). */
-function pagesOf(mob: SeenMob, known: readonly Known[]): Known[] {
-  const named = known.filter((k) => idsOf(k).includes(sourceMobId(mob.name)))
+function pagesOf(mob: SeenMob, byName: ReadonlyMap<string, readonly Known[]>): readonly Known[] {
+  const named = byName.get(sourceMobId(mob.name)) ?? []
   if (named.length < 2) return named
   const seenIn = new Set(zonesOf(mob.rows).map(placeKey))
   const here = named.filter((k) => k.s.zones.some((z) => seenIn.has(placeKey(z))))
@@ -172,8 +185,9 @@ function wikiRow(k: Known, shared: boolean, f: DropperFacts): DropperRow {
 export function itemDroppers(f: DropperFacts): DropperRow[] {
   const { mobs, chest, unnamed } = seenBySource(f.looted)
   const joined = new Set<Known>()
+  const byName = knownByName(f.known)
   const seen = mobs.map((mob) => {
-    const pages = pagesOf(mob, f.known)
+    const pages = pagesOf(mob, byName)
     for (const p of pages) joined.add(p)
     return seenRow(mob, pages, f)
   })
@@ -224,7 +238,7 @@ export interface WikiZone {
 
 /** The zones the wiki's droppers live in that the player never looted it in, most mobs first, later expansions last. */
 export function otherZones(known: DropperFacts['known'], looted: readonly LootEvent[]): WikiZone[] {
-  const mine = new Set(looted.flatMap((e) => (e.zone === undefined ? [] : [placeKey(e.zone)])))
+  const mine = new Set([...new Set(looted.map((e) => e.zone ?? ''))].filter((z) => z !== '').map(placeKey))
   const out = new Map<string, WikiZone>()
   for (const { s } of known) {
     const here = new Map(s.zones.map((z) => [placeKey(z), z]))
@@ -266,7 +280,7 @@ export function lootedNote(looted: readonly LootEvent[]): string | undefined {
   return parts.length === 0 ? undefined : parts.join(', ')
 }
 
-/** The loots between the first and the last in `bins` equal stretches; null with no dated loot. */
+/** The loots between the first and the last in `bins` equal stretches. */
 export interface LootBins {
   counts: number[]
   from: number
@@ -274,6 +288,7 @@ export interface LootBins {
   max: number
 }
 
+/** Null with no dated loot. One loot, or several in one second, is a single bar: the caller draws none (`from === to`). */
 export function lootBins(looted: readonly LootEvent[], bins: number): LootBins | null {
   const ts = looted.map((e) => e.ts).filter((t) => t > 0)
   if (ts.length === 0) return null

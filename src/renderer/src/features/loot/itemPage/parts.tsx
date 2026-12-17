@@ -128,13 +128,14 @@ export function GiverNames({ givers, doors }: { givers: string; doors: ItemPageD
 export function ItemLink({ name, doors }: { name: string; doors: ItemPageDoors }): JSX.Element {
   const open = doors.onOpenItem
   return (
-    <>
+    // One block, so a line never ends on the icon of the name under it.
+    <Box component="span" sx={{ display: 'inline-block', maxWidth: '100%' }}>
       <ItemIcon name={name} size={16} inline hold={false} sx={{ mr: 0.5 }} />
       <KnownItemTooltip name={name} clickThrough>
         <Box component="span" sx={{ color: EQ_ITEM_COLORS.name }}>
           {open === undefined ? name : <CellLink text={name} onOpen={() => { open(name) }} />}
         </Box>
       </KnownItemTooltip>
-    </>
+    </Box>
   )
 }

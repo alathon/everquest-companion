@@ -275,7 +275,7 @@ function periodOf(slice: Timeslice | undefined): string | undefined {
 const PAGE_SX = { display: 'grid', gap: 2, alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', '@container itempage (min-width: 800px)': { gridTemplateColumns: '300px minmax(0, 1fr)' } } as const
 /** Narrow, the card stands beside what you hold and who sells it instead of over them. */
 const LEFT_SX = { display: 'grid', gap: 1.5, alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', '@container itempage (min-width: 560px) and (max-width: 799.95px)': { gridTemplateColumns: '300px minmax(0, 1fr)' } } as const
-const PAIR_SX = { display: 'grid', gap: 2, alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', '@container item (min-width: 640px)': { gridTemplateColumns: 'minmax(0, 1.12fr) minmax(0, 1fr)' } } as const
+const PAIR_SX = { display: 'grid', gap: 2, alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', '@container item (min-width: 640px)': { gridTemplateColumns: 'minmax(0, 1.05fr) minmax(0, 1fr)' } } as const
 
 /**
  * THE ITEM PAGE ITSELF, chrome-free (owner's mockup, 2026-12-16; requirements/item-page.md): the game's item window, what

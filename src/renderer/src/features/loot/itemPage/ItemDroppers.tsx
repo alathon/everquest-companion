@@ -3,7 +3,7 @@
 // names it too; then the mobs only the wiki names, later expansions last. The first eight, then "Show all N".
 // The join is shared/itemPage.ts `itemDroppers`.
 
-import { useMemo, type JSX } from 'react'
+import { memo, useMemo, type JSX } from 'react'
 import { Box, Stack, Typography } from '@mui/material'
 import { mobCount, mostSeen, sortDroppers, viewDroppers, type DropperRow } from '@shared/itemPage'
 import { placeTitle, type DropPlace } from '@shared/lootPlace'
@@ -63,7 +63,8 @@ function DropperName({ row, doors }: { row: DropperRow; doors: ItemPageDoors }):
   )
 }
 
-function DropperLine({ row, most, doors }: { row: DropperRow; most: number; doors: ItemPageDoors }): JSX.Element {
+/** Kept while its row stands: the page draws again on every line the log adds, and a list can be shown 300 long. */
+const DropperLine = memo(function DropperLine({ row, most, doors }: { row: DropperRow; most: number; doors: ItemPageDoors }): JSX.Element {
   const seen = row.seen > 0
   return (
     <Box sx={ROW_SX} data-testid="item-dropper" data-seen={seen ? 'yes' : 'no'}>
@@ -86,7 +87,7 @@ function DropperLine({ row, most, doors }: { row: DropperRow; most: number; door
       )}
     </Box>
   )
-}
+})
 
 interface DroppersProps {
   rows: readonly DropperRow[]
@@ -97,11 +98,14 @@ interface DroppersProps {
   era?: JSX.Element
 }
 
+/** Are there both the player's own and mobs only the wiki names? Without both, the choice between them is not drawn. */
+const bothKinds = (rows: readonly DropperRow[]): boolean => mobCount(viewDroppers(rows, 'wiki')) > 0 && viewDroppers(rows, 'seen').length > 0
+
 /** Which mobs and in what order: each choice only where it would change the list. */
 function Choices({ rows, view, setView }: Pick<DroppersProps, 'rows' | 'view' | 'setView'>): JSX.Element | null {
   const mine = viewDroppers(rows, 'seen')
   const [seen, wiki] = [mobCount(mine), mobCount(viewDroppers(rows, 'wiki'))]
-  const which = mine.length > 0 && wiki > 0
+  const which = bothKinds(rows)
   const order = mine.length > 1 && view.droppers !== 'wiki'
   if (!which && !order) return null
   return (
@@ -137,7 +141,9 @@ function Choices({ rows, view, setView }: Pick<DroppersProps, 'rows' | 'view' | 
   )
 }
 
-export function ItemDroppers({ rows, view, setView, doors, era }: DroppersProps): JSX.Element {
+export function ItemDroppers({ rows, view: picked, setView, doors, era }: DroppersProps): JSX.Element {
+  // A pick kept from when there was a choice never leaves the list empty with no control to bring it back.
+  const view = bothKinds(rows) ? picked : { ...picked, droppers: 'all' as const }
   const listed = useMemo(() => sortDroppers(viewDroppers(rows, view.droppers), view.sort), [rows, view.droppers, view.sort])
   const most = mostSeen(rows)
   return (

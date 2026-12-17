@@ -22,8 +22,12 @@ import type { ItemView, SetItemView } from './itemView'
 import { ItemPanel, LaterChip, Nothing, ZoneName, type ItemPageDoors } from './parts'
 
 const CELL_SX = { py: 0.75, px: 0.75, fontSize: 13, verticalAlign: 'top', '&:first-of-type': { pl: 0 }, '&:last-of-type': { pr: 0 } } as const
-const HEAD_SX = { ...CELL_SX, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap' } as const
+/** Only the sorted column keeps room for its arrow: the zones' names need it more. */
+const HEAD_SX = { ...CELL_SX, fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', '& .MuiTableSortLabel-root:not(.Mui-active) .MuiTableSortLabel-icon': { display: 'none' } } as const
 const NUM_SX = { ...CELL_SX, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' } as const
+
+/** The names take what the numbers leave. */
+const ZONE_SX = { ...CELL_SX, width: '99%' } as const
 
 type ZoneCol = 'zone' | 'drops' | 'rate' | 'active'
 /** Every column sorts (owner, 2026-12-03); the rows start most drops first, as `itemZoneRows` serves them. */
@@ -35,7 +39,7 @@ function ZoneRow({ row, doors }: { row: ItemZoneRow; doors: ItemPageDoors }): JS
   const rate = row.dropsPerHourActive
   return (
     <TableRow hover data-testid="item-zone-row">
-      <TableCell sx={CELL_SX}>
+      <TableCell sx={ZONE_SX}>
         <ZoneName zone={row.zone} doors={doors} />
       </TableCell>
       <TableCell align="right" sx={NUM_SX}>

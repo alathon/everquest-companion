@@ -12,13 +12,13 @@ export const dayOf = (ts: number): string => formatDate(ts, { month: 'short', da
 function Fact({ value, word, note, testId }: { value: number; word: string; note?: string | undefined; testId: string }): JSX.Element {
   return (
     <Typography variant="body1" component="span" data-testid={testId}>
-      <Box component="span" sx={{ color: 'primary.main', fontSize: 20, fontVariantNumeric: 'tabular-nums', mr: 0.75 }}>
+      <Box component="span" sx={{ color: 'primary.main', fontSize: 20, fontVariantNumeric: 'tabular-nums', mr: 0.25 }}>
         {value.toLocaleString()}
       </Box>
-      {word}
+      {` ${word}`}
       {note !== undefined && (
-        <Typography variant="caption" component="span" sx={{ color: 'text.secondary', ml: 0.75 }}>
-          ({note})
+        <Typography variant="caption" component="span" sx={{ color: 'text.secondary' }}>
+          {` (${note})`}
         </Typography>
       )}
     </Typography>
@@ -57,10 +57,10 @@ const BINS = 32
 const W = 640
 const H = 48
 
-/** The loots over the stretch between the first and the last, in 32 bars; nothing with no dated loot. */
+/** The loots over the stretch between the first and the last, in 32 bars; nothing before the second loot. */
 export function LootedOverTime({ looted }: { looted: readonly LootEvent[] }): JSX.Element | null {
   const bins = useMemo(() => lootBins(looted, BINS), [looted])
-  if (bins === null) return null
+  if (bins === null || bins.from === bins.to) return null
   const bw = W / BINS
   return (
     <ItemPanel title="Looted over time" testId="item-over-time">
