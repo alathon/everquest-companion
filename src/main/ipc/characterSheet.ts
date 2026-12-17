@@ -25,8 +25,8 @@
 
 import { ipcMain } from 'electron'
 import { appSpellDb } from '../appSpellDb'
-import { idsBySpellName } from '../spellIds'
-import { isSpellCopytextFilters, spellCopytextRows, type SpellCopytextResult } from '../../shared/spellCopytext'
+import { clientSpellsNamed, idsBySpellName } from '../spellIds'
+import { carriedSpells, isSpellCopytextFilters, spellCopytextRows, type SpellCopytextResult } from '../../shared/spellCopytext'
 import { IPC } from '../../shared/ipc'
 import { carryAll } from '../../shared/carryAll'
 import {
@@ -99,9 +99,10 @@ async function currentSpellCopytext(filters: unknown): Promise<SpellCopytextResu
     const character = getActiveCharacter()
     const loaded = character ? loadInventoryDump(character.name, character.server) : null
     if (!loaded) return { status: 'missing', rows: [], loadedAt: null }
-    const rows = spellCopytextRows(carryAll(loaded.dump).rows, appSpellDb().spells, filters)
+    const carried = carryAll(loaded.dump).rows
+    const rows = spellCopytextRows(carried, appSpellDb().spells, filters, await clientSpellsNamed(carriedSpells(carried)))
     const ids = await idsBySpellName(rows.map((r) => r.name))
-    return { status: 'ready', rows: rows.map((r) => (ids[r.name] === undefined ? r : { ...r, id: ids[r.name] })), loadedAt: Date.parse(loaded.loadedAt) }
+    return { status: 'ready', rows: rows.map((r) => (ids[r.name] === undefined ? r : { ...r, id: ids[r.name] })), loadedAt: Date.now() }
   } catch {
     return { status: 'error', rows: [], loadedAt: null }
   }

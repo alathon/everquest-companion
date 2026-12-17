@@ -765,7 +765,8 @@ impl Session {
             }
 
             ClientMessage::KnowledgeTradeRequest(request) => {
-                let offered = world.knowledge().offered_scrolls(&request.params.message);
+                let params = request.params;
+                let offered = (world.knowledge()).offered_scrolls(&params.message, &params.spells);
                 reply(
                     request.id,
                     ReplyResult::KnowledgeTradeResult(KnowledgeTradeResult {

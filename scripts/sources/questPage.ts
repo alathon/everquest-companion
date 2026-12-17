@@ -71,6 +71,8 @@ export interface ParsedQuestPage extends QuestTopTable {
 }
 
 const TOP_TABLE_RE = /\{\|[^\n]*questTopTable[^\n]*\n([\s\S]*?)\n\|\}/i
+/** `Beastlord Epic Quest`: a class's epic, its class in the title. */
+export const EPIC_PAGE_RE = /^(.+) Epic Quest$/
 const NAMESPACED = /^(file|image|category|template|help|user|special|talk|media|mediawiki)\s*:/i
 /** `{{:UNKNOWN}}`-style boxes an editor left where the item is not yet known. */
 const PLACEHOLDER = /^(unknown|none|n\/?a|tbd)$/i
@@ -492,6 +494,12 @@ export function parseFactionHits(wikitext: string): QuestFactionHit[] {
   return [...byName.values()]
 }
 
+/** The class an epic page's own title names, for a page with no header table to state it. */
+function epicClass(page: string): string[] {
+  const m = EPIC_PAGE_RE.exec(page)
+  return m === null ? [] : [m[1]]
+}
+
 /**
  * Parse one quest page. `isItem(title)` decides whether a prose link names an item page
  * (built from the wiki's item-title set); without it every link would be kept, dragging
@@ -537,7 +545,7 @@ export function parseQuestPage(
     giver: top?.giver,
     minLevel: top?.minLevel,
     minLevelText: top?.minLevelText,
-    classes: top?.classes ?? [],
+    classes: top?.classes ?? epicClass(page),
     relatedZones: top?.relatedZones ?? [],
     relatedNpcs: top?.relatedNpcs ?? [],
     rewards,

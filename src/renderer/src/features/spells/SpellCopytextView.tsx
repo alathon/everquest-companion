@@ -10,12 +10,16 @@ import type { SpellCopytextFilters, SpellCopytextResult, SpellCopytextRow } from
 import { tickedSpells } from '@shared/spellOffers'
 import ChipMultiSelect from '../../components/ChipMultiSelect'
 import OutputKindLine from '../../components/OutputKindLine'
+import { ClearFilters } from '../../lib/ClearFilters'
+import { useFilterState } from '../../lib/useViewHistory'
 import { LevelRange, levelRangeOf, type LevelDraft } from './LevelRange'
 import { SpellOfferMessage } from './SpellOfferMessage'
 import { SpellOfferWants } from './SpellOfferWants'
 import { useSpellCopytext } from './useSpellCopytext'
 
 const NO_ROWS: readonly SpellCopytextRow[] = []
+const NO_CLASSES: ClassAbbr[] = []
+const NO_LEVELS: LevelDraft = { min: '', max: '' }
 
 /** Why there is no list to show; null when there is one. */
 function ListStatus({ valid, result }: { valid: boolean; result: SpellCopytextResult | null }): JSX.Element | null {
@@ -40,7 +44,7 @@ function ScrollList({ rows, off, onToggle }: { rows: readonly SpellCopytextRow[]
             <Checkbox size="small" edge="start" checked={!off.has(row.name)} tabIndex={-1} disableRipple slotProps={{ input: { 'aria-label': `Offer ${row.name}` } }} />
             <ListItemText primary={row.name} secondary={row.classLevels || 'Unknown classes / levels'} />
             {row.count > 1 && (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
                 {row.count} carried
               </Typography>
             )}
@@ -52,8 +56,8 @@ function ScrollList({ rows, off, onToggle }: { rows: readonly SpellCopytextRow[]
 }
 
 export default function SpellCopytextView(): JSX.Element {
-  const [classes, setClasses] = useState<ClassAbbr[]>([])
-  const [levels, setLevels] = useState<LevelDraft>({ min: '', max: '' })
+  const [classes, setClasses] = useFilterState<ClassAbbr[]>('spellCopytext', 'classes', NO_CLASSES)
+  const [levels, setLevels] = useFilterState<LevelDraft>('spellCopytext', 'levels', NO_LEVELS)
   const [off, setOff] = useState<ReadonlySet<string>>(new Set())
   const filters = useMemo((): SpellCopytextFilters | null => {
     const range = levelRangeOf(levels)
@@ -79,7 +83,7 @@ export default function SpellCopytextView(): JSX.Element {
   }
   return (
     <Stack spacing={1.5} sx={{ height: '100%', minHeight: 0 }} data-testid="spell-copytext-view">
-      <OutputKindLine kind="inventory" quiet loadedAt={result?.loadedAt ?? null} why="Type /outputfile inventory in game to update the scrolls you carry." />
+      <OutputKindLine kind="inventory" quiet loadedAt={result?.loadedAt} onRefresh={refresh} why="Type /outputfile inventory in game to update the scrolls you carry." />
       <Box sx={{ display: 'grid', gap: 2, flex: 1, minHeight: 0, gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 1fr) minmax(0, 1fr)' }, overflowY: { xs: 'auto', md: 'hidden' } }}>
         <Paper variant="outlined" sx={{ p: 1.5, display: 'flex', flexDirection: 'column', gap: 1, minHeight: { xs: 360, md: 0 } }}>
           <Typography variant="subtitle2">Spell scrolls you carry</Typography>
@@ -88,7 +92,7 @@ export default function SpellCopytextView(): JSX.Element {
             <LevelRange draft={levels} onChange={setLevels} testId="spell-copytext" />
             <Button size="small" variant="outlined" onClick={() => { setAll(true) }} data-testid="spell-copytext-all">Tick all</Button>
             <Button size="small" variant="outlined" onClick={() => { setAll(false) }} data-testid="spell-copytext-none">Untick all</Button>
-            <Button size="small" variant="outlined" onClick={refresh}>Refresh</Button>
+            <ClearFilters view="spellCopytext" />
           </Stack>
           <Typography variant="caption" color="text.secondary">
             In your bags only: the bank and the depot are left out.

@@ -11,7 +11,7 @@
 // need to see FREE or WTS or selling or something similar to the old bazaar logic"). Whether it offers is the engine's
 // answer, through the Bazaar's own parser (bazaar_offers.rs, the `knowledge.trade` op): nothing here reads trade words.
 //
-// WHAT ANOTHER PLAYER TYPED IS NEVER SHOWN. Only the spells this app already knows come out of a line, with the app's own
+// WHAT ANOTHER PLAYER TYPED IS NEVER SHOWN. Only spells the app's list or the player's own spell file names come out of a line, with the app's own
 // words for the deal and a parsed price: the Event log line and the alert are built from those, so a message cannot put
 // words of its own in either.
 
@@ -239,4 +239,44 @@ export function isNewOffer(seen: Map<string, number>, offer: SpellOffer, wanted:
   const fresh = keys.some((k) => !seen.has(k))
   for (const k of keys) seen.set(k, offer.ts)
   return fresh
+}
+
+/**
+ * Alerts one player can set off inside SPELL_OFFER_REPEAT_MS. The alert has no cooldown of its own (two players may offer in
+ * the same second), so without this a player naming one spell after another could sound it without end (review of PR #35).
+ * Past it their offers are still in the Event log.
+ */
+export const SPELL_OFFER_ALERTS_A_PLAYER = 5
+
+/** What has been told, and to which of the player's characters. */
+export interface SpellOfferMemory {
+  character?: string
+  seen: Map<string, number>
+  /** by offering player: when their last alerts sounded */
+  alerted: Map<string, number[]>
+}
+
+export const newSpellOfferMemory = (): SpellOfferMemory => ({ seen: new Map(), alerted: new Map() })
+
+/**
+ * Is this offer told at all, and does it alert? Another character starts afresh: what the last one was told of is news to
+ * them (review of PR #35).
+ */
+export function tellOffer(m: SpellOfferMemory, character: string | undefined, offer: SpellOffer, wanted: readonly OfferedSpell[]): { news: boolean; alert: boolean } {
+  if (m.character !== character) {
+    m.character = character
+    m.seen.clear()
+    m.alerted.clear()
+  }
+  if (wanted.length === 0 || !isNewOffer(m.seen, offer, wanted)) return { news: false, alert: false }
+  for (const [who, times] of m.alerted) {
+    const recent = times.filter((ts) => offer.ts - ts <= SPELL_OFFER_REPEAT_MS)
+    if (recent.length === 0) m.alerted.delete(who)
+    else m.alerted.set(who, recent)
+  }
+  const who = offer.who.toLowerCase()
+  const times = m.alerted.get(who) ?? []
+  if (times.length >= SPELL_OFFER_ALERTS_A_PLAYER) return { news: true, alert: false }
+  m.alerted.set(who, [...times, offer.ts])
+  return { news: true, alert: true }
 }

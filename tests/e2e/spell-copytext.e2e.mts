@@ -2,6 +2,8 @@
  *  form, and another player's offer in the live log reaching the Event log, then the alert once it is turned on. The Copy
  *  button is not pressed: it writes the PC's own clipboard, and a spec runs while its owner works. */
 import assert from 'node:assert/strict'
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Page } from 'playwright'
 import { buildIfStale } from './appHarness.mjs'
 import { mainWindow, overlayWindow } from './appWindow.mjs'
@@ -13,17 +15,24 @@ const message = (page: Page): Promise<string[]> => page.locator('[data-testid="s
 const logged = (page: Page): Promise<string[]> =>
   page.evaluate(() => ((JSON.parse(localStorage.getItem('eq.questItemLog') ?? '{}') as { entries?: { signal: string; line: string }[] }).entries ?? []).filter((e) => e.signal === 'spellOffer').map((e) => e.line))
 
+/** One row of the game's own spell file: a spell the wiki's list has no page for, Enchanter 60. */
+const OWN_FILE_ROW = ['1704', 'Wind of Tashanian', ...Array.from({ length: 34 }, () => '0'), ...Array.from({ length: 16 }, (_, i) => (i === 13 ? '60' : '255')), ...Array.from({ length: 140 }, () => '0')].join('^')
+
 async function main(): Promise<void> {
   buildIfStale()
   const { app, close, log } = await launchOnFixture('e2e-planner.log')
-  writeInventoryItems(log.installDir, ['Spell: Gate', 'Spell: Minor Healing', 'Spell: Gate', 'Song: Selo’s Accelerando'])
+  writeInventoryItems(log.installDir, ['Spell: Gate', 'Spell: Minor Healing', 'Spell: Gate', 'Song: Selo’s Accelerando', 'Spell: Wind of Tashanian'])
+  writeFileSync(join(log.installDir, 'spells_us.txt'), `${OWN_FILE_ROW}\n`)
   try {
     const page = await mainWindow(app)
     await page.locator('[data-testid="nav-spells"]').click({ timeout: 60_000 })
     await page.locator('[data-testid="tab-spellCopytext"]').click()
     const rows = page.locator('[data-testid="spell-copytext-row"]')
-    assert.equal(await settle(() => rows.count(), (n) => n === 2, { timeoutMs: 15_000 }), 2, 'two spells, the song left out')
+    assert.equal(await settle(() => rows.count(), (n) => n === 3, { timeoutMs: 15_000 }), 3, 'three spells, the song left out')
     assert.match(await rows.first().innerText(), /Gate[\s\S]*2 carried/)
+    assert.match(await rows.last().innerText(), /Wind of Tashanian[\s\S]*ENC 60/, "classes from the player's own spell file")
+    await rows.last().click()
+    await settle(() => message(page), (m) => m[0]?.includes('Tashanian') === false)
     assert.deepEqual(await message(page), ['/guild Spells available: Gate, Minor Healing'])
     await page.locator('[data-testid="spell-offer-channel-text"]').click()
     assert.deepEqual(await settle(() => message(page), (m) => m[0]?.startsWith('Spells') === true), ['Spells available: Gate, Minor Healing'])
@@ -31,6 +40,13 @@ async function main(): Promise<void> {
     assert.deepEqual(await settle(() => message(page), (m) => m[0]?.includes('Gate') === false), ['Spells available: Minor Healing'], 'an unticked spell leaves the message')
     await page.locator('[data-testid="spell-copytext-max"] input').fill('1')
     assert.equal(await settle(() => rows.count(), (n) => n === 1), 1, 'the level range narrows the list')
+
+    // The filter outlives a tab switch, and the one Clear filters button empties it.
+    await page.locator('[data-testid="tab-spells"]').click()
+    await page.locator('[data-testid="tab-spellCopytext"]').click()
+    assert.equal(await settle(() => rows.count(), (n) => n === 1, { timeoutMs: 10_000 }), 1, 'the level filter is kept')
+    await page.locator('[data-testid="spellCopytext-clear-filters"]').click()
+    assert.equal(await settle(() => rows.count(), (n) => n === 3, { timeoutMs: 10_000 }), 3, 'Clear filters empties it')
 
     // Another player's offer, live. Gate is held, so only the other one is news.
     const alertBox = page.locator('[data-testid="spell-wants-alert"]')

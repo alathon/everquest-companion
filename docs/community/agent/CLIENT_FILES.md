@@ -66,6 +66,9 @@ before the release after a patch.
    rank word in `src/shared/spellKey.ts`), not the game. Fields that drive behaviour: `durationFormula`
    (buff timers, `engine/crates/fold/src/client_duration.rs`; code 50 is permanent), `targetType`
    (group spells 3/40/41 in stacking, lifetap 13), `slots` (stacking), `resistAdj` / `axis`.
+   Dot timers: from `engine/`, `EQL_DIR=<game folder> cargo test -p fold --test dot_timers -- --ignored
+   --nocapture` runs every player dot of the installed files through the parser and the buff model and
+   fails on a dot that newly gets no timer (or one that newly does: take it off `KNOWN_SILENT`).
 5. **Message tables** (`eqstr_us.txt`, `eqlsstr_us.txt`): every added or changed id is a candidate
    log line. Grep the engine (`engine/crates/eqlog/src/parse/`) and `src/` for each that the app
    should read. The client's text is the line's text with `%1..%9` filled; the log adds only the

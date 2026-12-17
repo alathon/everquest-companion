@@ -2044,6 +2044,19 @@
       ]
     },
     {
+      "name": "Beastlord Epic Quest",
+      "page": "Beastlord Epic Quest",
+      "classes": [
+        "Beastlord"
+      ],
+      "requiredItems": [
+        "Ancient War Commendation",
+        "Gem of the Void",
+        "Chunk of Dense Fungal Padding",
+        "Shard of Skyiron"
+      ]
+    },
+    {
       "name": "Become PvP (Ak'Anon)",
       "page": "Become PvP (Ak'Anon)",
       "eraTag": "Classic",
@@ -2264,6 +2277,7 @@
         "strathebone spider"
       ],
       "requiredItems": [
+        "Farsight Crystal",
         "Pouch of Dust",
         "Tsu Shaman Powder",
         "Strathbone Silk"
@@ -2359,7 +2373,8 @@
         }
       ],
       "requiredItems": [
-        "Gate Potion"
+        "Gate Potion",
+        "Burning Essence of Rage"
       ],
       "expReward": true,
       "coin": "1000 platinum"
@@ -5347,6 +5362,7 @@
         "Sceptre of Ixiblat Fer",
         "Orb of Clear Water",
         "Shimmering Pearl*",
+        "Pearlescent Fragment",
         "Heart of Zordak Ragefire"
       ],
       "expReward": true
@@ -10096,6 +10112,9 @@
       "name": "Escort the Cargo Clockwork",
       "page": "Escort the Cargo Clockwork",
       "requiredItems": [
+        "Hector's Severed Head",
+        "Renaldo's Severed Head",
+        "Jerald's Severed Head",
         "Fine Steel Dagger",
         "Fine Steel Katana",
         "Fine Steel Rapier",
@@ -21961,6 +21980,7 @@
       "requiredItems": [
         "Voucher for Mechanical Net",
         "Mechanical Net",
+        "Idol of Solusek Ro (Quest Version)",
         "Excellent Siren Scales",
         "Giant Siren Scale Cloak"
       ],
@@ -23814,16 +23834,21 @@
         "Green Death Rum",
         "Forsaken Pariah Mask",
         "Evergreen Ivy Ringband",
+        "Journal",
         "Stem of Candlestick",
         "Foot of Candlestick",
+        "Unfinished Sceptre",
         "Eye of RokGus",
         "Gem of Yet to Come",
         "Jewel of Ganak",
         "Shiny Emerald",
         "Forge Hammer of Dalnir",
+        "Sceptre of Emperor Vekin",
+        "Flaxen Hilt",
         "Flaxen Lock of Hair",
         "Large Tassel Bookmark",
-        "Barbed Scale Whip"
+        "Barbed Scale Whip",
+        "Necromancer Skullcap"
       ],
       "factions": [
         {
@@ -30778,7 +30803,10 @@
       "requiredItems": [
         "Trakanon's Tooth",
         "Medallion of the Kunzar",
-        "Medallion of the Nathsar"
+        "Medallion of the Nathsar",
+        "Head of Troveg",
+        "Runic Golem Core",
+        "Blackened Crystal Heart"
       ]
     },
     {
@@ -34540,7 +34568,8 @@
         "Blood's Unity",
         "Nektropos Great Room Key",
         "Nektropos Private Chamber Key",
-        "Nektropos Basement Key"
+        "Nektropos Basement Key",
+        "Fractured Malice"
       ],
       "expReward": true,
       "factions": [
@@ -37098,8 +37127,11 @@
       ],
       "requiredItems": [
         "Capt. Orlin's Spiced Ale",
+        "Beacon Mount",
         "Metal Disk",
-        "Copper Band"
+        "Copper Band",
+        "Boat Beacon",
+        "Ak`Anon's Portrait"
       ],
       "expReward": true,
       "factions": [

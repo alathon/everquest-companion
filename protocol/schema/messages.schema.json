@@ -2251,6 +2251,13 @@
         "message": {
           "description": "What was said, without the speaker, the channel or the quotes.",
           "type": "string"
+        },
+        "spells": {
+          "description": "Spells of the player's own spells_us.txt the message may name, for one the committed catalog lacks.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       },
       "required": [

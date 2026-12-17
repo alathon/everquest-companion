@@ -83,8 +83,8 @@ pub struct Corpus {
     gap_index: OnceLock<fold::knowledge::GapIndex>,
     /// Every corpus's names case-folded once, for `search`.
     search_index: OnceLock<search::SearchIndex>,
-    /// Item and scroll names as trade chat spells them, for `knowledge.trade`.
-    trade_names: OnceLock<fold::modules::bazaar_parse::ItemIndex>,
+    /// Item and scroll names as trade chat spells them. See [`Corpus::offered_scrolls`].
+    trade_names: Mutex<Option<fold::modules::bazaar_parse::ItemIndex>>,
     /// domain → key → the record the app pushed. See [`Corpus::define`].
     overlay: RwLock<HashMap<&'static str, HashMap<String, Value>>>,
     /// Names this process could not answer, waiting to be announced.

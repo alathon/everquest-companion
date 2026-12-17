@@ -75,8 +75,9 @@ import { opensInQuestsTab } from '@shared/questCatalogUses'
 import { keyPiecesOf } from '@shared/zoneKeys'
 import { KeyPieceLines } from './KeyPieceLine'
 import { LootedByYou } from './lootedByYou'
+import { ItemCardSources } from './ItemCardDropSources'
 
-/** How many quest uses / recipes the card lists before collapsing to "+N more". */
+/** How many quest uses / recipes / drop sources the card lists before collapsing to "+N more". */
 const MAX_LISTED = 4
 
 /** Deepest card that still offers hoverable outcomes. 0 = only the top card does. */
@@ -365,7 +366,8 @@ function KnownItemCard({
   knowledge,
   outcomeDepth,
   stats,
-  extra
+  extra,
+  dropsStated
 }: {
   name: string
   knowledge?: ItemKnowledge
@@ -380,6 +382,8 @@ function KnownItemCard({
   stats?: string
   /** a caller's own knowledge block, drawn under the item window (see the props doc) */
   extra?: ReactNode
+  /** `extra` already names the droppers, so the card does not list them a second time */
+  dropsStated: boolean
 }): JSX.Element {
   const { data, loading } = useKnowledgeOnOpen(name, knowledge)
   return (
@@ -412,6 +416,7 @@ function KnownItemCard({
           the generic afterword. It never waits on the lookup — it is knowledge we already hold. */}
       {extra}
       <LootedByYou item={name} />
+      <ItemCardSources item={name} knowledge={data} dropsStated={dropsStated} maxListed={MAX_LISTED} />
       {data && <WhatItsFor data={data} depth={outcomeDepth} />}
       {data?.offline && (
         <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: 10, mt: 0.4 }}>
@@ -472,6 +477,8 @@ export interface KnownItemTooltipProps {
    * card only owns where it goes.
    */
   extra?: ReactNode
+  /** `extra` names the item's droppers itself (the Sky tracker's does): the card leaves its own "Dropped by" out. */
+  dropsStated?: boolean
   /**
    * Open DOWNWARD (above only when it does not fit below), take no pointer events, and close on any pointerdown — the mode
    * that makes this card safe above a dropdown toolbar (JOS-181; the header states all three and
@@ -489,6 +496,7 @@ export function KnownItemTooltip({
   depth = 0,
   stats,
   extra,
+  dropsStated = false,
   clickThrough = false,
   children
 }: KnownItemTooltipProps): JSX.Element {
@@ -507,6 +515,7 @@ export function KnownItemTooltip({
           outcomeDepth={clickThrough ? MAX_HOVER_DEPTH + 1 : depth}
           stats={stats}
           extra={extra}
+          dropsStated={dropsStated}
         />
       }
       arrow

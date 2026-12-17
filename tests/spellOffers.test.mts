@@ -1,15 +1,17 @@
 // Spell scrolls offered in chat (owner, 2026-12-16, on PR #35): the message written, the same message read back on any
 // channel, which spells matter, and the seeded alert. Player names are the repo's test names.
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   chatLineOf, classLevelMatches, DEFAULT_SPELL_OFFER_PREFS, isNewOffer, offerMessages, parseSpellOffer, readSpellOfferPrefs, SPELL_OFFER_ALERT_ID,
-  SPELL_OFFER_BANNER, SPELL_OFFER_LINE_REGEX, SPELL_OFFER_REPEAT_MS, spellKeysOf, spellOfferCaptures, spellOfferLine, wantedSpells, type SpellOffer
+  newSpellOfferMemory, SPELL_OFFER_ALERTS_A_PLAYER, SPELL_OFFER_BANNER, SPELL_OFFER_LINE_REGEX, SPELL_OFFER_REPEAT_MS, spellKeysOf, spellOfferCaptures, spellOfferLine, tellOffer, wantedSpells, type SpellOffer
 } from '../src/shared/spellOffers.ts'
-import { applyCaptures, APP_SIGNAL_CAPTURES, APP_SIGNAL_SAMPLE_CAPTURES } from '../src/shared/alertCaptures.ts'
-import { EMPTY_QUEST_ITEM_LOG, parseQuestItemLog, questStatusLines, spellOfferLogEntry } from '../src/shared/quests/questItemLog.ts'
-import { seedSpellOfferAlertOnce } from '../src/main/alertSpellOfferSeed.ts'
-import type { AlertDef } from '../src/shared/types.ts'
+import { applyCaptures, APP_SIGNAL_CAPTURES, APP_SIGNAL_SAMPLE_CAPTURES, captureNamesIn, sampleCapturesFor } from '../src/shared/alertCaptures.ts'
+import { appendQuestItemLog, EMPTY_QUEST_ITEM_LOG, parseQuestItemLog, questStatusLines, SPELL_OFFER_LOG_MAX, spellOfferLogEntry, type QuestItemLogEntry } from '../src/shared/quests/questItemLog.ts'
+import { seedSpellOfferAlertOnce, withSpellOfferAlert } from '../src/main/alertSpellOfferSeed.ts'
+import { spellsByAnyName } from '../src/shared/spellRenames.ts'
+import type { AlertDef, AlertTrigger } from '../src/shared/types.ts'
 
 const TORPOR = { name: 'Torpor', id: 1576 }
 const MALO = { name: 'Malo', id: 1578 }
@@ -154,6 +156,26 @@ test('an ad repeated every minute is one line for as long as it runs, whatever h
   assert.equal(ad(195, 'sale', 8000), true, 'and so is the ad after a quarter of an hour without it')
 })
 
+test('one player naming spell after spell stops setting off the alert; the Event log still has them, and others still alert', () => {
+  const m = newSpellOfferMemory()
+  const say = (who: string, n: number, ts: number): { news: boolean; alert: boolean } =>
+    tellOffer(m, 'Drywrought|oggok', offer({ who, ts }), [{ name: `Spell ${String(n)}`, classes: [] }])
+  const told = Array.from({ length: 50 }, (_, i) => say(i % 2 === 0 ? 'Xarann' : 'xarann', i, 1_000_000 + i * 1000))
+  assert.equal(told.filter((t) => t.alert).length, SPELL_OFFER_ALERTS_A_PLAYER)
+  assert.ok(told.every((t) => t.news))
+  assert.deepEqual(say('Genektik', 0, 1_050_000), { news: true, alert: true })
+  assert.deepEqual(say('Xarann', 99, 1_050_000 + SPELL_OFFER_REPEAT_MS), { news: true, alert: true }, 'ten minutes on they may again')
+})
+
+test("what one character was told is news to the player's next one", () => {
+  const m = newSpellOfferMemory()
+  const all = offer().spells
+  assert.deepEqual(tellOffer(m, 'Drywrought|oggok', offer(), all), { news: true, alert: true })
+  assert.deepEqual(tellOffer(m, 'Drywrought|oggok', offer(), all), { news: false, alert: false })
+  assert.deepEqual(tellOffer(m, 'Valtari|neriak', offer(), all), { news: true, alert: true })
+  assert.deepEqual(tellOffer(m, 'Valtari|neriak', offer(), []), { news: false, alert: false }, 'nothing wanted, nothing told')
+})
+
 test('the choice: Event log on and alert off as shipped, and a broken stored value is the default', () => {
   assert.deepEqual(readSpellOfferPrefs(null), { classes: [], missingOnly: true, log: true, chat: true })
   assert.deepEqual(readSpellOfferPrefs('not json'), DEFAULT_SPELL_OFFER_PREFS)
@@ -177,4 +199,42 @@ test('the alert is seeded once, off, and stays deleted', () => {
   assert.equal(def.enabled, false)
   assert.deepEqual(def.trigger, { type: 'app', signal: 'spellOffer' })
   assert.deepEqual(seedSpellOfferAlertOnce([], store, copySeed), [])
+})
+
+test('Reset alerts brings the alert back, as it does every other alert seeded on its own', () => {
+  const copySeed = (seeds: readonly AlertDef[]): AlertDef[] => seeds.map((a) => ({ ...a }))
+  const [def] = withSpellOfferAlert([], undefined, copySeed)
+  assert.equal(def.id, SPELL_OFFER_ALERT_ID)
+  const list = [{ ...def, enabled: true }]
+  assert.equal(withSpellOfferAlert(list, undefined, copySeed), list, "the player's own copy stands")
+  // store.ts opens the settings file, so the two lists are compared in its text
+  const store = readFileSync(new URL('../src/main/store.ts', import.meta.url), 'utf8')
+  const reset = /export function resetAlerts\(\)[^]*?\n\}/.exec(store.replace(/\r/g, ''))?.[0] ?? ''
+  const seeded = new Set([...store.matchAll(/\bseed(\w+Alerts?)Once\(/g)].map((m) => m[1]))
+  assert.ok(seeded.size >= 5 && seeded.has('SpellOfferAlert'), [...seeded].join(', '))
+  assert.deepEqual([...seeded].filter((n) => !reset.includes(`with${n}(`)), [], 'seeded on its own but lost by Reset alerts')
+})
+
+test("other players' offers never push the player's own quest item lines out of the list", () => {
+  const mine: QuestItemLogEntry = { id: 'mine', ts: 1, signal: 'questItemLost', line: 'Sold: Bat Wing, now 1 of 4', quest: 'Bat Wing Soup', color: '#ff0000' }
+  let log = appendQuestItemLog(EMPTY_QUEST_ITEM_LOG, mine, 'a|b')
+  for (let i = 0; i < 40; i++) log = appendQuestItemLog(log, spellOfferLogEntry(`offer ${String(i)}`, undefined, 2 + i, i), 'a|b')
+  assert.equal(log.entries[0].id, 'mine')
+  assert.equal(log.entries.length, 1 + SPELL_OFFER_LOG_MAX)
+  assert.equal(log.entries.at(-1)?.line, 'offer 39', 'the newest offers are the ones kept')
+  assert.deepEqual(parseQuestItemLog(JSON.stringify(log)), log)
+})
+
+test('a spell the game renamed is found under either name', () => {
+  const old = { name: 'Wind of the North', classes: '* Druid - Level 39' }
+  assert.equal(spellsByAnyName([old]).get('circle of skyfire mountains'), old)
+  assert.equal(spellsByAnyName([old]).get('wind of the north'), old)
+  const both = { name: 'Circle of Skyfire Mountains', classes: '' }
+  assert.equal(spellsByAnyName([both, old]).get('circle of skyfire mountains'), both, "a page of its own wins over another's old name")
+})
+
+test('an alert shared from a newer version, on a signal this one does not know, names no tokens and does not throw', () => {
+  const trigger = { type: 'app', signal: 'someLaterSignal' } as unknown as AlertTrigger
+  assert.deepEqual(captureNamesIn(trigger), [])
+  assert.equal(sampleCapturesFor(trigger), undefined)
 })

@@ -8,7 +8,7 @@
 // schema edit that lands without regenerating turns tests/protocolSchema.test.mts red on the
 // TypeScript side and the protocol-codegen staleness test red on the Rust side.
 //
-// schema-digest: sha256:b97ff250cccf823c2582bbabea79a806d2cb00e5d6927d66e4a9b25e60cca7e1
+// schema-digest: sha256:1ef88419afb859bdbd3cf02fe08733b9734349333462e5af6a06a496ac8693ec
 
 /**
  * Anything that can travel the wire, in either direction. The transport adapters are generic over exactly this: a transport moves ProtocolMessages and knows nothing else about the protocol.
@@ -628,6 +628,10 @@ export interface KnowledgeTradeParams {
    * What was said, without the speaker, the channel or the quotes.
    */
   message: string
+  /**
+   * Spells of the player's own spells_us.txt the message may name, for one the committed catalog lacks.
+   */
+  spells?: string[]
 }
 /**
  * THE ANSWER TO A MISS, PUSHED BACK (boundary verdict 5). The engine ships without a network stack; the app owns the wiki fetch and with it the scrape etiquette that is a LAW here (a serialized queue, 150 ms spacing, and the server's own `Retry-After` honoured across the whole queue). So the engine says `knowledgeMiss`, the app fetches, and this is how the answer arrives.

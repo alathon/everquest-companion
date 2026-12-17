@@ -41,11 +41,16 @@ const SCROLLS: [&str; 2] = ["Spell: ", "Song: "];
 pub fn scroll_index<'a>(items: Vec<String>, spells: impl Iterator<Item = &'a str>) -> ItemIndex {
     let mut ix = ItemIndex::new(items);
     for spell in spells {
-        for kind in SCROLLS {
-            ix.add_as_spoken(&format!("{kind}{spell}"));
-        }
+        add_scroll(&mut ix, spell);
     }
     ix
+}
+
+/// One spell's scroll, under both of the game's names for one.
+pub fn add_scroll(ix: &mut ItemIndex, spell: &str) {
+    for kind in SCROLLS {
+        ix.add_as_spoken(&format!("{kind}{spell}"));
+    }
 }
 
 /// The scrolls `msg` offers to whoever reads it; empty for a want, a question, or plain talk.

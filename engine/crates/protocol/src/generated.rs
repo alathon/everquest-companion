@@ -8,7 +8,7 @@
 //! and a schema edit that lands without regenerating turns the protocol-codegen staleness
 //! test red on this side and tests/protocolSchema.test.mts red on the other.
 //!
-//! schema-digest: sha256:b97ff250cccf823c2582bbabea79a806d2cb00e5d6927d66e4a9b25e60cca7e1
+//! schema-digest: sha256:1ef88419afb859bdbd3cf02fe08733b9734349333462e5af6a06a496ac8693ec
 #![allow(missing_docs, clippy::all, clippy::pedantic)]
 
 ///One alert, EXACTLY AS THE STORE HOLDS IT — `src/shared/alertTypes.ts AlertDef`. The protocol states nothing about its shape, and that is the `ModuleState`/`Cells` argument at full strength rather than a shortcut. Two reasons, and the second is the load-bearing one. (1) The field set is the STORE's contract: a def carries an id, a name, an enabled flag, a trigger grammar and a sound reference that the engine's evaluator reads, plus volume, audio channel, speech phrase, banner colour, notes and the early-warning offset that belong entirely to the app — and an alert growing a field must not be a protocol change or turn a whole push into `badParams`. (2) A DEFINITION ROUND-TRIPS: the fold republishes the pushed list as the `alerts` module's own `defs`, which is what the app's alert list is drawn from, so a typed protocol shape that quietly dropped an unlisted field would REWRITE THE USER'S ALERTS as they passed through the engine. Typed-where-cheap is not cheap here. The engine reads what it needs with its own reader (`fold::modules::alerts_rules::Rule::compile`), exactly as the fold reads an event.
@@ -2605,6 +2605,9 @@ impl ::std::convert::TryFrom<::std::string::String> for KnowledgeSpellRequestOp 
 pub struct KnowledgeTradeParams {
     ///What was said, without the speaker, the channel or the quotes.
     pub message: ::std::string::String,
+    ///Spells of the player's own spells_us.txt the message may name, for one the committed catalog lacks.
+    #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
+    pub spells: ::std::vec::Vec<::std::string::String>,
 }
 ///Which spell scrolls one chat message offers (owner, 2026-12-16). The app's live-line watch hands over the words of a line that names a `Spell:` or `Song:` item; the Bazaar's own trade reader (`fold::modules::bazaar_offers`) says whether they offer it, so there is one reader of trade chat and it is not in the app. Committed data only: no fold is asked.
 #[derive(::serde::Deserialize, ::serde::Serialize, Clone, Debug)]

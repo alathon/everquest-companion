@@ -2,22 +2,23 @@
 // "other people using the app ... would read it and automatically process any alerts for them"; "any channel can be read").
 // An app-owned raw alert asks the engine for the live lines that open with one of the offer's two markers or name a
 // `Spell:` or `Song:` item (dataServer/ownFires.ts: never listed, never sounded), so no other chat is looked at. Ids are
-// named from the player's own spells_us.txt and names are kept only when the app's spell list has them: nothing a player
-// typed goes any further. A line in the player's own words goes back to the engine, whose trade reader says what it offers
+// named from the player's own spells_us.txt and names are kept only when the app's spell list or that file has them: nothing
+// a player typed goes any further. A line in the player's own words goes back to the engine, whose trade reader says what it offers
 // (`knowledge.trade`). Which of them matter is the window's call (features/spells/SpellOfferWatcher.tsx).
 
 import { IPC } from '../shared/ipc'
 import type { AlertDef } from '../shared/types'
 import type { FireMessage } from '../shared/dataServer/protocol.generated'
-import { parseSpellClasses } from '../shared/spellLevels'
+import { spellClassesOf } from '../shared/spellLevels'
 import { foldName } from '../shared/spellKey'
 import { chatLineOf, parseSpellOffer, SPELL_OFFER_LINE_REGEX, type OfferedSpell, type RawSpellOffer, type SpellOffer } from '../shared/spellOffers'
+import { spellsByAnyName } from '../shared/spellRenames'
 import { appSpellDb } from './appSpellDb'
 import { DEFAULT_ALERT_PACK_ID, DEFAULT_ALERT_SOUNDS } from './data/defaultPacks'
 import { engineRequest } from './dataServer/engineClientHost'
 import { setOwnFires } from './dataServer/ownFires'
 import { logError } from './errorLog'
-import { spellsByIds } from './spellIds'
+import { clientScrollsIn, clientSpellsNamed, spellsByIds } from './spellIds'
 import { getMainWindow } from './windows'
 
 const OFFER_DEF: AlertDef = {
@@ -32,13 +33,18 @@ const OFFER_DEF: AlertDef = {
 
 type Named = Omit<OfferedSpell, 'classes'>
 
-/** The offered spells as the app spells them, once each, with their classes; one the app does not know is left out. */
-function knownSpells(named: readonly Named[]): OfferedSpell[] {
-  const known = new Map(appSpellDb().spells.map((s) => [foldName(s.name), s]))
+/**
+ * The offered spells as the app spells them, once each, with their classes: the wiki's list first, then the player's own
+ * spell file for one the wiki has no page or no class for (Wind of Tashanian, 2026-12-16). In neither: left out.
+ */
+async function knownSpells(named: readonly Named[]): Promise<OfferedSpell[]> {
+  const wiki = spellsByAnyName(appSpellDb().spells)
+  const client = new Map((await clientSpellsNamed(named.map((n) => n.name))).map((s) => [foldName(s.name), s]))
   const found = new Map<string, OfferedSpell>()
   for (const n of named) {
-    const spell = known.get(foldName(n.name))
-    if (spell !== undefined && !found.has(spell.name)) found.set(spell.name, { ...n, name: spell.name, classes: parseSpellClasses(spell.classes) })
+    const fold = foldName(n.name)
+    const name = wiki.get(fold)?.name ?? client.get(fold)?.name
+    if (name !== undefined && !found.has(name)) found.set(name, { ...n, name, classes: spellClassesOf(wiki.get(fold)?.classes, client.get(fold)?.classes) })
   }
   return [...found.values()]
 }
@@ -51,15 +57,15 @@ function tell(offer: SpellOffer): void {
 /** A message this app wrote, on another player's PC. */
 async function tellMarked(raw: RawSpellOffer, ts: number): Promise<void> {
   const names = raw.ids.length > 0 ? (await spellsByIds(raw.ids)).map((r) => r.name) : raw.names
-  tell({ who: raw.who, channel: raw.channel, ts, spells: knownSpells(names.map((name) => ({ name }))) })
+  tell({ who: raw.who, channel: raw.channel, ts, spells: await knownSpells(names.map((name) => ({ name }))) })
 }
 
 /** A line in the player's own words. */
 async function tellSpoken(line: string, ts: number): Promise<void> {
   const said = chatLineOf(line)
   if (said === null) return
-  const { scrolls } = await engineRequest('knowledge.trade', { message: said.text })
-  const spells = knownSpells(scrolls.map(({ spell, ...deal }) => ({ name: spell, ...deal })))
+  const { scrolls } = await engineRequest('knowledge.trade', { message: said.text, spells: await clientScrollsIn(said.text) })
+  const spells = await knownSpells(scrolls.map(({ spell, ...deal }) => ({ name: spell, ...deal })))
   tell({ who: said.who, channel: said.channel, ts, spells, chat: true })
 }
 

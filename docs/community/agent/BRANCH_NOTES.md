@@ -8797,6 +8797,14 @@ what a later change must know. Each fix has a unit test that failed before it.
     fold time, medians 6.92 s against 6.96 s over 1.76 million lines). The model has no shortest
     duration to filter on, and an instant spell draws nothing because it states none. Left out until
     the owner wants those rows or a rule against short ones.
+- DOT TIMERS, THE PASS (2026-12-16, a player's report on Pox of Bertoxxulous): 76 of the installed game's
+  85 player dots (to level 60) open a counting row. The nine that do not: the four ranger arrows (above),
+  and five with no wiki page, so no catalog row (Anathema, Ancient: Scourge of Nife, Imprecation,
+  Zevfeer's Theft of Vitae, Fire Swarm); no log has any of the five, so whether they are in the game is
+  not known, and a delta brings each in with its page. Five were silent until the wording corrections of
+  release 0.1.73 (Pox, Funeral Pyre of Kelador, Winged Death, Selo's Chords of Cessation, Fufil's
+  Diminishing Dirge). Guard: `fold/tests/dot_timers.rs`; its ignored half reads the install
+  (CLIENT_FILES.md step 4). A bard's song under Symphonic Aura prints no cast line, so no row opens.
 - The pointer to Spells > Spell sets > Buffs (fork #19) is a chip in the header row since
   2026-12-05 (`SpellSetsPointer`, testid `buffs-spellsets-link`; owner: "more obvious, maybe put it
   as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
@@ -10724,7 +10732,7 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 
 ## Spells to share (PR #35, requirements/spell-copytext.md)
 
-- Law: what another player typed is never shown: only spell names the app's own list holds, the app's words for the deal and
+- Law: what another player typed is never shown: only spell names the app's own list or the player's spells_us.txt holds, the app's words for the deal and
   a parsed price (`shared/spellOffers.ts`, `main/spellOfferWatch.ts`). A message that OPENS with `Spells available: ` or
   `EQLCE:SpellsAvail - ` is the app's own. Both markers are a wire format other installs read: never change them, add a new one.
 - Ordinary chat (2026-12-16): the raw alert also takes a line naming a `Spell:` / `Song:` item, and the ENGINE says whether
@@ -10735,6 +10743,10 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Trap: the parser's tokens part `Spell: X` at the colon, so a plain `ItemIndex::new` key never matches a scroll;
   `add_as_spoken` keys it by the same tokens.
 - A repeat starts the ten minutes again (`isNewOffer`, one key per player and spell), so an ad every minute is one line.
+  `tellOffer` holds the memory: emptied when the character changes, and one player sets off at most 5 alerts in ten minutes
+  (the alert's own cooldown is 0); past that their offers are in the Event log only.
+- A spell the wiki's list lacks (576 at level 60 or under, `Wind of Tashanian`) takes its name and classes from the player's
+  own spells_us.txt (`main/spellIds.ts`), wiki first (`spellClassesOf`); main hands such names to `knowledge.trade`.
 - Law: the message is cut at `LINE_MAX` (255), the marker repeated on every line, so each line reads alone.
 - Trap: a fire's `message` is the whole log line, timestamp first. The unit tests passed without it and the app heard nothing
   (2026-12-16); the test lines carry the stamp now.
@@ -10742,5 +10754,9 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   (`spell-offer`). They are independent: the quest item warning's "no enabled alert, no line" is not the rule here.
 - The lines share the quest item warning's list (`eq.questItemLog`); `questStatusLines` leaves them out of the Quests overlay.
   `useLogCharacter` is mounted by `SpellOfferWatcher`, always, for both.
+- Trap (review, 2026-12-16): an alert seeded on its own needs its `with...Alert` in `resetAlerts` (store.ts) too, or Reset
+  alerts loses it for good, since its stamp is set. `tests/spellOffers.test.mts` compares the two lists for every such alert.
+- Spells are looked up with `spellsByAnyName` (shared/spellRenames.ts): the game writes the new name, the app's list the old.
+- Offers hold at most `SPELL_OFFER_LOG_MAX` of the shared list's 30 lines, so other players never push quest items out.
 - Nothing is read until an offer arrives: `Judge` mounts the spellbook and held-count readers for that offer only.
 - Not seen on screen by the owner. Not built: `Song:` scrolls in the list to share (offers of them are read).
