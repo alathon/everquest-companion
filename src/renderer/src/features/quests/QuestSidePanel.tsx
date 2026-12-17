@@ -349,20 +349,24 @@ export function QuestSidePanel(p: QuestSidePanelProps): JSX.Element {
   const dockKind = questDockKind(kind)
   const layout = useQuestViewPrefs().dock[dockKind]
   const onLayout = (next: typeof layout): void => setQuestDock(dockKind, next)
-  return (
-    <DockPanel layout={layout} onLayout={onLayout} ariaLabel={title} testId="quests-panel" paperRef={paper}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-        <Typography variant="caption" sx={{ ...dim, flexGrow: 1 }}>
+  const header = (
+    <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 0.5 }}>
+      <Box sx={{ flexGrow: 1, minWidth: 0 }}>
+        <Typography variant="caption" component="div" sx={dim}>
           {KIND_LABEL[kind]}
         </Typography>
-        <DockModeButtons layout={layout} onLayout={onLayout} testId="quests-panel" />
-        <IconButton size="small" onClick={onClose} aria-label="Close" data-testid="quests-panel-close">
-          <CloseIcon fontSize="small" />
-        </IconButton>
+        <Typography variant="h6" component="h3" sx={{ fontSize: 17, lineHeight: 1.3 }}>
+          {title}
+        </Typography>
       </Box>
-      <Typography variant="h6" component="h3" sx={{ fontSize: 17, mb: 0.5 }}>
-        {title}
-      </Typography>
+      <DockModeButtons layout={layout} onLayout={onLayout} testId="quests-panel" />
+      <IconButton size="small" onClick={onClose} aria-label="Close" data-testid="quests-panel-close">
+        <CloseIcon fontSize="small" />
+      </IconButton>
+    </Box>
+  )
+  return (
+    <DockPanel layout={layout} onLayout={onLayout} ariaLabel={title} testId="quests-panel" paperRef={paper} header={header}>
       {kind === 'guide' && <QuestViewOnWiki page={name} testId="quest-guide-view-wiki" sx={{ fontSize: 13 }} />}
       {kind === 'item' && <ItemBody name={name} p={p} />}
       {kind === 'npc' && <NpcBody name={name} p={p} />}
