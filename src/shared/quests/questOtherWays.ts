@@ -248,6 +248,18 @@ function firstOf(ways: readonly Way[], ticks: Readonly<Partial<Record<string, bo
   return [...ways].sort((a, b) => before(rank(a), rank(b)))[0]
 }
 
+/** The line above the graph: what is hidden and instead of what, or the shortcut not taken. */
+function noteOf(shown: Way, rest: readonly Way[], replaces: number): QuestNodeWays['note'] {
+  if (replaces > 0) {
+    const long = rest.find((w) => w.own.length === replaces)
+    return long === undefined ? undefined : { text: `${String(replaces)} quest steps hidden: ${shortWords(shown.n)} for ${shown.item} instead`, button: 'Show the quest steps', key: long.n.key }
+  }
+  const quick = shown.own.length < A_QUEST || finished(shown.n) ? undefined : rest.find((w) => plain(w) && !w.stays)
+  if (quick === undefined) return undefined
+  const loss = quick.loss === undefined ? '' : ` (${quick.loss.words})`
+  return { text: `Shortcut: ${shortWords(quick.n)} for ${shown.item}${loss}, in place of ${String(shown.own.length)} quest steps`, button: 'Use the shortcut', key: quick.n.key }
+}
+
 /** What the box of the way shown says, and each other way with the pick that takes it. */
 function wordsOf(shown: Way, ways: readonly Way[], ticks: Readonly<Partial<Record<string, boolean>>>): QuestNodeWays {
   const rest = ways.filter((w) => w !== shown)
@@ -257,7 +269,8 @@ function wordsOf(shown: Way, ways: readonly Way[], ticks: Readonly<Partial<Recor
     const loss = w.loss === undefined || !(w.loss.huge || w.n.kind === 'kill') ? {} : { loss: w.loss.words }
     return { key: w.n.key, words: optionWords(w), ...loss, pick: { set, clear: ways.flatMap((o) => (o === w ? [] : pickKeys(o.n))).filter((k) => ticks[k] === true && !set.includes(k)) } }
   })
-  return { item: shown.item, ...(replaces > 0 ? { replaces } : {}), ...(shown.loss === undefined || shown.n.kind !== 'kill' ? {} : { loss: shown.loss.words }), others }
+  const note = noteOf(shown, rest, replaces)
+  return { item: shown.item, ...(note === undefined ? {} : { note }), ...(replaces > 0 ? { replaces } : {}), ...(shown.loss === undefined || shown.n.kind !== 'kill' ? {} : { loss: shown.loss.words }), others }
 }
 
 interface Choice {
@@ -340,6 +353,15 @@ function ownLines(w: QuestNodeWays): QuestWayLine[] {
 function otherLines(others: readonly QuestOtherWay[], brief: boolean): QuestWayLine[] {
   if (brief && others.length > 2) return [{ kind: 'more', text: `or ${String(others.length)} others` }]
   return others.flatMap((other): QuestWayLine[] => [{ kind: 'other', text: brief ? other.words.replace(/ steps done$/, ' done') : other.words, other }, ...(other.loss === undefined ? [] : [{ kind: 'loss' as const, text: other.loss }])])
+}
+
+/** The notes the graph's open steps carry, each with the way its button takes. */
+export function questWayNotes(g: Pick<QuestGraph, 'nodes'>): { key: string; text: string; button: string; take: QuestOtherWay }[] {
+  return g.nodes.flatMap((n) => {
+    const note = n.ways?.note
+    const take = n.ways?.others.find((o) => o.key === note?.key)
+    return note === undefined || take === undefined || finished(n) ? [] : [{ key: n.key, text: note.text, button: note.button, take }]
+  })
 }
 
 /** The overlay's one line of it: "Replaces 12 quest steps · Faction hit unknown, /con first". */

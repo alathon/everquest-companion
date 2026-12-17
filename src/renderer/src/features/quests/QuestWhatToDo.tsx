@@ -40,6 +40,7 @@ import { QuestPlanFactions } from './QuestFactionCare'
 import { QuestFactionsCard } from './QuestFactCards'
 import { QuestGraphChart } from './QuestGraphChart'
 import { QuestStepList } from './QuestStepList'
+import { QuestWayNotes } from './QuestWayLines'
 import { QuestGraphLegend } from './QuestGraphLegend'
 import { QuestModeToggles, QuestNextTiles, QuestOldSteps, type QuestEarlierControl } from './QuestStepsParts'
 import { QUEST_TICKS_PENDING, useQuestStepView } from './questStepContext'
@@ -252,6 +253,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
         </Typography>
         <HiddenLine hidden={hidden} />
         <QuestHereLine h={zoned} />
+        <QuestWayNotes graph={p.graph} />
       </Box>
       <QuestHereEmpty h={zoned} plan={p.plan !== undefined} hidden={shown.nodes.length === 0} full={p.graph} npcs={data.npcs}>
         <StepsPane p={p} shown={zoned.graph} grouped={zone.grouped} mode={mode} width={width} colors={colors} onNode={onNode} usedByName={usedByName} usedByReward={usedByReward} next={next.links} onExpandNext={next.expand} />
