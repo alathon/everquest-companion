@@ -47,10 +47,13 @@ async function index(): Promise<Held> {
 }
 
 /** The spells of these ids, in order, an unknown one left out; none when the game's spell file cannot be read. Uncapped: for main's own use. */
-export async function spellsByIds(ids: readonly number[]): Promise<SpellIdRow[]> {
+export async function spellsByIds(ids: readonly number[]): Promise<Pick<SpellIdRow, 'id' | 'name'>[]> {
   try {
-    const byId = new Map((await index()).rows.map((r) => [r.id, r]))
-    return ids.flatMap((id) => byId.get(id) ?? [])
+    const { names } = await index()
+    return ids.flatMap((id) => {
+      const name = names.get(id)
+      return name === undefined ? [] : [{ id, name }]
+    })
   } catch {
     return []
   }
