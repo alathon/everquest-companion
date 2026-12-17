@@ -18,7 +18,7 @@ import { currentEra, eraBadgeOverrides, eraFromTag, eraVerdict, questStartsLater
 import { laterWord } from './planner/sourceText'
 import { isRewardChest } from './rewardChest'
 import type { ItemQuestUse, LootEvent } from './types'
-import { zoneBaseName, zoneKey, zoneShortNameFromCatalog } from './zones'
+import { zoneBaseName, zoneIsPlace, zoneKey, zoneShortNameFromCatalog } from './zones'
 
 /** One place by whichever spelling: the log's `The Plane of Hate 4 (Refined)` and the wiki's `Plane of Hate` are one. */
 export function placeKey(zone: string): string {
@@ -141,7 +141,7 @@ function knownByName(known: readonly Known[]): ReadonlyMap<string, readonly Know
 }
 
 /** Do a page's zones say where its mob is? `Various`, `Commonlands` and a page with none do not. */
-const placed = (zones: readonly string[]): boolean => zones.length > 0 && zones.every((z) => zoneShortNameFromCatalog(z) !== null)
+const placed = (zones: readonly string[]): boolean => zones.length > 0 && zones.every(zoneIsPlace)
 
 /** The wiki's pages a seen mob is: every page of its name; where several mobs have that name (four are called `a bandit`,
  *  each with its own page and zone), those of a zone it was looted in, else those that cannot say where they are. A page

@@ -31,6 +31,8 @@ import { questHeldNeed } from './questHeld'
 import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questItemShownName } from './questItemCard'
 import { itemStepSource } from './questItemFallback'
+import { questStepPlace } from './questZone'
+import { questZoneList, questZonesOf, questZonesShort, type QuestZoneNames } from './questZoneWords'
 import { questNodeFinished } from './questLegend'
 import { factionWords, gateNeedState, graphNeeds, needState, QUEST_NO_FACTION_NAMED, questNodeMarks } from './questMarks'
 import { QUEST_FACTION_NOTE, questConLine, questConWord, questGateNpcs, questGateSure, questGateYou, questOldConLine, questPointsWords } from './questFactionCon'
@@ -88,7 +90,7 @@ export interface QuestFocus {
    *  (Kill Miragul: Loot Miragul's Robe 1 of 1 + Miragul's Head 0 of 1); absent otherwise */
   outTallies?: string[]
   /** where to go: "To: Inte Akera · The Plane of Sky" */
-  to?: { word: 'To' | 'At' | 'For'; who?: string; zone?: string }
+  to?: QuestZoneNames & { word: 'To' | 'At' | 'For'; who?: string }
   status: QuestFocusStatus
   /** "Spawn first: give … (spawns Miragul)" while a step spawning this step's NPC is open (questSpawn.ts) */
   spawnFirst?: string
@@ -232,19 +234,20 @@ export function questFocusBefore(n: Pick<QuestGraphNode, 'kind' | 'kids' | 'kidC
  * ("Talk to Bondl Felligan · North Freeport"), its say lines being its own step's; another step keeps its line, with its
  * NPC when the line does not name it.
  */
-export function questBeforeStepWords(k: Pick<QuestGraphNode, 'kind' | 'lines' | 'npc' | 'zone'>): string {
+export function questBeforeStepWords(k: Pick<QuestGraphNode, 'kind' | 'lines' | 'npc' | 'zone' | 'zones' | 'zonesMore'>): string {
   const [head, line] = k.lines
-  if (k.kind === 'talk') return k.zone === undefined || k.zone === '' ? head : `${head} · ${k.zone}`
+  const zone = questZonesShort(k)
+  if (k.kind === 'talk') return zone === '' ? head : `${head} · ${zone}`
   if (k.npc === undefined || line.toLowerCase().includes(k.npc.toLowerCase())) return line
   return `${line} (${k.npc})`
 }
 
-/** The NPC's home zone when the step names none. */
-const zoneOf = (n: QuestGraphNode, ctx: QuestFocusCtx): string | undefined => n.zone ?? (n.npc === undefined ? undefined : ctx.npcs?.[n.npc]?.zones?.[0])
+/** The step's zones, its NPC's home when it names none. */
+const zoneOf = (n: QuestGraphNode, ctx: QuestFocusCtx): QuestZoneNames => questStepPlace(n, ctx.npcs ?? {})
 
-function toOf(word: 'To' | 'At' | 'For', who: string | undefined, zone: string | undefined): Pick<QuestFocus, 'to'> {
-  if (who === undefined && zone === undefined) return {}
-  return { to: { word, ...(who === undefined ? {} : { who }), ...(zone === undefined ? {} : { zone }) } }
+function toOf(word: 'To' | 'At' | 'For', who: string | undefined, at: QuestZoneNames): Pick<QuestFocus, 'to'> {
+  if (who === undefined && questZoneList(at).length === 0) return {}
+  return { to: { word, ...(who === undefined ? {} : { who }), ...questZonesOf(at) } }
 }
 
 /** A plain step's own kind in the quest data (a travel line draws a plain `other` node). */
@@ -275,8 +278,8 @@ function itemShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
   const input: QuestFocusInput = { name, done, ...(n.item === undefined ? {} : { item: n.item, tally: tallyOf(n) }), ...awayOf(n, done) }
   // the card's "At:" names the step's own source, else the item data's first of the step's kind, and the zone
   // (owner, 2026-12-06, on "BUY / Keg of Vox Tail Ale": "why do we not list anywhere to get it, not even one place?")
-  const at = ctx.items === undefined ? { ...(n.from === undefined ? {} : { who: n.from }), ...(n.zone === undefined ? {} : { zone: n.zone }) } : itemStepSource(n, ctx.items, ctx.npcs ?? {})
-  return { inVerb: verb, inputs: [input], ...(n.from === undefined ? {} : { tail: 'from ' + n.from }), outVerb: '', outputs: [], ...toOf('At', at.who, at.zone) }
+  const at = ctx.items === undefined ? { ...(n.from === undefined ? {} : { who: n.from }), ...questZonesOf(n) } : itemStepSource(n, ctx.items, ctx.npcs ?? {})
+  return { inVerb: verb, inputs: [input], ...(n.from === undefined ? {} : { tail: 'from ' + n.from }), outVerb: '', outputs: [], ...toOf('At', at.who, at) }
 }
 
 function talkShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
@@ -294,11 +297,11 @@ function gateShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
 
 function coinShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
   const parent = n.parents.map((k) => ctx.byKey.get(k)).find((p) => p?.npc !== undefined)
-  return { inVerb: 'Bring', inputs: [self(n, n.coin ?? n.lines[1])], outVerb: '', outputs: [], ...toOf('For', parent?.npc, parent === undefined ? undefined : zoneOf(parent, ctx)) }
+  return { inVerb: 'Bring', inputs: [self(n, n.coin ?? n.lines[1])], outVerb: '', outputs: [], ...toOf('For', parent?.npc, parent === undefined ? {} : zoneOf(parent, ctx)) }
 }
 
 function combineShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
-  return { inVerb: 'Combine', inputs: handInputs(n, ctx), ...(n.container === undefined ? {} : { tail: 'in ' + n.container }), outVerb: n.item === undefined ? '' : 'Makes', outputs: n.item === undefined ? [] : [n.item], ...toOf('At', undefined, n.zone) }
+  return { inVerb: 'Combine', inputs: handInputs(n, ctx), ...(n.container === undefined ? {} : { tail: 'in ' + n.container }), outVerb: n.item === undefined ? '' : 'Makes', outputs: n.item === undefined ? [] : [n.item], ...toOf('At', undefined, n) }
 }
 
 function questShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
@@ -308,7 +311,7 @@ function questShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
 
 function otherShape(n: QuestGraphNode, ctx: QuestFocusCtx): Shape {
   if (questNodeStepKind(n, ctx.details) === 'travel') return { inVerb: 'Go to', inputs: [self(n, n.zone ?? shortTitle(n.text ?? '', 90))], outVerb: '', outputs: [] }
-  return { inVerb: 'Do', inputs: [self(n, shortTitle(n.text ?? '', 90))], outVerb: '', outputs: [], ...toOf('At', undefined, n.zone) }
+  return { inVerb: 'Do', inputs: [self(n, shortTitle(n.text ?? '', 90))], outVerb: '', outputs: [], ...toOf('At', undefined, n) }
 }
 
 const SHAPES: Record<QuestGraphNode['kind'], (n: QuestGraphNode, ctx: QuestFocusCtx) => Shape> = {
@@ -510,5 +513,5 @@ export function questFocusLine(f: Pick<QuestFocus, 'inVerb' | 'inputs' | 'inHand
 /** "To: Inte Akera · The Plane of Sky", or '' when the step names neither. */
 export function questFocusToWords(f: Pick<QuestFocus, 'to'>): string {
   if (f.to === undefined) return ''
-  return `${f.to.word}: ` + [f.to.who, f.to.zone].filter((x) => x !== undefined).join(' · ')
+  return `${f.to.word}: ` + [f.to.who, questZonesShort(f.to)].filter((x) => x !== undefined && x !== '').join(' · ')
 }

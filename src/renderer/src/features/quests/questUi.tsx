@@ -4,7 +4,7 @@
 // "need optional wiki links") and the "View <name> on wiki" text link (owner, 2026-12-05): plain links the
 // system browser opens (index.ts's window-open handler), never a request of the app's own.
 
-import type { JSX, ReactNode } from 'react'
+import { useState, type JSX, type ReactNode } from 'react'
 import { Box, ButtonBase, Link, Typography, type SxProps, type Theme } from '@mui/material'
 import type { QuestItemInfo, QuestItemSourceRow } from '@shared/quests/types'
 import { questWitnessNote, questWitnessTitle } from '@shared/quests/questDropWitness'
@@ -13,6 +13,7 @@ import { itemDisplayName } from '@shared/itemDisplayName'
 import { QUEST_ITEM_TAG_LABEL, questItemTags, type QuestItemTag } from '@shared/quests/questItemTags'
 import { wikiPageUrl } from '@shared/wiki'
 import { viewOnWikiLabel } from '@shared/quests/questWikiPage'
+import { questZoneList, type QuestZoneNames } from '@shared/quests/questZoneWords'
 import { CellLink } from '../../lib/CellLink'
 import { ItemIcon, ITEM_ICON_DENSE_PX } from '../../lib/ItemIcon'
 import { QuestItemCard } from './QuestItemText'
@@ -236,6 +237,35 @@ export function ZoneNameLink({ zone, onOpen }: { zone: string; onOpen?: () => vo
         <NameLink text={zone} onOpen={onOpen} />
       </Box>
     </ZoneRoutesTooltip>
+  )
+}
+
+/** How many zones of several are named before "and N more", which a click opens. */
+const ZONES_LISTED = 4
+
+/** Every zone of a step or a source, each a `ZoneNameLink`: "Blackburrow, Qeynos Hills, ... and 3 more" (a click on the
+ *  count lists them all; "and more" where the data itself lists no more). */
+export function ZoneNameLinks({ at, onOpen }: { at: QuestZoneNames; onOpen: (zone: string) => void }): JSX.Element {
+  const [all, setAll] = useState(false)
+  const zones = questZoneList(at)
+  const shown = all ? zones : zones.slice(0, ZONES_LISTED)
+  const left = zones.length - shown.length
+  return (
+    <span data-testid="quest-zone-names">
+      {shown.map((z, i) => (
+        <span key={z}>
+          {i > 0 && ', '}
+          <ZoneNameLink zone={z} onOpen={() => onOpen(z)} />
+        </span>
+      ))}
+      {left > 0 && (
+        <>
+          {' and '}
+          <NameLink text={`${String(left)} more`} onOpen={() => setAll(true)} />
+        </>
+      )}
+      {left === 0 && at.zonesMore === true && ' and more'}
+    </span>
   )
 }
 

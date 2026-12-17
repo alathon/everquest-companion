@@ -356,7 +356,8 @@ export const ZONES: readonly ZoneEntry[] = [
   { short: 'crushbone', name: 'Clan Crushbone', aliases: ['Crushbone'], era: 'classic' },
   { short: 'felwithea', name: 'North Felwithe', aliases: ['Northern Felwithe'], city: true, era: 'classic' },
   { short: 'felwitheb', name: 'South Felwithe', aliases: ['Southern Felwithe'], city: true, era: 'classic' },
-  { short: 'gfaydark', name: 'The Greater Faydark', era: 'classic' },
+  // the wiki's data pack writes the [[Category:Greater Faydark]] of nine mob pages so (A bat, A Pixie Trickster; 2026-12-16)
+  { short: 'gfaydark', name: 'The Greater Faydark', mobCatalogNames: ['Greater Faydark / Kelethin'], era: 'classic' },
   { short: 'guildlobby', name: 'The Guild Lobby' },
   { short: 'halas', name: 'Halas', city: true, era: 'classic' },
   { short: 'highkeep', name: 'High Keep', aliases: ['HighKeep'], era: 'classic' },
@@ -643,6 +644,11 @@ export function zoneEntryFromCatalog(name: string | undefined | null): ZoneEntry
 
 export function zoneShortNameFromCatalog(name: string | undefined | null): ZoneShort | null {
   return zoneEntryFromCatalog(name)?.short ?? null
+}
+
+/** Does this spelling say where something is? `Various`, `Commonlands`, `Qeynos` and a run-together cell do not. */
+export function zoneIsPlace(name: string | undefined | null): boolean {
+  return zoneEntryFromCatalog(name) !== null
 }
 
 /**
