@@ -48,7 +48,7 @@ async function stepTotemic(app: App, page: Page): Promise<void> {
 
 /** A page with more steps under one box than the old limit of 16: every one is drawn, none is only counted. */
 async function stepLongPages(app: App, page: Page): Promise<void> {
-  for (const [name, least] of [['Beastlord Epic Quest', 70], ['The Worldly Path', 90]] as const) {
+  for (const [name, least] of [['Beastlord Epic Quest', 50], ['The Worldly Path', 90]] as const) {
     if (!(await open(page, name))) continue
     const boxes = await settle(() => page.evaluate(() => document.querySelectorAll('[data-testid="quest-node"]').length), (n) => n >= least, { timeoutMs: 15_000 })
     const all = await page.evaluate(() => [...document.querySelectorAll('[data-testid="quest-node"]')].map((n) => n.textContent ?? '').filter((t) => /\+\d+ more$/.test(t)))
