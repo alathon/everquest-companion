@@ -18,8 +18,9 @@ import type { CharacterFileMacros } from '@shared/macros/types'
 import type { View } from '../../appViews'
 import { formatTime } from '../../lib/formatDate'
 import { useRawPref } from '../combat/useCombatPrefs'
-import { CharactersSection, FIRST_SPOT, type Spot } from './CharactersSection'
+import { CharactersSection } from './CharactersSection'
 import { LibrarySection } from './LibrarySection'
+import { FIRST_SPOT, type Spot } from './loadoutView'
 import { ReferenceSection } from './ReferenceSection'
 import { Quiet } from './macroParts'
 import { useBuiltInsAsk } from './builtInsAsk'
@@ -116,6 +117,7 @@ function Sections({ store, game, section, onSection }: SectionsProps): JSX.Eleme
   const [macroId, setMacroId] = useHistoryState<string | null>('macros', 'macro', null)
   const [fileKey, setFileKey] = useRawPref(CHARACTER_KEY)
   const [spot, setSpot] = useHistoryState<Spot>('macros', 'spot', FIRST_SPOT)
+  const [besideSpot, setBesideSpot] = useHistoryState<Spot>('macros', 'besideSpot', FIRST_SPOT)
   /** Library macros waiting to be put on buttons of a character, the next one first. */
   const [placing, setPlacing] = useState<string[]>([])
   /** The built-ins offered over the picked character's buttons (the Exports menu's "Add as in-game buttons"). */
@@ -157,6 +159,8 @@ function Sections({ store, game, section, onSection }: SectionsProps): JSX.Eleme
       }}
       spot={spot}
       onSpot={setSpot}
+      besideSpot={besideSpot}
+      onBesideSpot={setBesideSpot}
       placing={placing.at(0) ?? null}
       onPlaced={() => {
         setPlacing((queue) => queue.slice(1))
@@ -207,7 +211,7 @@ function MacrosView(): JSX.Element {
       <Box sx={{ flexGrow: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         {loadFailed && <Quiet testid="macros-load-failed">The macro library could not be loaded. Restart the app to try again.</Quiet>}
         {store !== null && (
-          <MacroUiProvider>
+          <MacroUiProvider library={store.library}>
             <Sections store={store} game={game} section={section} onSection={open} />
           </MacroUiProvider>
         )}

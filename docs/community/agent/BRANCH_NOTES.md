@@ -10761,3 +10761,11 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
   `questSides` drops zones and reads a Plane of Sky test's reward as a reward. A quest that only hands it out is not a use.
 - `Hoard <n>` is the `hoard` lane of `shared/carryAll.ts` since real exports showed it (base token, `Location` table). A row
   in a socket carries `socketOf`; the Inventory tab gives those a place of their own.
+
+## Macros side by side (2026-12-16, branch `macros-side-by-side-1216`; requirements/macro-editor.md, fork #32)
+
+- Every move, swap and copy between buttons is one `moveButton` call (`shared/macros/buttons.ts`), also across two loadouts, so
+  it is one Undo step. A message whose Undo is the page's own last step passes the library it made to `ui.notify`: the message
+  goes as soon as the library changes, or its Undo would take back a later change.
+- TRAP: a drag starts in one `ButtonGrid` and may end in the other: its state is one `useButtonDrag` over both
+  (`buttonDrag.tsx`), never per grid. Same for what is open on a button (`useShelfPlacing`).

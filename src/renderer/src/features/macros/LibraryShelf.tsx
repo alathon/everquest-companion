@@ -72,11 +72,13 @@ interface ShelfProps {
   onOpen: (open: boolean) => void
   /** Selecting buttons: rows are neither dragged nor clicked. */
   disabled: boolean
+  /** Take the column's whole width on a very wide window too (side by side). */
+  fill?: boolean
   /** A row was clicked: the next button clicked takes it. */
   onPick: (pick: ShelfPick) => void
 }
 
-export function LibraryShelf({ store, open, onOpen, disabled, onPick }: ShelfProps): JSX.Element {
+export function LibraryShelf({ store, open, onOpen, disabled, fill = false, onPick }: ShelfProps): JSX.Element {
   const [query, setQuery] = useState('')
   const list = shelfList(store.library, query)
   const toggle = (
@@ -96,7 +98,7 @@ export function LibraryShelf({ store, open, onOpen, disabled, onPick }: ShelfPro
     </Button>
   )
   return (
-    <Paper variant="outlined" sx={{ p: 1, minWidth: 0, width: { xl: open ? 300 : 'auto' } }} data-testid="macro-shelf" aria-label="Library">
+    <Paper variant="outlined" sx={{ p: 1, minWidth: 0, width: fill ? '100%' : { xl: open ? 300 : 'auto' } }} data-testid="macro-shelf" aria-label="Library">
       {toggle}
       {open && (
         <Stack spacing={1} id="macro-shelf-body" sx={{ mt: 0.5 }}>
