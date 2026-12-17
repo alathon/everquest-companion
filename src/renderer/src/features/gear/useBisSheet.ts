@@ -5,18 +5,19 @@
 // slot tab's own worn compare (`cellScore` against the sheet's cell, the same call BisCompare.tsx makes). One copy of
 // the inputs and one of the sheet, two readers; the tab's layout and its choices stay in BisView.tsx.
 
-import { useDeferredValue, useMemo } from 'react'
+import { useDeferredValue, useEffect, useMemo } from 'react'
 import type { ClassAbbr } from '@shared/classCombo'
 import { ITEM_UPGRADE_BASE, type ItemUpgradeState } from '@shared/itemUpgrade'
 import { bisHidden } from '@shared/planner/bisHidden'
 import { alignPairsToWorn, defaultChipCaps, itemHasteCap, planBisSheet, readBisSheet, wornBySheet, type BisOptions, type BisPlan, type BisSheet } from '@shared/planner/bisSheet'
 import { aimSetup } from '@shared/planner/aimStats'
+import { higherMana, manaTotals } from '@shared/planner/manaStat'
 import { arrangementApplies, placementOf, type BisArrangement } from '@shared/planner/bisArrange'
 import type { GearRow } from '@shared/planner/gear'
 import type { BisLocks } from '@shared/planner/bisLocks'
 import type { OutsideStats } from '@shared/planner/statOutside'
 import { attributeCaps, itemHasteRoom, type StatCaps } from '@shared/planner/statCaps'
-import type { TierModel } from '@shared/planner/tierWeights'
+import { withMana, type TierModel } from '@shared/planner/tierWeights'
 import type { PlanSlotId } from '@shared/planner/types'
 import { kept, type Kept } from '../../lib/kept'
 import { useEraView } from '../../lib/useEraFilter'
@@ -29,6 +30,8 @@ import { loadoutTotals, ownedCopies, totalsRows } from './bisText'
 import { collectionOnlyKeys } from './gearOwnership'
 import { useEraHidden, useLeftOut, useGearClasses, useGearCompare, useGearIndex, useGearOwnership, useUpgradeState } from './gearData'
 import { wornCell } from './gearCompare'
+import type { ManaSides } from './bisManaText'
+import { keepManaSide } from './manaSide'
 import { scaleAll } from './gearFilter'
 import { useAims, useMostPossible } from './useBisAims'
 import { useAmbidexterity, useLoggedSkills, useObtainableGate, useTierModel } from './useBisData'
@@ -84,7 +87,7 @@ export function useBisInputs(prefs: BisPrefs) {
  * same state (`scaleAll`, the Gear table's own scaling), so the cards, the hover and the totals compare
  * like with like. The model (units) stays measured at base, so the slider moves scores, not what S means.
  */
-export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model, state, statCaps, outside, excluded, locked }: { classes: readonly ClassAbbr[]; deity: string | null; excluded: ReadonlySet<string>; locked: BisLocks; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps; outside: OutsideStats }) {
+export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes, deity, model: anySide, state, statCaps, outside, excluded, locked }: { classes: readonly ClassAbbr[]; deity: string | null; excluded: ReadonlySet<string>; locked: BisLocks; model: TierModel; state: ItemUpgradeState; statCaps: StatCaps; outside: OutsideStats }) {
   const { eraUnconfirmed } = useEraHidden()
   // The Era menu's releases bind every row, held, looted and worn too (`BisOptions.listed`; owner, 2026-12-14).
   const leftOut = useLeftOut(useEraView('bis', !prefs.era))
@@ -107,7 +110,7 @@ export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes
   const scaled = kept(SCALED, [rows, state.full, state.fraction, state.amplified], () => scaleAll(rows, state))
   const worn = useWorn(compare, state)
   const hasteRoom = itemHasteRoom(prefs.level, prefs.spellHaste)
-  const aims = useAims(prefs, outside, model)
+  const aims = useAims(prefs, outside, anySide)
   // Aiming for targets, the board's own caps step aside: the targets say how much of a stat is enough.
   const aiming = aims !== null
   const ranked = useMemo(() => (aiming ? { ...setup, caps: {} } : setup), [aiming, setup])
@@ -117,23 +120,36 @@ export function useBisSheet(rows: readonly GearRow[], prefs: BisPrefs, { classes
   // moved reads the last sheet instead of searching again (about 250 ms in a release build, twice that in dev).
   const base = kept(
     BASE,
-    [scaled, JSON.stringify(ranked), model, classes.join(' '), deity, admit, listed, owned, prefs.owned, excluded, JSON.stringify(locked), hasteRoom, JSON.stringify(statCaps), JSON.stringify(outside.total)],
-    (): BisOptions => ({ rows: scaled, setup: ranked, model, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, locked, hasteRoom, statCaps, outside: outside.total })
+    [scaled, JSON.stringify(ranked), anySide, classes.join(' '), deity, admit, listed, owned, prefs.owned, excluded, JSON.stringify(locked), hasteRoom, JSON.stringify(statCaps), JSON.stringify(outside.total)],
+    (): BisOptions => ({ rows: scaled, setup: ranked, model: anySide, classes, deity, admit, listed, owned: prefs.owned ? owned : undefined, held: owned, excluded, locked, hasteRoom, statCaps, outside: outside.total })
   )
   // NOTHING IS HIDDEN WITHOUT A WAY BACK (owner, 2026-12-15): what the deity rule keeps off the sheet.
   const hidden = kept(HIDDEN, [rows, base], () => bisHidden(rows, base))
   const plan = kept(PLAN, [base, aims === null ? null : JSON.stringify(aims)], () => timedPlan(aims === null ? base : { ...base, aims }))
   const built = kept(BUILT, [plan], () => readBisSheet(plan))
   const most = useMostPossible(base, aims, built.aim)
+  // For classes that cast from both INT and WIS the sheet says which gives its mana, and all that reads the sheet reads
+  // the model on that side (owner, 2026-12-16; `planner/bisMana.ts`). What is worn has totals and an answer of its own.
+  const side = built.mana?.stat
+  const model = side === undefined ? anySide : withMana(anySide, side)
+  useEffect(() => {
+    if (side !== undefined) keepManaSide(classes, side)
+  }, [classes, side])
+  const mana = useMemo((): ManaSides | undefined => {
+    if (built.mana === undefined) return undefined
+    const sums = manaTotals(worn.rows, outside.total)
+    return { best: built.mana, ...(worn.rows.length === 0 ? {} : { worn: { stat: higherMana(sums, statCaps, built.mana.stat), totals: sums } }) }
+  }, [built, worn, outside, statCaps])
   const chosen = useMemo(() => alignPairsToWorn(built, (cell) => worn.cells.get(cell)?.row, model), [built, worn, model])
   const { sheet, applied } = useArranged(plan, chosen, prefs.arrangement)
   const hasteCap = itemHasteCap({ setup: ranked, hasteRoom })
   const totals = useMemo(() => {
     if (aims !== null) return aimRows(wornBySheet(sheet), worn.rows, { setup: aimSetup(setup, model.conv), outside, model, hasteCap, most, ...aims })
-    return totalsRows(sheet.totals, loadoutTotals(worn.rows, model, setup, hasteCap), setup, { defaults: defaultChipCaps(statCaps), outside, buffs: loadoutTotals([{ stats: outside.buffStats }], model, setup), over: statCaps.STR?.over })
-  }, [sheet, worn, model, setup, hasteCap, statCaps, outside, aims, most])
+    const wornModel = mana?.worn === undefined ? model : withMana(model, mana.worn.stat)
+    return totalsRows(sheet.totals, loadoutTotals(worn.rows, wornModel, setup, hasteCap), setup, { defaults: defaultChipCaps(statCaps), outside, buffs: loadoutTotals([{ stats: outside.buffStats }], model, setup), over: statCaps.STR?.over, mana })
+  }, [sheet, worn, model, mana, setup, hasteCap, statCaps, outside, aims, most])
   const summary = aims === null ? null : aimSummary(sheet.aim, aimSetup(setup, model.conv), aims.targets, most)
-  return { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach, scaled, options: base, hasDump: compare.hasDump, hidden }
+  return { model, mana: built.mana, setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote: obtain.note, reach: obtain.reach, scaled, options: base, hasDump: compare.hasDump, hidden }
 }
 
 const LISTED: Kept<((r: GearRow) => boolean) | undefined> = { last: null }

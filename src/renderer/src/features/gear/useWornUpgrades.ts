@@ -39,13 +39,13 @@ export function useWornUpgrades(): WornUpgrades {
   const locked = useLockedItems().locks
   const { classes, deity, model, plus, statCaps, outside, ready } = inputs
   const bis = useBisSheet(inputs.rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded, locked })
-  const { sheet, worn, ranked, hasteRoom, scaled, options, hasDump } = bis
+  const { sheet, worn, ranked, hasteRoom, scaled, options, hasDump, model: sided } = bis
   const byKey = useMemo(() => new Map<string, GearRow>(scaled.map((r) => [r.key, r])), [scaled])
   return useMemo(() => {
     const ask: UpgradeAsk = {
       cells: sheet.cells,
       wornIn: (cell) => worn.cells.get(cell)?.row,
-      opts: { setup: ranked, model, classes: classes.classes, hasteRoom }
+      opts: { setup: ranked, model: sided, classes: classes.classes, hasteRoom }
     }
     const kept = new Map<string, LootUpgrade | null>()
     const answer = (key: string): LootUpgrade | null => {
@@ -63,5 +63,5 @@ export function useWornUpgrades(): WornUpgrades {
       return hit ?? undefined
     }
     return { of, hasDump, ready }
-  }, [sheet, worn, ranked, model, classes.classes, hasteRoom, byKey, options, hasDump, ready])
+  }, [sheet, worn, ranked, sided, classes.classes, hasteRoom, byKey, options, hasDump, ready])
 }

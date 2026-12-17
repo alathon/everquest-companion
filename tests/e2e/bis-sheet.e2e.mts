@@ -69,7 +69,7 @@ import { stepSwap, stepSwapKept, type Swapped } from './bisSwapSteps.mjs'
 import { hoverDetails, stepSkillModHover } from './bisHoverSteps.mjs'
 import { stepLock, stepLockKept, type Locked } from './bisLockSteps.mjs'
 import { stepTradeable } from './bisTradeSteps.mjs'
-import { stepManaChips } from './bisManaSteps.mjs'
+import { stepManaChips, stepManaHighest } from './bisManaSteps.mjs'
 import { stepLockTipOverHover } from './bisTipSteps.mjs'
 
 const NAV = '[data-testid="nav-gear"]'
@@ -522,6 +522,7 @@ async function main(): Promise<void> {
       await stepLockTipOverHover(page)
       await stepBuffs(page, () => rmSync(book, { force: true }))
       await stepManaChips(page, shoot)
+      await stepManaHighest(page, shoot, openTab)
       await stepNextBestWords(page)
       await stepPacked(page)
       await stepLooted(page, (...lines) => log.append(...lines))

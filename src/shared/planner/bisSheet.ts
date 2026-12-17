@@ -31,14 +31,16 @@ import { countedBeside, manaPair, othersHaste, restOfEach, wornPart, wornRepeatC
 import { chooseLoadout, searchOrder, type Scored } from './bisLoadout'
 import type { BisLocks } from './bisLocks'
 import { lockedLists, markLocked, onLists } from './bisLockSearch'
+import { planByMana, type ManaVerdict } from './bisMana'
 import { PAIRS } from './bisPairs'
+import { rearrange, type Rearranged } from './bisRearrange'
 import type { SkillMod } from './skillMod'
 import { gearHandedness, isPureCaster } from './roleWeights'
 import { roomFor, type AttributeSum } from './statOutside'
 import { HARD_STAT_CAPS, WORN_CAPS, isAttribute, type Attribute, type StatCap, type StatCaps } from './statCaps'
 import { unusableReasons } from './usability'
 import { BOARD_STATS, RATIO_CHIPS, activeChips, boardStat, boardStats, isRatioChip, laneOf, lowerMana, scoredChips, tierWeight, type AimStat, type BoardStat, type ScoredChip, type TierChip, type TierSetup } from './tierChips'
-import { cellRatio, chipUnit, round3, statOnBoard, tierTerms, type Conversions, type TierModel, type TierTerm } from './tierWeights'
+import { cellRatio, chipUnit, round3, statOnBoard, tierTerms, type TierModel, type TierTerm } from './tierWeights'
 import { PLAN_SLOTS, equipSlotOf, isAnyCell, type PlanSlotId } from './types'
 import { statsWithWorn, withoutWorn } from './wornEffect'
 
@@ -142,6 +144,8 @@ export interface BisSheet {
    * 0 unless a weapon moved between a hand (or Range) and an Any slot, where its ratio counts differently
    */
   arranged?: { delta: number }
+  /** classes that cast from both INT and WIS: which one gives this loadout its mana (`bisMana.ts`); absent for any others */
+  mana?: ManaVerdict
 }
 
 /** The items the sheet wears. */
@@ -356,7 +360,7 @@ export function defaultChipCaps(statCaps: StatCaps = HARD_STAT_CAPS): Partial<Re
 }
 
 /** The attributes that count inside a chip, and the conversion that turns a point into it. */
-const FOLDED: readonly { attr: Attribute; chip: TierChip; per: Exclude<keyof Conversions, 'hpPools'> }[] = [
+const FOLDED: readonly { attr: Attribute; chip: TierChip; per: 'hpPerSta' | 'manaPerWis' | 'manaPerInt' }[] = [
   { attr: 'STA', chip: 'HP', per: 'hpPerSta' },
   { attr: 'WIS', chip: 'MANA_WIS', per: 'manaPerWis' },
   { attr: 'INT', chip: 'MANA_INT', per: 'manaPerInt' }
@@ -558,22 +562,25 @@ export interface Chosen {
   worth: number
   surplus?: Scored[][]
   rules?: CapRules
+  /** the rules it was searched with: `rules`, or a board with no capped stat's */
+  priced: CapRules
   aimed?: AimAnswer & Pick<AimProblem, 'aims'>
 }
 
 function choose(opts: BisOptions, c: Candidates): Chosen {
   const board = capRules(opts)
   const rules = board === undefined ? undefined : withFloor(board, c.hasteFloor)
+  const priced = rules ?? withFloor(uncapped(opts), c.hasteFloor)
   // No cap on the board: the pass still runs when two picks give one worn effect (`bisCaps.capsBind`).
-  const tier = chooseLoadout(c.order, c.search, c.arrows.at(0), { rules: rules ?? withFloor(uncapped(opts), c.hasteFloor), perPercent: hastePerPercent(opts), floor: c.hasteFloor })
+  const tier = chooseLoadout(c.order, c.search, c.arrows.at(0), { rules: priced, perPercent: hastePerPercent(opts), floor: c.hasteFloor })
   const problem = aimProblem(opts, c, rules)
   if (problem !== undefined) {
     const aimed = aimLoadout(problem, tier.choice)
-    return onLists(c.lists, c.search, { choice: aimed.choice, worth: aimed.total, surplus: aimed.ranked, aimed: { ...aimed, aims: problem.aims } })
+    return onLists(c.lists, c.search, { choice: aimed.choice, worth: aimed.total, surplus: aimed.ranked, priced, aimed: { ...aimed, aims: problem.aims } })
   }
   // The damage-first weight ranks (a lock's weight with it); it is no part of what the loadout is worth.
   const ranked = c.search.reduce((sum, list, i) => sum + (tier.choice[i] >= 0 ? list[tier.choice[i]].prio : 0), 0)
-  return onLists(c.lists, c.search, { choice: tier.choice, worth: tier.total - ranked * DAMAGE_FIRST, surplus: tier.surplus, rules })
+  return onLists(c.lists, c.search, { choice: tier.choice, worth: tier.total - ranked * DAMAGE_FIRST, surplus: tier.surplus, rules, priced })
 }
 
 /** The one cell holding the kept haste, when another item there outscores it but for its haste: its card says so. */
@@ -596,15 +603,22 @@ function pickIndex(at: number, { ammoWithoutBow, arrows, list }: { ammoWithoutBo
 
 /** The loadout chosen and what it was chosen from: the expensive part, read back by `readBisSheet` as often as the player rearranges it. */
 export interface BisPlan {
+  /** what it was chosen with; the model stands on the side of `mana` */
   opts: BisOptions
   candidates: Candidates
   chosen: Chosen
+  mana?: ManaVerdict
 }
 
-/** Scores every admitted row once per cell and chooses the loadout (`choose`). */
+/**
+ * Scores every admitted row once per cell and chooses the loadout (`choose`); for classes that cast from both INT and
+ * WIS, once with each as the one that gives mana, the better loadout winning (`bisMana.ts`).
+ */
 export function planBisSheet(opts: BisOptions): BisPlan {
-  const candidates = candidatesOf(opts)
-  return { opts, candidates, chosen: choose(opts, candidates) }
+  return planByMana(opts, (side) => {
+    const candidates = candidatesOf(side)
+    return { opts: side, candidates, chosen: choose(side, candidates) }
+  })
 }
 
 /**
@@ -623,66 +637,6 @@ export function buildBisSheet(opts: BisOptions): BisSheet {
  */
 export type BisPlacement = Partial<Record<PlanSlotId, string | null>>
 
-/** A placement read onto the chosen loadout: the indices, where each cell's item came from, and what that did to the total. */
-interface Rearranged {
-  choice: number[]
-  /** per cell, the cell whose chosen item it now holds (itself when nothing moved) */
-  from: number[]
-  delta: number
-}
-
-const EMPTY_CELL = ''
-
-/** A cell's item as the loadout's total counts it: its stats there, the damage-first weight left out (`choose`). */
-const worthIn = (list: readonly Scored[], index: number): number => (index < 0 ? 0 : list[index].base - list[index].prio * DAMAGE_FIRST)
-
-/**
- * THE TWO-HANDER RULE UNDER A REARRANGEMENT: Primary keeps a two-hander, or keeps a one-hander. Bringing one in would
- * have to empty Secondary and taking one out would leave Secondary open with nothing chosen for it; both change the
- * loadout, not only where its items sit.
- */
-function handsKept(order: readonly PlanSlotId[], lists: readonly Scored[][], before: readonly number[], after: readonly number[]): boolean {
-  const p = order.indexOf('PRIMARY')
-  const twoHand = (c: readonly number[]): boolean => c[p] >= 0 && lists[p][c[p]].twoHand
-  return twoHand(before) === twoHand(after)
-}
-
-/** A bow the player moved into Range gets the arrow Ammo holds for a bow, when a copy is free (it scores nothing: `cellScore`). */
-function arrowForMovedBow({ order, lists, arrows }: Candidates, out: number[]): void {
-  const [range, ammo] = [order.indexOf('RANGE'), order.indexOf('AMMO')]
-  const arrow = arrows.at(0)
-  if (arrow === undefined || out[ammo] >= 0 || out[range] < 0 || lists[range][out[range]].bow !== true) return
-  if (out.filter((j, i) => j >= 0 && lists[i][j].key === arrow.key).length < arrow.copies) out[ammo] = lists[ammo].indexOf(arrow)
-}
-
-/**
- * The chosen loadout with the player's placement, or undefined when the placement is not a rearrangement of it (an
- * item it does not hold there, one that does not fit its new cell, Ammo, the two-hander rule): the sheet then reads
- * as chosen. The total changes only where an item's points depend on its cell: a weapon's ratio counts in the hands and
- * Range, never in an Any slot (`tierWeights.ratioCounts`). Aiming for targets nothing depends on the cell.
- */
-function rearrange(c: Candidates, chosen: Chosen, placed: BisPlacement): Rearranged | undefined {
-  const { order, lists } = c
-  const choice = chosen.choice
-  const at = (Object.keys(placed) as PlanSlotId[]).map((cell) => order.indexOf(cell))
-  if (at.some((i) => i < 0 || order[i] === 'AMMO')) return undefined
-  const keyAt = (i: number): string => (choice[i] >= 0 ? lists[i][choice[i]].key : EMPTY_CELL)
-  const free = [...at]
-  const out = [...choice]
-  const from = order.map((_, i) => i)
-  for (const i of at) {
-    const want = placed[order[i]] ?? EMPTY_CELL
-    const k = free.findIndex((j) => keyAt(j) === want)
-    out[i] = want === EMPTY_CELL ? -1 : lists[i].findIndex((s) => s.key === want)
-    if (k < 0 || (want !== EMPTY_CELL && out[i] < 0)) return undefined
-    from[i] = free.splice(k, 1)[0]
-  }
-  if (!handsKept(order, lists, choice, out)) return undefined
-  arrowForMovedBow(c, out)
-  const delta = chosen.aimed !== undefined ? 0 : at.reduce((sum, i) => sum + worthIn(lists[i], out[i]) - worthIn(lists[i], choice[i]), 0)
-  return { choice: out, from, delta }
-}
-
 /**
  * The sheet read off a plan: as chosen, or with the player's `placed` arrangement (`BisPlacement`), every cell then
  * read again around the items it holds (the other cells' haste and caps, the runners-up, the kept haste item, Ammo's
@@ -700,7 +654,8 @@ export function readBisSheet(plan: BisPlan, placed?: BisPlacement): BisSheet {
   const cellsOut = PLAN_SLOTS.map((cell) => byCell.get(cell) ?? { cell, runnersUp: [], otherHaste: 0 })
   const aim = chosen.aimed === undefined ? {} : { aim: aimReadings(chosen.aimed.aims, chosen.aimed.gear) }
   const arranged = moved === undefined ? {} : { arranged: { delta: round3(moved.delta) } }
-  return { cells: cellsOut, total: round3(chosen.worth + (moved?.delta ?? 0)), totals, filled: cellsOut.filter((c) => c.pick !== undefined).length, ...aim, ...arranged }
+  const mana = plan.mana === undefined ? {} : { mana: plan.mana }
+  return { cells: cellsOut, total: round3(chosen.worth + (moved?.delta ?? 0)), totals, filled: cellsOut.filter((c) => c.pick !== undefined).length, ...aim, ...arranged, ...mana }
 }
 
 /** Every cell read back around the items the loadout (or the player's rearrangement of it) puts in the others, and the totals they add up to. */

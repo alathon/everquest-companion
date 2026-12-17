@@ -38,6 +38,7 @@ import type { ClassAbbr } from '../classCombo'
 import { damageRatio } from '../itemStats'
 import { MELEE_REFERENCE_LEVEL, mainHandRatio, type Hand } from './meleeModel'
 import type { TierSetup } from './tierChips'
+import { manaStatOf } from './manaStat'
 import type { TierModel } from './tierWeights'
 import { GEAR_STAT_KEYS, type GearRow, type GearStatKey, type GearStats } from './gear'
 // A CYCLE, ON PURPOSE AND SAFE: roleWeights.ts reads `gearRatio`/`gearEffectiveHp` from this file
@@ -234,6 +235,7 @@ function roleContext(opts: GearDerivedOpts, skill: string | undefined): RoleCont
   return {
     ownedHaste: opts.ignoreHaste === true ? Number.POSITIVE_INFINITY : opts.ownedHaste,
     classes: opts.classes,
+    ...(opts.tier === undefined ? {} : { manaStat: manaStatOf(opts.tier.model.conv) }),
     ...(skill === undefined ? {} : { skill })
   }
 }

@@ -334,7 +334,7 @@ function summaryText(sheet: BisSheet, setup: TierSetup): string {
 export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element {
   const [prefs, setPrefs] = useBisPrefs()
   // The item rows, classes, slider, model, caps, outside stats and deity: one read, shared with the Zone page (useBisSheet.ts).
-  const { rows, ready, refused, classes, upgrade, plus, ambi, model, statCap, statCaps, outside, deity, knownDeity } = useBisInputs(prefs)
+  const { rows, ready, refused, classes, upgrade, plus, ambi, model: anySide, statCap, statCaps, outside, deity, knownDeity } = useBisInputs(prefs)
   const wishes = useBisWishes()
   const excludedItems = useExcludedItems()
   // A lock and an exclusion undo each other (`useLocks`): the cards' buttons go through it.
@@ -342,7 +342,8 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
   // The sheet follows a click on Exclude or a lock (it is searched again whole); the buttons and the Excluded chip answer at once.
   const excludedKeys = useDeferredValue(excluded.keys)
   const lockedKeys = useDeferredValue(locks.locks)
-  const { setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote, reach, hidden } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model, state: plus, statCaps, outside, excluded: excludedKeys, locked: lockedKeys })
+  // `model` is the sheet's own: for classes that cast from both INT and WIS, on the side of the one that gives its mana.
+  const { model, mana, setup, ranked, aims, summary, owned, collected, admit, listed, worn, sheet, chosen, applied, totals, hasteRoom, obtainNote, reach, hidden } = useBisSheet(rows, prefs, { classes: classes.classes, deity, model: anySide, state: plus, statCaps, outside, excluded: excludedKeys, locked: lockedKeys })
   const stated = useStated(rows, model, classes.classes, { admit, listed, held: owned, deity, excluded: excludedKeys })
   const lane = (chip: TierChip, tier: Tier): void => setPrefs({ ...prefs, board: { ...setup.board, [chip]: tier } })
   const cap = (chip: TierChip, value: number | undefined): void => {
@@ -372,6 +373,7 @@ export default function BisView({ onOpenLoot }: BisViewProps = {}): JSX.Element 
           setup={setup}
           model={model}
           level={prefs.level}
+          mana={mana}
           stated={stated}
           onLane={lane}
           onCap={cap}
