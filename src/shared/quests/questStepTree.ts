@@ -9,14 +9,11 @@ import {
   gateMerged,
   gateKey,
   gateNode,
-  giverName,
   itemKey,
   leafMetaFrom,
   leafNode,
   markRoot,
-  questTreeItems,
   rewardQuestOf,
-  rootKey,
   sparseTemplate,
   stepNodeKind,
   type TemplateCtx,
@@ -33,8 +30,12 @@ import { questHailNpcs } from './questTalk'
 import { questAddObserved, questAddPageWarns } from './questPageWarns'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
 import { questPieceSteps, questRootStep } from './questRootStep'
-import { questEndsHere, questMarkSwap, questSwapSteps } from './questSwap'
-import type { QuestDetail, QuestFactionGate, QuestItemNeed, QuestSayLine, QuestStep } from './types'
+import { questMarkSwap, questSwapSteps } from './questSwap'
+import { finalRoot, markPieces, syntheticRoot, type QuestIn } from './questTreeRoot'
+import { questFinalRewards } from './questFinalReward'
+import { placePrereqs } from './questPrereqPlace'
+import { isShortcutId, questWithShortcuts } from './questShortcut'
+import type { QuestDetail, QuestFactionGate, QuestSayLine, QuestStep } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
 
@@ -113,14 +114,20 @@ class StepTree {
     for (const need of s.needs ?? []) if (!this.leafMeta.has(lower(need.item))) this.leafMeta.set(lower(need.item), s)
   }
 
+  /** A step is keyed by the item it gives, the first step giving it; the shortcut beside written steps never is. */
+  stepKey(s: QuestStep, got: string | undefined, used: Set<string>): string {
+    const byItem = got === undefined || got === '' || isShortcutId(s.id) ? undefined : itemKey(got)
+    const key = byItem === undefined || used.has(byItem) ? 's:' + this.page + ':' + s.id : byItem
+    used.add(key)
+    return key
+  }
+
   makeNode(s: QuestStep, used: Set<string>): TNode | undefined {
     const kind = stepNodeKind(s)
     if (kind === null) return undefined
     if (kind === 'gate' && s.gate) return this.gate(s.gate)
     const got = s.receives?.[0]
-    let key = got ? itemKey(got) : 's:' + this.page + ':' + s.id
-    if (used.has(key)) key = 's:' + this.page + ':' + s.id
-    used.add(key)
+    const key = this.stepKey(s, got, used)
     const meta = kind === 'item' ? leafMetaFrom(s) : { zone: s.zone }
     const optional = this.optionalOf(s, kind)
     return {
@@ -140,6 +147,7 @@ class StepTree {
       ...((s.receives?.length ?? 0) > 1 ? { yields: s.receives } : {}),
       ...stepMarks(s),
       ...(s.group === undefined ? {} : { group: s.group }),
+      ...(isShortcutId(s.id) ? { shortcut: true } : {}),
       ...meta,
       kids: []
     }
@@ -405,7 +413,7 @@ class StepTree {
    * The Torrid Corruptor, Doldigun Steinwielder in Coldain Ring Quests), the others already waited through page order.
    */
   linkGiveThenKill(): void {
-    const choice = (s: QuestStep): boolean => /^\s*(?:optional\b|or\b)/i.test(s.text)
+    const choice = (s: QuestStep): boolean => isShortcutId(s.id) || /^\s*(?:optional\b|or\b)/i.test(s.text)
     const drawn = this.steps.filter((s) => this.real(s) && !choice(s))
     for (const k of drawn) {
       if (k.kind !== 'kill' || !k.npc) continue
@@ -495,56 +503,22 @@ function dropIfLed(p: TNode, t: TNode): void {
   if (!reaches(p, t)) p.kids.splice(at, 0, edge)
 }
 
-/** One quest's own inputs, as the root builders take them. */
-interface QuestIn {
-  q: QuestEntry
-  detail: QuestDetail | undefined
-  ctx: TemplateCtx
-  late?: boolean // the root is a step after the one yielding the reward
-}
-
-/** Hand-ins the page states that no node of the tree names. */
-function missingHandIns(root: TNode, detail: QuestDetail | undefined): QuestItemNeed[] {
-  const have = questTreeItems(root)
-  return (detail?.handIns ?? []).filter((g) => !have.has(lower(g.item)))
-}
-
-/** `missing` joins `to` as kids and as what it gives. */
-function addHandIns(to: TNode, missing: readonly QuestItemNeed[], x: QuestIn): void {
-  if (missing.length) to.gives = [...(to.gives ?? []), ...missing]
-  for (const g of missing) addEdge(to, leafNode(g.item, x.q.page, x.ctx), g.count ?? 1)
-}
-
-/**
- * The quest's final hand-in. A root that is not a hand-in yielding a reward is wrapped in the hand-in to
- * the giver; hand-ins the page states (`detail.handIns`) that no step carries join that final hand-in.
- * Found by the review: 53 step quests dropped hand-ins their own page names.
- */
-function finalRoot(root: TNode, x: QuestIn): TNode {
-  const rewards = new Set((x.q.rewards ?? []).map((r) => lower(r.name)))
-  const missing = missingHandIns(root, x.detail)
-  if (x.late === true) return root.kind === 'hand' ? (addHandIns(root, missing, x), root) : root // ends after the reward's step: no turn-in
-  // the last hand-in that yields nothing named IS the final turn-in: it yields the reward
-  if (root.kind === 'hand' && !root.item && rewards.size) root.item = x.q.rewards?.[0]?.name
-  // a swap's quest ends at the step making its first form: no turn-in the page never states (questSwap.ts)
-  if (questEndsHere(root, rewards) || (!rewards.size && !missing.length)) {
-    addHandIns(root, missing, x)
-    return root
-  }
-  const wrap = syntheticRoot(x.q)
-  addEdge(wrap, root)
-  addHandIns(wrap, missing, x)
-  wrap.gives ??= []
-  return wrap
-}
-
-/** One quest's step tree: from its steps when it has any, else the sparse hand-in to the giver. */
+/** One quest's step tree, the quests to do first standing where what they give is used (questPrereqPlace.ts). */
 export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
+  const root = stepTemplate(q, detail, ctx)
+  placePrereqs(root, q, detail, ctx)
+  // a step yielding several items: one node per item, or one for all with the switch on (owner 2026-12-06)
+  splitYields(root, ctx.combine === true)
+  return root
+}
+
+/** The tree from the quest's steps when it has any, else the sparse hand-in to the giver. */
+function stepTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): TNode {
   const prose = foldProse([...(detail?.steps ?? [])].sort((a, b) => a.order - b.order))
   const folded = foldAdvice(prose.steps, prose.notes)
   if (!folded.steps.length) return sparseTemplate(q, detail, ctx)
   // the two combines that swap the reward back and forth are a note, not steps (questSwap.ts, owner 2026-12-10)
-  const swapped = questSwapSteps(folded.steps)
+  const swapped = questSwapSteps(questWithShortcuts(folded.steps))
   // a hand-in's follow-up talk is a step of its own right after it (questSayChain.ts, owner 2026-12-08)
   const sayLines = detail?.sayLines ?? []
   const withAfters = questStepsWithAfterGives(swapped.steps, sayLines)
@@ -566,40 +540,18 @@ export function questTemplate(q: QuestEntry, detail: QuestDetail | undefined, ct
   questLendMarks(tree) // a needs-only line's note and danger on its item's node
   questPlaceAfters(tree.afters, tree.nodes, first, { parentsOf: (t) => tree.parentsOf(t, first), stepOf: (t) => withAfters.steps.find((s) => s.id === t.stepId) })
   questAddObserved(tree.nodes.values(), detail) // the owner's log notes on their steps
-  const x: QuestIn = { q, detail, ctx, late }
-  const root = multi ? first : finalRoot(first, x)
-  addQuestExtras(root, q, detail, ctx)
+  return endTree(first, multi ? pieces.slice(0, -1).flatMap((p) => tree.nodes.get(p.id) ?? []) : undefined, { q, detail, ctx, late })
+}
+
+/** The wired tree's end: its final step (or an armour set's `pieces`), what it gives, the page's gates and coin. */
+function endTree(first: TNode, pieces: TNode[] | undefined, x: QuestIn): TNode {
+  const listed = (x.q.rewards ?? []).map((r) => r.name)
+  const finals = pieces !== undefined ? listed : questFinalRewards(first, listed)
+  const root = pieces !== undefined ? first : finalRoot(first, x, finals)
+  addQuestExtras(root, x.q, x.detail)
   // Keyed by page only now the tree is wired (edges hold the node itself, not its key).
-  markRoot(root, q)
-  if (multi) markPieces(root, pieces.slice(0, -1).flatMap((p) => tree.nodes.get(p.id) ?? []), x)
-  // a step yielding several items: one node per item, or one for all with the switch on (owner 2026-12-06)
-  splitYields(root, ctx.combine === true)
+  // a turn-in the builder adds gives them in the page's order: only a step of the page gives one of its own
+  markRoot(root, x.q, root === first ? finals : listed.filter((r) => finals.includes(r)))
+  if (pieces !== undefined) markPieces(root, pieces, x)
   return root
-}
-
-/**
- * A page with several pieces (an armour set): each final step that yields a DIFFERENT reward and feeds no
- * other step is a root of its own, named by its own piece; the quest is done when every root is.
- */
-function markPieces(root: TNode, others: TNode[], x: QuestIn): void {
-  root.rewards = root.item ? [root.item] : root.rewards
-  root.alsoRoots = others.map((t) => {
-    addQuestExtras(t, x.q, x.detail, x.ctx)
-    t.key = rootKey(x.q.page) + '#' + lower(t.item ?? t.stepId ?? '')
-    t.rewards = t.item ? [t.item] : undefined
-    return t
-  })
-}
-
-/** Steps that draw no node at all (needs only): the final hand-in to the giver stands in as the root. */
-function syntheticRoot(q: QuestEntry): TNode {
-  const reward = q.rewards?.[0]?.name
-  return {
-    kind: 'hand',
-    key: rootKey(q.page),
-    page: q.page,
-    item: reward,
-    npc: giverName(q.giver),
-    kids: []
-  }
 }

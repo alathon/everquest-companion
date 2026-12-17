@@ -9,7 +9,7 @@
 import type { QuestEntry } from '../types'
 import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import { factionSquash, isIgnored, NO_IGNORED } from './questMarks'
-import { standingRank } from './questState'
+import { questOtherWayKeys, standingRank } from './questState'
 import { itemSourceLine } from './questText'
 import { questZonesShort } from './questZoneWords'
 import type { QuestItemIndex } from './types'
@@ -89,9 +89,23 @@ export function questPlanStats(g: QuestGraph, plan: readonly string[], items: Qu
   }
 }
 
-/** A node that stands for an item the graph needs: a leaf item, a kill that drops it, or a step's yield a later step takes. */
-function needsItem(n: QuestGraphNode): boolean {
-  if (!n.item || n.kind === 'quest' || n.kind === 'gate' || n.kind === 'coin') return false
+/** Only another way to a copy a sibling step gives ("Or kill Brother Zephyl" beside the robe's combine): no second copy,
+ *  so no row and no count of its own, or the plan would ask for two robes. */
+function onlyOtherWay(n: QuestGraphNode, g: Pick<QuestGraph, 'byKey'>): boolean {
+  const parents = n.parents.flatMap((k) => g.byKey.get(k) ?? [])
+  return parents.length > 0 && parents.every((p) => questOtherWayKeys(p, (k) => g.byKey.get(k)).has(n.key))
+}
+
+/** A shut quest box a step takes the item of (the Purple Headband, the SoulFire): the item is needed, and from that quest.
+ *  An open one's steps hold the row. */
+const boxGives = (n: QuestGraphNode, g: Pick<QuestGraph, 'byKey'>): boolean =>
+  n.kids.length === 0 && n.parents.some((k) => { const p = g.byKey.get(k); return p !== undefined && (p.kidCounts[p.kids.indexOf(n.key)] ?? 0) > 0 })
+
+/** A node that stands for an item the graph needs: a leaf item, a kill that drops it, a step's yield a later step takes, or
+ *  another quest's box a step takes the item of. */
+function needsItem(n: QuestGraphNode, g: Pick<QuestGraph, 'byKey'>): boolean {
+  if (!n.item || n.kind === 'gate' || n.kind === 'coin' || onlyOtherWay(n, g)) return false
+  if (n.kind === 'quest') return boxGives(n, g)
   return n.kind === 'item' || n.kind === 'kill' || n.parents.length > 0
 }
 
@@ -111,18 +125,20 @@ function rowsOf(n: QuestGraphNode, plan: readonly string[], items: QuestItemInde
       have,
       left: Math.max(0, n.need - have),
       ...(n.zone === undefined ? {} : { zone: n.zone }),
-      where: n.zone === undefined ? itemSourceLine(n, items) : questZonesShort(n),
+      where: n.kind === 'quest' ? `Quest: ${n.quest ?? ''}` : (n.zone === undefined ? itemSourceLine(n, items) : questZonesShort(n)),
       for: plan.filter((q) => n.qs.includes(q)),
-      fromQuest: n.kind !== 'item' && n.kind !== 'kill',
+      fromQuest: n.kind !== 'item' && n.kind !== 'kill' && n.kind !== 'quest',
       settled: !isOpen(n)
     }
   })
 }
 
-/** "Items needed": every item the graph needs, with count and have, by zone then name (no zone last). */
+/** "Items needed": every item the graph needs, with count and have, by zone then name (no zone last). THE ONE SUM of what a
+ *  plan needs: the Keep lines and alert, the Sell warnings, the maps' loot list and the overlay read it (questLootWarn.ts
+ *  `questPlanItemNeeds`), never a count of their own. */
 export function questItemsNeeded(g: QuestGraph, plan: readonly string[], items: QuestItemIndex): QuestStillToGetRow[] {
   return g.nodes
-    .filter(needsItem)
+    .filter((n) => needsItem(n, g))
     .flatMap((n) => rowsOf(n, plan, items))
     .sort(byZoneThenName)
 }

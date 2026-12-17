@@ -12,8 +12,8 @@ import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { questTree, type QuestTreeItem } from '@shared/quests/questGraphView'
 import { questNodeItems } from '@shared/quests/questItemCard'
 import { questZoneGroups, type QuestZoneGroup } from '@shared/quests/questPlan'
+import { questInHand, questMakeWords } from '@shared/quests/questTakes'
 import { questZonesShort } from '@shared/quests/questZoneWords'
-import { questInHand } from '@shared/quests/questTakes'
 import { questNodeSays } from '@shared/quests/questSay'
 import { QUEST_AFTER_GIVE_TITLE } from '@shared/quests/questOverlayView'
 import { questAwayLine } from '@shared/quests/questAway'
@@ -103,7 +103,7 @@ function Row({ n, p, pl, children }: { n: QuestGraphNode; p: ListCtx; pl: number
 function TreeItem({ item, p }: { item: QuestTreeItem; p: ListCtx }): JSX.Element | null {
   const n = p.graph.byKey.get(item.key)
   if (n === undefined) return null
-  const sub = [n.lines[0], n.lines[2], questInHand(n)].filter((s) => s !== '').join(' · ')
+  const sub = [n.lines[0], n.lines[2], questInHand(n), questMakeWords(n)].filter((s) => s !== '').join(' · ')
   return (
     <Box component="li" sx={{ my: 0.5 }}>
       {item.repeat ? (

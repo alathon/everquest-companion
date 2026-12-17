@@ -111,7 +111,8 @@ function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
 /** Todo leaves (no kids, not a sub-quest), ranked by how few todo kids their closest parent has left. */
 function leafTiles(g: QuestGraph, ctx: NextCtx): QuestNextTile[] {
   return g.nodes
-    .filter((n) => n.state === 'todo' && !n.kids.length && n.kind !== 'quest')
+    // the quicker way beside written steps is a choice, said on its own box, never what to do next
+    .filter((n) => n.state === 'todo' && !n.kids.length && n.kind !== 'quest' && n.shortcut !== true)
     .map((n) => {
       const miss = Math.min(9, ...n.parents.map((p) => g.byKey.get(p)?.missing ?? 9))
       return leafTile(n, 1 + miss / 10 - n.depth / 100, ctx)

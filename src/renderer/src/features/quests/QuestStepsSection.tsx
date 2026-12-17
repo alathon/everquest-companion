@@ -47,7 +47,7 @@ function sparseNoteFor(detail: QuestDetail | undefined): string {
   return "Built from the items the page names (it does not say which are handed in), in no order. A Checklist on the wiki page turns this into steps."
 }
 
-/** The handed-down graph, or one built from the section's own props. */
+/** The handed-down graph (QuestsView's, with the page's earlier quests opened), or one built from the section's own props. */
 function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
   const { graph, quest, data, progress, evidence, pageState } = p
   const rawOpen = pageState.open

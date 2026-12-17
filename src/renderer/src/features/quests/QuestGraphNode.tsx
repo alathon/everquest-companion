@@ -18,7 +18,7 @@ import { questNodeHave } from '@shared/quests/questHeld'
 import { QUEST_DIM_TEXT, questNodeFinished, type QuestMarkColors } from '@shared/quests/questLegend'
 import { caredHurts, NO_MARKS, questBadgeRoom, questMarkBadges, questMarkWords, type QuestNodeMarks } from '@shared/quests/questMarks'
 import { questNodeItems } from '@shared/quests/questItemCard'
-import { questInHand, questTakesLines, questYieldsLine } from '@shared/quests/questTakes'
+import { questMakeWords, questNodeTally, questTakesLines, questYieldsLine } from '@shared/quests/questTakes'
 import type { QuestEvidence } from '@shared/quests/types'
 import { planColor, type QuestColors } from './questColors'
 import { QUEST_DONE_BOX, QuestDoneCheck } from './QuestDoneCheck'
@@ -29,6 +29,7 @@ import { QuestItemText } from './QuestItemText'
 import { QuestNodeBadges } from './QuestNodeMarks'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { useQuestStepView } from './questStepContext'
+import { linkKeyOf } from './QuestGraphHover'
 import { QUEST_GUIDE_FOCUS_SX, useQuestGuideRing } from './questGuideFocus'
 import { DRAG_SCROLL_STOP } from '../../lib/dragScroll'
 
@@ -97,14 +98,14 @@ function Dots({ dots, plan, colors }: { dots: readonly number[]; plan: readonly 
   )
 }
 
-/** The gold counts after the name: have / need (or ×N), and "1 of 3 in hand" on a step taking several things. */
-function NameCounts({ v, gold }: { v: { count: string; have: string; inHand: string }; gold: string }): JSX.Element {
-  const sx = { flex: 'none', color: gold, fontSize: 11, ml: 0.5 }
+/** The ONE gold count after the name (questNodeTally): "1 of 3 in hand" on a step taking several things, else have / need
+ *  (or ×N). It never pushes the name out (owner 2026-12-16: the Orange Headband box had no name at all). */
+function NameCount({ v, gold }: { v: { tally: { text: string; inHand: boolean }; have: string }; gold: string }): JSX.Element | null {
+  if (v.tally.text === '') return null
   return (
-    <>
-      {v.count !== '' && <Box component="span" className="qn-c" data-testid={v.have === '' ? undefined : 'quest-node-have'} sx={sx}>{v.count}</Box>}
-      {v.inHand !== '' && <Box component="span" className="qn-c" data-testid="quest-node-in-hand" sx={sx}>{v.inHand}</Box>}
-    </>
+    <Box component="span" className="qn-c" data-testid={v.tally.inHand ? 'quest-node-in-hand' : v.have === '' ? undefined : 'quest-node-have'} sx={{ flex: 'none', color: gold, fontSize: 11, ml: 0.5 }}>
+      {v.tally.text}
+    </Box>
   )
 }
 
@@ -126,6 +127,8 @@ function QuestFirstPlan({ n }: { n: QuestGraphNode }): JSX.Element | null {
   )
 }
 
+const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
+
 /** What the node draws, worked out once: name and count, the hover and the accessible name, the room
  *  the badge row and plan dots take on the place line, and which loud marks it wears. */
 function nodeView(n: QuestGraphNode, marks: QuestNodeMarks, dotCount: number, ev: QuestEvidence) {
@@ -133,15 +136,16 @@ function nodeView(n: QuestGraphNode, marks: QuestNodeMarks, dotCount: number, ev
   const have = questNodeHave(n)
   const held = have !== '' && n.item !== undefined ? questHeldWords(n.item, n.have, ev).caption : ''
   const words = questMarkWords(marks)
+  const make = questMakeWords(n)
   const dotsRoom = dotCount > 0 ? 7 + dotCount * DOT : 0
   return {
     name,
     have,
-    count: have !== '' ? have : need,
-    // a step taking several things says how many are in hand (its hover names them)
-    inHand: questInHand(n),
+    tally: questNodeTally(n, { name, have, need }),
+    // a step to do more than once says so before its kind line: "Make 2: give to Phin Esrinap"
+    make,
     place: [n.lines[2], nodeMoreText(n.more)].filter((s) => s !== '').join(' · '),
-    title: [questNodeTitle(n), questAwayLine(n, questAwayTime), held === '' ? '' : `Have ${have}: ${held}`, questYieldsLine(n), ...questTakesLines(n), ...words].filter((s) => s !== '').join('\n'),
+    title: [questNodeTitle(n), questAwayLine(n, questAwayTime), held === '' ? '' : `Have ${have}: ${held}`, make === '' ? '' : capital(make), questYieldsLine(n), ...questTakesLines(n), ...words].filter((s) => s !== '').join('\n'),
     label: [questNodeName(n), ...words].join(', '),
     dotsRoom,
     placeRoom: dotsRoom + questBadgeRoom(questMarkBadges(marks)) + (questFirst(n) === undefined ? 0 : PLAN_CHIP_ROOM),
@@ -168,6 +172,7 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
       {...DRAG_SCROLL_STOP}
       data-testid="quest-node-box"
       data-key={n.key}
+      {...linkKeyOf(n.key)}
       data-loud={v.hurts || v.danger ? 'true' : undefined}
       data-guide-focus={ring.rung ? 'true' : undefined}
       sx={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, borderRadius: '9px', ...(v.danger ? { outline: `2px dashed ${m.danger}`, outlineOffset: '2px' } : {}), ...(ring.rung ? QUEST_GUIDE_FOCUS_SX : {}) }}
@@ -177,7 +182,9 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
         type="button"
         onClick={() => onClick(n.key)}
         aria-label={v.label}
-        title={v.title}
+        // the hover words, placed clear of the box's lines (QuestGraphHover.tsx); the browser's own tooltip sat on them
+        data-tip={v.title}
+        aria-description={v.title}
         data-testid="quest-node"
         data-key={n.key}
         data-kind={n.kind}
@@ -205,12 +212,15 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
         }}
       >
         <KindBar kind={n.kind} m={m} />
-        <Box className="qn-k" sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, pr: badge === '' ? `${String(CHECK_ROOM)}px` : `${String(CHECK_ROOM + BADGE_ROOM)}px`, color: 'text.secondary' }}>{n.lines[0]}</Box>
+        <Box className="qn-k" sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, pr: badge === '' ? `${String(CHECK_ROOM)}px` : `${String(CHECK_ROOM + BADGE_ROOM)}px`, color: 'text.secondary' }}>
+          {v.make !== '' && <Box component="span" data-testid="quest-node-make" sx={{ color: c.gold }}>{`${capital(v.make)}: `}</Box>}
+          {n.lines[0]}
+        </Box>
         <Box className="qn-b" sx={{ display: 'flex', alignItems: 'baseline', fontSize: 13, lineHeight: '19px', height: 19, fontWeight: 600 }}>
           <Box component="span" sx={{ ...LINE, minWidth: 0 }}>
             <QuestItemText text={v.name} items={questNodeItems(n)} />
           </Box>
-          <NameCounts v={v} gold={c.gold} />
+          <NameCount v={v} gold={c.gold} />
         </Box>
         <Box className="qn-p" sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, color: 'text.secondary', pr: `${String(v.placeRoom)}px` }}>{v.place}</Box>
         {badge !== '' && (

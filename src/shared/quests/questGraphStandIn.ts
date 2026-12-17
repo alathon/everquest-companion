@@ -9,6 +9,7 @@
 // One path, the planned sub-quest's own: its page is the one that names its pieces.
 
 import type { QuestGraphNode } from './questGraphTypes'
+import type { QuestItemIndex, QuestItemInfo } from './types'
 import { rootKey, type TNode } from './questTemplate'
 
 /** Of a quest's roots (an armour set has one per piece), the one yielding `item`, else the first. */
@@ -28,13 +29,45 @@ const sameHandIn = (piece: TNode | undefined, copy: TNode): piece is TNode =>
 const copyable = (t: TNode): t is TNode & { item: string; npc: string } =>
   t.kind === 'hand' && t.item !== undefined && t.npc !== undefined && !t.key.startsWith(rootKey(''))
 
+/** An item as two pages may write it: "Song: Jonthan's Whistling Warsong" and "Jonthan's Whistling Warsong" are one
+ *  scroll (the Monk Epic's combine beside Monks of The Whistling Fist's). */
+export const standInItem = (item: string): string => item.toLowerCase().replace(/^(?:song|spell):\s*/, '')
+
+/** Two pages' steps for one item are one step unless each names its own NPC. */
+const sameStandInStep = (a: TNode, b: TNode): boolean => {
+  const [x, y] = [a.npc ?? a.from, b.npc ?? b.from]
+  return x === undefined || y === undefined || same(x, y)
+}
+
+const noArticle = (item: string): string => item.replace(/^(?:an?|the) /, '')
+
+/** Of a hand-in's own steps, the one a copy of an `item` step is: the one with the copy's NPC, its name written with or
+ *  without an article (the Monk Epic's "A Metal Pipe (Fi)" from the iksar betrayer is The Lost Circle's "Metal Pipe", not
+ *  its "A Metal Pipe", the drolvarg pawbuster's), else the one of that item naming no other NPC. */
+export function standInStep<T extends { t: TNode }>(kids: readonly T[], copy: TNode, item: string): T | undefined {
+  const of = kids.filter((k) => k.t.item !== undefined && noArticle(standInItem(k.t.item)) === noArticle(item))
+  const npc = copy.npc ?? copy.from
+  return of.find((k) => npc !== undefined && same(npc, k.t.npc ?? k.t.from)) ?? of.find((k) => standInItem(k.t.item ?? '') === item && sameStandInStep(k.t, copy))
+}
+
+/** An item the game gives one of: Lore, No Drop or No Trade. */
+export const oneOfAKind = (info: QuestItemInfo | undefined): boolean => (info?.flags ?? []).some((f) => /^(?:lore|no[ -]?(?:drop|trade))/i.test(f))
+
+/** A thing to get that no line of its page says how to get. */
+const plainAsk = (t: TNode): t is TNode & { item: string } => t.kind === 'item' && t.item !== undefined && t.kids.length === 0 && t.stepId === undefined && (t.npc ?? t.from) === undefined
+
 export class StandIns {
   /** `<page>|<item>|<npc>` -> how many hand-ins of that item to that NPC the page's own tree makes */
   private readonly handIns = new Map<string, number>()
+  /** item -> the planned quest's final step giving it */
+  private givers: Map<string, TNode> | undefined
 
   constructor(
     private readonly inPlan: ReadonlySet<string>,
-    private readonly template: (page: string) => TNode | undefined
+    private readonly template: (page: string) => TNode | undefined,
+    private readonly items: QuestItemIndex = {},
+    /** the quests whose box is open on the page: their steps are in view, so a hand-in another page copied is theirs */
+    private readonly opened: () => readonly string[] = () => []
   ) {}
 
   /**
@@ -45,14 +78,46 @@ export class StandIns {
    * map: a quest lists its pieces as rewards too (the Monk Epic names the robe), and the map keeps the last.
    */
   rootFor(t: TNode): TNode | undefined {
+    // a page's written-out steps of a planned quest (questPrereqPlace.ts `folds`): that quest's own final step
+    for (const page of t.folds ?? []) {
+      const root = this.inPlan.has(page) ? this.template(page) : undefined
+      const piece = root && pieceOf(root, t.item)
+      if (piece !== undefined && same(piece.item, t.item)) return piece
+    }
     if (!copyable(t) || this.handInsOf(t.page, t.item, t.npc) !== 1) return undefined
-    for (const page of this.inPlan) {
+    for (const page of [...this.inPlan, ...this.opened()]) {
       if (page === t.page) continue
       const root = this.template(page)
       const piece = root && pieceOf(root, t.item)
       if (sameHandIn(piece, t)) return piece
     }
     return undefined
+  }
+
+  /**
+   * The planned quest whose final step gives a plain item another planned quest only asks for, so the item is that
+   * quest's copy and not a second thing to get (owner 2026-12-16: The Lost Circle takes the Robe of the Lost Circle that
+   * Monks of The Whistling Fist makes; the plan asked for two robes and doubled everything under them). Only what that
+   * quest makes by combining, or an item the game gives one of (`oneOfAKind`): a Water Flask is not the one Crush the
+   * Undead pays. What a quest gives on the way to its last step merges by its item key already.
+   */
+  giverOf(t: TNode): TNode | undefined {
+    if (!plainAsk(t)) return undefined
+    this.givers ??= this.giversOf()
+    const giver = this.givers.get(t.item.toLowerCase())
+    return giver?.page === t.page ? undefined : giver
+  }
+
+  /** Every planned quest's last step (each piece of a set) giving such an item, the first in plan order. */
+  private giversOf(): Map<string, TNode> {
+    const out = new Map<string, TNode>()
+    const roots = [...this.inPlan].flatMap((page) => this.template(page) ?? []).flatMap((r) => [r, ...(r.alsoRoots ?? [])])
+    for (const r of roots) {
+      const key = r.item?.toLowerCase()
+      if (r.item === undefined || key === undefined || out.has(key)) continue
+      if (r.kind === 'combine' || oneOfAKind(this.items[r.item])) out.set(key, r)
+    }
+    return out
   }
 
   private handInsOf(page: string, item: string, npc: string): number {
@@ -77,7 +142,7 @@ export class StandIns {
 
 /** The items a planned hand-in takes: what it gives and what its own kids are. */
 export function takenBy(stood: TNode): Set<string> {
-  return new Set([...(stood.gives ?? []).map((g) => g.item.toLowerCase()), ...stood.kids.flatMap((e) => (e.t.item ? [e.t.item.toLowerCase()] : []))])
+  return new Set([...(stood.gives ?? []).map((g) => standInItem(g.item)), ...stood.kids.flatMap((e) => (e.t.item ? [standInItem(e.t.item)] : []))])
 }
 
 /**

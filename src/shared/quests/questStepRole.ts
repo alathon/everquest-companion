@@ -53,8 +53,8 @@ const VERBS = new Set(
   ).split(' ')
 )
 
-/** A word that opens a caution or tip ("Note: ...", "Beware ..."). */
-const ADVICE_WORD = /^(?:(?:notes?|n\.?b\.?|tips?|hints?|important|fyi|reminder)\s*[:!.-]|(?:warning|caution|beware)\b)/i
+/** A word that opens a caution or tip ("Note: ...", "Beware ...", "SUPER DUPER IMPORTANT: ..."). */
+const ADVICE_WORD = /^(?:(?:notes?|n\.?b\.?|tips?|hints?|(?:(?:super|duper|very)\s+)*important|fyi|reminder)\s*[:!.-]|(?:warning|caution|beware)\b)/i
 /** A check before acting: it looks ahead to the next step. */
 const CHECK = /^(?:make sure|be sure|ensure|remember|keep in mind|double[- ]check)\b/i
 /** "Do not", "never", "be quick", "be a Rogue", "MUST BE THE LIVING VERSION", "Only to whoever turned in": a caution

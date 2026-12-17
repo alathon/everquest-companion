@@ -148,7 +148,7 @@ function NpcOrSources(b: BodyProps): JSX.Element | null {
   }
   if (n.sources === undefined) return <Npc {...b} />
   return (
-    <Section title="Kill">
+    <Section title={n.kind === 'quest' ? 'Or loot it from' : 'Kill'}>
       <QuestDropSources n={n} sources={n.sources} data={data} links={links} />
     </Section>
   )
@@ -308,6 +308,22 @@ function PageSays({ n }: { n: QuestGraphNode }): JSX.Element | null {
   )
 }
 
+/** The quests this step and the steps under it are the whole of (`folds`): the page writes them out, so they have no box on
+ *  the graph; their own page and the plan button are here. */
+function Folds({ n, data, links }: BodyProps): JSX.Element | null {
+  if (n.folds === undefined) return null
+  return (
+    <Section title="Same as this quest">
+      {n.folds.map((page) => (
+        <Box key={page} data-testid="quest-node-folds" data-page={page} sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+          <NameLink text={data.byPage.get(page)?.name ?? page} onOpen={() => links.onOpenQuest(page)} />
+          <QuestPlanToggle page={page} name={data.byPage.get(page)?.name ?? page} testId="quest-node-folds-plan" />
+        </Box>
+      ))}
+    </Section>
+  )
+}
+
 function Expand({ n, ctx, data, links }: BodyProps): JSX.Element | null {
   if (n.kind === 'quest' && n.quest !== undefined) {
     const page = n.quest
@@ -453,6 +469,7 @@ function Details(b: BodyProps): JSX.Element {
       <QuestPanelMarks n={n} graph={b.ctx.graph} evidence={b.ctx.evidence} data={data} />
       <NpcOrSources {...b} />
       <ItemSection {...b} />
+      <Folds {...b} />
       <Expand {...b} />
       {n.afterLead !== undefined && (
         <Section title={QUEST_AFTER_GIVE_TITLE}>

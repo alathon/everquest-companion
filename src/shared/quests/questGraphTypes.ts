@@ -4,6 +4,7 @@
 import type { QuestEntry } from '../types'
 import type { QuestKillSources } from './questKillSources'
 import type { QuestAway, QuestAwayPlace } from './questAway'
+import type { QuestEarlier } from './questEarlier'
 import type { QuestTakes } from './questWaitTime'
 import type {
   QuestCon,
@@ -106,8 +107,13 @@ export interface QuestGraphNode {
   text?: string
   /** what the step hands over (a hand node); its other kids are things to do first, not hand-ins */
   gives?: QuestItemNeed[]
-  /** a quest root: the quest's reward names, the first is its name line ("+N more" for the rest) */
+  /** a quest root: the rewards the quest ends in (questFinalReward.ts), the first is its name line ("+N more" for the rest) */
   rewards?: string[]
+  /** the quests this step, with the steps under it, is the whole of: the page writes them out, so they have no box of
+   *  their own here (questPrereqPlace.ts); the step names and links them */
+  folds?: string[]
+  /** the quicker way the page offers beside written steps, "Or kill X" (questShortcut.ts) */
+  shortcut?: boolean
   /** page lines folded into this step ("Note: ...", "Go to X in Y"): shown in the panel, never as nodes */
   notes?: string[]
   /** every item the step yields, when it yields more than one (a kill dropping two) */
@@ -197,10 +203,13 @@ export interface QuestGraphNode {
   /** quest pages whose own steps carry it */
   own: string[]
   /**
-   * In a plan, the tick keys (`<page>|q:<quest>`) of the sub-quest nodes this quest's root replaced
-   * (a planned quest merges inline): read and written with the node's own ticks.
+   * The tick keys (`<page>|<key>`) of the nodes this one took in: a quest's box and the item it gives, one node now
+   * (questPrereqPlace.ts), and in a plan what this quest's root stands in for (a planned quest merges inline). Read and
+   * written with the node's own ticks.
    */
   alsoTicks?: string[]
+  /** tick keys of this node's own key that belong to another step (a page that named another mob's item the same) */
+  notTicks?: string[]
   /** parents whose edge reached this node through a stand-in (a planned quest's root), with the page whose step it
    *  was: one page's stand-in edges ask for one completion between them */
   mergedParents?: { parent: string; page: string; via: 'quest' | 'hand' }[]
@@ -242,8 +251,12 @@ export interface QuestGraph {
   questRoots: Record<string, string>
   /** every root of each quest (an armour set has one per piece; the first is `questRoots`) */
   questRootKeys: Record<string, string[]>
+  /** the rewards each quest ends in, by page: what its last step (or each piece of a set) gives (questFinalReward.ts) */
+  questFinals: Record<string, string[]>
   /** the quests (pages) that are a list of options: done when any root is, a shared leaf asked the most one root asks */
   questOptions?: string[]
+  /** a quest page: the unfinished quests before it, shut and open ("Expand earlier quests", questEarlier.ts) */
+  earlier?: QuestEarlier
   maxDepth: number
   /** true when any quest in view was built from its item list only */
   sparse: boolean

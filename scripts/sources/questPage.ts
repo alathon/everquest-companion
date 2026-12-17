@@ -500,6 +500,11 @@ function epicClass(page: string): string[] {
   return m === null ? [] : [m[1]]
 }
 
+/** "The Purple Headband is the highest headband you need to obtain for the [[Robe of the Lost Circle]].": the link is what
+ *  this quest's reward goes INTO, on another page, not something the quest takes in (2026-12-16: the robe's card said it
+ *  was used in Monk Headband Quests and Monk Sash Quests, "gives White Headband", and the Monk Epic offered both as Next). */
+const WHAT_IT_IS_FOR = /(\byou need to (?:obtain|get|have|earn) for (?:the )?)\[\[[^\]]*\]\]/gi
+
 /**
  * Parse one quest page. `isItem(title)` decides whether a prose link names an item page
  * (built from the wiki's item-title set); without it every link would be kept, dragging
@@ -533,9 +538,10 @@ export function parseQuestPage(
   // Required/turn-in items: item references anywhere OUTSIDE the Reward section. Unlike the
   // Reward section (which only ever holds item boxes), the body transcludes mob/zone boxes
   // too, so BOTH links and transclusions go through the item filter here.
+  const asked = bodyText.replace(WHAT_IT_IS_FOR, '$1')
   const requiredItems = dedupe([
-    ...transclusionTargets(bodyText).filter(isItem),
-    ...linkTargets(bodyText).filter(isItem)
+    ...transclusionTargets(asked).filter(isItem),
+    ...linkTargets(asked).filter(isItem)
   ]).filter((n) => !rewardKeys.has(titleKey(n)))
 
   return {

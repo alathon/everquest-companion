@@ -7,6 +7,7 @@ import type { QuestEntry } from '@shared/types'
 import { buildQuestGraph } from '@shared/quests/questGraph'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { graphEvidenceRead, sameGraphEvidence, type GraphEvidenceRead } from '@shared/quests/questGraphReuse'
+import { questWithEarlier } from '@shared/quests/questEarlier'
 import { questPlanEntries, readQuestGraphState } from '@shared/quests/questGraphView'
 import type { QuestEvidence, QuestProgressState } from '@shared/quests/types'
 import { questPlanItemKeys } from '@shared/quests/questLootWarn'
@@ -34,6 +35,8 @@ interface GraphSlot {
     isPlan: boolean
     pages: string
     open: unknown
+    shut: unknown
+    expand: boolean
     combine: boolean
     read: GraphEvidenceRead
     value: RouteGraph
@@ -61,6 +64,9 @@ interface GraphAsk {
   progress: QuestProgressState
   evidence: QuestEvidence
   rawOpen: unknown
+  /** boxes shut by hand, and the "Expand earlier quests" choice (a quest page's; the plan has neither) */
+  rawShut?: unknown
+  expand?: boolean
   /** "One step per source" (questViewPrefs.ts): a step's several items as one node */
   combine: boolean
 }
@@ -75,7 +81,7 @@ function questsOf(x: GraphAsk): QuestEntry[] {
 /** The slot's graph still answers the ask: the same data, progress, quests and open nodes, and
  *  evidence that agrees with what it read. */
 function fits(last: NonNullable<GraphSlot['last']>, x: GraphAsk, pages: string): boolean {
-  return sameData(last.data, x.data) && last.progress === x.progress && last.isPlan === x.isPlan && last.pages === pages && Object.is(last.open, x.rawOpen) && last.combine === x.combine && sameGraphEvidence(last.read, x.evidence)
+  return sameData(last.data, x.data) && last.progress === x.progress && last.isPlan === x.isPlan && last.pages === pages && Object.is(last.open, x.rawOpen) && Object.is(last.shut, x.rawShut) && last.expand === (x.expand === true) && last.combine === x.combine && sameGraphEvidence(last.read, x.evidence)
 }
 
 /** The graph for the ask: the slot's own when nothing it read has moved, else a fresh build. */
@@ -89,22 +95,32 @@ function routeGraphIn(slot: GraphSlot, x: GraphAsk): RouteGraph | null {
   const last = slot.last
   if (last !== null && fits(last, x, pages)) return last.value
   const plan = isPlan ? quests.map((q) => q.page) : undefined
-  const graph = buildQuestGraph({
-    quests,
-    catalog: (p) => data.byPage.get(p),
-    details: data.details,
-    items: data.items,
-    npcs: data.npcs,
-    open: readQuestGraphState({ open: rawOpen }).open,
-    inPlan: plan === undefined ? NO_PLAN : new Set(plan),
-    progress,
-    evidence,
-    options: { countKey: questCountKey, combineYields: combine }
-  })
+  const build = (open: Record<string, boolean>): QuestGraph =>
+    buildQuestGraph({
+      quests,
+      catalog: (p) => data.byPage.get(p),
+      details: data.details,
+      items: data.items,
+      npcs: data.npcs,
+      open,
+      inPlan: plan === undefined ? NO_PLAN : new Set(plan),
+      progress,
+      evidence,
+      options: { countKey: questCountKey, combineYields: combine }
+    })
+  const graph = withEarlier(build, x)
   const value = { graph, quests, ...(plan === undefined ? {} : { plan }) }
   const { byPage, details, items, npcs } = data
-  slot.last = { data: { byPage, details, items, npcs }, progress, isPlan, pages, open: rawOpen, combine, read: graphEvidenceRead(graph, evidence, questCountKey), value }
+  slot.last = { data: { byPage, details, items, npcs }, progress, isPlan, pages, open: rawOpen, shut: x.rawShut, expand: x.expand === true, combine, read: graphEvidenceRead(graph, evidence, questCountKey), value }
   return value
+}
+
+/** The graph, on a quest page with its earlier quests opened when the player chose that (questEarlier.ts). */
+function withEarlier(build: (open: Record<string, boolean>) => QuestGraph, x: GraphAsk): QuestGraph {
+  const { open, shut } = readQuestGraphState({ open: x.rawOpen, shut: x.rawShut })
+  if (x.isPlan) return build(open)
+  const r = questWithEarlier(build, { open, shut, expand: x.expand === true })
+  return { ...r.graph, earlier: r.earlier }
 }
 
 const PLAN_KEYS: Kept<ReadonlySet<string>> = { last: null }
@@ -152,9 +168,10 @@ export function useRouteGraph(
   const isPlan = route.kind === 'plan'
   const rawOpen = pageState.open
   const { progress, evidence } = prog
-  const combine = useQuestViewPrefs().combineYields
+  const { combineYields: combine, expandEarlier: expand } = useQuestViewPrefs()
+  const rawShut = pageState.shut
   // a quest page, or a plan with nodes opened by hand, keeps its own slot
   const [own] = useState<GraphSlot>(() => ({ last: null }))
   const slot = isPlan && rawOpen === undefined ? PLAN_GRAPH : own
-  return useMemo(() => routeGraphIn(slot, { isPlan, page, data, progress, evidence, rawOpen, combine }), [slot, isPlan, page, data, progress, evidence, rawOpen, combine])
+  return useMemo(() => routeGraphIn(slot, { isPlan, page, data, progress, evidence, rawOpen, rawShut, expand, combine }), [slot, isPlan, page, data, progress, evidence, rawOpen, rawShut, expand, combine])
 }

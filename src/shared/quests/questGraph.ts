@@ -13,17 +13,18 @@ import { questTickKey } from './questProgressStore'
 import { markAway, markFetch } from './questAway'
 import { gateReading, heldCount, makeStateCtx, nodeVerdict, readyPass, type StateCtx } from './questState'
 import { questGateYouLine } from './questFactionCon'
-import { questKillSources } from './questKillSources'
-import { questRaidMobs } from './questRaidMark'
+import { addKillSources, finalsOf, placeFields, setSourceWords, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
+import { questTreeNodes } from './questFinalReward'
+import { questGivenItems } from './questPrereqPlace'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
-import { parentsNeed, pieceOf, StandIns, takenBy } from './questGraphStandIn'
+import { parentsNeed, pieceOf, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
 import { optionAsked, optionOwners } from './questGraphOptions'
-import { itemSourceWords, nodeLines, nodeVerb } from './questText'
+import { nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from './types'
-import type { QuestItemIndex, QuestItemNeed, QuestNpcIndex } from './types'
+import type { QuestItemNeed } from './types'
 import { questYieldsNeed } from './questYieldSplit'
 
 export const DEFAULT_DEPTH_LIMIT = 3
@@ -41,11 +42,15 @@ interface Acc {
   own: Set<string>
   /** `<page>|q:<quest>` tick keys of the sub-quest nodes this planned quest's root stands in for */
   alsoTicks: Set<string>
+  /** tick keys of this key that another page gave another step (`lendCopy`): never read here */
+  notTicks: Set<string>
   /** parent key -> the page whose step reached this node through a stand-in, and which: a quest node (`mergedRoot`)
    *  or a copied hand-in (`plannedRootFor`) */
   mergedFrom: Map<string, { page: string; via: 'quest' | 'hand' }>
   /** parent key -> the items that parent takes from this node, when it yields several (`TEdge.items`) */
   takes: Map<string, QuestItemNeed[]>
+  /** the copies of this step other pages wrote, already lent to it (`lendCopy`) */
+  lent: Set<TNode>
   need: number
   more?: QuestNodeMore
 }
@@ -60,6 +65,7 @@ class Walker {
   /** item key -> the step in view yielding that item among others (`collectYieldSteps`) */
   readonly yieldSteps = new Map<string, TNode>()
   readonly standIns: StandIns
+  private boxes: readonly string[] | undefined
   readonly ctx: TemplateCtx
   readonly open: Partial<Record<string, boolean>>
   readonly inPlan: ReadonlySet<string>
@@ -69,12 +75,23 @@ class Walker {
   constructor(readonly input: QuestGraphInput) {
     const rewardPages = new Map<string, string>()
     for (const q of input.quests) for (const r of q.rewards ?? []) rewardPages.set(r.name.toLowerCase(), q.page)
-    this.ctx = { items: input.items, catalog: input.catalog, rewardPages, combine: input.options?.combineYields === true }
+    this.ctx = { items: input.items, catalog: input.catalog, rewardPages, combine: input.options?.combineYields === true, gives: (page) => questGivenItems(input.details[page]) }
     this.open = input.open ?? {}
     this.inPlan = input.inPlan ?? new Set()
-    this.standIns = new StandIns(this.inPlan, (page) => this.template(page))
+    this.standIns = new StandIns(this.inPlan, (page) => this.template(page), input.items, () => this.openedBoxes())
     this.depthLimit = input.options?.depthLimit ?? DEFAULT_DEPTH_LIMIT
     this.fanOut = input.options?.fanOut ?? DEFAULT_FAN_OUT
+  }
+
+  /** The quests opened in place, less those whose steps a quest in view writes out itself: they have no box to open (a
+   *  stale mark of one opened before 2026-12-16). */
+  openedBoxes(): readonly string[] {
+    if (this.boxes === undefined) {
+      const roots = this.input.quests.flatMap((q) => this.templates.get(q.page) ?? [])
+      const written = new Set(roots.flatMap((r) => questTreeNodes(r).flatMap((t) => t.folds ?? [])))
+      this.boxes = Object.keys(this.open).flatMap((k) => (this.open[k] === true && k.startsWith('q:') && !written.has(k.slice(2)) ? [k.slice(2)] : []))
+    }
+    return this.boxes
   }
 
   template(page: string, entry?: QuestEntry): TNode | undefined {
@@ -137,20 +154,21 @@ class Walker {
    *    copy says how to make it, it keeps the copy's steps (the Monk Epic combines the Robe of the Lost Circle;
    *    the Lost Circle page only names it). A bare kill of the copy is no richer, and its name may be the copy's
    *    mistake (its "A Metal Pipe (Fi)").
+   *    A step both pages write is one step: the copy's ticks are its too, and what only the copy names under it (the
+   *    Monk Epic's Spell: Gather Shadows for the Shadow Silk) hangs there (`lendCopy`).
    *  - anything else (the copying quest's own chain before the hand-in: Armor of Ro's mold asks and faction gates
    *    hang under its Soil of Underfoot hand-in) is still needed: it hangs under the planned hand-in instead.
    */
   adoptCopyKids(copy: TNode, root: Acc, sub: number): void {
     const taken = takenBy(root.t)
     for (const e of copy.kids) {
-      const item = e.t.item?.toLowerCase()
-      if (item !== undefined && taken.has(item)) {
-        const known = this.map.get(e.t.key)
-        if (known && !rich(known.t) && e.t.kids.length > 0) this.walk(e.t, sub)
+      const item = e.t.item === undefined ? undefined : standInItem(e.t.item)
+      if (item !== undefined && taken.has(item) && e.t.shortcut !== true) {
+        this.lendCopy(e.t, root, item, sub)
         continue
       }
       const kn = this.walk(e.t, sub)
-      if (!kn || kn === root) continue
+      if (!kn || kn === root || this.leads(kn, root.key)) continue
       if (!root.kidKeys.includes(kn.key)) {
         root.kidKeys.push(kn.key)
         root.kidCounts.push(e.n)
@@ -160,15 +178,57 @@ class Walker {
     }
   }
 
+  /** The copy's step for an item `root` takes, lent to the node `root` takes it from (`adoptCopyKids`). */
+  lendCopy(copy: TNode, root: Acc, item: string, sub: number): void {
+    const named = this.map.get(copy.key)
+    if (named && !rich(named.t) && copy.kids.length > 0) {
+      this.walk(copy, sub)
+      return
+    }
+    const kids = root.kidKeys.flatMap((k) => this.map.get(k) ?? [])
+    const known = standInStep(kids, copy, item)
+    // the node under the copy's key is another mob's: a tick made on the copy is not its
+    const other = this.map.get(copy.key)
+    if (other !== undefined && other !== known) other.notTicks.add(questTickKey(copy.page, copy.key))
+    if (known === undefined || known.lent.has(copy)) return
+    known.lent.add(copy)
+    this.takeTicks(known, copy)
+    this.adoptCopyKids(copy, known, sub)
+  }
+
+  /** `t`'s stored ticks are read and written with the node it became: its own key there, and the keys it took in. */
+  takeTicks(n: Acc, t: TNode): void {
+    if (n.key === t.key) n.own.add(t.page)
+    else n.alsoTicks.add(questTickKey(t.page, t.key))
+    for (const k of t.alsoKeys ?? []) n.alsoTicks.add(questTickKey(t.page, k))
+  }
+
+  /** A path leads from `n` down to the node `key`. */
+  leads(n: Acc, key: string, seen = new Set<string>()): boolean {
+    if (n.key === key) return true
+    if (seen.has(n.key)) return false
+    seen.add(n.key)
+    return n.kidKeys.some((k) => {
+      const kid = this.map.get(k)
+      return kid !== undefined && this.leads(kid, key, seen)
+    })
+  }
+
   /** A node a planned quest's root stands for, walked as that root; undefined when nothing stands in. */
   walkStandIn(t: TNode, sub: number): Acc | null | undefined {
     const asked = this.mergedRoot(t)
     const stood = asked === undefined ? this.plannedRootFor(t) : undefined
     const merged = asked ?? stood
-    if (!merged) return undefined
+    if (!merged) {
+      // an item another planned quest's last step gives: that step, unless this step leads to it (the item stays a thing to get)
+      const giver = this.standIns.giverOf(t)
+      const given = giver === undefined ? null : this.walk(giver, sub)
+      if (given !== null) this.takeTicks(given, t)
+      return given ?? undefined
+    }
     // the sub-quest node is gone from the plan graph: its tick (`<page>|q:<quest>`) rides on the root
     const m = this.walk(merged, sub)
-    m?.alsoTicks.add(questTickKey(t.page, t.key))
+    if (m) this.takeTicks(m, t)
     if (stood && m) this.adoptCopyKids(t, m, sub)
     return m
   }
@@ -184,7 +244,7 @@ class Walker {
     let n = this.map.get(t.key)
     let expand = false
     if (!n) {
-      n = { key: t.key, t, kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), mergedFrom: new Map(), takes: new Map(), need: 0 }
+      n = { key: t.key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), notTicks: new Set(), mergedFrom: new Map(), takes: new Map(), lent: new Set(), need: 0 }
       this.map.set(t.key, n)
       expand = true
     } else if (!rich(n.t) && rich(t)) {
@@ -194,13 +254,21 @@ class Walker {
       // one gate node for a faction and standing, whichever quest or line named it: keep the weaker source
       n.t = { ...n.t, ...gateMerged(n.t, t) }
     }
-    n.own.add(t.page)
+    this.takeTicks(n, t)
     if (expand) {
       this.stack.add(t.key)
       this.expand(n, sub)
       this.stack.delete(t.key)
     }
     return n
+  }
+
+  /** A quest to do first whose reward no step uses: its box names what it ends in (questPrereqPlace.ts). */
+  named(t: TNode): TNode {
+    if (t.prereq !== true || t.quest === undefined) return t
+    const root = this.template(t.quest)
+    const item = root?.rewards?.[0]
+    return item === undefined ? t : { ...t, item }
   }
 
   expand(n: Acc, sub: number): void {
@@ -267,44 +335,9 @@ function parentsFirst(roots: readonly Acc[], map: Map<string, Acc>): Acc[] {
   return post.reverse()
 }
 
-/** Whom the step spawns, and the steps spawning its NPC (by key, read once the tree is keyed). */
-function spawnFields(t: TNode): Pick<QuestGraphNode, 'spawns' | 'spawnedBy'> {
-  return { ...(t.spawns === undefined ? {} : { spawns: t.spawns }), ...(t.spawnedBy === undefined ? {} : { spawnedBy: t.spawnedBy.map((x) => x.key) }) }
-}
-
-/** A step yielding several items: what split or combined mode left on its nodes (questYieldSplit.ts); a step whose item
- *  has another form, all held together (questSwap.ts). */
-function yieldSplitFields(t: TNode): Pick<QuestGraphNode, 'tickWith' | 'splitOf' | 'splitInto' | 'swapWith'> {
-  return {
-    ...(t.tickWith === undefined ? {} : { tickWith: t.tickWith }),
-    ...(t.splitOf === undefined ? {} : { splitOf: t.splitOf }),
-    ...(t.splitInto === undefined ? {} : { splitInto: t.splitInto }),
-    ...(t.swapWith === undefined ? {} : { swapWith: t.swapWith })
-  }
-}
-
-/** Each one-item kill's droppers (questKillSources.ts), once the nodes' zones are known; then the raid targets the
- *  step fights (questRaidMark.ts), which read those droppers. */
-function addKillSources(nodes: readonly QuestGraphNode[], input: QuestGraphInput): void {
-  for (const n of nodes) {
-    const sources = questKillSources(n, input.items, input.npcs)
-    if (sources !== undefined) n.sources = sources
-    const raid = questRaidMobs(n, input.npcs)
-    if (raid.length > 0) n.raid = raid
-  }
-}
-
-/** A talk's sub-quests it starts, NPCs it hails (questTalk.ts) and the page's say lines (questSayChain.ts), when it has them. */
-function talkFields(t: TNode): Pick<QuestGraphNode, 'starts' | 'hails' | 'sayChain' | 'afterLead' | 'pageWarns' | 'waitRun' | 'observed'> {
-  return {
-    ...(t.starts === undefined ? {} : { starts: t.starts }),
-    ...(t.hails === undefined ? {} : { hails: t.hails }),
-    ...(t.sayChain === undefined ? {} : { sayChain: t.sayChain }),
-    ...(t.afterLead === undefined ? {} : { afterLead: t.afterLead }),
-    ...(t.pageWarns === undefined ? {} : { pageWarns: t.pageWarns }),
-    ...(t.waitRun === undefined ? {} : { waitRun: t.waitRun }),
-    ...(t.observed === undefined ? {} : { observed: t.observed })
-  }
+/** Ticks stored under other keys that are the node's, and those under its own key that are another step's. */
+function tickFields(a: Acc): Pick<QuestGraphNode, 'alsoTicks' | 'notTicks'> {
+  return { ...(a.alsoTicks.size ? { alsoTicks: [...a.alsoTicks] } : {}), ...(a.notTicks.size ? { notTicks: [...a.notTicks] } : {}) }
 }
 
 function toNode(a: Acc, w: Walker): QuestGraphNode {
@@ -326,6 +359,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     text: t.text,
     gives: t.gives,
     rewards: t.rewards,
+    ...placeFields(t),
     notes: t.notes,
     yields: t.yields,
     ...yieldSplitFields(t),
@@ -347,7 +381,7 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
     from: t.from,
     qs: [],
     own: [...a.own],
-    ...(a.alsoTicks.size ? { alsoTicks: [...a.alsoTicks] } : {}),
+    ...tickFields(a),
     ...(a.mergedFrom.size ? { mergedParents: [...a.mergedFrom].map(([parent, m]) => ({ parent, ...m })) } : {}),
     kids: a.kidKeys,
     kidCounts: a.kidCounts,
@@ -381,31 +415,6 @@ function multiplyNeeds(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<stri
     // only options ask it (a list of options, owner 2026-12-11): one need, the most any one option asks (all its steps summed), not the options' sum
     const asked = optionAsked(n, byKey, optionOf)
     n.need = Math.max(1, questYieldsNeed(n, byKey, takes(n.key)) ?? asked ?? parentsNeed(n, byKey))
-  }
-}
-
-/**
- * Two or more steps a hand-in takes the same item from (Monk Epic Quest: Brother Balatin takes A Metal Pipe from the
- * iksar betrayer's kill and from the drolvarg pawbuster's, owner 2026-12-08): the held count is by name and cannot tell
- * the copies apart, so each of those steps reads held only at the hand-in's whole count (`sameItemNeed`). An edge of 0
- * (another way to the one copy, questStepTree `sources`) adds no copy.
- */
-function shareSameItem(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>): void {
-  for (const p of nodes) {
-    const given = new Set((p.gives ?? []).map((g) => g.item.toLowerCase()))
-    if (given.size === 0) continue
-    const by = new Map<string, { k: QuestGraphNode; n: number }[]>()
-    p.kids.forEach((key, i) => {
-      const k = byKey.get(key)
-      const item = k?.item?.toLowerCase()
-      if (k === undefined || item === undefined || k.kind === 'coin' || k.kind === 'gate' || !given.has(item)) return
-      by.set(item, [...(by.get(item) ?? []), { k, n: (p.kidCounts[i] ?? 1) * p.need }])
-    })
-    for (const list of by.values()) {
-      if (list.length < 2) continue
-      const total = list.reduce((t, e) => t + e.n, 0)
-      for (const { k } of list) k.sameItemNeed = Math.max(k.sameItemNeed ?? 0, total)
-    }
   }
 }
 
@@ -448,12 +457,6 @@ function recipeTickKeys(nodes: readonly QuestGraphNode[], w: Walker): Set<string
     if (n.kind === 'item' && n.item !== undefined && t !== undefined) visit(n.item, t.page, n.qs, new Set([n.key]))
   }
   return out
-}
-
-/** A get step's hover words for its other sources ("Dropped by X and 123 other mobs", questText.ts). */
-function setSourceWords(n: QuestGraphNode, items: QuestItemIndex, npcs: QuestNpcIndex): void {
-  const words = n.kind === 'item' ? itemSourceWords(n, items, npcs) : undefined
-  if (words !== undefined) n.sourceWords = words
 }
 
 /** The quests in view whose page is a list of options (`QuestDetail.options`) and that have roots. */
@@ -500,7 +503,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   markFetch(nodes, byKey)
   pinLogHits(nodes, (page) => input.quests.find((q) => q.page === page) ?? input.catalog(page), input.details)
   assignZones(nodes, input.items, input.npcs)
-  addKillSources(nodes, input)
+  addKillSources(nodes, input, (n) => w.map.get(n.key)?.t.prereq !== true)
   // a gate's "You:" line reads the same reading as its state (questFactionCon.ts, rule 21)
   const textCtx = { items: input.items, npcs: input.npcs, gateYou: (n: QuestGraphNode) => questGateYouLine(gateReading(n, n.parents.map((k) => must(byKey, k)), sc)) }
   for (const n of nodes) {
@@ -519,6 +522,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     roots: rootAccs.map((a) => a.key),
     questRoots,
     questRootKeys,
+    questFinals: finalsOf(questRootKeys, byKey),
     questOptions,
     maxDepth,
     sparse: sparseQuests.length > 0,

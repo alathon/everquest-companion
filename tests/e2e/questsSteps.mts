@@ -116,7 +116,7 @@ export async function stepNote(page: Page): Promise<void> {
   const opened = await openQuest(page, quest ?? '')
   const key = opened ? await settle(() => noteNode(page), (k) => k !== null, { timeoutMs: 5_000 }) : null
   if (!check('a quest with a step note draws the small "i" on that node', key !== null, `${String(quest)}${opened ? '' : ' (did not open)'}`)) return
-  const title = await page.getAttribute(nodeSel(key ?? ''), 'title')
+  const title = await page.getAttribute(nodeSel(key ?? ''), 'data-tip')
   check("the note's words are in the node's hover", (title ?? '').includes('Note: '), String(title))
   check('the note mark is in the legend', (await page.$('[data-testid="quest-legend-entry"][data-mark="note"]')) !== null)
   // the node is highlighted only for a faction it lowers or a danger, never for its note

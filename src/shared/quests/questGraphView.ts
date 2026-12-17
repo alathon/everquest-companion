@@ -23,6 +23,8 @@ export const QUEST_NARROW_WIDTH = 900
 /** The section's own part of the page state, which Back / Forward restores. */
 export interface QuestGraphPageState {
   open: Record<string, boolean>
+  /** quest boxes shut by hand under "Expand earlier quests" (questEarlier.ts) */
+  shut: Record<string, boolean>
   /** absent = the width decides */
   mode?: QuestViewMode
   zones: boolean
@@ -39,14 +41,7 @@ function readOpen(raw: unknown): Record<string, boolean> {
 /** The page state read back: anything malformed is the default. */
 export function readQuestGraphState(ps: Readonly<Record<string, unknown>>): QuestGraphPageState {
   const mode = ps.mode === 'graph' || ps.mode === 'list' ? ps.mode : undefined
-  return { open: readOpen(ps.open), zones: ps.zones === true, ...(mode === undefined ? {} : { mode }) }
-}
-
-/** `open` with one node folded open or shut (shut nodes leave no key behind). */
-export function toggledOpen(open: Readonly<Record<string, boolean>>, key: string): Record<string, boolean> {
-  const next = Object.fromEntries(Object.entries(open).filter(([k]) => k !== key))
-  if (!open[key]) next[key] = true
-  return next
+  return { open: readOpen(ps.open), shut: readOpen(ps.shut), zones: ps.zones === true, ...(mode === undefined ? {} : { mode }) }
 }
 
 /** The view a width shows: the saved pick, else list when narrow; only the list on a phone. 0 = not measured yet. */
@@ -136,21 +131,34 @@ export function questUsedBy(quest: QuestEntry, items: QuestItemIndex, quests: re
   return usedByUpTo({ quest, items, quests, details, max: QUEST_USED_BY_MAX })
 }
 
-/** Every quest page that needs this quest's reward, by the same rule, uncapped: the next-in-chain list
- *  (questNextChain.ts) shows five per quest itself, then "+N more". */
-export function questUsedByAll(quest: QuestEntry, items: QuestItemIndex, quests: readonly QuestEntry[], details: QuestDetailIndex = {}): string[] {
-  return usedByUpTo({ quest, items, quests, details, max: Number.POSITIVE_INFINITY })
+/** Every quest page that takes in what this quest ends in (`rewards`: questFinalReward.ts, else every reward its page
+ *  lists), uncapped: the next-in-chain list (questNextChain.ts) shows five per quest itself, then "+N more". A page that
+ *  only names the item takes nothing in (`questTakesIn`). */
+export function questUsedByAll(quest: QuestEntry, x: { items: QuestItemIndex; quests: readonly QuestEntry[]; details?: QuestDetailIndex; rewards?: readonly string[] }): string[] {
+  return usedByUpTo({ ...x, quest, details: x.details ?? {}, max: Number.POSITIVE_INFINITY, takesIn: true })
 }
 
-function usedByUpTo(x: { quest: QuestEntry; items: QuestItemIndex; quests: readonly QuestEntry[]; details: QuestDetailIndex; max: number }): string[] {
+/** Quest page `d` takes `item` in: a step hands it over or needs it, the page's hand-ins list it, or a step that does not
+ *  give it names it ("combine 4 Crystallized Sulfur", "the item from The Regurgitonic quest"). A page with neither steps
+ *  nor hand-ins is taken at its item list (true). A page that only mentions it elsewhere sends nobody for it. */
+export function questTakesIn(d: QuestDetailIndex[string] | undefined, item: string): boolean {
+  const steps = d?.steps ?? []
+  const key = item.toLowerCase()
+  if (steps.length === 0 && (d?.handIns?.length ?? 0) === 0) return !(d?.mentioned ?? []).some((m) => m.toLowerCase() === key)
+  const taken = [...(d?.handIns ?? []), ...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])])]
+  return taken.some((g) => g.item.toLowerCase() === key) || steps.some((s) => s.text.toLowerCase().includes(key) && !(s.receives ?? []).some((r) => r.toLowerCase() === key))
+}
+
+function usedByUpTo(x: { quest: QuestEntry; items: QuestItemIndex; quests: readonly QuestEntry[]; details: QuestDetailIndex; max: number; rewards?: readonly string[]; takesIn?: boolean }): string[] {
   const out: string[] = []
   const add = (page: string): void => {
     if (page !== x.quest.page && !out.includes(page) && out.length < x.max && !questHiddenByDefault(x.details[page])) out.push(page)
   }
   const needing = (name: string): string[] => x.quests.filter((q) => (q.requiredItems ?? []).some((i) => i.toLowerCase() === name)).map((q) => q.page)
-  for (const r of x.quest.rewards ?? []) {
-    const listed = x.items[r.name]?.usedBy
-    ;(listed?.length ? listed : needing(r.name.toLowerCase())).forEach(add)
+  for (const name of x.rewards ?? (x.quest.rewards ?? []).map((r) => r.name)) {
+    const listed = x.items[name]?.usedBy
+    const users = listed?.length ? listed : needing(name.toLowerCase())
+    users.filter((page) => x.takesIn !== true || questTakesIn(x.details[page], name)).forEach(add)
   }
   return out
 }
@@ -282,6 +290,20 @@ export function scrollToShow(f: ScrollFit, gap = 12): number {
   if (nodeRight > right) return Math.max(0, f.scrollLeft + (nodeRight - right))
   if (nodeLeft < f.paneLeft + gap) return Math.max(0, f.boxX - gap)
   return f.scrollLeft
+}
+
+type Placed = Pick<QuestLayout, 'nodes' | 'byKey'>
+
+/** How far the pane and the page must scroll so a step keeps its place from one layout to the next: the step `held` (both
+ *  ways), else the one whose middle is nearest `middle` (across only). Nothing in both layouts: no move. */
+export function questKeepPlace(was: Placed, now: Placed, at: { held?: string | undefined; middle: number }): { dx: number; dy: number } {
+  const shared = was.nodes.filter((n) => now.byKey.has(n.key))
+  const off = (n: { x: number; w: number }): number => Math.abs(n.x + n.w / 2 - at.middle)
+  const held = shared.find((n) => n.key === at.held)
+  const anchor = held ?? shared.reduce<(typeof shared)[number] | undefined>((b, n) => (b === undefined || off(n) < off(b) ? n : b), undefined)
+  const to = anchor === undefined ? undefined : now.byKey.get(anchor.key)
+  if (anchor === undefined || to === undefined) return { dx: 0, dy: 0 }
+  return { dx: to.x - anchor.x, dy: held === undefined ? 0 : to.y - anchor.y }
 }
 
 /** Node keys in reading order for the keyboard: do-first column first, top to bottom. */

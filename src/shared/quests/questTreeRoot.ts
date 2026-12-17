@@ -1,0 +1,97 @@
+// shared/quests/questTreeRoot.ts - a quest tree's last step: the page's own final hand-in or combine, or the turn-in to the
+// giver that stands in where the page names none; an armour set's pieces. Cut out of questStepTree.ts at the file ceiling.
+// Pure.
+
+import type { QuestEntry } from '../types'
+import { questEndsHere } from './questSwap'
+import { addEdge, addQuestExtras, giverName, leafNode, questTreeItems, rootKey, type TemplateCtx, type TNode } from './questTemplate'
+import type { QuestDetail, QuestItemNeed } from './types'
+
+const lower = (s: string): string => s.toLowerCase()
+
+/** One quest's own inputs, as the root builders take them. */
+export interface QuestIn {
+  q: QuestEntry
+  detail: QuestDetail | undefined
+  ctx: TemplateCtx
+  late?: boolean // the root is a step after the one yielding the reward
+}
+
+/** Hand-ins the page states that no node of the tree names. */
+function missingHandIns(root: TNode, detail: QuestDetail | undefined): QuestItemNeed[] {
+  const have = questTreeItems(root)
+  return (detail?.handIns ?? []).filter((g) => !have.has(lower(g.item)))
+}
+
+/** `missing` joins `to` as kids and as what it gives. */
+function addHandIns(to: TNode, missing: readonly QuestItemNeed[], x: QuestIn): void {
+  if (missing.length) to.gives = [...(to.gives ?? []), ...missing]
+  for (const g of missing) addEdge(to, leafNode(g.item, x.q.page, x.ctx), g.count ?? 1)
+}
+
+/**
+ * The quest's final hand-in. A root that is not a hand-in yielding a reward is wrapped in the hand-in to
+ * the giver; hand-ins the page states (`detail.handIns`) that no step carries join that final hand-in.
+ * Found by the review: 53 step quests dropped hand-ins their own page names.
+ */
+export function finalRoot(root: TNode, x: QuestIn, finals: readonly string[]): TNode {
+  const rewards = new Set((x.q.rewards ?? []).map((r) => lower(r.name)))
+  const missing = missingHandIns(root, x.detail)
+  if (x.late === true) return lateRoot(root, missing, x, finals)
+  // the last hand-in that yields nothing named IS the final turn-in: it yields the reward
+  if (root.kind === 'hand' && !root.item && rewards.size) root.item = finals[0]
+  // a swap's quest ends at the step making its first form: no turn-in the page never states (questSwap.ts)
+  const nothingLeft = !rewards.size && !missing.length
+  if (questEndsHere(root, rewards) || combineEnds(root, finals, missing) || nothingLeft) {
+    addHandIns(root, missing, x)
+    return root
+  }
+  const wrap = syntheticRoot(x.q)
+  addEdge(wrap, root)
+  addHandIns(wrap, missing, x)
+  wrap.gives ??= []
+  return wrap
+}
+
+/** A quest that goes on after the step yielding its reward: it ends at the last such step, no turn-in. A last hand-in whose
+ *  line names no reward gives the one the page's other steps do not (Monk Headband Quests: every headband but the purple
+ *  one has its own step). */
+function lateRoot(root: TNode, missing: readonly QuestItemNeed[], x: QuestIn, finals: readonly string[]): TNode {
+  if (root.kind !== 'hand') return root
+  if (root.item === undefined && finals.length === 1 && (x.q.rewards ?? []).length > 1) root.item = finals[0]
+  addHandIns(root, missing, x)
+  return root
+}
+
+/** The last step combines the one reward the quest ends in, and the page names nothing left to hand in: the quest ends
+ *  there, with no turn-in to the giver the page never states (Monks of The Whistling Fist: "Tailor the Silk, Song, Robe
+ *  Pattern and Needle (to craft Robe of the Lost Circle)" drew a "Final: Brother Qwinn" after the robe, 2026-12-16). */
+const combineEnds = (root: TNode, finals: readonly string[], missing: readonly QuestItemNeed[]): boolean =>
+  root.kind === 'combine' && missing.length === 0 && finals.length === 1 && lower(finals[0]) === lower(root.item ?? '')
+
+/**
+ * A page with several pieces (an armour set): each final step that yields a DIFFERENT reward and feeds no
+ * other step is a root of its own, named by its own piece; the quest is done when every root is.
+ */
+export function markPieces(root: TNode, others: TNode[], x: QuestIn): void {
+  root.rewards = root.item ? [root.item] : root.rewards
+  root.alsoRoots = others.map((t) => {
+    addQuestExtras(t, x.q, x.detail)
+    t.key = rootKey(x.q.page) + '#' + lower(t.item ?? t.stepId ?? '')
+    t.rewards = t.item ? [t.item] : undefined
+    return t
+  })
+}
+
+/** Steps that draw no node at all (needs only): the final hand-in to the giver stands in as the root. */
+export function syntheticRoot(q: QuestEntry): TNode {
+  const reward = q.rewards?.[0]?.name
+  return {
+    kind: 'hand',
+    key: rootKey(q.page),
+    page: q.page,
+    item: reward,
+    npc: giverName(q.giver),
+    kids: []
+  }
+}

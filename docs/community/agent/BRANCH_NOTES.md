@@ -3518,6 +3518,25 @@ Laws
   last hand-in, not the forage line; it is x2 now (override 15147 also states Piece of Totem x3). Warrior Pike's
   Forging Hammer x5 stays page-faithful; the owner does not know whether the hammer is kept (2026-12-11), so it is not
   an open question any more.
+- ONE PIECE OF WORK, ONE PLACE (owner 2026-12-16, Monk Epic: "short and long and checklist are all being duplicated").
+  `questPrereqPlace.ts`: a quest in `prereqQuests` is the box in place of the one item it gives (`becomeQuest`; a mob that
+  drops it too is on the box, "or loot X"), or the step the page writes it out as (`folds`, its name on the step), else a
+  box on the final step with a count of 0. The old keys' ticks ride on (`alsoKeys`, then `alsoTicks`): never drop them.
+  In a plan the planned quest's own last step stands in (`StandIns`), and gives an item another plan quest only asks for
+  (`giverOf`): only for a combine's result or a Lore / No Drop / No Trade item, else a Water Flask became Crush the
+  Undead's. `lendCopy` gives the planned quest's steps the copy's ticks and what only the copy names under them.
+- WHAT A QUEST ENDS IN is `questFinalReward.ts`, never `rewards[0]`: the page's Rewards list names every item on the way.
+  `QuestGraph.questFinals` is it per quest; the Next boxes read it, and skip a page whose steps never take the item in
+  (`questTakesIn`) and every quest the graph draws (`questsBefore`). A last step that combines the one reward ends the
+  quest: no turn-in to the giver is invented (`combineEnds`); the thing made, held, reads the step held.
+- ONE SUM OF WHAT A PLAN NEEDS: `questItemsNeeded` (questPlan.ts), read by the Keep line, the Sell warnings, the tables and
+  the maps' loot list through `questPlanItemNeeds`; a node that is only another way to a copy has no row. Never total needs elsewhere.
+- "KILL X AND LOOT Y OR PERFORM THE FOLLOWING" as a part's name is a step of its own beside the group (`questShortcut.ts`,
+  id `<first step>~or`, an edge of 0): never keyed by the item, never a Next tile. Only the Monk Epic has one.
+- EXPAND EARLIER QUESTS (`questEarlier.ts`): the graph is built again a level at a time (2 to 4 builds, at most 30 ms). The
+  choice is `questViewPrefs.expandEarlier`; hand marks are page state `open` / `shut`. Quest pages only, not the plan.
+- A HOVERED BOX'S LINES (`QuestGraphHover.tsx`, `questLinks.ts`) are drawn by hand on their own layer and marked by
+  attributes: no React state, so no box renders (1.5 ms over 72 boxes). The node's hover words are `data-tip`, not `title`.
 - A LIST OF RECIPES IS OPTIONS (owner 2026-12-11, Bard Lambent Gems: "these look like a list of options, not steps"): an
   owner override on 15710 carries `"options": true` (`QuestDetail.options`, a pack flag bit, validated like the other
   override keys; set by `decideOwner`). With it no hand-in takes an item back from another (`handedBack`), each gem

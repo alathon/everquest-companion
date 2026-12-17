@@ -141,7 +141,15 @@ function handLines(n: QuestGraphNode, ctx: TextCtx): Lines {
   const final = n.depth === 0 || n.rewards !== undefined
   const head = final ? (n.npc && n.npc.length <= FINAL_MAX - 7 ? 'Final: ' + n.npc : 'Final hand-in') : n.npc ? 'Give to ' + n.npc : 'Hand in'
   const name = (final ? rewardName(n, ctx.items) : undefined) ?? shownOr(ctx.items, n.item) ?? (givenLabel(n, false, ctx.items) || n.text) ?? rootFallback(n)
-  return [head, shortTitle(name) + times(n.need), place(n, ctx, false)]
+  return [head, shortTitle(name) + times(n.need), withFolds(n, place(n, ctx, false))]
+}
+
+/** A step that is the whole of another quest names it ("The Dreadlands · The Lost Circle"): the page writes the quest's
+ *  steps out, so it has no box here (questPrereqPlace.ts, owner 2026-12-16). */
+const withFolds = (n: Pick<QuestGraphNode, 'folds'>, where: string): string => {
+  const folds = n.folds ?? []
+  if (folds.length === 0) return where
+  return where === '' ? `Quest: ${folds.join(', ')}` : `${where} · ${folds.join(', ')}`
 }
 
 /** A kill's name line: every item it drops ("Miragul's Robe + Miragul's Head"), else the step's line. */
@@ -163,21 +171,31 @@ const nameOf = (n: QuestGraphNode, items: QuestItemIndex): string => shortTitle(
  *  (questKillSources.ts: never the whole list on the node). */
 function killHead(n: QuestGraphNode): string {
   const who = n.npc ?? n.sources?.shown[0]?.name
-  return (who === undefined ? 'Kill' : 'Kill ' + who) + questSourcesMore(n.sources)
+  const kill = n.shortcut === true ? 'Or kill' : 'Kill'
+  return (who === undefined ? kill : `${kill} ${who}`) + questSourcesMore(n.sources)
 }
 
 /** One of the nodes a step yielding several items is drawn as (split mode, questYieldSplit.ts). */
 const splitPart = (n: Pick<QuestGraphNode, 'splitOf' | 'splitInto'>): boolean => n.splitOf !== undefined || n.splitInto !== undefined
 
+/** Another quest's box: what it gives on the kind line, where nothing covers it (the plan button sits on the last one), the
+ *  quest as its name, then the fold mark with the other way to the item when a mob drops it too ("or loot Ran`Un"; the
+ *  hover and the panel name them all). */
+function questLines(n: QuestGraphNode, ctx: TextCtx): Lines {
+  const drop = n.sources?.shown[0]?.name
+  const what = drop === undefined ? (n.open ? 'click to fold' : 'click to expand') : `or loot ${drop}`
+  return [n.item ? 'Quest for ' + shownIn(ctx.items, n.item) : 'Quest: do it first', n.quest ?? '', `${n.open ? '▾' : '▸'} ${what}`]
+}
+
 const LINES: Record<QuestNodeKind, (n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestGraphNode[]) => Lines> = {
   hand: handLines,
-  kill: (n, ctx) => [killHead(n), killName(n, ctx.items), place(n, ctx, true)],
-  combine: (n, ctx) => ['Combine' + (n.container ? ' in ' + n.container : ''), nameOf(n, ctx.items), n.zone ?? ''],
+  kill: (n, ctx) => [killHead(n), killName(n, ctx.items), withFolds(n, place(n, ctx, true))],
+  combine: (n, ctx) => [(n.rewards === undefined ? 'Combine' : 'Final: combine') + (n.container ? ' in ' + n.container : ''), nameOf(n, ctx.items), withFolds(n, n.zone ?? '')],
   gate: (n, ctx) => ['Faction', (n.faction ?? 'Standing') + ': ' + (n.standing ?? ''), ctx.gateYou(n)],
-  quest: (n, ctx) => ['Quest · ' + (n.open ? 'click to fold' : 'click to expand'), n.quest ?? '', n.item ? 'gives ' + shownIn(ctx.items, n.item) : 'do it first'],
+  quest: questLines,
   coin: (n) => ['Coin', n.coin ?? '', ''],
   // a talk split into one node per item it gives is named by its item (each node says which), else by what to say
-  talk: (n, ctx) => ['Talk to ' + (n.npc ?? ''), n.say && !splitPart(n) ? '"' + n.say + '"' : nameOf(n, ctx.items), place(n, ctx, false)],
+  talk: (n, ctx) => ['Talk to ' + (n.npc ?? ''), n.say && !splitPart(n) ? '"' + n.say + '"' : nameOf(n, ctx.items), withFolds(n, place(n, ctx, false))],
   other: (n) => ['Step', shortTitle(n.text ?? ''), n.zone ?? ''],
   item: itemLines
 }
@@ -214,7 +232,7 @@ type Verb = (n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readon
 const VERBS: Record<QuestNodeKind, Verb> = {
   hand: giveVerb,
   talk: talkVerb,
-  kill: (n, _k, _p, items) => (n.npc ? 'Kill ' + n.npc : shortTitle(n.text ?? 'Kill', 90)) + (n.yields?.length ? ' for ' + n.yields.map((y) => shownIn(items, y)).join(' + ') : n.item ? ' for ' + shownIn(items, n.item) + sameItemTag(n) : ''),
+  kill: (n, _k, _p, items) => (n.npc ? (n.shortcut === true ? 'Or kill ' : 'Kill ') + n.npc : shortTitle(n.text ?? 'Kill', 90)) + (n.yields?.length ? ' for ' + n.yields.map((y) => shownIn(items, y)).join(' + ') : n.item ? ' for ' + shownIn(items, n.item) + sameItemTag(n) : ''),
   combine: (n, _k, _p, items) => 'Combine' + (n.container ? ' in ' + n.container : '') + ' → ' + shownIn(items, n.item ?? ''),
   gate: (n) => 'Raise ' + (n.faction ?? 'the faction') + ' to ' + (n.standing ?? ''),
   coin: (n, _kids, parents, items) => 'Bring ' + (n.coin ?? '') + coinFor(parents, items),

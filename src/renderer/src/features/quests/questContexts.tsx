@@ -6,7 +6,8 @@
 import { type JSX, type ReactNode, useMemo } from 'react'
 import type { ZoneShort } from '@shared/maps'
 import type { TradeskillItemDoor } from '@shared/tradeskillItemDoor'
-import { readQuestGraphState, toggledOpen } from '@shared/quests/questGraphView'
+import { questHandToggle } from '@shared/quests/questEarlier'
+import { readQuestGraphState } from '@shared/quests/questGraphView'
 import { ticksFull } from '@shared/quests/questProgressStore'
 import { dockRoom } from '@shared/dockPanel'
 import { useDockWide } from '../../lib/DockPanel'
@@ -92,7 +93,7 @@ export function useQuestPageContexts(x: {
             evidence: prog.evidence,
             setTick: prog.setTick,
             loading: prog.loading,
-            onToggleOpen: (key: string) => patchPageState({ open: toggledOpen(readQuestGraphState(pageState).open, key) })
+            onToggleOpen: (key: string) => patchPageState(questHandToggle(readQuestGraphState(pageState), key, rg.graph.byKey.get(key)?.open === true))
           },
     [rg, prog, pageState, patchPageState]
   )

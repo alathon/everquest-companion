@@ -44,8 +44,16 @@ export interface TNode {
   from?: string
   /** what the step hands over (the hand-in evidence rule) */
   gives?: QuestItemNeed[]
-  /** a quest root: the quest's reward names */
+  /** a quest root: the rewards the quest ends in, the final step's own first (questFinalReward.ts) */
   rewards?: string[]
+  /** other node keys of this quest whose ticks are this node's too: the box or item it took in (questPrereqPlace.ts) */
+  alsoKeys?: string[]
+  /** the quests this step, with the steps under it, is the whole of: the page writes them out (questPrereqPlace.ts) */
+  folds?: string[]
+  /** a quest to do first that gives nothing the page's steps use: its box names its final reward (questGraph.ts) */
+  prereq?: boolean
+  /** the quicker way the page offers beside written steps ("Kill X and loot Y OR perform the following", questShortcut.ts) */
+  shortcut?: boolean
   /** page lines folded into this step (notes, travel lines): the panel shows them */
   notes?: string[]
   /** every item the step yields, when it yields more than one (a kill dropping two) */
@@ -95,6 +103,8 @@ export interface TemplateCtx {
   catalog: (page: string) => QuestEntry | undefined
   /** lower-cased reward name -> page, over the quests in view (used only when the item has no data) */
   rewardPages: Map<string, string>
+  /** what a quest's own steps hand the player (questPrereqPlace.ts `questGivenItems`), beside its page's Rewards list */
+  gives?: (page: string) => readonly string[]
   /** one node for a step's several items (the "One step per source" switch); else one node per item (questYieldSplit.ts) */
   combine?: boolean
 }
@@ -104,11 +114,12 @@ export const questKey = (page: string): string => 'q:' + page
 /** Every quest's own root is keyed by its page, never by its reward (48 rewards are shared). */
 export const rootKey = (page: string): string => 'r:' + page
 
-/** Marks a node as quest `q`'s root: keyed by page, carrying the quest's reward names. */
-export function markRoot(root: TNode, q: QuestEntry): TNode {
+/** Marks a node as quest `q`'s root: keyed by page, carrying the rewards it ends in (`names`, all the page lists unless
+ *  told: questFinalReward.ts). A combine was keyed by its item before it was a root: its ticks come along. */
+export function markRoot(root: TNode, q: QuestEntry, names: readonly string[] = (q.rewards ?? []).map((r) => r.name)): TNode {
+  if (root.kind === 'combine') root.alsoKeys = [...(root.alsoKeys ?? []), root.key]
   root.key = rootKey(q.page)
-  const names = (q.rewards ?? []).map((r) => r.name)
-  if (names.length) root.rewards = names
+  if (names.length) root.rewards = [...names]
   return root
 }
 
@@ -194,16 +205,12 @@ export function questTreeItems(root: TNode): Set<string> {
   return out
 }
 
-/** Quest-wide kids every root carries: the infobox gates, the prerequisite quests, the page's coin. */
-export function addQuestExtras(root: TNode, q: QuestEntry, detail: QuestDetail | undefined, ctx: TemplateCtx): void {
+/** Quest-wide kids every root carries: the infobox gates, the page's coin. The quests to do first are placed where what
+ *  they give is used (questPrereqPlace.ts). */
+export function addQuestExtras(root: TNode, q: QuestEntry, detail: QuestDetail | undefined): void {
   for (const g of detail?.factionGates ?? []) addEdge(root, gateNode(g, q.page))
-  for (const p of detail?.prereqQuests ?? []) if (p !== q.page) addEdge(root, prereqNode(p, q.page, ctx), 1, false)
   const coinOnStep = detail?.steps?.some((s) => s.coin) ?? false
   if (q.coin && !coinOnStep) addEdge(root, coinNode(q.coin, q.page))
-}
-
-function prereqNode(p: string, page: string, ctx: TemplateCtx): TNode {
-  return { kind: 'quest', key: questKey(p), page, quest: p, item: ctx.catalog(p)?.rewards?.[0]?.name, kids: [] }
 }
 
 /** The giver an NPC line names: the first one, its parenthesised position stripped ("Groflah Steadirt (-211, -884)"). */
@@ -235,7 +242,7 @@ export function sparseTemplate(q: QuestEntry, detail: QuestDetail | undefined, c
     kids: []
   }
   for (const g of gives) addEdge(root, leafNode(g.item, q.page, ctx), g.count ?? 1)
-  addQuestExtras(root, q, detail, ctx)
+  addQuestExtras(root, q, detail)
   return markRoot(root, q)
 }
 

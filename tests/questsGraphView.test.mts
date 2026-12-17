@@ -21,10 +21,10 @@ import {
   questViewMode,
   readQuestGraphState,
   splitCount,
-  toggledOpen,
   zoneTintIndex,
   type QuestTreeItem
 } from '../src/shared/quests/questGraphView'
+import { questHandToggle } from '../src/shared/quests/questEarlier'
 import { questDoneSwitch, questNodeLog } from '../src/shared/quests/questNodeLog'
 import { nodeTickKeys, nodeTickOf } from '../src/shared/quests/questProgressStore'
 import type { QuestGraphNode } from '../src/shared/quests/questGraphTypes'
@@ -43,11 +43,11 @@ const ev = (o: Partial<QuestEvidence>): QuestEvidence => ({ held: {}, handIns: [
 const flat = (items: readonly QuestTreeItem[]): QuestTreeItem[] => items.flatMap((i) => [i, ...flat(i.kids)])
 
 test('page state reads back defensively and folds a node open or shut', () => {
-  assert.deepEqual(readQuestGraphState({}), { open: {}, zones: false })
-  assert.deepEqual(readQuestGraphState({ open: { a: true, b: false, c: 'yes' }, mode: 'list', zones: true, hideDone: true }), { open: { a: true }, mode: 'list', zones: true }, 'Hide complete is app-wide now, never page state')
-  assert.deepEqual(readQuestGraphState({ open: [1], mode: 'grid', zones: 1 }), { open: {}, zones: false })
-  assert.deepEqual(toggledOpen({ a: true }, 'b'), { a: true, b: true })
-  assert.deepEqual(toggledOpen({ a: true, b: true }, 'a'), { b: true })
+  assert.deepEqual(readQuestGraphState({}), { open: {}, shut: {}, zones: false })
+  assert.deepEqual(readQuestGraphState({ open: { a: true, b: false, c: 'yes' }, mode: 'list', zones: true, hideDone: true }), { open: { a: true }, shut: {}, mode: 'list', zones: true }, 'Hide complete is app-wide now, never page state')
+  assert.deepEqual(readQuestGraphState({ open: [1], mode: 'grid', zones: 1 }), { open: {}, shut: {}, zones: false })
+  assert.deepEqual(questHandToggle({ open: { a: true }, shut: {} }, 'b', false), { open: { a: true, b: true }, shut: {} })
+  assert.deepEqual(questHandToggle({ open: { a: true, b: true }, shut: {} }, 'a', true), { open: { b: true }, shut: {} })
 })
 
 test('view mode: list only on a phone, list by default when narrow, the saved pick otherwise', () => {
@@ -62,7 +62,7 @@ test('view mode: list only on a phone, list by default when narrow, the saved pi
 
 test('view mode: Graph and List are the only views; a guide pick saved before the guide moved to the side panel is no pick', () => {
   // owner, 2026-12-05: "Guide needs to be optional ... just not the primary thing" (it opens in the side panel)
-  assert.deepEqual(readQuestGraphState({ mode: 'guide' }), { open: {}, zones: false })
+  assert.deepEqual(readQuestGraphState({ mode: 'guide' }), { open: {}, shut: {}, zones: false })
   assert.deepEqual(questViewMode(readQuestGraphState({ mode: 'guide' }).mode, 1200), { mode: 'graph', graphAllowed: true })
   assert.deepEqual(questViewMode(readQuestGraphState({ mode: 'guide' }).mode, 700), { mode: 'list', graphAllowed: true })
 })

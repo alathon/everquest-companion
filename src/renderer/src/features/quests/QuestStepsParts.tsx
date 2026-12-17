@@ -115,6 +115,22 @@ function ZonePair({ value, onChange }: { value: QuestZoneChoice; onChange: (c: Q
 /** The pairs sit in the chip row: chip height, no capitals. */
 const PAIR_SX = { py: 0.25, px: 1.25, fontSize: 13, textTransform: 'none', lineHeight: 1.5 } as const
 
+/** The unfinished quests before this one (questEarlier.ts): how many are still shut, and the press. */
+export interface QuestEarlierControl {
+  shut: number
+  onPress: () => void
+}
+
+/** An action whose words say what a press does (AGENTS.md, WHICH CONTROL: an outlined button). */
+function EarlierButton({ shut, onPress }: QuestEarlierControl): JSX.Element {
+  const title = shut > 0 ? 'Open every unfinished quest needed before this one' : 'Close every unfinished quest needed before this one'
+  return (
+    <Button size="small" variant="outlined" color="inherit" onClick={onPress} title={title} data-testid="quest-earlier" data-shut={shut} sx={{ ...PAIR_SX, borderColor: 'divider' }}>
+      {shut > 0 ? `Expand earlier quests (${String(shut)})` : 'Fold earlier quests'}
+    </Button>
+  )
+}
+
 export interface QuestModeTogglesProps {
   mode: QuestViewMode
   graphAllowed: boolean
@@ -125,6 +141,8 @@ export interface QuestModeTogglesProps {
   combine?: { on: boolean; onToggle: (on: boolean) => void }
   /** [Group by zone | This zone] (owner 2026-12-08), on the plan page and every quest page */
   zoneChoice: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void }
+  /** "Expand earlier quests" (owner 2026-12-16), only on a quest with unfinished ones before it */
+  earlier?: QuestEarlierControl
 }
 
 export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
@@ -134,6 +152,7 @@ export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
       <ZonePair {...p.zoneChoice} />
       <Toggle label="Hide complete" on={p.hideDone} onClick={() => p.onHideDone(!p.hideDone)} title="Finished steps leave the graph and the list, a few seconds after you finish them" testId="quest-hide-done" />
       {p.combine !== undefined && <CombineToggle {...p.combine} />}
+      {p.earlier !== undefined && <EarlierButton {...p.earlier} />}
     </Stack>
   )
 }
