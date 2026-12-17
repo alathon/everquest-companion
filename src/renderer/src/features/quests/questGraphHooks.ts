@@ -5,7 +5,7 @@
 import { useMemo, useState } from 'react'
 import type { QuestEntry } from '@shared/types'
 import { buildQuestGraph } from '@shared/quests/questGraph'
-import type { QuestGraph } from '@shared/quests/questGraphTypes'
+import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { graphEvidenceRead, sameGraphEvidence, type GraphEvidenceRead } from '@shared/quests/questGraphReuse'
 import { questWithEarlier } from '@shared/quests/questEarlier'
 import { questPlanEntries, readQuestGraphState } from '@shared/quests/questGraphView'
@@ -115,10 +115,11 @@ function routeGraphIn(slot: GraphSlot, x: GraphAsk): RouteGraph | null {
   return value
 }
 
-/** The graph, on a quest page with its earlier quests opened when the player chose that (questEarlier.ts). */
+/** The graph, on a quest page with its earlier quests opened when the player chose that (questEarlier.ts); the plan's
+ *  only for the Grab from bank list (`useGrabGraph`). */
 function withEarlier(build: (open: Record<string, boolean>) => QuestGraph, x: GraphAsk): QuestGraph {
   const { open, shut } = readQuestGraphState({ open: x.rawOpen, shut: x.rawShut })
-  if (x.isPlan) return build(open)
+  if (x.isPlan && x.expand !== true) return build(open)
   const r = questWithEarlier(build, { open, shut, expand: x.expand === true })
   return { ...r.graph, earlier: r.earlier }
 }
@@ -157,6 +158,23 @@ export function planRouteGraph(data: QuestTabData, progress: QuestProgressState,
   return routeGraphIn(PLAN_GRAPH, { isPlan: true, page: null, data, progress, evidence, rawOpen: undefined, combine: questViewPrefsNow().combineYields })
 }
 
+const GRAB_PLAN_GRAPH: GraphSlot = { last: null }
+
+/** A node whose fold changes what the graph asks for: a shut box of a quest not done, an opened recipe. */
+const foldTells = (n: QuestGraphNode): boolean => (n.kind === 'quest' ? n.state === 'todo' && !n.open && n.expandable : n.open)
+
+/** The graph the Grab from bank list reads: every unfinished quest before it open and every recipe shut, whatever is
+ *  folded on screen. The one on screen when it is that already. */
+export function useGrabGraph(x: { page: string | null; graph: QuestGraph | null; data: QuestTabData; progress: QuestProgressState; evidence: QuestEvidence }): QuestGraph | null {
+  const { page, graph, data, progress, evidence } = x
+  const combine = useQuestViewPrefs().combineYields
+  const [own] = useState<GraphSlot>(() => ({ last: null }))
+  return useMemo(() => {
+    if (graph?.nodes.some(foldTells) !== true) return graph
+    return routeGraphIn(page === null ? GRAB_PLAN_GRAPH : own, { isPlan: page === null, page, data, progress, evidence, rawOpen: undefined, expand: true, combine })?.graph ?? graph
+  }, [own, page, graph, data, progress, evidence, combine])
+}
+
 /** The graph for a quest page or the plan; null on the list, an unknown quest or an empty plan. */
 export function useRouteGraph(
   route: QuestRoute,
@@ -168,7 +186,9 @@ export function useRouteGraph(
   const isPlan = route.kind === 'plan'
   const rawOpen = pageState.open
   const { progress, evidence } = prog
-  const { combineYields: combine, expandEarlier: expand } = useQuestViewPrefs()
+  const { combineYields: combine, expandEarlier } = useQuestViewPrefs()
+  // the plan page has no such choice
+  const expand = expandEarlier && !isPlan
   const rawShut = pageState.shut
   // a quest page, or a plan with nodes opened by hand, keeps its own slot
   const [own] = useState<GraphSlot>(() => ({ last: null }))

@@ -2,7 +2,7 @@
 // [Graph | List] and [Group by zone | This zone] pairs, the Hide complete / One step per source chips, and the "Old steps" fold (the legend is QuestGraphLegend.tsx) (ticks a page edit left
 // behind: plan F3.1, never silently dropped).
 
-import { type JSX, memo } from 'react'
+import { type JSX, memo, type ReactNode } from 'react'
 import { Box, Button, Stack, ToggleButton, ToggleButtonGroup, Typography } from '@mui/material'
 import type { QuestNextTile } from '@shared/quests/questNext'
 import { oldStepLabel, planDots, type QuestViewMode } from '@shared/quests/questGraphView'
@@ -143,6 +143,8 @@ export interface QuestModeTogglesProps {
   zoneChoice: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void }
   /** "Expand earlier quests" (owner 2026-12-16), only on a quest with unfinished ones before it */
   earlier?: QuestEarlierControl
+  /** "Grab from bank" (QuestGrabButton.tsx, owner 2026-12-16), only where there is something to fetch */
+  grab?: ReactNode
 }
 
 export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
@@ -153,6 +155,7 @@ export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
       <Toggle label="Hide complete" on={p.hideDone} onClick={() => p.onHideDone(!p.hideDone)} title="Finished steps leave the graph and the list, a few seconds after you finish them" testId="quest-hide-done" />
       {p.combine !== undefined && <CombineToggle {...p.combine} />}
       {p.earlier !== undefined && <EarlierButton {...p.earlier} />}
+      {p.grab}
     </Stack>
   )
 }

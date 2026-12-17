@@ -47,6 +47,9 @@ import { FOOTER_ROW, OverlayContent } from './overlayScale'
 import { QuestOverlayRowLine } from './questOverlayRow'
 import { QuestOverlayStatus } from './questOverlayStatus'
 import { QuestTreeList } from './questOverlayTreeList'
+import { QuestOverlayGrab } from './questOverlayGrab'
+import { questGrabLeft, type QuestGrab, type QuestGrabTicks } from '@shared/quests/questGrabList'
+import { useQuestGrabTicks } from '../features/quests/questGrabTicks'
 import { HoverCardLayer } from './hoverCardLayer'
 import { questHereEmptyText, questHereTail, questNoZoneText, questOverlayTreeView, questTreePages, type QuestOverlayTreeView as QuestOverlayTreeViewT } from '@shared/quests/questOverlayTree'
 import { TextScaleStepper } from './TextScaleStepper'
@@ -105,8 +108,28 @@ function HereSegment({ on, known, onClick }: { on: boolean; known: boolean; onCl
   )
 }
 
+/** The Grab from bank switch: how many items are still to fetch, and whether the list stands in place of the steps. */
+interface GrabSwitch {
+  list: QuestGrab
+  ticks: QuestGrabTicks
+  on: boolean
+  left: number
+  toggle: () => void
+}
+
+/** The switch over the payload's list; null while there is nothing to fetch. */
+function useGrabSwitch(list: QuestGrab | undefined): GrabSwitch | null {
+  const ticks = useQuestGrabTicks()
+  const [on, setOn] = useState(false)
+  return list === undefined ? null : { list, ticks, on, left: questGrabLeft(list, ticks), toggle: () => setOn(!on) }
+}
+
+/** The title bar's words: the steps' name and count, or the list's. */
+const overlayHead = (grab: GrabSwitch | null, sort: QuestOverlaySort, tail: string | undefined): { title: string; tail: string | undefined } =>
+  grab?.on === true ? { title: 'Grab from bank', tail: `${String(grab.left)} to fetch` } : { title: sort === 'zone' ? 'Quests by zone' : 'Next quest steps', tail }
+
 /** The switches under the title bar, while the overlay takes clicks (the Zone & loot tools row). */
-function QuestTools({ k, set, noDrag, zoneKnown }: { k: QuestOverlayKnobs; set: (v: KnobPatch) => void; noDrag: React.CSSProperties; zoneKnown: boolean }): JSX.Element {
+function QuestTools({ k, set, noDrag, zoneKnown, grab }: { k: QuestOverlayKnobs; set: (v: KnobPatch) => void; noDrag: React.CSSProperties; zoneKnown: boolean; grab: GrabSwitch | null }): JSX.Element {
   const { sort, ready } = k
   return (
     <ToolsRow noDrag={noDrag}>
@@ -136,6 +159,13 @@ function QuestTools({ k, set, noDrag, zoneKnown }: { k: QuestOverlayKnobs; set: 
       <SegmentGroup>
         <HereSegment on={k.here} known={zoneKnown} onClick={() => set({ here: !k.here })} />
       </SegmentGroup>
+      {grab !== null && (
+        <SegmentGroup>
+          <Segment on={grab.on} testid="quest-overlay-grab" aria={grab.on ? 'Back to the steps' : 'Show what to grab from the bank'} accent={SEG_ACCENT} onClick={grab.toggle}>
+            {`Grab (${String(grab.left)})`}
+          </Segment>
+        </SegmentGroup>
+      )}
     </ToolsRow>
   )
 }
@@ -236,6 +266,11 @@ function QuestList(p: ListProps): JSX.Element {
   )
 }
 
+/** The steps, or the Grab from bank list in their place. */
+function QuestBody({ grab, ...list }: ListProps & { grab: GrabSwitch | null }): JSX.Element {
+  return grab?.on === true ? <QuestOverlayGrab grab={grab.list} ticks={grab.ticks} interactive={list.interactive} /> : <QuestList {...list} />
+}
+
 /** What the list draws under the switches: This zone first (it follows the player live through the
  *  payload's zone), then Ready, then Focus; the tree in the Next sort when the payload carries one. */
 function useListModel(payload: QuestOverlayPayload, k: QuestOverlayKnobs): { zone: string | undefined; here: string | undefined; view: QuestOverlayViewT; tree: QuestOverlayTreeViewT | null } {
@@ -309,6 +344,7 @@ export default function QuestOverlay(): JSX.Element {
     set({ revealed: toggledCollapsed(k.revealed, page) })
   }
   usePrunePlanPages(payload, k, set)
+  const grab = useGrabSwitch(payload.grab)
   const way = useQuestWayCopy()
   const say = useQuestSayCopy()
   useNoStaleFocus()
@@ -339,19 +375,18 @@ export default function QuestOverlay(): JSX.Element {
     >
       <OverlayHeader
         tag="QUEST"
-        title={sort === 'zone' ? 'Quests by zone' : 'Next quest steps'}
+        {...overlayHead(grab, sort, here === undefined ? questOverlayTail(view, ready) : questHereTail(payload.rows, here))}
         titleColor={ACCENT}
-        tail={here === undefined ? questOverlayTail(view, ready) : questHereTail(payload.rows, here)}
         tailTitle="Open steps of your Quests tab plan"
         iconAccentBg={ACCENT_BG}
         chrome={{ locked, hovering, dragRegion, noDrag, toggleLock, capture }}
       />
-      {!locked && <QuestTools k={k} set={set} noDrag={noDrag} zoneKnown={zone !== undefined} />}
+      {!locked && <QuestTools k={k} set={set} noDrag={noDrag} zoneKnown={zone !== undefined} grab={grab} />}
       {/* the main window's word that the log's ticks are still coming: one quiet line, no tooltip */}
       <FootLine text={payload.logNote} testId="quest-overlay-log-note" />
 
       <OverlayContent textScale={textScale} testId="quest-overlay-rows" locked={locked} capture={capture}>
-        <QuestList payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} onRevealQuest={onRevealQuest} onWay={way.copy} say={say} />
+        <QuestBody grab={grab} payload={payload} view={view} tree={tree} sort={sort} focus={k.focus} here={here} m={m} interactive={!locked} onToggleQuest={onToggleQuest} onRevealQuest={onRevealQuest} onWay={way.copy} say={say} />
       </OverlayContent>
       <CopyNotes way={way.note} say={say.note} />
       {k.status && <QuestOverlayStatus />}

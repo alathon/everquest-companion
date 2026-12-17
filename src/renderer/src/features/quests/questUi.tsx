@@ -163,6 +163,8 @@ export interface QuestItemButtonProps {
   /** an earlier step of the quest on screen hands the player this item */
   fromThisQuest?: boolean
   onOpen: (name: string) => void
+  /** false: no source tags after the name (a list that says where the player's own copies are) */
+  tags?: boolean
   /** draw the item's wiki door beside the button: a quiet ↗, or the "No source data" chip as the link */
   wiki?: boolean
 }
@@ -183,7 +185,7 @@ export function QuestItemButton(p: QuestItemButtonProps): JSX.Element {
   )
 }
 
-function ItemButton({ name, count, info, fromThisQuest = false, onOpen, hide }: QuestItemButtonProps & { hide?: QuestItemTag }): JSX.Element {
+function ItemButton({ name, count, info, fromThisQuest = false, onOpen, hide, tags = true }: QuestItemButtonProps & { hide?: QuestItemTag }): JSX.Element {
   return (
     <ButtonBase
       onClick={() => onOpen(name)}
@@ -201,7 +203,7 @@ function ItemButton({ name, count, info, fromThisQuest = false, onOpen, hide }: 
           ×{count}
         </Typography>
       )}
-      {questItemTags(info, fromThisQuest)
+      {(tags ? questItemTags(info, fromThisQuest) : [])
         .filter((t) => t !== hide)
         .map((t) => (
           <ItemTag key={t} tag={t} />

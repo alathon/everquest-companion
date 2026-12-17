@@ -2,7 +2,7 @@
  * Headless Electron test of a quest whose page leads through other quests (owner, 2026-12-16, the Monk Epic Quest): one
  * place per quest, the last box named by what it gives, no "Next" box pointing back; "Expand earlier quests" in the
  * Graph and the List, kept over a relaunch; a hovered box's lines lit; a step beside what it feeds with Group by zone and
- * Hide complete on (owner, the same day). WIRING ONLY; the rules are tests/questsPrereqPlace.test.mts,
+ * Hide complete on (owner, the same day); Grab from bank, in the tab and the overlay (owner, the same day). WIRING ONLY; the rules are tests/questsPrereqPlace.test.mts,
  * tests/questsEarlier.test.mts, tests/questsLinks.test.mts and tests/questsRows.test.mts.
  *
  * Run: `npm run test:e2e -- quest-earlier`. Set `EQ_E2E_SHOTS=<folder>` for pictures at 2300 and 1280 px.
@@ -16,6 +16,7 @@ import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs
 import { nodeSel, openQuest } from './questsSteps.mjs'
 import { stepLargest } from './questEarlierLargeSteps.mjs'
 import { capture, resize, type App } from './questEarlierShots.mjs'
+import { stepGrab, stepGrabOverlay } from './questGrabSteps.mjs'
 
 const MONK = 'Monk Epic Quest'
 const PLAN = [MONK, 'Monk Headband Quests', 'Monk Sash Quests', 'Monks of The Whistling Fist', 'The Lost Circle', 'Shaman Epic Quest', 'Scaled Mystic Armor Quests']
@@ -32,7 +33,7 @@ const comes = (page: Page, sel: string, there: boolean): Promise<boolean> => set
 /** An inventory export like the owner's: some of the way through the headbands, the Idol in the bank. */
 function stageInventory(log: FixtureLog): void {
   const row = (...cells: string[]): string => cells.join('\t')
-  const items: [string, string, number][] = [['General 1', 'Gnoll Pup Scalp', 2], ['General 2', "Dareb's Skull", 1], ['General 3', 'Head of Shen', 1], ['General 4', 'Head of Ghanex Drah', 1], ['General 5', 'Code of Zan Fi', 1], ['General 6', 'Immortals', 1], ['General 7', 'Charred Scale', 1], ['Bank 1', 'The Idol', 1], ['Bank 2', 'Silk Swatch', 92], ['Bank 3', 'Shadow Wolf Pelt', 3]]
+  const items: [string, string, number][] = [['General 1', 'Gnoll Pup Scalp', 2], ['General 2', "Dareb's Skull", 1], ['General 3', 'Head of Shen', 1], ['General 4', 'Head of Ghanex Drah', 1], ['General 5', 'Code of Zan Fi', 1], ['Bank1-Slot2', 'Immortals', 1], ['General 7', 'Charred Scale', 1], ['Bank 1', 'The Idol', 1], ['Bank4', 'Storage Trunk', 1], ['Bank4-Slot44', 'Silk Swatch', 92], ['Bank5', 'Shadow Wolf Pelt', 3], ['Hoard 12', "Song: Jonthan's Whistling Warsong", 1]]
   writeFileSync(join(log.installDir, 'Primitive_freeport-Inventory.txt'), [row('Location', 'Name', 'ID', 'Count', 'Slots'), ...items.map(([at, name, n], i) => row(at, name, String(1000 + i), String(n), '0'))].join('\n'))
 }
 
@@ -210,6 +211,7 @@ async function firstRun(log: FixtureLog, userData: string): Promise<void> {
     await resize(app.app, 1280, 1300)
     await capture(app.app, page, 'monk-graph-1280')
     await resize(app.app, 2300, 1500)
+    await stepGrab(app.app, page)
     await stepExpand(page)
     await capture(app.app, page, 'monk-expanded-right-2300')
     await stepBeside(app.app, page)
@@ -219,6 +221,8 @@ async function firstRun(log: FixtureLog, userData: string): Promise<void> {
     await shots(app.app, page)
     await resize(app.app, 2300, 1500)
     await stepLargest(app.app, page, log)
+    await openEpic(page)
+    await stepGrabOverlay(app.app, page)
     if ((process.env.EQ_E2E_SHOTS ?? '') !== '') await planShots(app.app, page)
     if (failures.length) await dumpArtifacts(page, 'quest-earlier-FAIL')
   } finally {

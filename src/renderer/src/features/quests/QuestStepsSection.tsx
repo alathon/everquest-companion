@@ -17,6 +17,7 @@ import { useQuestColors } from './questColors'
 import { QuestAlsoMentioned, QuestHeldExportNotice, QuestStillToGet } from './QuestPlanParts'
 import { QuestWhatToDo } from './QuestWhatToDo'
 import { useQuestViewPrefs } from './questViewPrefs'
+import { useQuestGrab } from './useQuestGrab'
 
 export interface QuestStepsSectionProps {
   quest: QuestEntry
@@ -78,6 +79,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
   const oldSteps = useMemo(() => questOldSteps(progress, graph, [quest.page]), [progress, graph, quest])
   const needed = useMemo(() => questItemsNeeded(graph, [], data.items), [graph, data])
   const mentioned = useMemo(() => questAlsoMentioned(p.detail?.mentioned, needed), [p.detail, needed])
+  const grab = useQuestGrab({ page: quest.page, graph, data, progress, evidence: p.evidence })
   const prov = questStepsProvenance(p.detail)
   const steps = questStepCount(graph)
   return (
@@ -90,6 +92,7 @@ export function QuestStepsSection(p: QuestStepsSectionProps): JSX.Element {
         caution={graph.sparse ? '' : prov.caution}
         {...(prov.partialNote === undefined ? {} : { warnNote: prov.partialNote })}
         {...(graph.sparse ? { sparseNote: sparseNoteFor(p.detail) } : {})}
+        grab={{ list: grab, title: quest.name, onOpenItem: p.onOpenItem }}
         pageState={p.pageState}
         onPageState={p.onPageState}
         onOpenNode={p.onOpenNode}

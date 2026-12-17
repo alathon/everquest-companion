@@ -32,6 +32,7 @@ import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
 import { questNodeSays } from './questSay'
 import { questTakesLines } from './questWaitTime'
+import { readQuestGrab, type QuestGrab } from './questGrabList'
 
 export const QUEST_OVERLAY_KEY = 'eq.questOverlay.rows'
 export const QUEST_OVERLAY_TICK_KEY = 'eq.questOverlay.tick'
@@ -153,6 +154,9 @@ export interface QuestOverlayPayload {
   rows: QuestOverlayRow[]
   /** the plan as indented rows (the "Next" sort's tree, questOverlayTree.ts); absent from an older payload */
   tree?: QuestOverlayTreeRow[]
+  /** the plan's Grab from bank list (questGrab.ts, owner 2026-12-16); absent when there is nothing to fetch, or while the
+   *  log's ticks are still coming */
+  grab?: QuestGrab
   /** the main window's note while the log's ticks are still coming (shared/logReadWords.ts stillReadingLine);
    *  the overlay prints it as one quiet line, so unticked steps do not read as final (owner, 2026-12-05) */
   logNote?: string
@@ -282,7 +286,15 @@ export function questOverlayRecent(recent: readonly string[], key: string, keep:
   return keep ? [...rest, key].slice(-QUEST_OVERLAY_RECENT_MAX) : rest
 }
 
-export function buildQuestOverlayPayload(p: { loaded: boolean; character?: string; noCharacter?: boolean; zone?: string; plan: number; rows: QuestOverlayRow[]; tree?: QuestOverlayTreeRow[]; logNote?: string | null }): QuestOverlayPayload {
+/** The note while the log's ticks are still coming, else the Grab from bank list: a step not ticked yet would ask for
+ *  what it has had. */
+function grabOrNote(p: { loaded: boolean; grab?: QuestGrab; logNote?: string | null }): Pick<QuestOverlayPayload, 'grab' | 'logNote'> {
+  const note = p.logNote ?? ''
+  if (note !== '') return { logNote: note }
+  return p.loaded && p.grab !== undefined && p.grab.places.length > 0 ? { grab: p.grab } : {}
+}
+
+export function buildQuestOverlayPayload(p: { loaded: boolean; character?: string; noCharacter?: boolean; zone?: string; plan: number; rows: QuestOverlayRow[]; tree?: QuestOverlayTreeRow[]; grab?: QuestGrab; logNote?: string | null }): QuestOverlayPayload {
   return {
     v: QUEST_OVERLAY_VERSION,
     loaded: p.loaded,
@@ -292,7 +304,7 @@ export function buildQuestOverlayPayload(p: { loaded: boolean; character?: strin
     plan: p.plan,
     rows: p.loaded ? p.rows : [],
     ...(p.loaded && p.tree !== undefined ? { tree: p.tree } : {}),
-    ...(p.logNote === undefined || p.logNote === null || p.logNote === '' ? {} : { logNote: p.logNote })
+    ...grabOrNote(p)
   }
 }
 
@@ -447,7 +459,7 @@ export function parseQuestOverlay(raw: string | null): QuestOverlayPayload {
       .map(readRow)
       .filter((r): r is QuestOverlayRow => r !== null)
     const tree = Array.isArray(o.tree) ? readTree(o.tree as unknown[]) : undefined
-    return buildQuestOverlayPayload({ loaded: o.loaded === true, character: str(o.character), noCharacter: o.noCharacter === true, zone: str(o.zone), plan: typeof o.plan === 'number' ? o.plan : 0, rows, ...(tree === undefined ? {} : { tree }), logNote: str(o.logNote) })
+    return buildQuestOverlayPayload({ loaded: o.loaded === true, character: str(o.character), noCharacter: o.noCharacter === true, zone: str(o.zone), plan: typeof o.plan === 'number' ? o.plan : 0, rows, ...(tree === undefined ? {} : { tree }), grab: readQuestGrab(o.grab), logNote: str(o.logNote) })
   } catch {
     return EMPTY_QUEST_OVERLAY
   }

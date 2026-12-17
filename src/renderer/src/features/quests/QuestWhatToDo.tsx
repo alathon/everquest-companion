@@ -43,6 +43,7 @@ import { QuestStepList } from './QuestStepList'
 import { QuestGraphLegend } from './QuestGraphLegend'
 import { QuestModeToggles, QuestNextTiles, QuestOldSteps, type QuestEarlierControl } from './QuestStepsParts'
 import { QUEST_TICKS_PENDING, useQuestStepView } from './questStepContext'
+import { QuestGrabButton, type QuestGrabView } from './QuestGrabButton'
 import { QuestHereEmpty, QuestHereLine, useQuestPlanHere } from './QuestPlanHere'
 import { questZoneChoice, questZoneChoiceWrite, type QuestZoneChoice } from '@shared/quests/questViewPrefs'
 
@@ -67,6 +68,8 @@ export interface QuestWhatToDoProps {
   warnNote?: string
   /** said when steps were built from an item list only */
   sparseNote?: string
+  /** the Grab from bank list (useQuestGrab.ts) */
+  grab: QuestGrabView
   pageState: Readonly<Record<string, unknown>>
   onPageState: (patch: Record<string, unknown>) => void
   onOpenNode: (key: string) => void
@@ -232,6 +235,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           {...(p.graph.combinable > 0 ? { combine: { on: combineYields, onToggle: (on: boolean) => setQuestViewPrefs({ combineYields: on }) } } : {})}
           zoneChoice={zone.pair}
           {...(earlier === undefined ? {} : { earlier })}
+          grab={<QuestGrabButton view={p.grab} data={data} />}
         />
         <Typography variant="subtitle1" component="h2" sx={{ fontWeight: 600 }}>
           {p.title}{' '}
