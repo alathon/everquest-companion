@@ -39,6 +39,13 @@ export interface QuestKillSources {
 
 const lower = (s: string): string => s.toLowerCase()
 
+/** The mobs a kill can be done on, when they are few enough to name: every one of them, else the step's own. */
+export function questKillWhom(n: Pick<QuestGraphNode, 'npc' | 'sources'>): string[] {
+  const s = n.sources
+  if (s !== undefined && s.total <= 3 && s.shown.length === s.total) return s.shown.map((x) => x.name)
+  return n.npc === undefined ? [] : [n.npc]
+}
+
 /** A level text's middle ("17-19" 18, "26" 26, "17 (Entrance), 24 (Interior)" 17); NaN when it has no number. */
 export function levelMid(text: string | undefined): number {
   const m = /(\d+)\s*(?:-\s*(\d+))?/.exec(text ?? '')

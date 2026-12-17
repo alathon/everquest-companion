@@ -61,8 +61,9 @@ export function graphKillNpcs(g: QuestGraph): string[] {
 }
 
 export function graphEvidenceRead(g: QuestGraph, ev: QuestEvidence, countKey: (name: string) => string): GraphEvidenceRead {
-  const keys = graphItemKeys(g, countKey)
-  const npcs = graphKillNpcs(g)
+  // the ways not shown are read too: how far each is, and which is shown (questOtherWays.ts)
+  const keys = graphItemKeys(g.full ?? g, countKey)
+  const npcs = graphKillNpcs(g.full ?? g)
   return {
     handIns: ev.handIns,
     reads: ev.reads,

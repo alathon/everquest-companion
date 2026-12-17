@@ -20,7 +20,7 @@ export function QuestSayCommands({ lines, npc }: { lines: readonly string[]; npc
       data-testid="quests-say-copies"
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => e.stopPropagation()}
-      sx={{ display: 'inline-flex', flexShrink: 0, alignItems: 'baseline' }}
+      sx={several ? { display: 'inline-flex', flexWrap: 'wrap', minWidth: 0, maxWidth: '100%', alignItems: 'baseline' } : { display: 'inline-flex', flexShrink: 0, alignItems: 'baseline' }}
     >
       {copies.map((c, i) => (
         <GameCommand key={`${String(i)}:${c.phrase}`} cmd={c.command} label={several ? `/say ${String(i + 1)}` : '/say'} tip={`${c.command} · ${c.tip}`} testId="quests-say-copy" />

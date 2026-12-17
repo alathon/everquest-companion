@@ -5,7 +5,7 @@
 import { questItemShownName } from './questItemCard'
 import { itemStepPlace } from './questItemFallback'
 import { questItemSourceCount, questItemSourceLine } from './questItemTags'
-import { questSourcesMore } from './questKillSources'
+import { questKillWhom, questSourcesMore } from './questKillSources'
 import { questStepPlace } from './questZone'
 import { questZonesFull, questZonesShort } from './questZoneWords'
 import type { QuestGraphNode, QuestNodeKind } from './questGraphTypes'
@@ -171,8 +171,7 @@ const nameOf = (n: QuestGraphNode, items: QuestItemIndex): string => shortTitle(
  *  (questKillSources.ts: never the whole list on the node). */
 function killHead(n: QuestGraphNode): string {
   const who = n.npc ?? n.sources?.shown[0]?.name
-  const kill = n.shortcut === true ? 'Or kill' : 'Kill'
-  return (who === undefined ? kill : `${kill} ${who}`) + questSourcesMore(n.sources)
+  return (who === undefined ? 'Kill' : `Kill ${who}`) + questSourcesMore(n.sources)
 }
 
 /** One of the nodes a step yielding several items is drawn as (split mode, questYieldSplit.ts). */
@@ -235,7 +234,7 @@ type Verb = (n: QuestGraphNode, kids: readonly QuestGraphNode[], parents: readon
 const VERBS: Record<QuestNodeKind, Verb> = {
   hand: giveVerb,
   talk: talkVerb,
-  kill: (n, _k, _p, items) => (n.npc ? (n.shortcut === true ? 'Or kill ' : 'Kill ') + n.npc : shortTitle(n.text ?? 'Kill', 90)) + (n.yields?.length ? ' for ' + n.yields.map((y) => shownIn(items, y)).join(' + ') : n.item ? ' for ' + shownIn(items, n.item) + sameItemTag(n) : ''),
+  kill: (n, _k, _p, items) => (n.npc ? 'Kill ' + (n.shortcut === true ? questKillWhom(n).join(' or ') : n.npc) : shortTitle(n.text ?? 'Kill', 90)) + (n.yields?.length ? ' for ' + n.yields.map((y) => shownIn(items, y)).join(' + ') : n.item ? ' for ' + shownIn(items, n.item) + sameItemTag(n) : ''),
   combine: (n, _k, _p, items) => 'Combine' + (n.container ? ' in ' + n.container : '') + ' → ' + shownIn(items, n.item ?? ''),
   gate: (n) => 'Raise ' + (n.faction ?? 'the faction') + ' to ' + (n.standing ?? ''),
   coin: (n, _kids, parents, items) => 'Bring ' + (n.coin ?? '') + coinFor(parents, items),

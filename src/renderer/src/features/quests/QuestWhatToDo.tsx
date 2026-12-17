@@ -202,7 +202,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
   const width = useElementWidth(ref)
   const colors = useQuestColors()
   const st = useMemo(() => readQuestGraphState(p.pageState), [p.pageState])
-  const { hideComplete: hideDone, combineYields, thisZone } = useQuestViewPrefs()
+  const { hideComplete: hideDone, combineYields, thisZone, optionalSteps } = useQuestViewPrefs()
   const { mode, graphAllowed } = questViewMode(st.mode, width)
   const count = questStepCount(p.graph)
   const tiles = useMemo(() => questNextSteps(p.graph, { items: p.data.items, npcs: p.data.npcs }, p.plan === undefined ? 3 : 4), [p.graph, p.data, p.plan])
@@ -234,6 +234,7 @@ export function QuestWhatToDo(p: QuestWhatToDoProps): JSX.Element {
           onHideDone={(on) => setQuestViewPrefs({ hideComplete: on })}
           {...(p.graph.combinable > 0 ? { combine: { on: combineYields, onToggle: (on: boolean) => setQuestViewPrefs({ combineYields: on }) } } : {})}
           zoneChoice={zone.pair}
+          {...(p.graph.optionalSteps === undefined ? {} : { optional: { on: optionalSteps, count: p.graph.optionalSteps, onToggle: (on: boolean) => setQuestViewPrefs({ optionalSteps: on }) } })}
           {...(earlier === undefined ? {} : { earlier })}
           grab={<QuestGrabButton view={p.grab} data={data} />}
         />

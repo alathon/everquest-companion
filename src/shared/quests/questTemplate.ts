@@ -60,6 +60,8 @@ export interface TNode {
   prereq?: boolean
   /** the quicker way the page offers beside written steps ("Kill X and loot Y OR perform the following", questShortcut.ts) */
   shortcut?: boolean
+  /** one of a run of kills of which the step with this id asks one (questOneOf.ts) */
+  oneOf?: string
   /** page lines folded into this step (notes, travel lines): the panel shows them */
   notes?: string[]
   /** every item the step yields, when it yields more than one (a kill dropping two) */

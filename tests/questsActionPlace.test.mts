@@ -105,7 +105,7 @@ test('the real files: every step that draws a node is still in its quest graph (
   for (const quest of cat.values()) {
     const d = full.details[quest.page]
     if (!d?.steps?.length) continue
-    const g = buildQuestGraph({ quests: [quest], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, options: { fanOut: 1000 } })
+    const g = buildQuestGraph({ quests: [quest], catalog: (p) => cat.get(p), details: full.details, items: full.items, npcs: full.npcs, options: { fanOut: 1000, everyWay: true } })
     const drawn = new Set(g.nodes.flatMap((n) => (n.step ? [n.step.id] : [])))
     const folded = foldAdvice(foldProse([...d.steps].sort((a, b) => a.order - b.order)).steps).steps
     // a swap's two combines are a note on the last step, not steps (questSwap.ts)

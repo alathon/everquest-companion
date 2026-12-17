@@ -252,7 +252,7 @@ const pack = hydrateQuestPack(PACK)
 const packCat = new Map<string, QuestEntry>(PACK.quests.map((x) => [x.page, x as QuestEntry]))
 const packEvidence = buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
 const packGraph = (q: QuestEntry): ReturnType<typeof buildQuestGraph> =>
-  buildQuestGraph({ quests: [q], catalog: (p) => packCat.get(p), details: pack.details, items: pack.items, npcs: pack.npcs, progress: { ticks: {}, plan: [], pins: [] }, evidence: packEvidence, options: { countKey: questCountKey } })
+  buildQuestGraph({ quests: [q], catalog: (p) => packCat.get(p), details: pack.details, items: pack.items, npcs: pack.npcs, progress: { ticks: {}, plan: [], pins: [] }, evidence: packEvidence, options: { countKey: questCountKey, everyWay: true } })
 
 test('Magician Epic: Talk to Rykas (Token of Mastery) is listed under Give to Jahsohn Aksot, the step it feeds', () => {
   const q = packCat.get('Magician Epic Quest')

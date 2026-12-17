@@ -38,7 +38,7 @@ test("every step's own note and danger in the shipped pack is said on a node (th
     // the two combines of a swap are its note, not steps (questSwap.ts): that note says what theirs did
     const kept = new Set((questFoldSwap(steps)?.steps ?? steps).map((s) => s.id))
     const swapped = new Set(steps.map((s) => s.id).filter((id) => !kept.has(id)))
-    const g = buildQuestGraph({ quests: [q as QuestEntry], catalog: (p) => RCAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, progress: { ticks: {}, plan: [], pins: [] }, evidence: EVIDENCE, options: { countKey: questCountKey, fanOut: 1000, depthLimit: 1000 } })
+    const g = buildQuestGraph({ quests: [q as QuestEntry], catalog: (p) => RCAT.get(p), details: FULL.details, items: FULL.items, npcs: FULL.npcs, progress: { ticks: {}, plan: [], pins: [] }, evidence: EVIDENCE, options: { countKey: questCountKey, fanOut: 1000, depthLimit: 1000, everyWay: true } })
     const said = g.nodes.map((n) => key(`${n.note ?? ''} ${n.warn ?? ''}`)).join(' | ')
     const marks = steps.filter((s) => !swapped.has(s.id)).flatMap((s) => [s.note, s.warn].flatMap((w) => (w === undefined || w === '' ? [] : [{ s, w }])))
     for (const { s, w } of marks) {

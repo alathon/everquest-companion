@@ -32,11 +32,12 @@ import { questHailNpcs } from './questTalk'
 import { questAddObserved, questAddPageWarns } from './questPageWarns'
 import { noteYieldEdge, splitYields } from './questYieldSplit'
 import { questPieceSteps, questRootStep } from './questRootStep'
+import { questLinkOneOf } from './questOneOf'
 import { questMarkSwap, questSwapSteps } from './questSwap'
 import { finalRoot, markPieces, syntheticRoot, type QuestIn } from './questTreeRoot'
 import { questFinalRewards } from './questFinalReward'
 import { placePrereqs } from './questPrereqPlace'
-import { isShortcutId, questWithShortcuts } from './questShortcut'
+import { isShortcutId, questGetsItself, questWithShortcuts } from './questShortcut'
 import type { QuestDetail, QuestFactionGate, QuestSayLine, QuestStep } from './types'
 
 const lower = (s: string): string => s.toLowerCase()
@@ -569,7 +570,7 @@ function stepTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: Templ
   const folded = foldAdvice(prose.steps, prose.notes)
   if (!folded.steps.length) return sparseTemplate(q, detail, ctx)
   // the two combines that swap the reward back and forth are a note, not steps (questSwap.ts, owner 2026-12-10)
-  const swapped = questSwapSteps(questWithShortcuts(folded.steps))
+  const swapped = questSwapSteps(questWithShortcuts(questGetsItself(folded.steps)))
   // a hand-in's follow-up talk is a step of its own right after it (questSayChain.ts, owner 2026-12-08)
   const sayLines = detail?.sayLines ?? []
   const withAfters = questStepsWithAfterGives(swapped.steps, sayLines)
@@ -584,6 +585,7 @@ function stepTemplate(q: QuestEntry, detail: QuestDetail | undefined, ctx: Templ
   const multi = pieces.length > 1
   const first = (rootStep && tree.nodes.get(rootStep.id)) ?? syntheticRoot(q)
   tree.forwardNeeds(first)
+  questLinkOneOf(withAfters.steps, tree.nodes, tree.parented)
   tree.chainLoose(first)
   tree.orderSubQuests(first)
   tree.linkSpawns()

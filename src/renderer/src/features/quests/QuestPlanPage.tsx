@@ -101,6 +101,8 @@ function sparseNote(names: readonly string[]): string | undefined {
   return `Built from the page's item list only, in no order: ${names.join(', ')}.`
 }
 
+const optionalOf = (rg: RouteGraph | null): RouteGraph['graph']['optionalQuests'] => rg?.graph.optionalQuests
+
 export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
   const colors = useQuestColors()
   const { routeGraph: rg, data, progress, setTick } = p
@@ -142,7 +144,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
   return (
     <Box data-testid="quest-plan">
       <Header count={progress.plan.length} onAdd={p.onAddQuests} {...(p.links.onOpenWorldMap === undefined ? {} : { onMap: p.links.onOpenWorldMap })} />
-      <QuestPlanChips pages={progress.plan} known={plan} data={data} colors={colors} onOpen={p.links.onOpenQuest} onRemove={p.actions.removeFromPlan} onStartOver={p.actions.startOver} />
+      <QuestPlanChips pages={progress.plan} known={plan} data={data} colors={colors} onOpen={p.links.onOpenQuest} onRemove={p.actions.removeFromPlan} onStartOver={p.actions.startOver} optional={optionalOf(rg)} />
       {rg !== null && summary !== null && (
         <>
           <QuestPlanStatCards stats={summary.stats} />

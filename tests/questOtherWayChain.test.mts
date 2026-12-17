@@ -28,7 +28,7 @@ const FROZEN = hydrateQuestPack({ ...REAL, details: JSON.parse(readFileSync(new 
 
 function graphOf(page: string, pack = FULL) {
   const evidence = buildQuestEvidence({ held: {}, turnIns: [], loot: [], standings: {}, itemKey: questCountKey })
-  return buildQuestGraph({ quests: [must(CAT, page)], catalog: (p) => CAT.get(p), details: pack.details, items: pack.items, npcs: pack.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence, options: { countKey: questCountKey } })
+  return buildQuestGraph({ quests: [must(CAT, page)], catalog: (p) => CAT.get(p), details: pack.details, items: pack.items, npcs: pack.npcs, inPlan: new Set([page]), progress: { ticks: {}, plan: [page], pins: [] }, evidence, options: { countKey: questCountKey, everyWay: true } })
 }
 
 test('questWordedOtherWay: "OR ..." and "Alternate ..." lines are other ways, plain and OPTIONAL lines are not', () => {

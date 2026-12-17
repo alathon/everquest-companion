@@ -30,6 +30,7 @@ import { questAwayTag } from './questAway'
 import { questStepPlace, questStepZones } from './questZone'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
+import { questWayNote } from './questOtherWays'
 import { questNodeSays } from './questSay'
 import { questTakesLines } from './questWaitTime'
 import { readQuestGrab, type QuestGrab } from './questGrabList'
@@ -216,10 +217,12 @@ function focusOf(n: QuestGraphNode, x: QuestOverlayRowsInput): { focus: QuestOve
 /** The row's say lines and whom they go to, and a hand-in's follow-up lead-in (questSayChain.ts). */
 function sayOf(n: QuestGraphNode, x: QuestOverlayRowsInput): Pick<QuestOverlayRow, 'says' | 'sayTo' | 'after' | 'warns' | 'waitShort'> {
   const says = questNodeSays(n)
+  // one kill in place of a run of steps, and a faction loss nobody knows (questOtherWays.ts), then the page's own
+  const warns = [...questWayNote(n), ...(n.pageWarns ?? [])]
   return {
     ...(says.length === 0 ? {} : { says, ...(n.npc === undefined ? {} : { sayTo: n.npc }) }),
     ...(n.afterLead === undefined ? {} : { after: n.afterLead }),
-    ...(n.pageWarns === undefined || n.pageWarns.length === 0 ? {} : { warns: n.pageWarns }),
+    ...(warns.length === 0 ? {} : { warns }),
     ...(n.waitRun === undefined ? {} : { waitShort: questTakesLines(n.waitRun, x.graph.byKey.values()).short })
   }
 }

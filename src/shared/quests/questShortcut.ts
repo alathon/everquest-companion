@@ -8,6 +8,7 @@
 // done. Its id is the part's first step's with `~or`, so no step id of the page moves; its node is never keyed by the
 // item, which stays the key of the step that makes it.
 
+import { questWordedOtherWay } from './questSameItem'
 import type { QuestStep } from './types'
 
 /** "Kill A or B and loot X OR perform the following ...": whom to kill, what to loot. */
@@ -31,6 +32,22 @@ export function questWithShortcuts(steps: QuestStep[]): QuestStep[] {
     if (way !== undefined) out.push(way)
   }
   return out
+}
+
+const GETS = new Set(['get', 'loot', 'buy'])
+
+/**
+ * "Get Crushed Diamonds as a ground spawn ... or see other method below", then only steps worded as another way make them
+ * ("Alternate: combine the Dread Diamond ..."): the line is the way to get them, a step giving the item, or the graph drew
+ * the alternate alone and never the line (Cannibalize II (Evil), 2026-12-16).
+ */
+export function questGetsItself(steps: QuestStep[]): QuestStep[] {
+  return steps.map((s) => {
+    const item = GETS.has(s.kind) && s.needs?.length === 1 && !s.receives?.length && !s.gives?.length ? s.needs[0].item : undefined
+    const others = item === undefined ? [] : steps.filter((t) => t.receives?.some((r) => lower(r) === lower(item)))
+    if (item === undefined || others.length === 0 || !others.every((t) => questWordedOtherWay(t.text))) return s
+    return { ...s, needs: undefined, receives: [item] }
+  })
 }
 
 /** A heading's first letter is a capital; the words are matched as written past it (`OR` in capitals is the page's own). */

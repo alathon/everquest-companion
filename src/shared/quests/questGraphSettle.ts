@@ -1,11 +1,13 @@
 // shared/quests/questGraphSettle.ts - a built graph's depths, the quests each node serves, its state, and what its open
 // steps still need of it. Split out of questGraph.ts at the file ceiling. Pure.
 
-import { shareApartLeft } from './questGraphFields'
+import { setSourceWords, shareApartLeft } from './questGraphFields'
 import type { QuestNeeds } from './questGraphNeeds'
 import type { QuestGraphNode } from './questGraphTypes'
 import { nodeTickOf } from './questProgressStore'
 import { heldCount, nodeVerdict, readyPass, settles, type StateCtx } from './questState'
+import { questTakes } from './questTakes'
+import { nodeLines, nodeVerb, type TextCtx } from './questText'
 import type { QuestItemNeed } from './types'
 
 /** A key the graph itself produced; missing means a builder bug, not bad data. */
@@ -62,4 +64,17 @@ export function settleGraph(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap
   const depth = settle(nodes, byKey, x)
   if (shareApartLeft(x.apart, byKey)) settle(nodes, byKey, x)
   return depth
+}
+
+/** Each node's three lines, its verb, its source in words and what it takes, once the states are known. */
+export function wordNodes(nodes: readonly QuestGraphNode[], byKey: ReadonlyMap<string, QuestGraphNode>, ctx: TextCtx): void {
+  const get = (k: string): QuestGraphNode => must(byKey, k)
+  for (const n of nodes) {
+    const kids = n.kids.map(get)
+    n.lines = nodeLines(n, ctx, kids)
+    setSourceWords(n, ctx.items, ctx.npcs)
+    n.verb = nodeVerb(n, kids, n.parents.map(get), ctx.items)
+    const takes = questTakes(n, byKey)
+    if (takes.length > 1) n.takes = takes
+  }
 }

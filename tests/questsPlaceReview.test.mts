@@ -32,7 +32,7 @@ const graph = (pages: readonly string[], o: { plan?: boolean; open?: Record<stri
     npcs: PACK.npcs,
     open: o.open ?? {},
     inPlan: new Set(o.plan === true ? pages : []),
-    options: { countKey: questCountKey, combineYields: o.combine === true }
+    options: { countKey: questCountKey, combineYields: o.combine === true, everyWay: true }
   })
 
 const planned = (...pages: string[]): QuestGraph => graph(pages, { plan: true })

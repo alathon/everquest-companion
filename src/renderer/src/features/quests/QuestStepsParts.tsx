@@ -13,6 +13,7 @@ import { CopyLoc } from '../../components/CopyLoc'
 import { planColor, type QuestColors } from './questColors'
 import { QuestItemText } from './QuestItemText'
 import { QuestSayCommands } from './QuestSayCommands'
+import { QuestSpawnWords } from './QuestSpawnLine'
 import { FilterChip } from '../../components/FilterChip'
 
 const dim = { color: 'text.secondary', fontSize: 12 }
@@ -56,6 +57,12 @@ export const QuestNextTiles = memo(function QuestNextTiles({ tiles, plan, colors
             <QuestItemText text={t.text} items={t.items} />
             {t.say !== undefined && <QuestSayCommands lines={t.say.lines} npc={t.say.npc} />}
           </Box>
+          {t.way !== undefined && (
+            <Box data-testid="quest-next-way" sx={{ color: 'text.primary', fontSize: 12 }}>
+              {t.way}
+            </Box>
+          )}
+          {t.whom !== undefined && <Box sx={dim}><QuestSpawnWords names={t.whom} /></Box>}
           {t.fetch !== undefined && (
             <Box data-testid="quest-next-fetch" sx={{ color: 'warning.main', fontSize: 12, fontWeight: 600 }}>
               {`▲ ${t.fetch}`}
@@ -88,6 +95,12 @@ function Toggle({ label, on, onClick, title, testId }: { label: string; on: bool
 function CombineToggle({ on, onToggle }: { on: boolean; onToggle: (on: boolean) => void }): JSX.Element {
   const title = on ? 'The items one kill or NPC gives share one step. Click to show each item as its own step' : 'Each item a kill or NPC gives is its own step. Click to show them as one step per source'
   return <Toggle label="One step per source" on={on} onClick={() => onToggle(!on)} title={title} testId="quest-combine-yields" />
+}
+
+/** The steps the wiki page calls optional (questOptionalSteps.ts): off, they are not drawn and not counted. */
+function OptionalToggle({ on, count, onToggle }: { on: boolean; count: number; onToggle: (on: boolean) => void }): JSX.Element {
+  const title = on ? 'The steps the wiki page calls optional are shown and counted. Click to leave them out' : 'The wiki page calls some steps optional. Click to show them'
+  return <Toggle label={`Optional steps (${String(count)})`} on={on} onClick={() => onToggle(!on)} title={title} testId="quest-optional-steps" />
 }
 
 /** [Graph | List]: one choice, joined like the app's other two-way switches (MUI's exclusive group; the
@@ -143,6 +156,8 @@ export interface QuestModeTogglesProps {
   zoneChoice: { value: QuestZoneChoice; onChange: (c: QuestZoneChoice) => void }
   /** "Expand earlier quests" (owner 2026-12-16), only on a quest with unfinished ones before it */
   earlier?: QuestEarlierControl
+  /** "Optional steps (N)" (owner 2026-12-16), only on a quest whose page calls some steps optional */
+  optional?: { on: boolean; count: number; onToggle: (on: boolean) => void }
   /** "Grab from bank" (QuestGrabButton.tsx, owner 2026-12-16), only where there is something to fetch */
   grab?: ReactNode
 }
@@ -154,6 +169,7 @@ export function QuestModeToggles(p: QuestModeTogglesProps): JSX.Element {
       <ZonePair {...p.zoneChoice} />
       <Toggle label="Hide complete" on={p.hideDone} onClick={() => p.onHideDone(!p.hideDone)} title="Finished steps leave the graph and the list, a few seconds after you finish them" testId="quest-hide-done" />
       {p.combine !== undefined && <CombineToggle {...p.combine} />}
+      {p.optional !== undefined && <OptionalToggle {...p.optional} />}
       {p.earlier !== undefined && <EarlierButton {...p.earlier} />}
       {p.grab}
     </Stack>
