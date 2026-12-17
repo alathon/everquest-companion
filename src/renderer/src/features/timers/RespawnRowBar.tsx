@@ -102,6 +102,7 @@ import {
   type RespawnReading,
   type RespawnRow
 } from '@shared/respawn'
+import { RESPAWN_LATE_LABEL, respawnIsRange } from '@shared/respawnLate'
 import Tooltip from '../../lib/Tooltip'
 import { DifficultyChip } from '../../lib/DifficultyChip'
 import { MOB_CARD_SLOT_PROPS, MobCard } from '../../lib/hoverCards'
@@ -489,6 +490,12 @@ export function RespawnRowBar({
             <WhereLine zone={row.zone} basis={basis} links={links} />
             <DurationUnit row={row} onEdit={onSetCustom === undefined ? undefined : openEdit} />
           </Stack>
+          {/* Its own line: beside the zone name it was cut off in a narrow window. */}
+          {respawnIsRange(r) && (
+            <Typography variant="caption" data-testid="respawn-late" sx={{ display: 'block', mt: 0.25, color: 'text.secondary' }}>
+              {RESPAWN_LATE_LABEL}
+            </Typography>
+          )}
           <WorkingLine row={row} />
           {r.seen && <SeenRow row={row} nowMs={nowMs} onConfirmSighting={onConfirmSighting} />}
           <ClockBar hasEstimate={hasEstimate} r={r} t={t} />

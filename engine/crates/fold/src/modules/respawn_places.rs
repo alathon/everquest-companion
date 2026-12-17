@@ -67,7 +67,7 @@ impl RespawnModule {
     pub(super) fn entered(&mut self, ev: &Event) {
         let entered = ev.str("zone").unwrap_or_default();
         self.place.on_zone(ev.ts(), entered);
-        self.zone = match self.place.private_id() {
+        let stay = match self.place.private_id() {
             Some(id) => {
                 let stay = format!("{entered} [instance {id}]");
                 self.close_private(&zone_base(entered), Some(&stay));
@@ -75,6 +75,8 @@ impl RespawnModule {
             }
             None => entered.to_string(),
         };
+        let left = std::mem::replace(&mut self.zone, stay);
+        self.away.moved(&left, &self.zone, ev.ts());
         self.zone_since = ev.ts();
         // No gap spans a new stay, so nothing is awaiting a sign of life any more.
         self.awaiting.clear();

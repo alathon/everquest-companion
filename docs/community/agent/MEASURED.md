@@ -683,7 +683,7 @@ that has only AC gives the rate past the AC cap and the units the cap is in.
   alone misses it; the completion line is the sure sign. The respawn time is the same in every place of a zone (owner).
 - **Respawn across a visit elsewhere runs longer** (Corrupted Kedgespawn, open-world Lake Nerius 4,
   2026-11-03): death to first sighting 12:11-13:15 in one stay; 14:55-15:03 when you left the zone
-  and came back (the owner waiting at the spawn).
+  and came back (the owner waiting at the spawn). Why: "A zone nobody is in runs its respawns slower".
 - **Motes:** grade order Infinitesimal < Minor < Lesser < Major < Greater (< Superior). Yellow/red
   cons drop ~7-10 per 100 kills vs blue 4.2, green 3.1. Player level caps grade (~1 tier per 5
   levels). Party XP lines carry the percent: `You gain party experience! (0.718%)`.
@@ -2218,6 +2218,32 @@ The owner's logs, Aug 12 to Dec 16, deduped. Ground truth: `<You> has been remov
   was this zone's, at any tier; walking in from another zone lands in the open version (4 of 4 cases: Sky 3, Hate 1).
 - Its known misses: an evac inside the instance (Sebilis, 2026-12-08 17:49:03), and `/pickzone` from the open +0 to the
   instance's own tier within the hour (Lake Nerius 4, 2026-11-08 14:10:13): the log prints the same lines for both.
+  The 5 minute `/pickzone` wait can settle some of them (below): two picks are never under 5 minutes apart, and
+  `You must wait 5 minutes between switching zones using /pickzone.  Remaining wait: 115 seconds.` dates the last one.
+
+### A zone nobody is in runs its respawns slower (2026-12-16, fork #33)
+
+Asked by the reporter: an instance left for more than 4 minutes "pauses the respawn timer or something like that". The
+owner's log and archives, Aug 12 to Dec 16 (the `.bak` adds no line), and Malkil's, Aug 7 to Dec 5. Read: a mob with a steady
+respawn, killed, its zone left, the player back BEFORE it was due; how much later than the one-stay respawn it was first named.
+- **It does not stop and it does not run on: it runs at about 73% speed while you are out, from the first second.** A respawn
+  comes 0.27 of the time away later (0.270 x away - 0.4 s, all within 5 s, 20 cases, 4:53 to 13:31 away, 4 days, 2
+  players). Corrupted Kedgespawn (12:10) and Discarded Experiment (12:07), Lake Nerius.
+- Open +2, +3 and +4, 34 cases: 20 on that line, 14 later (nobody was looking), NONE earlier. None within 10 s of the
+  plain 12:10 or 12:07, so "runs on" is wrong. "Stops after 4 minutes" is contradicted by 31 of 34 (seen up too early).
+- Open +0, 10 cases: 5 between the two times, never before the first. Other players pass through +0, which is why it
+  reads as "a zone with nobody in it" and not as "a zone you are not in"; that reason is inferred, not proven.
+- Private instances: 124 whose zone line came up again before they closed, 28 with a kill to judge by, 3 of use. Which side of
+  the instance each line is was read from movement alone (the pick wait, the removal line). On EVERY reading those three contradict
+  a stop after 4 minutes (Nov 8 #87 and #88, the owner alone; Oct 23 #166, Malkil grouped): the grace would have to be over 8, 7
+  and 10 minutes. The slow clock contradicts none of the 28 and fits the three, 5 sightings within 6 s: 9:51 away, named after
+  14:44 and 14:49; 11:24 away, 15:12; 9:29 away, 14:40; 14:45 away, 16:15.
+- The crypt caretaker: 21:40 after 41 s out (Dec 14, #3956). The reporter's 28 minutes for a 21:30 is what 24 minutes out gives.
+- NOT known: any other zone or mob (no other log case has the player back before the mob was due); more than 15 minutes
+  away; whether an instance starts over after a long absence (every mob was due by then, so a reset and a finished clock
+  look the same; after 9:51 away it had not, the mobs came on the slow clock's second). A group mate inside was never provable.
+- The module over the owner's Nov 3 and Nov 8 lines: 18 of 65 clocks with a minute or more out were first named within 10 s of the
+  latest time. The 14 named before the earliest are all in instances #81, #87 and #88: the tracker's known miss above.
 
 ## Spells offered in ordinary chat (2026-12-16, the owner's log, archives and .bak, Aug 12 to Dec 16, Malkil's Aug 7 to Dec 5)
 
