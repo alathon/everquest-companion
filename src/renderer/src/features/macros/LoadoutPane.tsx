@@ -66,7 +66,7 @@ export function usePane(desk: Desk, view: LoadoutView): PaneState {
   return { writer, selection, selected: heldSelection(desk.store.library, view.set, selection.slots), gridRef }
 }
 
-/** "Page 2" to "Page 10", each with how many of its buttons are filled. */
+/** "Page 2" to "Page 10", each with how many of its buttons are filled, and the loadout's tools right after them. */
 export function PageRow({ tabs, page, onPage, children }: { tabs: PageTab[]; page: number; onPage: (page: number) => void; children?: ReactNode }): JSX.Element {
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'center', '& > button, & > span': { flexShrink: 0, whiteSpace: 'nowrap' } }}>
@@ -77,7 +77,7 @@ export function PageRow({ tabs, page, onPage, children }: { tabs: PageTab[]; pag
         onChange={(_e, next: number) => {
           onPage(next)
         }}
-        sx={{ minHeight: 32, flexGrow: 1, minWidth: 0, '& .MuiTab-root': { minHeight: 32, py: 0.5, minWidth: 0 } }}
+        sx={{ minHeight: 32, minWidth: 0, '& .MuiTab-root': { minHeight: 32, py: 0.5, minWidth: 0 } }}
       >
         {tabs.map((t) => (
           <Tab key={t.page} value={t.page} label={t.filled > 0 ? `Page ${String(t.page)} (${String(t.filled)})` : `Page ${String(t.page)}`} data-testid="macro-set-page" />

@@ -238,7 +238,8 @@ interface TopRowProps {
   onOpen: (open: boolean) => void
 }
 
-/** Over the buttons: what a drag does, Side by side, and Undo. */
+/** Over the buttons: Side by side, Undo, and what a drag does. At the left, over the buttons they act on: at the far right
+ *  of a wide window nobody sees them (owner, 2026-12-16). The hint's words change during a drag, so it stands last. */
 function TopRow({ desk, beside, canOpen, onOpen }: TopRowProps): JSX.Element {
   const ui = useMacroUi()
   const toggle = (): void => {
@@ -248,8 +249,6 @@ function TopRow({ desk, beside, canOpen, onOpen }: TopRowProps): JSX.Element {
   }
   return (
     <Stack direction="row" spacing={1} useFlexGap sx={{ alignItems: 'center', flexWrap: 'wrap', flexShrink: 0 }}>
-      <DragHint library={desk.store.library} drag={desk.drag} />
-      <Box sx={{ flexGrow: 1 }} />
       <Tooltip title={canOpen ? 'Show a second loadout beside this one, to drag or copy macros between them.' : 'No other character or loadout in the game folder.'}>
         <span>
           <Button size="small" variant="outlined" disabled={!canOpen} onClick={toggle} data-testid="macro-side-toggle">
@@ -258,6 +257,7 @@ function TopRow({ desk, beside, canOpen, onOpen }: TopRowProps): JSX.Element {
         </span>
       </Tooltip>
       <UndoRedo store={desk.store} />
+      <DragHint library={desk.store.library} drag={desk.drag} />
     </Stack>
   )
 }

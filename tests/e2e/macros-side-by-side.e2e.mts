@@ -222,6 +222,16 @@ async function main(): Promise<void> {
     await oneLoadout(page)
     await page.click(slotOf(id('macro-file-detail'), '2:1'))
     await shootWindow(launched.app, page, 'macros-one')
+    // On a wide window the controls stood at its far right, where nobody saw them (owner, 2026-12-16).
+    await resizeMainWindow(launched.app, page, { width: 1920, height: 1040 })
+    const far = await settle(() => (page as Page).evaluate(() => {
+      const [view, side, tools] = ['macro-file-detail', 'macro-side-toggle', 'macro-select-toggle'].map((t) => document.querySelector(`[data-testid="${t}"]`)?.getBoundingClientRect().left ?? -1)
+      const tabs = Array.from(document.querySelectorAll('[data-testid="macro-set-page"]')).at(-1)?.getBoundingClientRect().right ?? -1
+      return { side: Math.round(side - view), tools: Math.round(tools - tabs) }
+    }), (x) => x.side >= 0 && x.side < 20 && x.tools > 0 && x.tools < 40, { timeoutMs: 5000 })
+    check('on a wide window Side by side starts the row and the tools follow the page tabs', far.side >= 0 && far.side < 20 && far.tools > 0 && far.tools < 40, JSON.stringify(far))
+    await shootWindow(launched.app, page, 'macros-one-1920')
+    await resizeMainWindow(launched.app, page, { width: 1280, height: 860 })
     await page.click(id('macro-side-toggle'))
     check('Side by side opens a second loadout beside the first', await page.waitForSelector(RIGHT, { timeout: 10_000 }).then(() => true, () => false))
     await says(page, '…the other loadout of the same character', `${RIGHT} ${id('macro-side-pick')}`, has('Primitive, Loadout 2'))
