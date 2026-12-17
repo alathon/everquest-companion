@@ -29,6 +29,7 @@ import { QuestItemText } from './QuestItemText'
 import { QuestNodeBadges } from './QuestNodeMarks'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { useQuestStepView } from './questStepContext'
+import { linkKeyOf } from './QuestGraphHover'
 import { QUEST_GUIDE_FOCUS_SX, useQuestGuideRing } from './questGuideFocus'
 import { DRAG_SCROLL_STOP } from '../../lib/dragScroll'
 
@@ -171,6 +172,7 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
       {...DRAG_SCROLL_STOP}
       data-testid="quest-node-box"
       data-key={n.key}
+      {...linkKeyOf(n.key)}
       data-loud={v.hurts || v.danger ? 'true' : undefined}
       data-guide-focus={ring.rung ? 'true' : undefined}
       sx={{ position: 'absolute', left: box.x, top: box.y, width: box.w, height: box.h, borderRadius: '9px', ...(v.danger ? { outline: `2px dashed ${m.danger}`, outlineOffset: '2px' } : {}), ...(ring.rung ? QUEST_GUIDE_FOCUS_SX : {}) }}
@@ -180,7 +182,9 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
         type="button"
         onClick={() => onClick(n.key)}
         aria-label={v.label}
-        title={v.title}
+        // the hover words, placed clear of the box's lines (QuestGraphHover.tsx); the browser's own tooltip sat on them
+        data-tip={v.title}
+        aria-description={v.title}
         data-testid="quest-node"
         data-key={n.key}
         data-kind={n.kind}

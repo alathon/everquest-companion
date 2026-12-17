@@ -22,7 +22,9 @@ import { QuestPlanToggle } from './QuestPlanButton'
 import { planDots, questKeepPlace, questTabOrder, scrollToShow } from '@shared/quests/questGraphView'
 import type { QuestColors } from './questColors'
 import { QuestGraphBubbles } from './QuestGraphBubbles'
+import { linkKeyOf, QUEST_LIT_SX, QuestGraphTip, QuestLitLines, useQuestLinkHover, type QuestShowTip } from './QuestGraphHover'
 import { QuestGraphNodeBox } from './QuestGraphNode'
+import { questEdgePath } from './questEdgePath'
 import { useQuestMarkColors } from './questMarkColors'
 import { useGraphMarks } from './questMarksUi'
 import { useQuestPanelView } from './questPanelContext'
@@ -48,12 +50,6 @@ export interface QuestGraphChartProps {
 
 const SATISFIED = new Set<QuestNodeState>(['done', 'held', 'met'])
 
-function edgePath(e: QuestLayoutEdge): string {
-  if (e.kind === 'usedBy') return `M${String(e.x1)} ${String(e.y1)} C${String(e.x1 + 14)} ${String(e.y1)} ${String(e.x2 - 14)} ${String(e.y2)} ${String(e.x2)} ${String(e.y2)}`
-  const mx = (e.x1 + e.x2) / 2
-  return `M${String(e.x1)} ${String(e.y1)} C${String(mx)} ${String(e.y1)} ${String(mx)} ${String(e.y2)} ${String(e.x2)} ${String(e.y2)}`
-}
-
 function Edges({ edges, graph, colors: c, width, height }: { edges: readonly QuestLayoutEdge[]; graph: QuestGraph; colors: QuestColors; width: number; height: number }): JSX.Element {
   const stroke = (e: QuestLayoutEdge): string => {
     if (e.kind === 'usedBy') return c.edgeUsed
@@ -61,9 +57,9 @@ function Edges({ edges, graph, colors: c, width, height }: { edges: readonly Que
     return kid !== undefined && SATISFIED.has(kid.state) ? c.edgeDone : c.edge
   }
   return (
-    <svg width={width} height={height} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }} aria-hidden>
+    <svg width={width} height={height} style={{ position: 'absolute', left: 0, top: 0, pointerEvents: 'none' }} aria-hidden data-edges>
       {edges.map((e) => (
-        <path key={`${e.from}>${e.to}`} d={edgePath(e)} fill="none" stroke={stroke(e)} strokeWidth={1.5} strokeDasharray={e.kind === 'usedBy' ? '4 3' : undefined} />
+        <path key={`${e.from}>${e.to}`} d={questEdgePath(e)} fill="none" stroke={stroke(e)} strokeWidth={1.5} strokeDasharray={e.kind === 'usedBy' ? '4 3' : undefined} />
       ))}
     </svg>
   )
@@ -77,6 +73,7 @@ function UsedByBox({ u, name, reward, colors: c, onOpen }: { u: QuestLayoutUsed;
       {...DRAG_SCROLL_STOP}
       data-testid="quest-used-by"
       data-page={u.page}
+      {...linkKeyOf('used:' + u.page)}
       // the "Open <quest>" words hover answers on the box; the name itself shows the reward's item card
       title={`Open ${name}`}
       sx={{
@@ -124,6 +121,7 @@ function MoreBox({ u, colors: c, onExpand }: { u: QuestLayoutUsed; colors: Quest
       type="button"
       onClick={onExpand}
       data-testid="quest-used-by-more"
+      {...linkKeyOf(`used:more:${u.from[0] ?? ''}`)}
       aria-label={`Show ${String(u.more ?? 0)} more quests that use this reward`}
       sx={{ position: 'absolute', left: u.x, top: u.y, width: u.w, height: u.h, boxSizing: 'border-box', border: `1px dashed ${c.gold}`, borderRadius: '7px', bgcolor: 'transparent', color: c.gold, font: 'inherit', fontSize: 13, fontWeight: 600, cursor: 'pointer', '&:focus-visible': { outline: `2px solid ${c.gold}`, outlineOffset: '1px' } }}
     >
@@ -172,6 +170,10 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
   const lay = useMemo(() => layoutQuestGraph(graph, { availWidth: width > 0 ? width - 2 : 1000, grouped, next }), [graph, width, grouped, next])
   const order = useMemo(() => questTabOrder(lay), [lay])
   const pane = useRef<HTMLDivElement>(null)
+  const boxes = useRef<HTMLDivElement>(null)
+  const lit = useRef<SVGGElement>(null)
+  const tip = useRef<QuestShowTip | null>(null)
+  useQuestLinkHover(boxes, lit, tip, lay)
   const pan = useDragScroll(pane)
   const panel = useQuestPanelView()
   const marks = useGraphMarks(graph)
@@ -184,7 +186,7 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
   const room = panel.open && panel.room > 0 && lay.width > width - panel.room ? panel.room : 0
   return (
     <Box ref={pane} data-testid="quest-graph" onPointerDown={pan.onPointerDown} sx={{ ...DRAG_SCROLL_SX, overflowX: 'auto', overflowY: 'hidden', border: 1, borderColor: 'divider', borderRadius: 2, bgcolor: c.ground }}>
-      <Box sx={{ position: 'relative', width: lay.width + room, height: lay.height }}>
+      <Box ref={boxes} sx={{ position: 'relative', width: lay.width + room, height: lay.height, ...QUEST_LIT_SX }}>
         <QuestGraphBubbles bubbles={lay.bubbles} width={lay.width} height={lay.height} colors={c} />
         <Edges edges={lay.edges} graph={graph} colors={c} width={lay.width} height={lay.height} />
         {order.map((key) => {
@@ -201,7 +203,9 @@ export const QuestGraphChart = memo(function QuestGraphChart(p: QuestGraphChartP
             <MoreBox key={`more:${u.from.join('|')}`} u={u} colors={c} onExpand={() => p.onExpandNext(u.via ?? '')} />
           )
         )}
+        <QuestLitLines layer={lit} width={lay.width} height={lay.height} />
       </Box>
+      <QuestGraphTip show={tip} />
     </Box>
   )
 })

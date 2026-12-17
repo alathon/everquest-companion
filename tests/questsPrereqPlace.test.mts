@@ -98,7 +98,7 @@ test('a quest to do first stands where what it gives is used, in place of the it
   assert.equal(band.item, 'Purple Band', 'the band this quest takes, not the page\'s first reward')
   assert.deepEqual(band.parents, ['i:needle'], 'under the hand-in that uses it, not the final one')
   assert.equal(g.byKey.has('i:purple band'), false, 'the item is not drawn beside its quest')
-  assert.equal(band.lines[0], 'Quest or drop · click to expand')
+  assert.deepEqual(band.lines, ['Quest for Purple Band', BAND, '▸ or loot a guildmaster'])
   assert.deepEqual(band.sources?.shown.map((s) => s.name), ['a guildmaster'])
 })
 
@@ -243,7 +243,7 @@ test('the Monk Epic Quest: each of its four quests once, where it is used, and t
   assert.deepEqual(must(g.byKey, 'i:robe of the lost circle').folds, ['Monks of The Whistling Fist'])
   assert.deepEqual(must(g.byKey, 'i:robe of the whistling fists').folds, ['The Lost Circle'])
   assert.equal(must(g.byKey, `r:${MONK}`).lines[1], 'Celestial Fists')
-  assert.equal(must(g.byKey, 'q:Monk Headband Quests').lines[2], 'gives Purple Headband')
+  assert.equal(must(g.byKey, 'q:Monk Headband Quests').lines[0], 'Quest for Purple Headband')
   for (const n of g.nodes) assert.equal(n.need, 1, n.key)
 })
 

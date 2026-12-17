@@ -175,13 +175,21 @@ function killHead(n: QuestGraphNode): string {
 /** One of the nodes a step yielding several items is drawn as (split mode, questYieldSplit.ts). */
 const splitPart = (n: Pick<QuestGraphNode, 'splitOf' | 'splitInto'>): boolean => n.splitOf !== undefined || n.splitInto !== undefined
 
+/** Another quest's box: what it gives on the kind line, where nothing covers it (the plan button sits on the last one), the
+ *  quest as its name, then the fold mark with the other way to the item when a mob drops it too ("or loot Ran`Un"; the
+ *  hover and the panel name them all). */
+function questLines(n: QuestGraphNode, ctx: TextCtx): Lines {
+  const drop = n.sources?.shown[0]?.name
+  const what = drop === undefined ? (n.open ? 'click to fold' : 'click to expand') : `or loot ${drop}`
+  return [n.item ? 'Quest for ' + shownIn(ctx.items, n.item) : 'Quest: do it first', n.quest ?? '', `${n.open ? '▾' : '▸'} ${what}`]
+}
+
 const LINES: Record<QuestNodeKind, (n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestGraphNode[]) => Lines> = {
   hand: handLines,
   kill: (n, ctx) => [killHead(n), killName(n, ctx.items), withFolds(n, place(n, ctx, true))],
   combine: (n, ctx) => [(n.rewards === undefined ? 'Combine' : 'Final: combine') + (n.container ? ' in ' + n.container : ''), nameOf(n, ctx.items), withFolds(n, n.zone ?? '')],
   gate: (n, ctx) => ['Faction', (n.faction ?? 'Standing') + ': ' + (n.standing ?? ''), ctx.gateYou(n)],
-  // a mob drops what the quest gives too: the other way to get it (questPrereqPlace.ts), its mobs on the hover and panel
-  quest: (n, ctx) => [(n.sources === undefined ? 'Quest · ' : 'Quest or drop · ') + (n.open ? 'click to fold' : 'click to expand'), n.quest ?? '', n.item ? 'gives ' + shownIn(ctx.items, n.item) : 'do it first'],
+  quest: questLines,
   coin: (n) => ['Coin', n.coin ?? '', ''],
   // a talk split into one node per item it gives is named by its item (each node says which), else by what to say
   talk: (n, ctx) => ['Talk to ' + (n.npc ?? ''), n.say && !splitPart(n) ? '"' + n.say + '"' : nameOf(n, ctx.items), withFolds(n, place(n, ctx, false))],
