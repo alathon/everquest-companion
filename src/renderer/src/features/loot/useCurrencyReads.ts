@@ -100,6 +100,11 @@ export function recordCurrencyShot(read: CurrencyShotReply, at: number): number 
   return n
 }
 
+/** Whose reads they are (`<name>_<server>`); null until the character is known. */
+export function useCurrencyReadsOwner(): string | null {
+  return useSyncExternalStore(subscribe, getSnapshot).character
+}
+
 /** The current character's reads. */
 export function useCurrencyReads(): CurrencyReads {
   return useSyncExternalStore(subscribe, getSnapshot).reads

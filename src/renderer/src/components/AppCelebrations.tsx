@@ -189,6 +189,18 @@ function QuestOverlayFeedGate(): JSX.Element | null {
   )
 }
 
+const LazyMoteFeedPublisher = lazy(() => import('../features/loot/motes/MoteFeedPublisher'))
+
+/** The mote calculator overlay's counts and points (Malkil, 2026-12-16), only while that overlay is open. */
+function MoteOverlayFeedGate(): JSX.Element | null {
+  if (!useOverlayOpen('motes')) return null
+  return (
+    <Suspense fallback={null}>
+      <LazyMoteFeedPublisher />
+    </Suspense>
+  )
+}
+
 const LazyQuestItemWatcher = lazy(() => import('../features/quests/QuestItemWatcher'))
 
 /** The quest item warning (owner, 2026-12-02, plan D31: tracked quests; 2026-12-04: and any epic, the
@@ -252,6 +264,7 @@ export default function AppCelebrations(): JSX.Element {
       <SkyOverlayFeedGate />
       <SpellSetOverlayFeedGate />
       <QuestOverlayFeedGate />
+      <MoteOverlayFeedGate />
       <QuestItemWatchGate />
       <UnreleasedGlobalPaste />
     </>

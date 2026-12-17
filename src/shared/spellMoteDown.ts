@@ -111,7 +111,7 @@ export function withNeeds<G extends NeedGem>(gems: G[], needs: ReadonlyMap<strin
   })
 }
 
-/** "needs +10 to use at 50 · 1023 motes": a gem the set offers once it is upgraded. */
+/** "needs +10 to use at 50 · 1023 mote points": a gem the set offers once it is upgraded. */
 export function moteDownText(need: MoteDownNeed, level: number): string {
-  return `needs +${String(need.rank)} to use at ${String(level)} · ${String(Math.round(need.motes))} motes`
+  return `needs +${String(need.rank)} to use at ${String(level)} · ${String(Math.round(need.motes))} mote points`
 }

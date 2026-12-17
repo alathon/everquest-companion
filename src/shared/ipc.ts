@@ -1307,6 +1307,9 @@ export const IPC = {
   onShotCurrency: 'shot:currency',
   // overlay -> main: capture the EverQuest window now (an overlay's camera button; shotCapture.ts). Payload: none.
   shotCaptureNow: 'shot:captureNow',
+  // The mote calculator's Read screen: one capture, its item windows and currency rows answered to the caller, nothing
+  // kept for the Gaps tab (src/main/ipc/moteScreen.ts). Payload: none. Answers MoteScreenReply (shared/moteScreen.ts).
+  moteReadScreen: 'motes:readScreen',
   // The captures waiting for the Gaps tab, taken (emptied) by the call. Payload: none.
   shotCaptures: 'shot:captures',
   // The latest Channels line's numbers by channel name (the capture macro's channel). Payload: none.

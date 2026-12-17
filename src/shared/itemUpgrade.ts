@@ -32,7 +32,9 @@
 // there are exactly 1024 reachable states: Σ(2^full for full 0..9) + 1. It is a COUNT, not a
 // bitmask: a state is stored as `{full, fraction}`, so Kunark's +11 adds one state (1025) and
 // leaves every stored state as it was. +11 banks nothing either: it is bought with the Kunark
-// raid item (a Void Fragment of the Beyond), not merge exp. Its stats were first held at +10 (owner, 2026-11-29:
+// raid item (a Void Fragment of the Beyond), not merge exp. The game's +10 window does count on, to 1,024, and the
+// Fragment needs it half full (`itemStats.PLUS11_HOW_TO`, the owner, 2026-12-12); no stat has been seen to read that
+// bar, so a state keeps 0 there, and the mote calculator (moteCalc.ts) holds it as its own number. +11's stats were first held at +10 (owner, 2026-11-29:
 // "i have no idea what level 11 gear will be"); the +11 windows since say every rule runs at level 11 (+11 BELOW),
 // and since 2026-12-12 every one does, the stats no window has shown yet included (ALL OF +11 below).
 //

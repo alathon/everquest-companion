@@ -69,6 +69,8 @@ export const OVERLAY_MENU_ROWS: readonly (readonly [OverlayKind, string])[] = [
   ['xp', 'XP per hour, next level, motes per hour'],
   // The one-line overlay (owner, 2026-11-27).
   ['statLine', 'One line of the stats you pick'],
+  // The mote calculator (Malkil, relayed by the owner, 2026-12-16).
+  ['motes', 'What the next upgrade step takes in motes or fragments'],
   ['events', 'Alerts, notable loot, quest completions'],
   // The Wiki Gaps overlay (owner, 2026-10-20).
   ['gaps', 'The top 10 of the Wiki Gaps tab you have showing'],

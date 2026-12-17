@@ -14,7 +14,7 @@ import {
   Typography
 } from '@mui/material'
 import CloseIcon from '@mui/icons-material/Close'
-import { itemBaseName } from '@shared/itemStats'
+import { ITEM_MERGE_MAX_TIER, itemBaseName } from '@shared/itemStats'
 import { itemFlavor } from '@shared/itemFlavor'
 import { itemDisplayName } from '@shared/itemDisplayName'
 import { hasWish } from '@shared/planner/wishlist'
@@ -44,6 +44,9 @@ import { ItemZoneTable } from './ItemZoneTable'
 import { isWearable, itemWindowBlock, upgradeSeed, windowUpgrade } from './itemUpgradeSim'
 import { KnowledgeSection, type KnowledgeLinks } from './KnowledgeSection'
 import { useItemZoneRates, type ItemZoneRates } from './useItemZoneRates'
+import { fillMoteCalc } from './motes/moteStore'
+import { useMotesLink } from '../../lib/motesLink'
+import type { ItemUpgradeState } from '@shared/itemUpgrade'
 
 /**
  * "What it's for" knowledge (Task #53): fetch this item's lore/quest knowledge when the
@@ -188,6 +191,25 @@ function ItemWishRow({ item }: { item: string }): JSX.Element | null {
   )
 }
 
+/** The mote calculator on this item, from the tier and progress the slider reads (Loot > Motes). None at +11. */
+function MoteCostButton({ item, upgrade }: { item: string; upgrade: ItemUpgradeState }): JSX.Element | null {
+  const openMotes = useMotesLink()
+  if (openMotes === null || upgrade.full > ITEM_MERGE_MAX_TIER) return null
+  return (
+    <Button
+      size="small"
+      data-testid="item-detail-mote-cost"
+      title={`How many motes or fragments +${String(upgrade.full)} to +${String(upgrade.full + 1)} takes`}
+      onClick={() => {
+        fillMoteCalc({ name: itemBaseName(item), tier: upgrade.full, fraction: upgrade.fraction })
+        openMotes()
+      }}
+    >
+      Mote cost
+    </Button>
+  )
+}
+
 /* The item as the GAME shows it: wiki base data, drawn in the item-window language.
    `stats` (posky's scraped block) is the offline fallback when the wiki lookup hasn't
    structured one yet.
@@ -228,6 +250,7 @@ function ItemWindowColumn({
       {isWearable(block) && !isNotUpgradeable(item) && (
         <Box sx={{ mt: 1 }} data-testid="item-detail-upgrade">
           <UpgradeSlider state={upgrade} onChange={setUpgrade} testId="item" wrap />
+          <MoteCostButton item={item} upgrade={upgrade} />
         </Box>
       )}
       <ItemWishRow item={item} />

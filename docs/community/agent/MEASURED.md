@@ -687,6 +687,13 @@ that has only AC gives the rate past the AC cap and the units the cap is in.
 - **Motes:** grade order Infinitesimal < Minor < Lesser < Major < Greater (< Superior). Yellow/red
   cons drop ~7-10 per 100 kills vs blue 4.2, green 3.1. Player level caps grade (~1 tier per 5
   levels). Party XP lines carry the percent: `You gain party experience! (0.718%)`.
+  **Extra points carry over to the next tier** (owner, in game, 2026-12-16): "yes if you are at 15/16 on a +4 and
+  you put 1 major in at +5, it goes to 4/32 as a +5". A Major gives an item 5: 1 fills the bar, 4 start the next. The
+  same words settle **Item Max Tier**: it is the tier a mote raises an item TO, so a Major (max 5) does the +4 to +5
+  step and no later one, which is the Mote Guide's "limit +4" said the other way. Points a mote or fragment gives are
+  its own window's `Item Upgrade` and `Spell Upgrade` lines (items.json); a step costs 2^N points from +N, on items,
+  spells and disciplines. Open: Mote of Minor Potential on a spell, 1 on its item page and 2 in the Mote Guide (the
+  calculator counts 1; the owner will look in game).
 - **Loot at a difficulty is that difficulty's tier** (owner's logs 08-12..11-19): D4 7,988 of 7,989
   gear loots are +4 (one +5); D3 629 of 635 are +3; D2 416 of 427 are +2; D1 325 of 402 are +1 (76
   are +2). A +N copy merges for 2^N item experience (wiki Item Upgrade System), so a D4 drop is 16.
@@ -711,8 +718,8 @@ that has only AC gives the rate past the AC cap and the units the cap is in.
   Chests. Usable item experience an hour, condensed two to one: +4 5.04, +5 3.79, +6 2.76, +7 1.89,
   +8 1.38, +9 0.97. Loot lines read `You looted N Fragment of <grade> Potential from <source> and
   stored it in your currency`. The game's window for Fragment of Minor Potential (2026-11-22): Item
-  Upgrade 3, Item Max Tier 2, Spell Upgrade 4. The wiki gives 3, a limit of +1, and 4: whether Max
-  Tier 2 means "raises an item to +2" (the wiki's limit) or "usable on a +2" is not tested.
+  Upgrade 3, Item Max Tier 2, Spell Upgrade 4. The wiki gives 3, a limit of +1, and 4: Max Tier 2 is
+  "raises an item to +2" (settled 2026-12-16 by the owner's Major on a +4, Motes above).
 - **Raid cadence:** a raid boss at D4 1.3 kills a week (Innoruuk, 14 in 11 weeks); each plane entered
   at D4 1 to 3 times a week; `<Zone> - Group[ N (Adj)]` is also the group RAID instance (the first
   void mote arrived with the Innoruuk kill in `The Plane of Hate - Group`).

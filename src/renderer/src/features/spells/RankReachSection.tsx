@@ -58,7 +58,7 @@ function ReachRow({ r, charLevel }: { r: RankReach; charLevel: number }): JSX.El
         </Typography>
       </Stack>
       <Typography variant="caption" sx={{ color: 'text.secondary' }} data-testid="rank-reach-detail">
-        {whole(r.castNowMotes)} motes · {ownWords(r)}
+        {whole(r.castNowMotes)} mote points · {ownWords(r)}
         {earlier.map((s) => ` · +${String(s.rank)} at ${String(s.level)}`).join('')}
       </Typography>
     </Box>

@@ -17,7 +17,7 @@
 //
 // A slider would have been the Spellbook's answer and it is the wrong one here. That surface moves
 // a whole table and needs one control; this is ONE spell, the reader is deciding whether to spend
-// 512 motes on it, and every rung between here and there is part of the decision. Eleven rows fit
+// 512 mote points on it, and every rung between here and there is part of the decision. Eleven rows fit
 // on a page. So the page draws the table and marks the rank the log has watched you hold.
 //
 // ── AND IT SAYS HOW WELL IT KNOWS EACH NUMBER ─────────────────────────────────────────────────
@@ -225,8 +225,8 @@ export function UpgradeSection({ detail }: { detail: SpellDetail }): JSX.Element
               <TableCell align="right">-</TableCell>
             )}
             <SortHeadCell col="motes" state={sort} align="right" testid="spell-tier-sort-motes">
-              <Tooltip title="Total motes spent to stand at this tier. Each tier costs double the last, so the tenth alone costs more than the first nine together.">
-                <span>Motes</span>
+              <Tooltip title="Total upgrade points spent to stand at this tier. Each tier costs double the last, so the tenth alone costs more than the first nine together. How many motes that is depends on their grade: Loot > Motes counts them.">
+                <span>Mote points</span>
               </Tooltip>
             </SortHeadCell>
           </TableRow>

@@ -83,12 +83,12 @@ export interface TrioBuffs {
 
 export const NO_TRIO_BUFFS: TrioBuffs = { totals: [], counted: [], skipped: [] }
 
-/** "not scribed", "needs motes: rank VI to use at 52 (48 motes)": a skipped buff's reason in a few words. */
+/** "not scribed", "needs motes: rank VI to use at 52 (48 mote points)": a skipped buff's reason in a few words. */
 export function skipReasonText(r: BuffSkipReason): string {
   if (r.why === 'not-scribed') return 'not scribed'
   if (r.why === 'not-seen') return 'not usable yet: not seen in your spellbook (type /outputfile spellbook)'
   if (r.why === 'needs-level') return `needs level ${String(r.level)}`
-  return `needs motes: rank ${romanRank(r.need.rank)} to use at ${String(r.level)} (${String(Math.round(r.need.motes))} motes)`
+  return `needs motes: rank ${romanRank(r.need.rank)} to use at ${String(r.level)} (${String(Math.round(r.need.motes))} mote points)`
 }
 
 /** The lowest level any of `classes` needs for `s` at the rank held (the dataset is lowered already); null when none casts it. */
