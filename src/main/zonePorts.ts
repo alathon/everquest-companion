@@ -132,10 +132,19 @@ function spellRows(): SpellEntry[] {
   return applySpellRemovals(file.spells ?? []).spells
 }
 
+/**
+ * Click spells the wiki has no page for, with the landing the client's own `spells_us.txt` states (SPA 83 and its three
+ * 146 rows: the order the wiki's effect line has them in, checked on Field of Bone Port, 1322). Overthere is id 1199, the
+ * click of Courier`s Potion (owner, 2026-12-17, with two in his bag: "why doesn't it show the potion that ports to OT?").
+ * The scan of that day, every item click whose client spell teleports, found no other one missing.
+ */
+const CLIENT_LANDINGS: readonly SpellEntry[] = [{ name: 'Overthere', targetType: 'Self', effects: ['Teleport to 2675,3394,-131 in overthere'] } as SpellEntry]
+
 /** The castable ports, keyed by spell name so the item join below can reach them. */
 function castablePorts(): Map<string, ZonePort> {
   const out = new Map<string, ZonePort>()
-  for (const spell of spellRows()) {
+  // the wiki's own page, once there is one, is read last and wins
+  for (const spell of [...CLIENT_LANDINGS, ...spellRows()]) {
     const name = spell.name
     if (name === undefined) continue
     const where = destinationOf(spell)
