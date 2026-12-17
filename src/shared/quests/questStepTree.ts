@@ -21,7 +21,9 @@ import {
 } from './questTemplate'
 import { foldProse, questLendMarks } from './questProse'
 import { questCopyTaken, questMadeSince, questLaterNeed, questMergedGives, questNeedCount, questNewNeeds, questSameItemCounts, questStepsLinked, questWordedOtherWay } from './questSameItem'
+import { questBackEdge, questBackRuns, questCameBack, questOwnKit } from './questCameBack'
 import { questSpawnPairs } from './questSpawn'
+import { questGotCount } from './questStatedCount'
 import { foldAdvice } from './questStepRole'
 import { questForItem, startedSubQuests, subQuestOf, subQuestTakes } from './questSubQuest'
 import { questStepSayChains, questStepsWithAfterGives, type QuestAfterGive } from './questSayChain'
@@ -232,25 +234,27 @@ class StepTree {
     return n
   }
 
-  /** X's producer for a consumer: the latest earlier step receiving X, else any other one, else a leaf. */
-  source(item: string, consumer: QuestStep): TNode {
+  /** X's producer for a consumer, and how many of `n` it is asked: the latest earlier step receiving X, else any other
+   *  one, else a leaf. */
+  source(item: string, consumer: QuestStep, n: number): [t: TNode, n: number, back?: boolean] {
     const makes = (s: QuestStep): boolean => s !== consumer && !!s.receives?.some((r) => lower(r) === lower(item))
     const before = this.steps.filter((s) => makes(s) && s.order < consumer.order)
     const made = before.length ? before[before.length - 1] : undefined
     const back = this.handedBack(item, consumer)
     // handed over after it was last made: it came back from that hand-in
-    const producer = back && (!made || back.order > made.order) ? back : (made ?? this.steps.find(makes))
+    const again = back !== undefined && (!made || back.order > made.order)
+    const producer = again ? back : (made ?? this.steps.find(makes))
     const node = producer && this.nodes.get(producer.id)
-    if (!producer || !node) return this.leaf(item)
+    if (!producer || !node) return [this.leaf(item), n]
     this.parented.add(producer.id)
-    return node
+    return again ? [node, questBackRuns(producer, item, n), true] : [node, n]
   }
 
   /**
    * Every source of X for a consumer, with how many each gives it: two or more steps getting X are side by side, each a
    * copy or another way to the one copy (questSameItem.ts); one source is `source`'s, as before.
    */
-  sources(item: string, consumer: QuestStep, n: number): [TNode, number][] {
+  sources(item: string, consumer: QuestStep, n: number): [t: TNode, n: number, back?: boolean][] {
     // as many hand-ins of X in a row as steps getting it: a copy each
     const own = questCopyTaken(this.steps, item, consumer, this.drawn)
     const copy = own && this.nodes.get(own.id)
@@ -259,7 +263,7 @@ class StepTree {
       return [[copy, n]]
     }
     const made = questMadeSince(this.steps, item, consumer, this.drawn)
-    if (made.length < 2) return [[this.source(item, consumer), n]]
+    if (made.length < 2) return [this.source(item, consumer, n)]
     const counts = questSameItemCounts(made, consumer, n)
     return made.flatMap((p, i): [TNode, number][] => {
       const node = this.nodes.get(p.id)
@@ -270,10 +274,11 @@ class StepTree {
   }
 
   /**
-   * An earlier step hands X over after X was last made (or no step makes it): the NPC handed it back (Burning Soul of the Pious
-   * goes to Lord Grimrot, comes back, goes to Luxio). That earlier hand-in is X's producer, so X is
-   * needed once, not once per hand-in. A hand-in worded as another way ("Or give the Field Supplies to ...") is an
-   * alternative, not a run: it hands nothing back, and takes nothing back from the hand-in before it.
+   * An earlier step hands X over after X was last made (or no step makes it), and this one takes the same copy
+   * (questCameBack.ts: Burning Soul of the Pious goes to Lord Grimrot, comes back, goes to Luxio). That earlier hand-in is
+   * X's producer, so X is needed once; any other hand-in of X takes a copy of its own. A hand-in worded as another way
+   * ("Or give the Field Supplies to ...") is an alternative, not a run: it hands nothing back, and takes nothing back from
+   * the hand-in before it.
    */
   handedBack(item: string, consumer: QuestStep): QuestStep | undefined {
     if (this.options || questWordedOtherWay(consumer.text)) return undefined
@@ -285,7 +290,29 @@ class StepTree {
         !questWordedOtherWay(s.text) &&
         !!s.gives?.some((g) => lower(g.item) === lower(item))
     )
-    return gave[gave.length - 1]
+    const last = gave.at(-1)
+    return last !== undefined && questCameBack(last, consumer, item, (name) => this.ctx.items[name]) ? last : undefined
+  }
+
+  /** `node` takes `n` of `item`, from every step of the quest that gets it. */
+  linkItem(s: QuestStep, node: TNode, item: string, n: number): void {
+    for (const [src, m, back] of this.sources(item, s, n)) {
+      if (back === true || node.kids.some((e) => e.t === src && e.back === true)) {
+        questBackEdge(node, src, item, m)
+        continue
+      }
+      // a step yielding two items (a kill dropping both) is one kid, not one per item
+      addEdge(node, src, m, !(src.yields && src.yields.length > 1))
+      noteYieldEdge(node, src, item, m)
+    }
+  }
+
+  /** What the step uses and the player keeps, asked once: a tradeskill kit it combines in, and what the page says to have
+   *  along and no step takes (`QuestStep.carry`). */
+  linkKept(s: QuestStep, node: TNode): void {
+    const along = (s.carry ?? []).map((item) => this.leaf(item))
+    for (const t of along) addEdge(node, t)
+    for (const e of node.kids) if (along.includes(e.t) || (s.kind === 'craft' && e.t.item !== undefined && questOwnKit(e.t.item))) e.once = true
   }
 
   wireKids(s: QuestStep): void {
@@ -297,16 +324,11 @@ class StepTree {
     const otherWay = questWordedOtherWay(s.text)
     const oneCopy = (item: string): boolean =>
       otherWay && this.steps.some((t) => t !== s && !questWordedOtherWay(t.text) && !!t.gives?.some((g) => lower(g.item) === lower(item)))
-    const link = (item: string, n: number): void => {
-      for (const [src, m] of this.sources(item, s, oneCopy(item) ? 0 : n)) {
-        // a step yielding two items (a kill dropping both) is one kid, not one per item
-        addEdge(node, src, m, !(src.yields && src.yields.length > 1))
-        noteYieldEdge(node, src, item, m)
-      }
-    }
+    const link = (item: string, n: number): void => this.linkItem(s, node, item, oneCopy(item) ? 0 : n)
     for (const g of questMergedGives(s.gives)) link(g.item, g.count ?? 1)
     // a container lent to this combine is no copy of its own; a step taking one a combine gave back comes after it
     for (const g of questNewNeeds(this.steps, s, given)) link(g.item, questNeedCount(this.steps, g, s))
+    this.linkKept(s, node)
     questAfterContainerCombines(this.steps, s, node, this.nodes)
     if (s.coin) addEdge(node, coinNode(s.coin, this.page))
     if (s.gate) addEdge(node, this.gate(s.gate))
@@ -349,15 +371,26 @@ class StepTree {
       if (this.nodes.has(s.id)) continue
       const loose = (s.needs ?? []).filter((g) => !given.has(lower(g.item)) && !this.toSubQuest(g.item, s))
       if (!loose.length) continue
-      const target = this.nextInPart(s, consumes) ?? root
+      const own = this.nextInPart(s, consumes)
+      const target = own ?? root
       for (const g of loose) {
-        const n = Math.max(0, (g.count ?? 1) - questLaterNeed(this.steps, s, g.item, this.drawn))
+        const n = Math.max(0, (g.count ?? 1) - questLaterNeed(this.steps, s, g.item, this.drawn) - (own === undefined ? this.listedLater(s, g.item) : 0))
         if (n === 0) continue
-        const src = this.source(g.item, s)
-        addEdge(target, src, n)
-        noteYieldEdge(target, src, g.item, n)
+        const [src, asked] = this.source(g.item, s, n)
+        addEdge(target, src, asked)
+        noteYieldEdge(target, src, g.item, asked)
+        // the page's last line only gets an item ("Melatite x2"): what hangs on it is asked once, not once per copy
+        const last = target.kind === 'item' ? target.kids.find((e) => e.t === src) : undefined
+        if (last !== undefined) last.once = true
       }
     }
+  }
+
+  /** How many of X later lines list for the combine of their own part: a line before them that feeds no step of its part
+   *  gets those same ones ("Collect a total of two Gem of the Void", then "2x Gem of the Void" for the armory box). */
+  listedLater(s: QuestStep, item: string): number {
+    const lists = (t: QuestStep): boolean => t.order > s.order && !this.nodes.has(t.id) && this.nextInPart(t, consumes) !== undefined
+    return this.steps.filter(lists).reduce((sum, t) => sum + (t.needs ?? []).filter((g) => lower(g.item) === lower(item)).reduce((a, g) => a + (g.count ?? 1), 0), 0)
   }
 
   /**
@@ -379,9 +412,20 @@ class StepTree {
       const linked = (t: QuestStep): boolean => questStepsLinked(s, t) && !questWordedOtherWay(t.text)
       const at = placed.length ? placed : [this.nextInPart(s, linked) ?? this.nextInPart(s, consumes) ?? root]
       // one kill for the whole run of loots: the loots after the first wait on it with a count of 0 (no "Kill ×2")
-      for (const t of at) addEdge(t, node, loots.indexOf(t) > 0 ? 0 : 1)
+      for (const t of at) this.hangLoose(s, node, t, loots.indexOf(t) > 0)
       this.placedAt.set(node, at)
     }
+  }
+
+  /** A loose step under `t`: it only comes before, so it is asked once however often `t` is repeated. `again`: another loot
+   *  of the one kill, no second kill. */
+  hangLoose(s: QuestStep, node: TNode, t: TNode, again: boolean): void {
+    // an optional line getting what the step takes is another way to it ("Kill a tiger ... for a high quality skin")
+    const same = (e: TNode): boolean => e !== node && e.item !== undefined && e.item.toLowerCase() === node.item?.toLowerCase()
+    const way = (s.optional === true || questWordedOtherWay(s.text)) && t.kids.some((e) => same(e.t))
+    // a line that gets several of what no step names again ("Loot four Yakman Parts"): that many
+    addEdge(t, node, again || way ? 0 : questGotCount(node))
+    for (const e of t.kids) if (e.t === node) e.once = true
   }
 
   /** A loose step's page-order place (an action line's, the action line after it, the loots after a kill); a place

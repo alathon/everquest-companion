@@ -67,7 +67,7 @@ test("the copying page's own steps before the hand-in still show, under the plan
   const soil = ns.filter((n) => n.kind === 'hand' && n.item === 'Soil of Underfoot')
   assert.equal(soil.length, 1)
   assert.ok(ns.some((n) => n.key === 'g:Priests of Life:Amiable'), 'a faction gate of the chain is kept')
-  assert.equal(ns.find((n) => n.key === 'i:fairy dust')?.need, 4, 'four Fairy Dust, asked once')
+  assert.equal(ns.find((n) => n.key === 'i:fairy dust')?.need, 28, 'four Fairy Dust a soil, one soil for each of the seven bars, and none for the quest planned beside it')
 })
 
 test("a quest's own final hand-in is never taken over by another planned quest with the same reward", () => {

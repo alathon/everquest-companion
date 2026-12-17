@@ -127,8 +127,9 @@ test('the final step gives what it gives: rewards other steps give or take are o
 test('several choices of one last step stay a list (one liquid forged onto any of three weapons)', () => {
   const forge = (w: string) => step({ kind: 'craft', text: `Forge the Liquid with a ${w}`, gives: [{ item: 'Liquid' }, { item: w }], receives: [`Claw ${w}`] })
   const q = entry('Forge Q', { giver: 'Coll', ...rewards('Claw Axe', 'Claw Mace', 'Claw Rapier') })
-  const g = graph(['Forge Q'], { catalog: { 'Forge Q': q }, details: { 'Forge Q': detailWith([forge('Axe'), forge('Mace'), forge('Rapier')]) }, items: {} })
-  assert.equal(must(g.byKey, 'r:Forge Q').rewards?.length, 3)
+  const g = graph(['Forge Q'], { catalog: { 'Forge Q': q }, details: { 'Forge Q': { ...detailWith([forge('Axe'), forge('Mace'), forge('Rapier')]), options: true } }, items: {} })
+  assert.deepEqual([...g.questFinals['Forge Q']].sort(), ['Claw Axe', 'Claw Mace', 'Claw Rapier'])
+  assert.equal(must(g.byKey, 'i:liquid').need, 1)
 })
 
 test('a quest ending in a combine ends there, and what it makes, held, is all there is to do', () => {
