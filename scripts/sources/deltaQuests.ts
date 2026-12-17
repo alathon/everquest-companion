@@ -10,6 +10,7 @@ import { join } from 'path'
 import type { QuestEntry } from '../../src/shared/types'
 import { buildCatalog } from '../scrape-quests'
 import type { PageIds, PageTexts } from './deltaPages'
+import { questItemTitles } from './questItemTitles'
 import { titleKey } from './questPage'
 
 export interface QuestMember {
@@ -37,7 +38,7 @@ export function readQuestCache(dir: string): QuestCache | null {
   return {
     members: readJson(list) as QuestMember[],
     revs,
-    itemTitles: new Set(readJson(items) as string[])
+    itemTitles: questItemTitles(readJson(items) as string[])
   }
 }
 

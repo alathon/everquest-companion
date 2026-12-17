@@ -38,7 +38,8 @@ import { dirname, resolve } from 'path'
 import { fileURLToPath } from 'url'
 import { isMain } from './sources/isMain'
 import { createCache } from './sources/diskCache'
-import { isEmptyParse, parseQuestPage, titleKey, type ParsedQuestPage } from './sources/questPage'
+import { EPIC_PAGE_RE, isEmptyParse, parseQuestPage, titleKey, type ParsedQuestPage } from './sources/questPage'
+import { questItemTitles } from './sources/questItemTitles'
 import { repeatFields } from './sources/questRepeat'
 import type { QuestData, QuestEntry } from '../src/shared/types'
 import { WikiError, wikiGet } from './sources/wikiApi'
@@ -353,7 +354,8 @@ export function nonQuestReason(parsed: ParsedQuestPage): string | null {
     !parsed.hasTopTable && !parsed.giver && !parsed.startZone && parsed.requiredItems.length > 40
   if (parsed.disambiguation && isEmptyParse(parsed)) return 'disambiguation hub'
   if (indexPage) return `index/list page (${parsed.requiredItems.length} item links, no quest header)`
-  if (isEmptyParse(parsed)) return 'no quest fields parsed'
+  // A class's epic is a quest whatever its page lacks: the Beastlord's has no header table (2026-12-16).
+  if (isEmptyParse(parsed) && !EPIC_PAGE_RE.test(parsed.page)) return 'no quest fields parsed'
   return null
 }
 
@@ -469,7 +471,7 @@ async function syncedPages(pages: Member[]): Promise<Set<string>> {
 
 async function main(): Promise<void> {
   if (offline && refresh) throw new Error('--offline and --refresh contradict: --refresh re-fetches everything')
-  const itemTitles = await collectItemTitles()
+  const itemTitles = questItemTitles(await collectItemTitles())
   const isItem = (title: string): boolean => itemTitles.has(titleKey(title))
 
   const pages = await collectQuestPages()
