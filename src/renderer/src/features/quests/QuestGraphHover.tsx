@@ -11,7 +11,8 @@
 // React state changes, so no box renders again and nothing is laid out again. The hover words are a component of their own.
 //
 // THE HOVER WORDS were the browser's own tooltip, which sits right on the lines. They are the same words (`data-tip`), shown
-// after the same short wait, above or below the box, whichever side fewer of its lines head to (`questTipPlace`).
+// after the same short wait, no wider than the box (the lines run beside it), above or below it, whichever side fewer of
+// its lines head to (`questTipPlace`).
 
 import { type JSX, type RefObject, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -28,6 +29,9 @@ export const linkKeyOf = (key: string): { 'data-link-key': string } => ({ 'data-
  *  pointer, so crossing the gap between two boxes does not flash. */
 const TIP_WAIT_MS = 500
 const LEAVE_MS = 60
+/** Px: the tallest the words may stand at the box's own width, and the width they take past it. */
+const TIP_TALL = 230
+const TIP_WIDE = 360
 
 const tag = (word: string, color: string): Record<string, unknown> => ({
   content: `"${word}"`,
@@ -149,6 +153,9 @@ export function QuestGraphTip({ show }: { show: RefObject<QuestShowTip | null> }
   useLayoutEffect(() => {
     const el = ref.current
     if (el === null || tip === null) return
+    // as wide as the box, so the lines running beside it stay in sight; long words get a wider one, not a tower
+    el.style.width = `${String(tip.box.width)}px`
+    if (el.offsetHeight > TIP_TALL) el.style.width = `${String(TIP_WIDE)}px`
     const at = questTipPlace(tip.box, { w: el.offsetWidth, h: el.offsetHeight }, tip.links, { w: window.innerWidth, h: window.innerHeight })
     el.style.left = `${String(at.left)}px`
     el.style.top = `${String(at.top)}px`
@@ -157,7 +164,7 @@ export function QuestGraphTip({ show }: { show: RefObject<QuestShowTip | null> }
   }, [tip])
   if (tip === null) return null
   return createPortal(
-    <Box ref={ref} aria-hidden data-testid="quest-graph-tip" sx={{ position: 'fixed', visibility: 'hidden', maxWidth: 360, zIndex: 'tooltip', pointerEvents: 'none', whiteSpace: 'pre-line', fontSize: 12, lineHeight: 1.4, px: 1, py: 0.75, borderRadius: 1, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.primary', boxShadow: 6 }}>
+    <Box ref={ref} aria-hidden data-testid="quest-graph-tip" sx={{ position: 'fixed', visibility: 'hidden', boxSizing: 'border-box', overflowWrap: 'anywhere', zIndex: 'tooltip', pointerEvents: 'none', whiteSpace: 'pre-line', fontSize: 12, lineHeight: 1.4, px: 1, py: 0.75, borderRadius: 1, border: 1, borderColor: 'divider', bgcolor: 'background.paper', color: 'text.primary', boxShadow: 6 }}>
       {tip.words}
     </Box>,
     document.body

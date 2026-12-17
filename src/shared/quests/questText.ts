@@ -3,10 +3,11 @@
 // its real name, our record's, owner 2026-12-05); its key, and so the node's, never changes.
 
 import { questItemShownName } from './questItemCard'
-import { itemStepZone } from './questItemFallback'
+import { itemStepPlace } from './questItemFallback'
 import { questItemSourceCount, questItemSourceLine } from './questItemTags'
 import { questSourcesMore } from './questKillSources'
-import { zoneDisplay } from './questZone'
+import { questStepPlace } from './questZone'
+import { questZonesFull, questZonesShort } from './questZoneWords'
 import type { QuestGraphNode, QuestNodeKind } from './questGraphTypes'
 import type { QuestItemIndex, QuestNpcIndex } from './types'
 
@@ -35,10 +36,10 @@ export function shortTitle(text: string, max = 48): string {
   return (at > max / 2 ? cut.slice(0, at) : cut).replace(/[\s,;:.]+$/, '') + '…'
 }
 
-/** The place line: the node's unified zone (+ the NPC's level for a kill). */
+/** The place line: the node's unified zone, or the first two of several (+ the NPC's level for a kill). */
 function place(n: QuestGraphNode, ctx: TextCtx, withLevel: boolean): string {
   const npc = n.npc ? ctx.npcs[n.npc] : undefined
-  const zone = n.zone ?? zoneDisplay(npc?.zones?.[0]) ?? ''
+  const zone = questZonesShort(questStepPlace(n, ctx.npcs))
   return zone + (withLevel && npc?.level ? ' · L' + npc.level : '')
 }
 
@@ -72,7 +73,9 @@ function itemPlace(n: QuestGraphNode, items: QuestItemIndex, npcs: QuestNpcIndex
   const parts = itemSourceLine(n, items).split(' · ')
   // the step's zone when one is known (the quest page's, else the one zone the item's answering rows agree on): a
   // first-of-124 dropper's zone is no step's zone
-  const zone = itemStepZone(n, items, npcs) ?? ''
+  const at = itemStepPlace(n, items, npcs)
+  // one zone named of several: the source and the count both fit the node's line
+  const zone = questZonesShort(at, 1)
   const source = parts.slice(1).join(' · ')
   // owner, 2026-12-06, on "Get / Giant Sized Monocle / A mountain giant patriarch": "why does this not say the zone?"
   // The zone is always on the line when the step has one; a ground spawn with no source name says only its zone.
@@ -80,7 +83,7 @@ function itemPlace(n: QuestGraphNode, items: QuestItemIndex, npcs: QuestNpcIndex
     const full = source || zone
     return { full, shown: full }
   }
-  const full = `${source} · ${zone}`
+  const full = `${source} · ${questZonesFull(at)}`
   if (full.length <= ITEM_PLACE_MAX) return { full, shown: full }
   const rest = parts.slice(2)
   const budget = ITEM_PLACE_MAX - [...rest, zone].reduce((sum, s) => sum + s.length + 3, 0)
@@ -95,7 +98,7 @@ export function itemSourceWords(n: QuestGraphNode, items: QuestItemIndex, npcs: 
   if (more <= 0 || !n.from) return full === shown ? undefined : full
   const buy = n.how === 'Buy'
   const noun = buy ? (more === 1 ? 'merchant' : 'merchants') : more === 1 ? 'mob' : 'mobs'
-  const zone = itemStepZone(n, items, npcs)
+  const zone = questZonesFull(itemStepPlace(n, items, npcs))
   return `${buy ? 'Sold' : 'Dropped'} by ${n.from} and ${String(more)} other ${noun}` + (zone ? ` · ${zone}` : '')
 }
 

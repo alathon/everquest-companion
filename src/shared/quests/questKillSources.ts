@@ -11,16 +11,16 @@
 
 import type { QuestGraphNode } from './questGraphTypes'
 import { questListedDrops, questOneSided, questWitnessNote } from './questDropWitness'
-import { zoneDisplay } from './questZone'
+import { npcZones, questSourceZones, zoneDisplay } from './questZone'
+import { questZoneList, questZonesShort, type QuestZoneNames } from './questZoneWords'
 import type { QuestItemIndex, QuestItemInfo, QuestItemSourceRow, QuestLoc, QuestNpcIndex } from './types'
 import { questRowOutOfEra } from './questSourceEra'
 
 /** Most droppers a side panel or a hover lists. */
 export const QUEST_SOURCES_MAX = 5
 
-export interface QuestDropSource {
+export interface QuestDropSource extends QuestZoneNames {
   name: string
-  zone?: string
   level?: string
   /** where the source stands, as the item's data states it (a merchant's `|soldby` row) */
   loc?: QuestLoc
@@ -53,7 +53,7 @@ function nearest(zone: string | undefined, level: number): (a: QuestDropSource, 
     const d = Math.abs(levelMid(s.level) - level)
     return Number.isNaN(d) ? Infinity : d
   }
-  const here = (s: QuestDropSource): number => (zone !== undefined && s.zone === zone ? 0 : 1)
+  const here = (s: QuestDropSource): number => (zone !== undefined && questZoneList(s).includes(zone) ? 0 : 1)
   const doubt = (s: QuestDropSource): number => (questOneSided(s) ? 1 : 0)
   return (a, b) => doubt(a) - doubt(b) || here(a) - here(b) || away(a) - away(b) || a.name.localeCompare(b.name)
 }
@@ -66,10 +66,9 @@ function rowSources(n: KillNode, rows: readonly QuestItemSourceRow[]): QuestDrop
   const npc = lower(n.npc ?? '')
   return rows.map((r) => {
     const name = r.from ?? ''
-    const zone = zoneDisplay(r.zone)
     return {
       name,
-      ...(zone === undefined ? {} : { zone }),
+      ...questSourceZones(r),
       ...(r.level === undefined ? {} : { level: r.level }),
       ...(r.loc === undefined ? {} : { loc: r.loc }),
       ...(questOneSided(r) ? { witness: r.witness } : {}),
@@ -111,8 +110,7 @@ export function questDropsToo(n: Pick<QuestGraphNode, 'item'>, items: QuestItemI
 
 function stepNpc(npc: string, zone: string | undefined, npcs: QuestNpcIndex): QuestDropSource {
   const info = npcs[npc]
-  const z = zoneDisplay(info?.zones?.[0] ?? zone)
-  return { name: npc, ...(z === undefined ? {} : { zone: z }), ...(info?.level === undefined ? {} : { level: info.level }), named: true }
+  return { name: npc, ...(info?.zones === undefined ? questSourceZones({ zone }) : npcZones(npc, npcs)), ...(info?.level === undefined ? {} : { level: info.level }), named: true }
 }
 
 /** "+7 more": the droppers past the step's NPC, for the node's kind line. */
@@ -128,7 +126,7 @@ export function questSourcesRest(s: QuestKillSources): number {
 /** One dropper as the hover and the panel say it: "A Magician (Najena, L17-19)", "a thorny succulent (The Overthere,
  *  listed only on the item page)". */
 export function questSourceWords(s: QuestDropSource): string {
-  const where = [s.zone, s.level === undefined ? undefined : 'L' + s.level, questWitnessNote(s)].filter((x) => x !== undefined && x !== '')
+  const where = [questZonesShort(s), s.level === undefined ? undefined : 'L' + s.level, questWitnessNote(s)].filter((x) => x !== undefined && x !== '')
   return where.length === 0 ? s.name : `${s.name} (${where.join(', ')})`
 }
 

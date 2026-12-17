@@ -3500,6 +3500,23 @@ Laws
   last hand-in, not the forage line; it is x2 now (override 15147 also states Piece of Totem x3). Warrior Pike's
   Forging Hammer x5 stays page-faithful; the owner does not know whether the hammer is kept (2026-12-11), so it is not
   an open question any more.
+- ONE PIECE OF WORK, ONE PLACE (owner 2026-12-16, Monk Epic: "short and long and checklist are all being duplicated").
+  `questPrereqPlace.ts`: a quest in `prereqQuests` is the box in place of the one item it gives (`becomeQuest`; a mob that
+  drops it too is on the box, "or loot X"), or the step the page writes it out as (`folds`, its name on the step), else a
+  box on the final step with a count of 0. The old keys' ticks ride on (`alsoKeys`, then `alsoTicks`): never drop them.
+  In a plan the planned quest's own last step stands in (`StandIns`), and gives an item another plan quest only asks for
+  (`giverOf`): only for a combine's result or a Lore / No Drop / No Trade item, else a Water Flask became Crush the
+  Undead's. `lendCopy` gives the planned quest's steps the copy's ticks and what only the copy names under them.
+- WHAT A QUEST ENDS IN is `questFinalReward.ts`, never `rewards[0]`: the page's Rewards list names every item on the way.
+  `QuestGraph.questFinals` is it per quest; the Next boxes read it, and skip a page whose steps never take the item in
+  (`questTakesIn`) and every quest the graph draws (`questsBefore`). A last step that combines the one reward ends the
+  quest: no turn-in to the giver is invented (`combineEnds`); the thing made, held, reads the step held.
+- "KILL X AND LOOT Y OR PERFORM THE FOLLOWING" as a part's name is a step of its own beside the group (`questShortcut.ts`,
+  id `<first step>~or`, an edge of 0): never keyed by the item, never a Next tile. Only the Monk Epic has one.
+- EXPAND EARLIER QUESTS (`questEarlier.ts`): the graph is built again a level at a time (2 to 4 builds, at most 30 ms). The
+  choice is `questViewPrefs.expandEarlier`; hand marks are page state `open` / `shut`. Quest pages only, not the plan.
+- A HOVERED BOX'S LINES (`QuestGraphHover.tsx`, `questLinks.ts`) are drawn by hand on their own layer and marked by
+  attributes: no React state, so no box renders (1.5 ms over 72 boxes). The node's hover words are `data-tip`, not `title`.
 - A LIST OF RECIPES IS OPTIONS (owner 2026-12-11, Bard Lambent Gems: "these look like a list of options, not steps"): an
   owner override on 15710 carries `"options": true` (`QuestDetail.options`, a pack flag bit, validated like the other
   override keys; set by `decideOwner`). With it no hand-in takes an item back from another (`handedBack`), each gem
@@ -4416,6 +4433,9 @@ Laws
 - `order` is the array position. `usedBy` is derived from required items, hand-ins and step gives /
   needs, not from rewards.
 - `pageId` is the wiki's page id (it survives a page rename); `pageRev` the revision read.
+- An item's source row keeps the page's own `zone` ("Various"); `zones` beside it is every zone of the mob's page
+  (`|zone`, then `categoryZones`), only where `zone` does not say it all. 515 rows, 223 mobs; each zone checked against
+  the cached mob pages 2026-12-16 (222 agree, 1 page not cached).
 - quests.json and items.json are engine inputs. The quest pack never writes them.
 - A step's `factions` and `warn` (D20) are set by rule on the FINAL steps, after any override
   (`questStepFacts.ts`); a step's own stated value stands, the rules only fill what is absent.
@@ -4609,8 +4629,16 @@ Laws
   place, dimmed, stepped in as with Ready off (Ready stays on for the others; not under Focus).
   `usePrunePlanPages` drops folded / opened pages that left the plan, once the payload has its tree.
 - This zone (`questOverlay.here`): a row is here when the publisher's `hops` is 0 (map-table names)
-  or the names agree (`questRowHere`); live through the payload's zone; the foot counts steps with no
+  or one of its zones' names agrees (`questRowHere`; SEVERAL ZONES below); live through the payload's zone; the foot counts steps with no
   zone; the title bar says "N here of M".
+- SEVERAL ZONES (owner 2026-12-16, the gnoll pup's "Various" hid Monk Headband Quests in Blackburrow; branch
+  `quest-various-zone-1216`): never read a step's, row's or NPC's bare `zone` to decide "here" or a distance. Ask
+  `questStepZones` (a node), `questSourceZones` (an item's source row) or `npcZones` (questZone.ts): every zone the data
+  names, a spelling that is no place (`zoneIsPlace`) giving way to them, later expansions' out while an open one is
+  known. `n.zone` stays the ONE zone a bubble or header names; `n.zones` are the named source's, `n.otherZones` the
+  item's other sources'. An item with several sources and none named has `zones` and no `zone` ("No fixed zone").
+  The publisher makes the nearest zone the overlay row's `zone` and lists `zones` nearest first; `at` says who has the
+  item there when the words name someone elsewhere. Words: `questZoneWords.ts` ("and 2 more", never "+2").
 - Status section (`questOverlayStatus.tsx`): the newest 2 quest item lines of the last 10 minutes
   from `eq.questItemLog`; empty takes no room.
 - No character is main's `getCharacter` (null), not the character module (it waits for the engine).

@@ -25,6 +25,7 @@ import { formatQuestLoc, questLocNumbers, standingFor } from '@shared/quests/que
 import { questConWord, questGateSure, questGateYou, questPointsWords } from '@shared/quests/questFactionCon'
 import type { QuestEvidence, QuestLogFaction, QuestProgressState } from '@shared/quests/types'
 import { questNodeWay } from '@shared/quests/questWay'
+import { questZoneList } from '@shared/quests/questZoneWords'
 import { questNpcPage } from '@shared/quests/questWikiPage'
 import { CopyLoc } from '../../components/CopyLoc'
 import type { QuestTabData } from './questData'
@@ -44,7 +45,7 @@ import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { QuestRecipeDoor } from './QuestRecipeDoor'
 import { useQuestMarkColors } from './questMarkColors'
-import { NameLink, QuestItemButton, QuestWikiLink, ZoneNameLink } from './questUi'
+import { NameLink, QuestItemButton, QuestWikiLink, ZoneNameLink, ZoneNameLinks } from './questUi'
 import { QuestSpawnLine } from './QuestSpawnLine'
 import { QuestRaidMark } from './QuestRaidMark'
 import { GameCommand } from '../../lib/GameCommand'
@@ -452,15 +453,14 @@ function TicksFull({ n, ctx }: BodyProps): JSX.Element | null {
 /** The details under the focus block: everything else about the step, smaller and calmer. */
 function Details(b: BodyProps): JSX.Element {
   const { n, data, links } = b
-  const zone = n.zone
   const more = nodeMoreText(n.more)
   return (
     <Box data-testid="quest-node-details" sx={{ mt: 1.75, pt: 0.25, borderTop: 1, borderColor: 'divider' }}>
       {more !== '' && <Typography variant="body2" sx={{ ...dim, fontSize: 12, mt: 1 }}>{more}</Typography>}
       <Serves {...b} />
-      {zone !== undefined && (
-        <Section title="Zone">
-          <ZoneNameLink zone={zone} onOpen={() => links.onOpenZone(zone)} />
+      {questZoneList(n).length > 0 && (
+        <Section title={n.zones === undefined ? 'Zone' : 'Zones'}>
+          <ZoneNameLinks at={n} onOpen={links.onOpenZone} />
           {n.how !== undefined && ` · ${n.how}${n.from === undefined ? '' : ` from ${n.from}`}`}
           <StepSpot n={n} data={data} />
         </Section>

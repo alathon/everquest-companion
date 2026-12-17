@@ -16,6 +16,7 @@ import { QUEST_ITEM_SOURCE_ORDER } from '../src/shared/quests/types'
 import type { QuestItemIndex } from '../src/shared/quests/types'
 import { questItemKinds, questItemTags } from '../src/shared/quests/questItemTags'
 import type { MobEntry } from '../src/shared/mobTypes'
+import { zoneIsPlace } from '../src/shared/zones'
 
 // The committed files are slim (no `usedBy`, no step ids): read them the way the tab does.
 const { items: ITEMS, npcs: NPCS } = loadQuestPack({ details: questDetailsJson, items: questItemsJson, npcs: questNpcsJson, quests: questsJson.quests })
@@ -56,6 +57,15 @@ test('a ground spawn is read from the page\'s own drop list or notes, not from a
   assert.equal(groundSpawnOf(page('|playercrafted = \n* [[Brewing]]\n:: {{SmIcon|966}} 1 x [[Gray Colored Ice]] - Ground Spawn'), 'Spine Poison Extract'), undefined)
   assert.equal(groundSpawnOf(page("|notes = [[Turgan's Note]] is a ground spawn in [[Kithicor Woods]]."), 'Icon of the Reliant'), undefined)
   assert.equal(groundSpawnOf(page('|notes = Put in the [[Harpsichord String]] (ground spawns in the castle) and click Combine.'), 'Nektropos Library Key'), undefined)
+})
+
+test('a row carries every zone of its mob when the one it states does not say it all', () => {
+  const pup = ITEMS['Gnoll Pup Scalp'].sources.find((r) => r.from === 'A gnoll pup')
+  assert.equal(pup?.zone, 'Various', "the wiki's own word stays")
+  assert.deepEqual([...(pup?.zones ?? [])].sort(), ['Blackburrow', 'Everfrost Peaks', 'North Qeynos', 'Qeynos Hills'])
+  for (const [name, info] of Object.entries(ITEMS)) {
+    for (const r of info.sources) if (r.zones !== undefined) assert.ok(r.zones.length > 1 || !zoneIsPlace(r.zone), `${name}: \`zones\` says more than \`zone\` does`)
+  }
 })
 
 test('every source kind has committed rows, and a row states what its kind is for', () => {

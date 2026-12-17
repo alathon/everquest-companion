@@ -162,7 +162,8 @@ const hailRow = (h: HailRow): NpcTalkRow => ({ key: h.key, npc: h.name, said: `H
 
 /** The step's zone and the zone the log stated agree: either unknown, one zone by the zone table, or one's words
  *  inside the other's (the page's "Freeport" is the log's "East Freeport"). */
-export function zonesAgree(step: string | undefined, log: string | undefined): boolean {
+export function zonesAgree(step: string | readonly string[] | undefined, log: string | undefined): boolean {
+  if (typeof step === 'object') return step.length === 0 || step.some((z) => zonesAgree(z, log))
   const a = zoneIdentity(step)
   const b = zoneIdentity(log)
   if (a === '' || b === '' || a === b) return true
@@ -205,8 +206,8 @@ export interface QuestTalkSpec {
   about?: readonly string[]
   /** a hail step's NPC: heard when the player hailed it, or it answered the player (THE RULE, "A HAIL STEP") */
   hail?: true
-  /** the step's zone: a hail or answer the log stamped with another zone is not this one */
-  zone?: string
+  /** the step's zone, or each it can be in: a hail or answer the log stamped with another zone is not this one */
+  zone?: string | readonly string[]
 }
 
 /** The player's hail of the spec's NPC after `after`, in its zone, as a row with no answer. */
@@ -269,7 +270,7 @@ function startTalk(lines: readonly QuestSayLine[] | undefined, npc: string): Que
   return last === undefined ? undefined : questSayLineTalk(last)
 }
 
-export type QuestTalkNode = Pick<QuestGraphNode, 'kind' | 'npc' | 'say' | 'item' | 'yields' | 'starts' | 'step'> & Partial<Pick<QuestGraphNode, 'hails' | 'zone'>>
+export type QuestTalkNode = Pick<QuestGraphNode, 'kind' | 'npc' | 'say' | 'item' | 'yields' | 'starts' | 'step'> & Partial<Pick<QuestGraphNode, 'hails' | 'zone' | 'zones'>>
 
 /** A talk node the log can tick: an NPC, and words, sub-quests it starts, an item it gives, or NPCs to hail (the
  *  panel's hint). */
@@ -348,7 +349,7 @@ export function questNodeTalks(n: QuestTalkNode, linesOf: (page: string) => read
 /** A hail step's talks: one per NPC it names, in its zone; undefined for any other talk. */
 function hailTalks(n: QuestTalkNode): QuestTalkSpec[] | undefined {
   if (n.hails === undefined || n.hails.length === 0) return undefined
-  const zone = n.zone
+  const zone = n.zones ?? n.zone
   return n.hails.map((who) => ({ npc: who, hail: true as const, ...(zone === undefined ? {} : { zone }) }))
 }
 

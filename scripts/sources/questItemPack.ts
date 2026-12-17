@@ -31,11 +31,13 @@ import type { MobEntry } from '../../src/shared/mobTypes'
 import { buildSourceIndex, sourceItemKey, witnessedItemSources } from '../../src/shared/itemSources'
 import { QUEST_ITEM_SOURCE_ORDER } from '../../src/shared/quests/types'
 import { questRankRows } from '../../src/shared/quests/questSourceEra'
+import { zoneDisplayName, zoneEntryFromCatalog, zoneIsPlace } from '../../src/shared/zones'
 import type { QuestDetailIndex, QuestItemIndex, QuestItemInfo, QuestItemRecipe, QuestItemSourceKind, QuestItemSourceRow, QuestLoc, QuestStep } from '../../src/shared/quests/types'
 import { fromTuple } from './questItemWhere'
 import type { ItemWhereFile, SoldByRow } from './questItemWhere'
 import type { QuestNames } from './questNames'
 import type { ItemRecord } from './questPackInputs'
+import { mobHomeZones } from './questNpcPack'
 import { titleKey } from './questPage'
 import { NameIndex, spellingWords } from './questResolve'
 
@@ -159,6 +161,8 @@ interface Lookups {
   src: ItemPackSources
   drops: ReturnType<typeof buildSourceIndex>
   mobByKey: Map<string, MobEntry>
+  /** by page title alone: which of several mobs of one name a drop row means */
+  mobByPage: Map<string, MobEntry>
   /** item key -> merchant pages that list it */
   sellers: Map<string, MobEntry[]>
   /** item key -> quests rewarding it */
@@ -171,6 +175,7 @@ interface Lookups {
 
 function lookups(src: ItemPackSources): Lookups {
   const mobByKey = new Map<string, MobEntry>()
+  const mobByPage = new Map(src.mobs.map((m) => [m.page, m]))
   const sellers = new Map<string, MobEntry[]>()
   for (const m of src.mobs) {
     for (const key of [m.page, m.name, ...(m.otherNames ?? [])].map(titleKey)) if (!mobByKey.has(key)) mobByKey.set(key, m)
@@ -181,7 +186,7 @@ function lookups(src: ItemPackSources): Lookups {
     for (const r of q.rewards ?? []) rewardOf.set(titleKey(r.name), [...(rewardOf.get(titleKey(r.name)) ?? []), q])
   }
   const whereTitle = new Map([...Object.keys(src.where.soldBy), ...Object.keys(src.where.ground)].map((t) => [titleKey(t), t]))
-  return { src, drops: buildSourceIndex(src.mobs), mobByKey, sellers, rewardOf, whereTitle, byName: itemNameIndex(src.items, src.names) }
+  return { src, drops: buildSourceIndex(src.mobs), mobByKey, mobByPage, sellers, rewardOf, whereTitle, byName: itemNameIndex(src.items, src.names) }
 }
 
 const locOfMob = (m: MobEntry | undefined): QuestLoc | undefined => {
@@ -197,13 +202,23 @@ function row(r: QuestItemSourceRow): QuestItemSourceRow {
   return out as unknown as QuestItemSourceRow
 }
 
+/**
+ * A row's `zones`: every zone of the mob's own page, when the one the row states does not say it all (a mob of several
+ * zones; "Various", with the zones its page is filed under). Undefined when it does, or when the page names none.
+ */
+function rowZones(stated: string | undefined, mob: MobEntry | undefined): string[] | undefined {
+  const known = [...new Set([...(stated === undefined ? [] : [stated]), ...(mob === undefined ? [] : mobHomeZones(mob))].filter(zoneIsPlace).map((z) => zoneDisplayName(zoneEntryFromCatalog(z), z) ?? z))]
+  if (known.length === 0 || (known.length === 1 && zoneIsPlace(stated))) return undefined
+  return known
+}
+
 function droppedRows(l: Lookups, name: string, rec: ItemRecord | undefined): Rows {
   // The catalog's rows under every name the record goes by (a mob page lists `Page of a Poem`, the quest `A Page of A
   // Poem`), so a dropper both pages name is not read as one-sided.
   const keys = [...new Set([name, rec?.page, rec?.name, ...(rec?.otherNames ?? [])].flatMap((n) => (n ? [sourceItemKey(n)] : [])))]
   const catalog = keys.flatMap((k) => l.drops.get(k) ?? []).filter((s, i, all) => all.findIndex((o) => o.mob === s.mob && o.mobPage === s.mobPage) === i)
   const merged = witnessedItemSources(catalog, rec?.dropsFrom)
-  const rows = merged.map((s) => row({ kind: 'dropped', from: s.mobPage ?? s.mob, zone: s.zones[0], level: s.levelText, outOfEra: s.outOfEra, eraTag: s.eraTag, witness: s.witness }))
+  const rows = merged.map((s) => row({ kind: 'dropped', from: s.mobPage ?? s.mob, zone: s.zones[0], zones: rowZones(s.zones[0], s.mobPage === undefined ? undefined : l.mobByPage.get(s.mobPage)), level: s.levelText, outOfEra: s.outOfEra, eraTag: s.eraTag, witness: s.witness }))
   // In-era mobs first; within each, the droppers both witnesses name (owner, 2026-12-08: a Rhino Hoof "from a thorny
   // succulent", which only the item page says), then the catalog's own order. The build era's flag: readers re-rank at
   // today's era with the same function (questSourceEra.ts).
@@ -219,6 +234,8 @@ function vendorRow(l: Lookups, v: SoldByRow): QuestItemSourceRow {
     kind: 'purchased',
     from: v.vendor,
     zone: v.zone ?? mob?.zones?.[0],
+    // the item page's own zone for the vendor stands; its page answers for a row that says none, or a vague one ("Felwithe")
+    zones: rowZones(v.zone ?? mob?.zones?.[0], zoneIsPlace(v.zone) ? undefined : mob),
     loc: v.loc ?? locOfMob(mob),
     detail: v.area,
     outOfEra: mob?.outOfEra,

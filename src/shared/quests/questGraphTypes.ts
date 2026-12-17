@@ -188,7 +188,14 @@ export interface QuestGraphNode {
   sameItemNeed?: number
   /** held count of the item (items and producers), from evidence */
   have: number
+  /** the one zone a bubble or a group header names; absent when no one zone is the step's (questZone.ts) */
   zone?: string
+  /** every zone the step can be done in, when there are several (or one known of more), `zone` first */
+  zones?: string[]
+  /** the data names more places than `zones` lists */
+  zonesMore?: true
+  /** the item's other sources, beside the one the step names, are in these zones */
+  otherZones?: string[]
   how?: QuestNodeHow
   from?: string
   /** quest pages this node serves (its own and every ancestor's), in the order the quests were given */
