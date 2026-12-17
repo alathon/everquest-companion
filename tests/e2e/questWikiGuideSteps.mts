@@ -55,8 +55,24 @@ async function checkCreditLinks(page: Page): Promise<void> {
   )
 }
 
+/** Scrolled to its end, the panel still shows its name and its buttons, and the close button is on top there. */
+async function checkHeaderStays(page: Page): Promise<void> {
+  const at = await page.evaluate(() => {
+    const panel = document.querySelector('[data-testid="quests-panel"]')
+    panel?.scrollTo(0, panel.scrollHeight)
+    const box = panel?.getBoundingClientRect()
+    const x = document.querySelector('[data-testid="quests-panel-close"]')?.getBoundingClientRect()
+    const hit = x === undefined ? null : document.elementFromPoint(x.left + x.width / 2, x.top + x.height / 2)
+    return { scrolled: panel?.scrollTop ?? 0, below: Math.round((x?.top ?? -999) - (box?.top ?? 0)), onTop: hit?.closest('[data-testid="quests-panel-close"]') !== null && hit !== null }
+  })
+  check('scrolled down, the panel keeps its title and buttons at the top', at.scrolled > 100 && at.below >= 0 && at.below < 40 && at.onTop, JSON.stringify(at))
+  await shoot(page, 'panel-header-scrolled')
+  await page.evaluate(() => document.querySelector('[data-testid="quests-panel"]')?.scrollTo(0, 0))
+}
+
 /** The text, its credit line above it, and the graph still drawn beside the panel. */
 async function checkGuideShown(page: Page): Promise<void> {
+  await checkHeaderStays(page)
   const seen = await guideText(page)
   const side = await besideGraph(page)
   check('the guide has the Walkthrough heading and no raw wikitext', seen.walkthrough && !seen.raw, JSON.stringify({ w: seen.walkthrough, raw: seen.raw }))
