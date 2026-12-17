@@ -20,7 +20,8 @@ import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { questApartKey, questChainOnly, questGivenApart, questTicksApart } from './questGraphApart'
 import { boxRoots, boxStandsFor, boxTakes, boxWith, pieceOf, plannedBoxEdges, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
-import { multiplyNeeds } from './questGraphOptions'
+import { multiplyNeeds, optionQuests } from './questGraphOptions'
+import { questTrimmed } from './questGraphTrim'
 import { nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
 import { assignZones } from './questZone'
@@ -459,12 +460,7 @@ function recipeTickKeys(nodes: readonly QuestGraphNode[], w: Walker): Set<string
   return out
 }
 
-/** The quests in view whose page is a list of options (`QuestDetail.options`) and that have roots. */
-function optionQuests(input: QuestGraphInput, rootKeys: Record<string, string[]>): string[] {
-  return input.quests.filter((q) => input.details[q.page]?.options === true && rootKeys[q.page] !== undefined).map((q) => q.page)
-}
-
-/** Build the graph for the quests in view. */
+/** Build the graph for the quests in view, less the ways not shown and the page's optional steps (questGraphTrim.ts). */
 export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const w = new Walker(input)
   const questRoots: Record<string, string> = {}
@@ -480,6 +476,12 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
     }
   }
   questTicksApart(w.map)
+  return questTrimmed(() => drawGraph(w, questRoots, questRootKeys), w.map, input)
+}
+
+/** The steps the walk holds now, settled: needs, states, places and words. */
+function drawGraph(w: Walker, questRoots: Record<string, string>, questRootKeys: Record<string, string[]>): QuestGraph {
+  const { input } = w
   const rootAccs = [...w.map.values()].filter((a) => !a.parentKeys.length)
   const order = parentsFirst(rootAccs, w.map)
   const nodes = order.map((a) => toNode(a, w))
@@ -487,7 +489,7 @@ export function buildQuestGraph(input: QuestGraphInput): QuestGraph {
   const questOptions = optionQuests(input, questRootKeys)
   multiplyNeeds(nodes, byKey, (key) => w.map.get(key)?.takes, new Set(questOptions.flatMap((p) => questRootKeys[p])))
   shareSameItem(nodes, byKey)
-  shareApart([...w.apart].map(([key, list]) => [key, ...list.map((a) => a.key)]), byKey)
+  shareApart([...w.apart].map(([key, list]) => [key, ...list.map((a) => a.key)].filter((k) => byKey.has(k))), byKey)
   const progress = input.progress ?? EMPTY_QUEST_PROGRESS
   const sc = makeStateCtx({
     ticks: progress.ticks,

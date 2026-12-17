@@ -195,12 +195,14 @@ export function planDots(qs: readonly string[], plan: readonly string[] | undefi
  * folded recipe holds it (`recipeTicks`).
  */
 export function questOldSteps(progress: QuestProgressState, g: QuestGraph, pages: readonly string[]): string[] {
+  // a tick on a way not shown, or on a step the page calls optional, is kept and is no old step (questGraphTrim.ts)
+  if (g.full !== undefined) return questOldSteps(progress, g.full, pages)
   // a combined node holds the ticks of the item nodes split mode draws (questYieldSplit.ts): none is an Old step
   const combined = g.nodes.flatMap((n) => n.qs.flatMap((p) => (n.tickWith ?? []).map((k) => questTickKey(p, k))))
   const standIns = new Set([...g.nodes.flatMap((n) => n.alsoTicks ?? []), ...combined])
   return Object.keys(progress.ticks).filter((tick) => {
     const { page, key } = splitTickKey(tick)
-    if (page === undefined || !pages.includes(page) || standIns.has(tick) || g.recipeTicks?.has(tick) === true) return false
+    if (page === undefined || !pages.includes(page) || key.startsWith('w:') || standIns.has(tick) || g.recipeTicks?.has(tick) === true) return false
     return !(g.byKey.get(key)?.qs.includes(page) ?? false)
   })
 }

@@ -8,13 +8,14 @@
 
 import { zoneBubbles, type BubbleMetrics, type QuestBubble } from './questBubbles'
 import type { QuestGraphNode } from './questGraphTypes'
+import { questWayLines } from './questOtherWays'
 import { passKey, questRows, type QuestRows } from './questRows'
 
 export type { QuestBubble, QuestBubbleRect, Rect } from './questBubbles'
 
 /** What the layout reads of a graph (the property tests build these by hand). */
 export interface LayoutGraph {
-  nodes: readonly Pick<QuestGraphNode, 'key' | 'kids' | 'col' | 'zone'>[]
+  nodes: readonly (Pick<QuestGraphNode, 'key' | 'kids' | 'col' | 'zone'> & Partial<Pick<QuestGraphNode, 'ways' | 'optionalFor'>>)[]
   roots: readonly string[]
   maxDepth: number
 }
@@ -45,7 +46,10 @@ export interface QuestLayoutNode {
   x: number
   y: number
   w: number
+  /** taller where the step offers another way (a line each, `WAY_LINE`); its lines still leave at the usual height */
   h: number
+  /** how far down its lines meet it */
+  mid: number
   col: number
   /** whole or half: a step fed by two boxes stands between them */
   row: number
@@ -158,6 +162,20 @@ function metrics(o: QuestLayoutOptions, cols: number): Metrics {
   }
 }
 
+/** One line of a box about another way to its item (questOtherWays.ts `questWayLines`). */
+export const WAY_LINE = 16
+
+/** Where a row's top is: rows are even, and a row holding a taller box pushes what is below it down by as much. */
+function rowTops(g: LayoutGraph, row: ReadonlyMap<string, number>): { extra: (n: LNode) => number; shift: (at: number) => number } {
+  const extra = (n: LNode): number => questWayLines(n).length * WAY_LINE
+  const tall = new Map<number, number>()
+  for (const n of g.nodes) {
+    const at = row.get(n.key) ?? 0
+    if (extra(n) > 0) tall.set(at, Math.max(tall.get(at) ?? 0, extra(n)))
+  }
+  return { extra, shift: (at) => [...tall].reduce((sum, [r, by]) => sum + by * Math.min(1, Math.max(0, at - r)), 0) }
+}
+
 type NextLink = NonNullable<QuestLayoutOptions['next']>[number]
 
 /** A source's next quests stand centred on its final step up to this many (five and "+N more"); the rest go below, so
@@ -202,16 +220,16 @@ function nextBlocks(links: readonly NextLink[], rowOf: (key: string) => number |
   return out
 }
 
-function nextBoxes(blocks: readonly NextBlock[], x: number, m: Metrics): QuestLayoutUsed[] {
+function nextBoxes(blocks: readonly NextBlock[], x: number, m: Metrics, yOf: (row: number) => number): QuestLayoutUsed[] {
   return blocks.flatMap((b) =>
-    b.links.map((l, i) => ({ page: l.page, x, y: m.PADT + (b.top + i) * m.RH, w: m.NW, h: m.NH, from: [...l.from], ...(l.more === undefined ? {} : { more: l.more }), ...(l.via?.[0] === undefined ? {} : { via: l.via[0] }) }))
+    b.links.map((l, i) => ({ page: l.page, x, y: yOf(b.top + i), w: m.NW, h: m.NH, from: [...l.from], ...(l.more === undefined ? {} : { more: l.more }), ...(l.via?.[0] === undefined ? {} : { via: l.via[0] }) }))
   )
 }
 
 type Pass = NonNullable<QuestLayoutEdge['via']>[number]
 
 /** Where each long line passes a column: level with its pass point, clear of the box above and of the one below. */
-function passing(rows: QuestRows, boxes: ReadonlyMap<string, QuestLayoutNode>, m: Metrics, top: number): Map<string, Pass> {
+function passing(rows: QuestRows, boxes: ReadonlyMap<string, QuestLayoutNode>, m: Metrics, yOf: (row: number) => number): Map<string, Pass> {
   const out = new Map<string, Pass>()
   const room = new Map<string, [number, number]>()
   rows.order.forEach((col, c) => {
@@ -226,7 +244,7 @@ function passing(rows: QuestRows, boxes: ReadonlyMap<string, QuestLayoutNode>, m
       const below = boxes.get(col.slice(i + 1).find((k) => boxes.has(k)) ?? '')
       const at = [above, below === undefined ? Number.POSITIVE_INFINITY : below.y - m.UNDER] as const
       room.set(key, [...at])
-      out.set(key, { x1, x2: x1 + m.NW, y: within(m.PADT + ((rows.pass.get(key) ?? 0) + top) * m.RH + m.NH / 2, at) })
+      out.set(key, { x1, x2: x1 + m.NW, y: within(yOf(rows.pass.get(key) ?? 0) + m.NH / 2, at) })
     })
   })
   for (const n of boxes.values()) smooth(lineOf(n.key, n.col, rows.order.length), out, room, m.RH / 4)
@@ -265,8 +283,8 @@ function viaOf(box: QuestLayoutNode, col: number, pass: ReadonlyMap<string, Pass
  *  next quests. */
 function edgesOf(lay: Pick<QuestLayout, 'byKey' | 'usedBy'>, g: LayoutGraph, pass: ReadonlyMap<string, Pass>): QuestLayoutEdge[] {
   const out: QuestLayoutEdge[] = []
-  const line = (kid: QuestLayoutNode, to: { key: string; col: number; x: number; y: number; h: number }, kind: QuestLayoutEdge['kind']): void => {
-    out.push({ from: kid.key, to: to.key, x1: kid.x + kid.w, y1: kid.y + kid.h / 2, x2: to.x, y2: to.y + to.h / 2, kind, ...viaOf(kid, to.col, pass) })
+  const line = (kid: QuestLayoutNode, to: { key: string; col: number; x: number; y: number; mid: number }, kind: QuestLayoutEdge['kind']): void => {
+    out.push({ from: kid.key, to: to.key, x1: kid.x + kid.w, y1: kid.y + kid.mid, x2: to.x, y2: to.y + to.mid, kind, ...viaOf(kid, to.col, pass) })
   }
   for (const src of g.nodes) {
     const parent = lay.byKey.get(src.key)
@@ -278,7 +296,7 @@ function edgesOf(lay: Pick<QuestLayout, 'byKey' | 'usedBy'>, g: LayoutGraph, pas
   for (const u of lay.usedBy) {
     for (const k of u.from) {
       const root = lay.byKey.get(k)
-      if (root) line(root, { ...u, key: 'used:' + (u.page === '' ? `more:${k}` : u.page), col: g.maxDepth + 1 }, 'usedBy')
+      if (root) line(root, { ...u, mid: u.h / 2, key: 'used:' + (u.page === '' ? `more:${k}` : u.page), col: g.maxDepth + 1 }, 'usedBy')
     }
   }
   return out
@@ -295,17 +313,19 @@ export function layoutQuestGraph(g: LayoutGraph, o: QuestLayoutOptions = {}): Qu
   const blocks = nextBlocks(links, (k) => placed.pass.get(passKey(k, g.maxDepth)) ?? placed.row.get(k), rows)
   const top = Math.max(0, -(blocks[0]?.top ?? 0))
   for (const b of blocks) b.top += top
+  const tall = rowTops(g, placed.row)
+  const yOf = (row: number): number => m.PADT + row * m.RH + tall.shift(row - top)
   const nodes = g.nodes.map((n) => {
     const row = (placed.row.get(n.key) ?? 0) + top
-    return { key: n.key, x: m.PAD + n.col * m.CW, y: m.PADT + row * m.RH, w: m.NW, h: m.NH, col: n.col, row }
+    return { key: n.key, x: m.PAD + n.col * m.CW, y: yOf(row), w: m.NW, h: m.NH + tall.extra(n), mid: m.NH / 2, col: n.col, row }
   })
   const byKey = new Map(nodes.map((n) => [n.key, n]))
-  const usedBy = nextBoxes(blocks, m.PAD + (g.maxDepth + 1) * m.CW, m)
-  const edges = edgesOf({ byKey, usedBy }, g, passing(placed, byKey, m, top))
+  const usedBy = nextBoxes(blocks, m.PAD + (g.maxDepth + 1) * m.CW, m, yOf)
+  const edges = edgesOf({ byKey, usedBy }, g, passing(placed, byKey, m, (row) => yOf(row + top)))
   const cols = g.maxDepth + 1 + (usedBy.length ? 1 : 0)
   const width = m.PAD * 2 + (cols - 1) * m.CW + m.NW
   const last = blocks.reduce((b, c) => Math.max(b, c.top + c.links.length), rows + top)
-  const height = m.PADT + last * m.RH - (m.RH - m.NH) + m.PAD + m.BP
+  const height = yOf(last) - (m.RH - m.NH) + m.PAD + m.BP
   const zones = new Map(g.nodes.map((n) => [n.key, n.zone]))
   const bubbles = o.grouped ? zoneBubbles(nodes, zones, usedBy, m) : []
   return { width, height, nodes, byKey, usedBy, edges, bubbles }

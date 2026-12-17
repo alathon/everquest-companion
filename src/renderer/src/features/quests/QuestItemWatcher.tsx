@@ -44,6 +44,7 @@ import {
   questItemAliases,
   questItemWarning,
   questPlanItemNeeds,
+  questPlanSellNeeds,
   saleItemEvent,
   QUEST_ITEM_LIVE_MS,
   type QuestItemEvent,
@@ -74,6 +75,8 @@ const NO_KEYS: ReadonlySet<string> = new Set()
 /** What the moments are judged against: the plan's needs, the epic list, and what is held. */
 interface Needs {
   plan: ReadonlyMap<string, QuestItemNeed>
+  /** the plan's needs and the ways not shown: what a merchant's offer, a sale or a destroy is judged by */
+  sell: ReadonlyMap<string, QuestItemNeed>
   epic: EpicKeepIndex
   held: Readonly<Record<string, number>>
   aliases: ReadonlyMap<string, readonly string[]>
@@ -84,7 +87,7 @@ interface Needs {
 let seq = 0
 
 function warn(ev: QuestItemEvent, needs: Needs): void {
-  const w = questItemWarning(ev, itemNeedOf(ev.item, needs.plan, needs.epic, needs), { sinceExport: needs.sinceExport })
+  const w = questItemWarning(ev, itemNeedOf(ev.item, ev.kind === 'looted' ? needs.plan : needs.sell, needs.epic, needs), { sinceExport: needs.sinceExport })
   if (w === null) return
   // The Alerts tab's switch is the warning's off switch: with no enabled alert, no line either.
   const alert = questItemAlertFor(currentDefs(), w.signal)
@@ -129,7 +132,8 @@ function needsFor(events: readonly QuestItemEvent[], data: QuestTabData, x: Need
   const evidence = questTabEvidenceOf(raw, data.items)
   const rg = keys.some(inPlan) ? planRouteGraph(data, progress, evidence) : null
   const plan = rg === null ? NO_NEEDS : questPlanItemNeeds(rg.graph, rg.plan ?? [], data.items, questCountKey)
-  return { plan, epic, held: evidence.held, aliases, sinceExport: x.countSource === 'inventory' }
+  const sell = rg === null ? NO_NEEDS : questPlanSellNeeds(rg.graph, rg.plan ?? [], data.items, questCountKey)
+  return { plan, sell, epic, held: evidence.held, aliases, sinceExport: x.countSource === 'inventory' }
 }
 
 /** New rows of a list, each handed on once, read from where the last look stopped. */

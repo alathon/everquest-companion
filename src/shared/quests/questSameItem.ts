@@ -109,6 +109,8 @@ export function questStepsLinked(a: QuestStep, b: QuestStep): boolean {
 const OTHER_WAY = /^\s*(?:\(?optional\)?\s*)?(?:or\b|alternat|instead\b|(?:easy|hard) way\b|if not (?:done )?already\b)|\balternative to\b|\bOR option\b|\binstead of\b/i
 /** The page's words alone make the step another way ("OR Kill Kazen Fecae"); an optional mark alone does not. */
 export const questWordedOtherWay = (text: string): boolean => OTHER_WAY.test(text)
+/** A line that only says a step over ("If not done already, buy the Pick"): no choice between two things to do. */
+export const questSecondReminder = (text: string): boolean => /^\W*if not (?:done )?already\b/i.test(text)
 const otherWay = (s: QuestStep): boolean => s.optional === true || questWordedOtherWay(s.text)
 
 /** A hand-in's words asking for several of a thing ("Turn in the two pipes", "Return both Human Scalps", "Give 4x

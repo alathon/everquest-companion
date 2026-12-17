@@ -6,6 +6,7 @@
 
 import type { QuestGraph, QuestGraphNode, QuestNodeKind } from './questGraphTypes'
 import { questItemShownName, questNodeItems } from './questItemCard'
+import { questKillWhom } from './questKillSources'
 import { itemSourceLine } from './questText'
 import { questStepPlace } from './questZone'
 import { questZonesShort } from './questZoneWords'
@@ -35,6 +36,10 @@ export interface QuestNextTile {
   /** a ready step one of whose inputs is held but not on you: "Get from bank first: Block of Permafrost" (questAway.ts),
    *  ranked after the truly ready steps and ahead of anything missing */
   fetch?: string
+  /** one kill in place of a run of steps: "Replaces 12 quest steps · level 61 · faction hit unknown, /con first" */
+  way?: string
+  /** the mobs that kill can be done on, for their spawn lines */
+  whom?: string[]
 }
 
 export interface NextCtx {
@@ -88,6 +93,17 @@ const times = (n: number): string => (n > 1 ? ` ×${n}` : '')
 /** An item as it is shown (questItemShownName: its real name, our record's). */
 const shown = (items: QuestItemIndex, name: string): string => questItemShownName(name, items[name])
 
+/** "Replaces 12 quest steps · level 61 · faction hit unknown, /con first": what one kill saves, and what to know first (owner
+ *  2026-12-16, some players cannot do it and want the quest). */
+function wayOf(n: QuestGraphNode, npcs: QuestNpcIndex): Pick<QuestNextTile, 'way' | 'whom'> {
+  const w = n.ways
+  if (w?.replaces === undefined) return {}
+  const whom = n.kind === 'kill' ? questKillWhom(n) : []
+  const levels = [...new Set(whom.flatMap((x) => npcs[x]?.level ?? []))]
+  const words = [`Replaces ${String(w.replaces)} quest steps`, ...(levels.length === 0 ? [] : [`level ${levels.join(' or ')}`]), ...(w.loss === undefined ? [] : [w.loss])]
+  return { way: words.join(' · '), ...(whom.length === 0 ? {} : { whom }) }
+}
+
 /** A todo leaf's tile; `r` is its closeness rank. */
 function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
   switch (n.kind) {
@@ -96,7 +112,7 @@ function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
     case 'coin':
       return tile(n, 'Coin', 2.5, [n.verb, 'Not tracked from the log'])
     case 'kill':
-      return npcTile(n, 'Kill', r, [n.item ? `${shown(ctx.items, n.item)}: kill ${n.npc ?? ''}` : n.verb, ctx.npcs])
+      return npcTile(n, 'Kill', r, [n.item ? `${shown(ctx.items, n.item)}: kill ${n.shortcut === true ? questKillWhom(n).join(' or ') : (n.npc ?? '')}` : n.verb, ctx.npcs])
     case 'hand':
     case 'talk':
       return npcTile(n, n.kind === 'talk' ? 'Talk' : 'Hand in', r, [n.verb, ctx.npcs])
@@ -111,11 +127,11 @@ function leafTile(n: QuestGraphNode, r: number, ctx: NextCtx): QuestNextTile {
 /** Todo leaves (no kids, not a sub-quest), ranked by how few todo kids their closest parent has left. */
 function leafTiles(g: QuestGraph, ctx: NextCtx): QuestNextTile[] {
   return g.nodes
-    // the quicker way beside written steps is a choice, said on its own box, never what to do next
-    .filter((n) => n.state === 'todo' && !n.kids.length && n.kind !== 'quest' && n.shortcut !== true)
+    .filter((n) => n.state === 'todo' && !n.kids.length && n.kind !== 'quest')
     .map((n) => {
       const miss = Math.min(9, ...n.parents.map((p) => g.byKey.get(p)?.missing ?? 9))
-      return leafTile(n, 1 + miss / 10 - n.depth / 100, ctx)
+      // one step in place of many comes before the other things to get
+      return { ...leafTile(n, n.ways?.replaces === undefined ? 1 + miss / 10 - n.depth / 100 : 0.9, ctx), ...wayOf(n, ctx.npcs) }
     })
 }
 

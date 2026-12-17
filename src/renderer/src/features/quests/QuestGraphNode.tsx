@@ -27,6 +27,7 @@ import { questAwayBadge, questAwayLine } from '@shared/quests/questAway'
 import { QUEST_AWAY_COLOR, questAwayTime } from './QuestAwayTag'
 import { QuestItemText } from './QuestItemText'
 import { QuestNodeBadges } from './QuestNodeMarks'
+import { QuestWayBoxLines } from './QuestWayLines'
 import { QuestPlanToggle } from './QuestPlanButton'
 import { useQuestStepView } from './questStepContext'
 import { linkKeyOf } from './QuestGraphHover'
@@ -117,11 +118,11 @@ const questFirst = (n: QuestGraphNode): string | undefined => (n.kind === 'quest
 
 /** A quest to do first can join the plan from its node, without opening it (owner, relayed
  *  2026-12-02): the shared plan button, a sibling of the node's button like the Done box. */
-function QuestFirstPlan({ n }: { n: QuestGraphNode }): JSX.Element | null {
+function QuestFirstPlan({ n, up }: { n: QuestGraphNode; up: number }): JSX.Element | null {
   const page = questFirst(n)
   if (page === undefined) return null
   return (
-    <Box sx={{ position: 'absolute', right: 6, bottom: 5 }}>
+    <Box sx={{ position: 'absolute', right: 6, bottom: 5 + up }}>
       <QuestPlanToggle page={page} name={n.lines[1] === '' ? page : n.lines[1]} compact testId="quest-node-plan" />
     </Box>
   )
@@ -212,6 +213,8 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
         }}
       >
         <KindBar kind={n.kind} m={m} />
+        {/* the three lines and the marks keep their place in a box made taller by its other ways */}
+        <Box component="span" sx={{ position: 'absolute', left: 0, right: 0, top: 0, height: box.mid * 2 - 2, px: 1, py: '5px', boxSizing: 'border-box' }}>
         <Box className="qn-k" sx={{ ...LINE, fontSize: 11, lineHeight: '16px', height: 16, pr: badge === '' ? `${String(CHECK_ROOM)}px` : `${String(CHECK_ROOM + BADGE_ROOM)}px`, color: 'text.secondary' }}>
           {v.make !== '' && <Box component="span" data-testid="quest-node-make" sx={{ color: c.gold }}>{`${capital(v.make)}: `}</Box>}
           {n.lines[0]}
@@ -230,10 +233,12 @@ export const QuestGraphNodeBox = memo(function QuestGraphNodeBox({ node: n, box,
         )}
         <QuestNodeBadges marks={marks} colors={m} right={(v.dotsRoom > 0 ? v.dotsRoom : 6) + (questFirst(n) === undefined ? 0 : PLAN_CHIP_ROOM)} />
         <Dots dots={dots} plan={plan} colors={c} />
+        </Box>
         {v.hurts && <Box component="span" aria-hidden data-testid="quest-node-hurts-bar" sx={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, bgcolor: m.hurts }} />}
       </Box>
       <QuestDoneCheck node={n} color={m.done} sx={{ position: 'absolute', right: 6, top: 6 }} />
-      <QuestFirstPlan n={n} />
+      <QuestFirstPlan n={n} up={box.h - box.mid * 2} />
+      <QuestWayBoxLines n={n} />
     </Box>
   )
 })

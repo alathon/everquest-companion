@@ -52,7 +52,7 @@ function sparseNoteFor(detail: QuestDetail | undefined): string {
 function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
   const { graph, quest, data, progress, evidence, pageState } = p
   const rawOpen = pageState.open
-  const combineYields = useQuestViewPrefs().combineYields
+  const { combineYields, optionalSteps } = useQuestViewPrefs()
   return useMemo(
     () =>
       graph ??
@@ -65,9 +65,9 @@ function useOwnGraph(p: QuestStepsSectionProps): QuestGraph {
         open: readQuestGraphState({ open: rawOpen }).open,
         progress,
         evidence,
-        options: { countKey: questCountKey, combineYields }
+        options: { countKey: questCountKey, combineYields, optionalSteps }
       }),
-    [graph, quest, data, progress, evidence, rawOpen, combineYields]
+    [graph, quest, data, progress, evidence, rawOpen, combineYields, optionalSteps]
   )
 }
 

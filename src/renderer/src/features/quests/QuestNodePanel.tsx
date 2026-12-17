@@ -48,6 +48,8 @@ import { useQuestMarkColors } from './questMarkColors'
 import { NameLink, QuestItemButton, QuestWikiLink, ZoneNameLink, ZoneNameLinks } from './questUi'
 import { QuestSpawnLine } from './QuestSpawnLine'
 import { QuestRaidMark } from './QuestRaidMark'
+import { QuestWayPanel } from './QuestWayLines'
+import { questStepGoneWords, questStepOrWay } from '@shared/quests/questOtherWays'
 import { GameCommand } from '../../lib/GameCommand'
 
 export interface QuestNodePanelCtx {
@@ -488,14 +490,15 @@ function Details(b: BodyProps): JSX.Element {
 }
 
 export function QuestNodeBody({ nodeKey, ctx, data, links }: { nodeKey: string; ctx: QuestNodePanelCtx; data: QuestTabData; links: QuestLinks }): JSX.Element {
-  const n = ctx.graph.byKey.get(nodeKey)
-  if (n === undefined) return <Typography variant="body2" sx={dim}>This step is folded away. Expand its quest to see it.</Typography>
+  const n = questStepOrWay(ctx.graph, nodeKey)
+  if (n === undefined) return <Typography variant="body2" sx={dim}>{questStepGoneWords(ctx.graph, nodeKey)}</Typography>
   const b: BodyProps = { n, ctx, data, links }
   return (
     <Box data-testid="quest-node-panel" data-key={n.key} data-state={n.state}>
       <QuestFocusBlock n={n} graph={ctx.graph} standings={ctx.evidence.standings} data={data} links={links} done={<Done {...b} />} />
       <QuestRaidMark n={n} />
       <TicksFull {...b} />
+      <QuestWayPanel n={n} />
       <Details {...b} />
     </Box>
   )

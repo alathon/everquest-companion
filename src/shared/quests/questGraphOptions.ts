@@ -2,10 +2,15 @@
 // Lambent Gems, Lambent Armor Quests): an input shared by several options is asked the most one option asks, not
 // their sum; and every node's need, which asks it. Split out of questGraph.ts at the file ceiling. Pure.
 
-import type { QuestGraphNode } from './questGraphTypes'
+import type { QuestGraphInput, QuestGraphNode } from './questGraphTypes'
 import { parentsNeed } from './questGraphStandIn'
 import type { QuestItemNeed } from './types'
 import { questYieldsAsked, questYieldsNeed } from './questYieldSplit'
+
+/** The quests in view whose page is a list of options (`QuestDetail.options`) and that have roots. */
+export function optionQuests(input: Pick<QuestGraphInput, 'quests' | 'details'>, rootKeys: Record<string, string[]>): string[] {
+  return input.quests.filter((q) => input.details[q.page]?.options === true && rootKeys[q.page] !== undefined).map((q) => q.page)
+}
 
 /** The one option root each node under a list of options belongs to (a node reached from two roots belongs to none). */
 export function optionOwners(optionRoots: ReadonlySet<string>, byKey: ReadonlyMap<string, QuestGraphNode>): Map<string, string | null> {

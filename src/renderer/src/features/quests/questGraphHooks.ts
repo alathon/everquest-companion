@@ -16,6 +16,7 @@ import { kept, type Kept } from '../../lib/kept'
 import type { QuestTabData } from './questData'
 import type { QuestRoute } from './questHistory'
 import { questViewPrefsNow, useQuestViewPrefs } from './questViewPrefs'
+import { dontCareFactionsNow, useDontCareFactions } from '../factions/useDontCareFactions'
 
 export interface RouteGraph {
   graph: QuestGraph
@@ -38,6 +39,8 @@ interface GraphSlot {
     shut: unknown
     expand: boolean
     combine: boolean
+    optional: boolean
+    ignored: ReadonlySet<string>
     read: GraphEvidenceRead
     value: RouteGraph
   } | null
@@ -92,8 +95,11 @@ function routeGraphIn(slot: GraphSlot, x: GraphAsk): RouteGraph | null {
   if (quests.length === 0) return null
   // (a wiki title never holds a `|`)
   const pages = quests.map((q) => q.page).join('|')
+  // which way to an item shows (questOtherWays.ts): every reader of the window reads the same two choices
+  const optional = questViewPrefsNow().optionalSteps
+  const ignored = dontCareFactionsNow()
   const last = slot.last
-  if (last !== null && fits(last, x, pages)) return last.value
+  if (last !== null && last.optional === optional && last.ignored === ignored && fits(last, x, pages)) return last.value
   const plan = isPlan ? quests.map((q) => q.page) : undefined
   const build = (open: Record<string, boolean>): QuestGraph =>
     buildQuestGraph({
@@ -106,12 +112,13 @@ function routeGraphIn(slot: GraphSlot, x: GraphAsk): RouteGraph | null {
       inPlan: plan === undefined ? NO_PLAN : new Set(plan),
       progress,
       evidence,
-      options: { countKey: questCountKey, combineYields: combine }
+      ignored,
+      options: { countKey: questCountKey, combineYields: combine, optionalSteps: optional }
     })
   const graph = withEarlier(build, x)
   const value = { graph, quests, ...(plan === undefined ? {} : { plan }) }
   const { byPage, details, items, npcs } = data
-  slot.last = { data: { byPage, details, items, npcs }, progress, isPlan, pages, open: rawOpen, shut: x.rawShut, expand: x.expand === true, combine, read: graphEvidenceRead(graph, evidence, questCountKey), value }
+  slot.last = { data: { byPage, details, items, npcs }, progress, isPlan, pages, open: rawOpen, shut: x.rawShut, expand: x.expand === true, combine, optional, ignored, read: graphEvidenceRead(graph, evidence, questCountKey), value }
   return value
 }
 
@@ -167,12 +174,14 @@ const foldTells = (n: QuestGraphNode): boolean => (n.kind === 'quest' ? n.state 
  *  folded on screen. The one on screen when it is that already. */
 export function useGrabGraph(x: { page: string | null; graph: QuestGraph | null; data: QuestTabData; progress: QuestProgressState; evidence: QuestEvidence }): QuestGraph | null {
   const { page, graph, data, progress, evidence } = x
-  const combine = useQuestViewPrefs().combineYields
+  const { combineYields: combine, optionalSteps } = useQuestViewPrefs()
+  const ignored = useDontCareFactions().keys
   const [own] = useState<GraphSlot>(() => ({ last: null }))
   return useMemo(() => {
+    void [optionalSteps, ignored] // read where the graph is built
     if (graph?.nodes.some(foldTells) !== true) return graph
     return routeGraphIn(page === null ? GRAB_PLAN_GRAPH : own, { isPlan: page === null, page, data, progress, evidence, rawOpen: undefined, expand: true, combine })?.graph ?? graph
-  }, [own, page, graph, data, progress, evidence, combine])
+  }, [own, page, graph, data, progress, evidence, combine, optionalSteps, ignored])
 }
 
 /** The graph for a quest page or the plan; null on the list, an unknown quest or an empty plan. */
@@ -186,12 +195,13 @@ export function useRouteGraph(
   const isPlan = route.kind === 'plan'
   const rawOpen = pageState.open
   const { progress, evidence } = prog
-  const { combineYields: combine, expandEarlier } = useQuestViewPrefs()
+  const { combineYields: combine, expandEarlier, optionalSteps } = useQuestViewPrefs()
+  const ignored = useDontCareFactions().keys
   // the plan page has no such choice
   const expand = expandEarlier && !isPlan
   const rawShut = pageState.shut
   // a quest page, or a plan with nodes opened by hand, keeps its own slot
   const [own] = useState<GraphSlot>(() => ({ last: null }))
   const slot = isPlan && rawOpen === undefined ? PLAN_GRAPH : own
-  return useMemo(() => routeGraphIn(slot, { isPlan, page, data, progress, evidence, rawOpen, rawShut, expand, combine }), [slot, isPlan, page, data, progress, evidence, rawOpen, rawShut, expand, combine])
+  return useMemo(() => (void [optionalSteps, ignored], routeGraphIn(slot, { isPlan, page, data, progress, evidence, rawOpen, rawShut, expand, combine })), [slot, isPlan, page, data, progress, evidence, rawOpen, rawShut, expand, combine, optionalSteps, ignored])
 }

@@ -69,6 +69,28 @@ export interface QuestNodeEvidence {
 /** How a leaf item is got where the node's zone came from. */
 export type QuestNodeHow = 'Loot' | 'Buy'
 
+/** Another way to the item a step gives, not drawn (questOtherWays.ts, owner 2026-12-16). */
+export interface QuestOtherWay {
+  /** its step's key in the whole graph (`QuestGraph.full`) */
+  key: string
+  /** "or kill Brother Zephyl or Brother Qwinn", "or do the quest, 5 of 12 steps done" */
+  words: string
+  /** "lowers Wolves of the North by 200", "faction hit unknown, /con first" */
+  loss?: string
+  /** tick keys: the pick that shows this way, and the picks it takes back */
+  pick: { set: string[]; clear: string[] }
+}
+
+/** A step whose item the page offers another way to: this way is shown, the others are on its box. */
+export interface QuestNodeWays {
+  item: string
+  /** one kill or loot in place of this many quest steps */
+  replaces?: number
+  /** this way's own faction loss, in words (a kill) */
+  loss?: string
+  others: QuestOtherWay[]
+}
+
 /** Kids left out of a node: past the depth limit (sub-quest / recipe recursion) or the fan-out cap. */
 export interface QuestNodeMore {
   reason: 'depth' | 'fanOut'
@@ -114,6 +136,10 @@ export interface QuestGraphNode {
   folds?: string[]
   /** the quicker way the page offers beside written steps, "Or kill X" (questShortcut.ts) */
   shortcut?: boolean
+  /** the page offers another way to its item: the words and the switch (questOtherWays.ts) */
+  ways?: QuestNodeWays
+  /** a planned quest's last step that only serves a way not shown: the quest it is optional for, and what is done instead */
+  optionalFor?: { page: string; instead: string }
   /** page lines folded into this step ("Note: ...", "Go to X in Y"): shown in the panel, never as nodes */
   notes?: string[]
   /** every item the step yields, when it yields more than one (a kill dropping two) */
@@ -269,6 +295,12 @@ export interface QuestGraph {
    * depth: a tick made while a recipe was open is no Old step once it is folded.
    */
   recipeTicks?: ReadonlySet<string>
+  /** every way and every optional step, when this graph leaves some out (questGraphTrim.ts) */
+  full?: QuestGraph
+  /** how many steps the page calls optional, drawn or not (the "Optional steps" switch) */
+  optionalSteps?: number
+  /** planned quests that only serve a way not shown, by page (`QuestGraphNode.optionalFor`) */
+  optionalQuests?: Record<string, { page: string; instead: string }>
   /** steps yielding several items that the "One step per source" switch draws as one node or one per item */
   combinable: number
 }
@@ -282,6 +314,10 @@ export interface QuestGraphOptions {
   countKey?: (name: string) => string
   /** one node for a step's several items (the "One step per source" switch, owner 2026-12-06); default one per item */
   combineYields?: boolean
+  /** draw the steps the page calls optional too (the "Optional steps" switch, owner 2026-12-16) */
+  optionalSteps?: boolean
+  /** every way to an item and every optional step at once: the graph nothing is left out of */
+  everyWay?: boolean
 }
 
 export interface QuestGraphInput {
@@ -298,5 +334,7 @@ export interface QuestGraphInput {
   inPlan?: ReadonlySet<string>
   progress?: QuestProgressState
   evidence?: QuestEvidence
+  /** the factions the player marked don't care: a loss on one never moves the way shown (questOtherWays.ts) */
+  ignored?: ReadonlySet<string>
   options?: QuestGraphOptions
 }

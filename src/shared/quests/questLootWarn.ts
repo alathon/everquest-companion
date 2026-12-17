@@ -38,8 +38,8 @@ export interface QuestItemNeed {
   have: number
   /** plan quests it serves, in plan order (the epic list: the kept epics that take it) */
   quests: string[]
-  /** absent: the plan's need; 'epic': the epic keep list's (questEpicKeep.ts) */
-  from?: 'epic'
+  /** absent: the plan's need; 'epic': the epic keep list's (questEpicKeep.ts); 'otherWay': only a step not drawn takes it */
+  from?: 'epic' | 'otherWay'
 }
 
 /**
@@ -69,6 +69,22 @@ export function questPlanItemNeeds(g: QuestGraph, plan: readonly string[], items
     const prev = out.get(k)
     if (prev === undefined) out.set(k, { item: r.item, need: r.need, have: r.have, quests: [...r.for] })
     else out.set(k, { ...prev, need: prev.need + r.need, have: Math.max(prev.have, r.have), quests: [...new Set([...prev.quests, ...r.for])] })
+  }
+  return out
+}
+
+/**
+ * What must never be sold: the plan's needs, and what the steps it does not draw take, a way not shown or a step the page
+ * calls optional (questGraphTrim.ts). The Keep line, the tables and Grab from bank ask only for the first; the words
+ * about a sale read both, so an item held for a way not shown is never an item to sell (owner 2026-12-16's job, safety).
+ */
+export function questPlanSellNeeds(g: QuestGraph, plan: readonly string[], items: QuestItemIndex, itemKey: ItemKey): Map<string, QuestItemNeed> {
+  const out = questPlanItemNeeds(g, plan, items, itemKey)
+  if (g.full === undefined) return out
+  for (const [k, n] of questPlanItemNeeds(g.full, plan, items, itemKey)) {
+    const own = out.get(k)
+    if (own === undefined) out.set(k, { ...n, from: 'otherWay' })
+    else if (n.need > own.need) out.set(k, { ...own, need: n.need })
   }
   return out
 }
@@ -125,7 +141,8 @@ export function questNeedOf(
  */
 export function questPlanItemKeys(g: QuestGraph, plan: readonly string[], items: QuestItemIndex, itemKey: ItemKey): Set<string> {
   const out = new Set<string>()
-  for (const r of questItemsNeeded(g, plan, items)) if (r.item !== '') out.add(itemKey(r.item))
+  // the ways not shown too (`questPlanSellNeeds`): a pick changes what is drawn, never the whole graph
+  for (const r of questItemsNeeded(g.full ?? g, plan, items)) if (r.item !== '') out.add(itemKey(r.item))
   return out
 }
 
@@ -164,7 +181,8 @@ const LOST_WORD: Record<'sold' | 'autosold' | 'destroyed', string> = { sold: 'So
 /** The words that tell the plan's warning from the epic list's. */
 const WORDS = {
   plan: { keep: 'Keep', offer: 'Needed', lost: LOST_WORD, tail: '' },
-  epic: { keep: 'Keep (epic)', offer: 'Epic item', lost: { sold: 'Sold (epic)', autosold: 'Auto-sold (epic)', destroyed: 'Destroyed (epic)' }, tail: ' (epic keep list)' }
+  epic: { keep: 'Keep (epic)', offer: 'Epic item', lost: { sold: 'Sold (epic)', autosold: 'Auto-sold (epic)', destroyed: 'Destroyed (epic)' }, tail: ' (epic keep list)' },
+  otherWay: { keep: 'Keep', offer: 'Needed (another way)', lost: LOST_WORD, tail: ' (a way or an optional step not shown)' }
 } as const
 
 /**
