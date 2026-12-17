@@ -57,8 +57,9 @@ function questTitles(inp: QuestPackInputs): (name: string) => string | undefined
 
 /** What the step-fact rules (questStepFacts.ts) need of each page, kept so they run again on overridden steps;
  *  `stated`: the factions the page's requirement sentences name (questGateFaction.ts rule a); `spawn`: its prose
- *  lines that state a spawn fact (questSpawnNotes.ts); `wikitext`: the page, for its counts (questStatedCounts.ts). */
-type FactsOf = Map<string, PageFacts & { stated: string[]; giver?: string; spawn: SpawnLine[]; wikitext: string }>
+ *  lines that state a spawn fact (questSpawnNotes.ts); `wikitext` and the catalog's `required` items: what
+ *  questStatedCounts.ts reads. */
+type FactsOf = Map<string, PageFacts & { stated: string[]; giver?: string; spawn: SpawnLine[]; wikitext: string; required: readonly string[] }>
 
 function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): QuestDetailIndex {
   const idOf = new Map(inp.members.map((m) => [m.title, m.pageid]))
@@ -86,7 +87,7 @@ function detailsOf(inp: QuestPackInputs, missing: string[], facts: FactsOf): Que
       else delete detail.prereqQuests
     }
     const pageFacts: PageFacts = { catalog: q, blocks: receiptBlocks(wikitext, inp.names), key: (name) => nameCore(inp.names.redirect(name)) }
-    facts.set(q.page, { ...pageFacts, giver: q.giver, stated: pageGateFactions(wikitext, (name) => inp.names.isFaction(name)), spawn: spawnLines(wikitext, (name) => inp.names.isNpc(name)), wikitext })
+    facts.set(q.page, { ...pageFacts, giver: q.giver, stated: pageGateFactions(wikitext, (name) => inp.names.isFaction(name)), spawn: spawnLines(wikitext, (name) => inp.names.isNpc(name)), wikitext, required: q.requiredItems ?? [] })
     if (detail.steps) detail.steps = withPageFacts(detail.steps, pageFacts)
     if (Object.keys(detail).length > 0) out[q.page] = detail
   }
@@ -159,7 +160,7 @@ function withPageCounts(details: QuestDetailIndex, facts: FactsOf): QuestDetailI
   const out: QuestDetailIndex = {}
   for (const [page, d] of Object.entries(details)) {
     const f = facts.get(page)
-    out[page] = f ? withStatedCounts(d, f.wikitext, f.catalog.requiredItems ?? []) : d
+    out[page] = f ? withStatedCounts(d, f.wikitext, f.required) : d
   }
   return out
 }

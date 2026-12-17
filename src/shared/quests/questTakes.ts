@@ -10,6 +10,7 @@
 import type { QuestGraphNode, QuestNodeInput } from './questGraphTypes'
 import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questNodeFinished } from './questLegend'
+import { questEnoughFor, questNeedLeft } from './questHeld'
 import { questAwaySummary, questAwayTag } from './questAway'
 
 /**
@@ -18,7 +19,7 @@ import { questAwaySummary, questAwayTag } from './questAway'
  * betrayer and a drolvarg pawbuster, and Robe of the Lost Circle: "0 of 2 in hand"), done once its finished steps
  * cover its count (another way to the one copy, an edge of 0, covers one).
  */
-export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'>, byKey: ReadonlyMap<string, QuestGraphNode>): QuestNodeInput[] {
+export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives'> & Partial<Pick<QuestGraphNode, 'need' | 'needLeft'>>, byKey: ReadonlyMap<string, QuestGraphNode>): QuestNodeInput[] {
   const groups = new Map<string, QuestBringRow[]>()
   questBringSplit(n, byKey).bring.forEach((row, i) => {
     const [k, , item] = row
@@ -29,7 +30,7 @@ export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives
     const [k, , item] = rows[0]
     const count = Math.max(rows.length > 1 ? 1 : 0, rows.reduce((t, [, c]) => t + c, 0))
     const covered = rows.reduce((t, [r, c, it]) => t + (questInputDone(r, it) ? Math.max(1, c) : 0), 0)
-    const done = rows.length === 1 ? questInputDone(k, item) : covered >= count
+    const done = rows.length === 1 ? questInputDone(k, item) || questEnoughFor(k, count * questNeedLeft({ need: n.need ?? 1, needLeft: n.needLeft })) : covered >= count
     // held but not on you (questAway.ts): the place, said in yellow instead of the tick
     const away = done ? rows.find(([r]) => r.away !== undefined)?.[0].away?.place : undefined
     return {
@@ -45,9 +46,9 @@ export function questTakes(n: Pick<QuestGraphNode, 'kids' | 'kidCounts' | 'gives
  * One input in hand: its step is finished, or, for a step yielding several items (a kill dropping Miragul's
  * Robe and Head), enough of THAT item is held; the step itself is held only once every item it yields is.
  */
-export function questInputDone(k: Pick<QuestGraphNode, 'state' | 'have' | 'need' | 'yields' | 'yieldsHave'>, item: string | undefined): boolean {
+export function questInputDone(k: Pick<QuestGraphNode, 'state' | 'have' | 'need' | 'needLeft' | 'yields' | 'yieldsHave'>, item: string | undefined): boolean {
   if (questNodeFinished(k.state)) return true
-  return item !== undefined && (k.yields?.length ?? 0) > 1 && questYieldHave(k, item) >= k.need
+  return item !== undefined && (k.yields?.length ?? 0) > 1 && questYieldHave(k, item) >= questNeedLeft(k)
 }
 
 /** "1 of 3 in hand" on an open step that takes two or more things, "2 of 3 in hand · 1 in bank" when some are held

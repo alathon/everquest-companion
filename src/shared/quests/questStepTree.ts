@@ -318,6 +318,12 @@ class StepTree {
     // a container lent to this combine is no copy of its own; a step taking one a combine gave back comes after it
     for (const g of questNewNeeds(this.steps, s, given)) link(g.item, questNeedCount(this.steps, g, s))
     for (const e of node.kids) if (s.kind === 'craft' && e.t.item !== undefined && questOwnKit(e.t.item)) e.once = true
+    // what the page says to have along and no step takes (QuestStep.carry): once, and kept
+    for (const item of s.carry ?? []) {
+      const t = this.leaf(item)
+      addEdge(node, t)
+      for (const e of node.kids) if (e.t === t) e.once = true
+    }
     questAfterContainerCombines(this.steps, s, node, this.nodes)
     if (s.coin) addEdge(node, coinNode(s.coin, this.page))
     if (s.gate) addEdge(node, this.gate(s.gate))

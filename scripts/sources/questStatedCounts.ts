@@ -12,7 +12,9 @@
  *      Charred Bone Box. Fill it with Charred Bone Shards"; "find four javelins, two from a froglok bounder";
  *   d. a page with no steps and no hand-in line: "For turning in 2 x regular Bulthar Trunk", its required items as the
  *      hand-ins, counted;
- *   e. a combine read with only what comes out: "Fill the container with 4 Crystallized Sulfur and combine ...".
+ *   e. a combine read with only what comes out: "Fill the container with 4 Crystallized Sulfur and combine ...";
+ *   f. a thing to have along that no step names: "You'll need your Key to Charasis ... You'll also need a Leatherfoot
+ *      Raider Skullcap ready to click", on the step whose item the page names next (`QuestStep.carry`).
  */
 import { questStatedCount, questCountOf, questNamePattern, QUEST_COUNT_WORD } from '../../src/shared/quests/questStatedCount'
 import { questCombineContainer, questWordedOtherWay } from '../../src/shared/quests/questSameItem'
@@ -118,6 +120,20 @@ function countedSteps(steps: readonly QuestStep[], page: string, required: reado
   return own.map((s) => counted(s, (g) => (onlyTaker(own, s, g.item) ? (gotCount(own, g.item) ?? toGet(page, g.item) ?? fromMob(own, page, g.item)) : undefined)))
 }
 
+/** Rule f: the items the page says "you'll need" and no step names, each on the step the page goes on to. */
+function withCarried(steps: QuestStep[], page: string, required: readonly string[]): QuestStep[] {
+  const said = (item: string): boolean => steps.some((s) => lower(s.text).includes(lower(item)) || lower(s.container ?? '') === lower(item) || [...takesOf(s).map((g) => g.item), ...(s.receives ?? [])].some((i) => lower(i) === lower(item)))
+  const carried = new Map<QuestStep, string[]>()
+  for (const item of required) {
+    const m = said(item) ? null : new RegExp(`\\byou(?:'ll| will)? (?:also )?need (?:your |an? |the )?(?:\\[\\[|\\{\\{:)${questNamePattern(item)}(?:\\||\\]\\]|\\}\\})`, 'i').exec(page)
+    if (m === null) continue
+    const links = [...page.slice(m.index + m[0].length).split(/\n==/)[0].matchAll(/(?:\[\[|\{\{:)([^\]|}]+)/g)].map((x) => lower(x[1].trim()))
+    const step = links.filter((l) => l !== lower(item)).flatMap((l) => steps.find((s) => lower(s.text).includes(l) && required.some((r) => lower(r) === l)) ?? [])[0] as QuestStep | undefined
+    if (step !== undefined) carried.set(step, [...(carried.get(step) ?? []), item])
+  }
+  return carried.size === 0 ? steps : steps.map((s) => (carried.has(s) ? { ...s, carry: carried.get(s) } : s))
+}
+
 /** Rule d: the count a page with no steps says with an item it links. */
 function listedCount(page: string, item: string): number | undefined {
   const m = new RegExp(`(?<![\\w.,/+#-])(${QUEST_COUNT_WORD})\\s*x?\\s*(?:regular |special )?(?:\\[\\[|\\{\\{:)${questNamePattern(item)}\\s*(?:\\||\\]\\]|\\}\\})`, 'i').exec(page)
@@ -129,7 +145,7 @@ function listedCount(page: string, item: string): number | undefined {
 export function withStatedCounts(d: QuestDetail, wikitext: string, required: readonly string[]): QuestDetail {
   const page = plain(wikitext)
   if ((d.steps?.length ?? 0) > 0) {
-    const steps = countedSteps(d.steps ?? [], page, required)
+    const steps = withCarried(countedSteps(d.steps ?? [], page, required), page, required)
     return steps.every((s, i) => s === d.steps?.[i]) ? d : { ...d, steps }
   }
   if (d.handIns !== undefined) return d

@@ -187,6 +187,8 @@ export interface QuestGraphNode {
   need: number
   /** how many of `need` the steps not done yet still ask for, when some are done (questGraphNeeds.ts); absent: all of it */
   needLeft?: number
+  /** the player unticked it: never read as held, for any step */
+  undone?: true
   /** one of two or more steps a hand-in takes the SAME item from (Monk Epic Quest: A Metal Pipe from an iksar betrayer
    *  and from a drolvarg pawbuster, two pipes): the hand-in's whole count of it. The held count cannot tell the copies
    *  apart, so each such step reads held only once this many are held (`questHeldNeed`) */

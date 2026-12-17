@@ -9,6 +9,7 @@
 
 import { INVENTORY_EXPORT_COMMAND, INVENTORY_EXPORT_WINDOWS, lootedSinceExport, type AcquiredRow } from '../outputs/heldExport'
 import type { LootEvent } from '../types'
+import type { QuestGraphNode } from './questGraphTypes'
 import type { QuestEvidence, QuestInventoryExport } from './types'
 
 export type QuestHeldWitness =
@@ -111,12 +112,28 @@ export function questExportLine(inv: QuestInventoryExport | undefined, date: (ms
 
 /** How many of a node's item must be held for it to read held: its need, or, for one of several steps a hand-in takes
  *  the same item from (`sameItemNeed`: the two Metal Pipes), the hand-in's whole count (one pipe proves neither kill). */
-export const questHeldNeed = (n: { need: number; sameItemNeed?: number }): number => Math.max(n.need, n.sameItemNeed ?? 0)
+export const questHeldNeed = (n: { need: number; needLeft?: number; sameItemNeed?: number }): number => Math.max(questNeedLeft(n), n.sameItemNeed ?? 0)
+
+/** How many the steps still open ask for (questGraphNeeds.ts): a copy a done step used up is not asked again. */
+export const questNeedLeft = (n: { need: number; needLeft?: number }): number => n.needLeft ?? n.need
+
+/**
+ * Enough of `k`'s item is held for ONE step taking `count` of it, though other steps want more: the first of Totemic
+ * Armor's eight Dufrenite makes the boots ready. Not for a step one hand-in shares with others (`sameItemNeed`: one pipe
+ * proves neither kill), a step yielding several items, or one the player unticked.
+ */
+export function questEnoughFor(k: Partial<Pick<QuestGraphNode, 'item' | 'kind' | 'have' | 'yields' | 'sameItemNeed' | 'undone'>>, count: number): boolean {
+  if (k.item === undefined || k.kind === 'gate' || k.kind === 'coin' || k.undone === true || (k.yields?.length ?? 0) > 1 || (k.sameItemNeed ?? 0) > 1) return false
+  return count > 0 && (k.have ?? 0) >= count
+}
+
+/** How many of kid `i` step `n` takes in all: the edge's count times how often the step is still done. */
+export const questKidAsks = (n: { kidCounts?: readonly number[]; need?: number; needLeft?: number }, i: number): number => (n.kidCounts?.[i] ?? 0) * questNeedLeft({ need: n.need ?? 1, needLeft: n.needLeft })
 
 /** A graph node's "have / need" ("2 / 4"), only where it says something: a count is needed or some is held.
  *  A step yielding several items counts the one held least (its hover names each, `questYieldsLine`). One of several
  *  steps giving a hand-in the same item counts against the hand-in's whole count ("1 / 2" pipes). */
-export function questNodeHave(n: { have: number; need: number; sameItemNeed?: number; item?: string; kind: string; state: string; yields?: string[]; yieldsHave?: number[] }): string {
+export function questNodeHave(n: { have: number; need: number; needLeft?: number; sameItemNeed?: number; item?: string; kind: string; state: string; yields?: string[]; yieldsHave?: number[] }): string {
   // a done step's items may be handed in already: "0 / 4" there would read as missing
   if (n.item === undefined || n.state === 'done' || n.kind === 'quest' || n.kind === 'gate' || n.kind === 'coin') return ''
   const have = n.yields !== undefined && n.yields.length > 1 ? Math.min(n.have, ...n.yields.slice(1).map((_, i) => n.yieldsHave?.[i + 1] ?? 0)) : n.have

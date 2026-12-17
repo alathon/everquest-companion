@@ -4,7 +4,9 @@
 
 import type { QuestGraphInput, QuestGraphNode } from './questGraphTypes'
 import { questDropsToo, questKillSources } from './questKillSources'
+import { questNeedLeft } from './questHeld'
 import { questRaidMobs } from './questRaidMark'
+import { settles } from './questState'
 import { itemSourceWords } from './questText'
 import { questZoneList } from './questZoneWords'
 import type { TNode } from './questTemplate'
@@ -117,6 +119,34 @@ export function shareApart(groups: readonly (readonly string[])[], byKey: Readon
   }
 }
 
+/** Why a step is settled is the item itself, held: a second letter of the name further on covers the steps before it, and
+ *  proves nothing handed over. */
+function settledByHeld(p: QuestGraphNode, item: string, byKey: ReadonlyMap<string, QuestGraphNode>, seen = new Set<string>()): boolean {
+  if (p.state === 'held') return [p.item, ...(p.yields ?? [])].some((i) => i?.toLowerCase() === item.toLowerCase())
+  if (p.why !== 'parent' || seen.has(p.key)) return false
+  seen.add(p.key)
+  return p.parents.some((k) => { const x = byKey.get(k); return x !== undefined && settledByHeld(x, item, byKey, seen) })
+}
+
+/** The same once the states are known: a step whose item every taker has had asks for no copy any more, so the others read
+ *  held at what is still needed (a letter handed in left the other quest's at "1 / 2" for good, 2026-12-16). True when a
+ *  count moved, and the states are to be worked out again. */
+export function shareApartLeft(groups: readonly (readonly string[])[], byKey: ReadonlyMap<string, QuestGraphNode>): boolean {
+  let moved = false
+  for (const keys of groups) {
+    const all = keys.flatMap((k) => byKey.get(k) ?? [])
+    const used = (n: QuestGraphNode): boolean => (n.parents.length === 0 ? n.state === 'done' : n.parents.every((p) => { const x = byKey.get(p); return x !== undefined && settles(x) && !settledByHeld(x, n.item ?? '', byKey) }))
+    const open = all.filter((n) => !used(n))
+    const total = open.reduce((sum, n) => sum + questNeedLeft(n), 0)
+    for (const n of open) {
+      if (n.sameItemNeed === total) continue
+      n.sameItemNeed = total
+      moved = true
+    }
+  }
+  return moved
+}
+
 /** A get step's hover words for its other sources ("Dropped by X and 123 other mobs", questText.ts). */
 export function setSourceWords(n: QuestGraphNode, items: QuestItemIndex, npcs: QuestNpcIndex): void {
   const words = n.kind === 'item' ? itemSourceWords(n, items, npcs) : undefined
@@ -124,10 +154,18 @@ export function setSourceWords(n: QuestGraphNode, items: QuestItemIndex, npcs: Q
 }
 
 /** What each quest ends in: its last step's rewards, or each piece of a set (questFinalReward.ts). */
-export function finalsOf(rootKeys: Record<string, string[]>, byKey: ReadonlyMap<string, QuestGraphNode>): Record<string, string[]> {
+export function finalsOf(rootKeys: Record<string, string[]>, byKey: ReadonlyMap<string, QuestGraphNode>, listed: (page: string) => readonly string[] = () => []): Record<string, string[]> {
   const rewards = (k: string): string[] => {
     const n = byKey.get(k)
     return n?.rewards ?? (n?.item === undefined ? [] : [n.item])
   }
-  return Object.fromEntries(Object.entries(rootKeys).map(([page, keys]) => [page, [...new Set(keys.flatMap(rewards))]]))
+  const given = (n: QuestGraphNode): string[] => [n.item, ...(n.yields ?? []), ...(n.rewards ?? [])].flatMap((i) => (i === undefined ? [] : [i.toLowerCase()]))
+  const ends = (page: string, keys: readonly string[]): string[] => {
+    const own = keys.flatMap(rewards)
+    if (keys.length < 2) return own
+    // several last steps name their own rewards; what the page pays and no step names (Mining Caps' gems) is an end too
+    const said = new Set([...byKey.values()].filter((n) => n.qs.includes(page)).flatMap(given))
+    return [...own, ...listed(page).filter((r) => !said.has(r.toLowerCase()))]
+  }
+  return Object.fromEntries(Object.entries(rootKeys).map(([page, keys]) => [page, [...new Set(ends(page, keys))]]))
 }

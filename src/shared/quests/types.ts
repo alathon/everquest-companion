@@ -103,6 +103,9 @@ export interface QuestStep {
   receives?: string[]
   /** items the step tells the player to obtain, with no hand-in ("Obtain Cloth Shirt") */
   needs?: QuestItemNeed[]
+  /** items to have with you for this step and keep, which no step of the quest takes ("You'll need your Key to Charasis"):
+   *  scripts/sources/questStatedCounts.ts rule f */
+  carry?: string[]
   gate?: QuestFactionGate
   /** standing changes this step causes (plan D20). A change the page states for the quest but ties
    *  to no step stays on `QuestEntry.factions` only, and the screen says "at some step". */

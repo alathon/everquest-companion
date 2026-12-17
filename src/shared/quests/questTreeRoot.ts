@@ -77,13 +77,16 @@ const combineEnds = (root: TNode, finals: readonly string[], missing: readonly Q
  * other step is a root of its own, named by its own piece; the quest is done when every root is.
  */
 export function markPieces(root: TNode, others: TNode[], x: QuestIn): void {
-  root.rewards = root.item ? [root.item] : root.rewards
+  const listed = new Set((x.q.rewards ?? []).map((r) => lower(r.name)))
+  // a piece's step may give two of the page's rewards (bone chips or a zombie skin for one mining cap)
+  const own = (t: TNode): string[] => [...new Set([t.item ?? '', ...(t.yields ?? []).filter((y) => listed.has(lower(y)))])]
+  root.rewards = root.item ? own(root) : root.rewards
   root.alsoRoots = others.map((t) => {
     addQuestExtras(t, x.q, x.detail)
     // keyed by its item while it fed another step (a wrong chain of one armour piece to the next, questCameBack.ts): its ticks come along
     t.alsoKeys = [...(t.alsoKeys ?? []), t.key]
     t.key = rootKey(x.q.page) + '#' + lower(t.item ?? t.stepId ?? '')
-    t.rewards = t.item ? [t.item] : undefined
+    t.rewards = t.item ? own(t) : undefined
     return t
   })
 }
