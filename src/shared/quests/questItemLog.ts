@@ -29,6 +29,9 @@ export const QUEST_ITEM_LOG_KEY = 'eq.questItemLog'
 /** Lines kept: the Event log shows them all, the Status section the newest two. */
 export const QUEST_ITEM_LOG_MAX = 30
 
+/** Of those, spell offers at most: other players write them, and theirs never push the player's own quest items out. */
+export const SPELL_OFFER_LOG_MAX = 10
+
 /** The Status section's size and how long a line stays in it before the section empties rather than goes stale. */
 export const QUEST_STATUS_MAX = 2
 export const QUEST_STATUS_MAX_AGE_MS = 10 * 60_000
@@ -77,10 +80,17 @@ export function questItemLogEntry(w: Pick<QuestItemWarning, 'signal' | 'short' |
   return { id: `${String(ts)}:${String(seq)}`, ts, signal: w.signal, line: w.short, quest: w.quest, color: ALERT_BANNER_COLOR_HEX[named], ...(w.page === undefined ? {} : { page: w.page }) }
 }
 
+/** The newest lines the list keeps. */
+function capped(entries: readonly QuestItemLogEntry[]): QuestItemLogEntry[] {
+  const offers = entries.filter((e) => e.signal === 'spellOffer')
+  const gone = new Set(offers.slice(0, -SPELL_OFFER_LOG_MAX))
+  return entries.filter((e) => !gone.has(e)).slice(-QUEST_ITEM_LOG_MAX)
+}
+
 /** The list with one more line, the oldest dropped past the cap; another character's lines go first. */
 export function appendQuestItemLog(log: QuestItemLog, entry: QuestItemLogEntry, character: string | undefined): QuestItemLog {
   const mine = log.character === character ? log.entries : []
-  return { ...(character === undefined ? {} : { character }), entries: [...mine, entry].slice(-QUEST_ITEM_LOG_MAX) }
+  return { ...(character === undefined ? {} : { character }), entries: capped([...mine, entry]) }
 }
 
 /** The empty list for a character (a start, a character switch). */
@@ -110,7 +120,7 @@ export function parseQuestItemLog(raw: string | null): QuestItemLog {
     if (typeof o !== 'object' || o === null || Array.isArray(o)) return EMPTY_QUEST_ITEM_LOG
     const r = o as Record<string, unknown>
     const entries = (Array.isArray(r.entries) ? (r.entries as unknown[]) : []).map(readEntry).filter((e): e is QuestItemLogEntry => e !== null)
-    return { ...(typeof r.character === 'string' && r.character !== '' ? { character: r.character } : {}), entries: entries.slice(-QUEST_ITEM_LOG_MAX) }
+    return { ...(typeof r.character === 'string' && r.character !== '' ? { character: r.character } : {}), entries: capped(entries) }
   } catch {
     return EMPTY_QUEST_ITEM_LOG
   }
