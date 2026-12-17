@@ -11,7 +11,8 @@
 // values to stats baesd on my old formula"*). What the game says instead:
 //   * INT and WIS are MANA and nothing else for damage (owner: they *"Jaut provide mana pool"*): a
 //     point is the client's mana per point x 2.5 (the stat between 100 and 200), for each picked class
-//     that casts from that stat. A warrior's INT is worth nothing.
+//     that casts from that stat. A warrior's INT is worth nothing. Each is a Mana chip of its own (owner,
+//     2026-12-16); plain Mana counts once, at the higher of the two (`tierChips.ts`, `onBoard` here).
 //   * STA is HP: the client's HP per STA of the two largest class pools, added (`classPools.ts`).
 //   Both read the game's own `Resources/basedata.txt` when main found it; without it the classic
 //   formulas stand: `0.1875 x level` mana a point, `level x F / 3000` HP a STA, F the best HP factor.
@@ -39,14 +40,22 @@ import { skillModShare } from './bisSkillMods'
 import type { SkillMod } from './skillMod'
 import { gearHandedness, hasteCredit, isRangedWeapon } from './roleWeights'
 import {
-  CHIP_KEYS,
+  BOARD_STATS,
   SPLIT_RESISTS,
-  activeChips,
+  boardStat,
+  boardStats,
   isRatioChip,
   isSplitResist,
+  laneOf,
+  lowerMana,
+  scoredChips,
   tierWeight,
   type AimStat,
+  type BoardStat,
+  type ManaChip,
   type RatioChip,
+  type ScoredChip,
+  type TierBoard,
   type TierChip,
   type TierSetup
 } from './tierChips'
@@ -56,7 +65,8 @@ import { statsWithWorn } from './wornEffect'
 /** What a score reads off an item. `GearRow` is one. */
 export type TierItem = Pick<GearRow, 'stats'> & Partial<Pick<GearRow, 'skill' | 'dropLevels' | 'eraTag' | 'slots' | 'skillMods' | 'worn'>>
 
-export type ChipValues = Partial<Record<TierChip, number>>
+/** What an item gives each chip; `onBoard` reads the Mana ones off a board. */
+export type ChipValues = Partial<Record<ScoredChip, number>>
 
 // ---- the game's conversions ----------------------------------------------------------------------
 
@@ -130,11 +140,36 @@ function resistOf(stats: GearStats, key: keyof GearStats): number | undefined {
   return total
 }
 
-/** HP with STA, MANA with INT/WIS: present when the item states any part (law 1: absent is not zero). */
+/**
+ * HP with STA; `MANA` with INT and WIS, and each Mana chip on its own, plain Mana with its attribute. Present when the
+ * item states any part (law 1: absent is not zero).
+ */
 function pools(stats: GearStats, conv: Conversions, out: ChipValues): void {
   if (stats.HP !== undefined || stats.STA !== undefined) out.HP = (stats.HP ?? 0) + (stats.STA ?? 0) * conv.hpPerSta
-  const fromStats = (stats.WIS ?? 0) * conv.manaPerWis + (stats.INT ?? 0) * conv.manaPerInt
-  if (stats.MP !== undefined || fromStats !== 0) out.MANA = (stats.MP ?? 0) + fromStats
+  const wis = (stats.WIS ?? 0) * conv.manaPerWis
+  const int = (stats.INT ?? 0) * conv.manaPerInt
+  const put = (chip: ScoredChip, attributes: number): void => {
+    if (stats.MP !== undefined || attributes !== 0) out[chip] = (stats.MP ?? 0) + attributes
+  }
+  put('MANA', wis + int)
+  put('MANA_INT', int)
+  put('MANA_WIS', wis)
+}
+
+/**
+ * A CHIP'S VALUE AS THE BOARD COUNTS IT. `low` is the Mana chip in the lower lane (`tierChips.lowerMana`): plain Mana
+ * counted in the other one already, so this one gives its attribute's mana alone.
+ */
+export function onBoard(values: ChipValues, chip: ScoredChip, low: ManaChip | undefined): number | undefined {
+  if (chip !== low) return values[chip]
+  const attribute = (values.MANA ?? 0) - (values[chip === 'MANA_INT' ? 'MANA_WIS' : 'MANA_INT'] ?? 0)
+  return Math.abs(attribute) < 1e-6 ? undefined : attribute
+}
+
+/** A stat's value over the whole board: `MANA` is what the Mana chips in a lane give, so one in Unassigned adds no attribute. */
+export function statOnBoard(values: ChipValues, stat: BoardStat, board: TierBoard): number | undefined {
+  const low = stat === 'MANA' ? lowerMana(board) : undefined
+  return low !== undefined && board[low] === 'Off' ? values[low === 'MANA_INT' ? 'MANA_WIS' : 'MANA_INT'] : values[stat]
 }
 
 /**
@@ -208,8 +243,8 @@ export interface TierModel {
   conv: Conversions
   /** the level, classes and Ambidexterity the ratio chips are worked out at (`meleeModel.ts`) */
   melee: MeleeSetup
-  /** one good endgame piece of each chip */
-  units: Readonly<Record<TierChip, number>>
+  /** one good endgame piece of each stat; both Mana chips share Mana's (`chipUnit`) */
+  units: Readonly<Record<BoardStat, number>>
   /** the median stat budget per `slot|band` */
   typicalBudget: ReadonlyMap<string, number>
   /** chip values per item, derived once */
@@ -237,29 +272,29 @@ function isEndgame(item: TierItem): boolean {
   return band === 'lvl 51+' || band === 'Legends revamp'
 }
 
-function measureUnits(rows: readonly TierItem[], valuesOf: TierModel['valuesOf']): Record<TierChip, number> {
-  const all = new Map<TierChip, number[]>()
-  const end = new Map<TierChip, number[]>()
+function measureUnits(rows: readonly TierItem[], valuesOf: TierModel['valuesOf']): Record<BoardStat, number> {
+  const all = new Map<ScoredChip, number[]>()
+  const end = new Map<ScoredChip, number[]>()
   for (const row of rows) {
     const top = isEndgame(row)
-    for (const [chip, v] of Object.entries(valuesOf(row)) as [TierChip, number][]) {
+    for (const [chip, v] of Object.entries(valuesOf(row)) as [ScoredChip, number][]) {
       if (!(v > 0)) continue
       pushTo(all, chip, v)
       if (top) pushTo(end, chip, v)
     }
   }
-  const units = {} as Record<TierChip, number>
-  for (const chip of CHIP_KEYS) {
+  const units = {} as Record<BoardStat, number>
+  for (const chip of BOARD_STATS) {
     const e = end.get(chip) ?? []
     units[chip] = (e.length >= MIN_ENDGAME_SAMPLES ? median(e) : median(all.get(chip) ?? [])) ?? 1
   }
   return units
 }
 
-/** An item's stat budget: its positive values in units, over the board's chips (RESISTS, not the five). */
-export function budgetPoints(values: ChipValues, units: Readonly<Record<TierChip, number>>): number {
+/** An item's stat budget: its positive values in units, over the board's stats (RESISTS, not the five). */
+export function budgetPoints(values: ChipValues, units: TierModel['units']): number {
   let total = 0
-  for (const chip of activeChips(false)) {
+  for (const chip of boardStats(false)) {
     const v = values[chip]
     if (v !== undefined && v > 0) total += v / units[chip]
   }
@@ -401,7 +436,7 @@ export function cellRatio(item: TierItem, chip: RatioChip, ctx: Pick<TierContext
 /** An item's chip values as they count in the context's cell: a ratio by `cellRatio`, left out where it does not swing. */
 export function cellValues(item: TierItem, ctx: Pick<TierContext, 'model' | 'slot' | 'classes'>): ChipValues {
   const out: ChipValues = {}
-  for (const [chip, v] of Object.entries(ctx.model.valuesOf(item)) as [TierChip, number][]) {
+  for (const [chip, v] of Object.entries(ctx.model.valuesOf(item)) as [ScoredChip, number][]) {
     const value = isRatioChip(chip) ? cellRatio(item, chip, ctx)?.value : v
     if (value !== undefined) out[chip] = value
   }
@@ -410,7 +445,9 @@ export function cellValues(item: TierItem, ctx: Pick<TierContext, 'model' | 'slo
 
 /** One chip's share of a score — what the sheet's "why" line reads. */
 export interface TierTerm {
-  chip: TierChip
+  chip: ScoredChip
+  /** the Mana chip in the lower lane: `value` is its attribute's mana alone, plain Mana counted in the other's lane */
+  attributeOnly?: true
   value: number
   points: number
   /** how much of `value` counts beside the rest of the loadout, when a cap takes some (`bisCaps.countedBeside`) */
@@ -423,7 +460,7 @@ export interface TierTerm {
   mods?: readonly SkillMod[]
 }
 
-function countedValue(chip: TierChip, value: number, ctx: TierContext): number | undefined {
+function countedValue(chip: ScoredChip, value: number, ctx: TierContext): number | undefined {
   if (chip !== 'HASTE') return value
   return ctx.skipHaste === true ? undefined : hasteCredit(value, ctx.ownedHaste ?? 0)
 }
@@ -433,8 +470,8 @@ function countedValue(chip: TierChip, value: number, ctx: TierContext): number |
  * five split chips in one lane score exactly what the one Resists chip scores there (owner, 2026-11-25:
  * *"Resists are overweighted when split"*).
  */
-export function chipUnit(units: Readonly<Record<TierChip, number>>, chip: TierChip): number {
-  return isSplitResist(chip) ? units.RESISTS * SPLIT_RESISTS.length : units[chip]
+export function chipUnit(units: TierModel['units'], chip: ScoredChip): number {
+  return isSplitResist(chip) ? units.RESISTS * SPLIT_RESISTS.length : units[boardStat(chip)]
 }
 
 /** Every chip the item earns points on, in chip order. Off chips and zero values are left out. */
@@ -444,15 +481,19 @@ export function tierTerms(item: TierItem, ctx: TierContext): TierTerm[] {
   if (ctx.slot === 'AMMO') return []
   const values = ctx.model.valuesOf(item)
   const terms: TierTerm[] = []
-  for (const chip of activeChips(ctx.setup.split)) {
-    const weight = tierWeight(ctx.setup.board[chip], ctx.setup.step)
-    const stated = values[chip]
+  const low = lowerMana(ctx.setup.board)
+  for (const chip of scoredChips(ctx.setup)) {
+    const weight = tierWeight(laneOf(ctx.setup.board, chip), ctx.setup.step)
+    const stated = onBoard(values, chip, low)
     if (weight === 0 || stated === undefined) continue
     const ratio = isRatioChip(chip) ? cellRatio(item, chip, ctx) : undefined
     const value = isRatioChip(chip) ? ratio?.value : countedValue(chip, stated, ctx)
     if (value === undefined || value === 0) continue
     const points = (weight * value) / chipUnit(ctx.model.units, chip)
-    terms.push(ratio === undefined ? { chip, value, points } : { chip, value, points, ratio })
+    const term: TierTerm = { chip, value, points }
+    if (ratio !== undefined) term.ratio = ratio
+    if (chip === low) term.attributeOnly = true
+    terms.push(term)
   }
   // The Skill mods chip states no value of its own: the mods are priced through their stand-ins' lanes.
   const mods = skillModShare(item.skillMods, { setup: ctx.setup, units: ctx.model.units, conv: ctx.model.conv })

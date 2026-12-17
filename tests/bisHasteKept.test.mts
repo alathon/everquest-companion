@@ -14,7 +14,7 @@ import { buildBisSheet, wornBySheet, type BisOptions, type BisSheet } from '../s
 import type { GearRow } from '../src/shared/planner/gear'
 import { scaleGearRow } from '../src/shared/planner/gearScale'
 import { attributeCaps } from '../src/shared/planner/statCaps'
-import { CHIP_KEYS, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
 import { buildTierModel, conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
 
 function row(name: string, slot: GearRow['slots'][number], stats: GearRow['stats']): GearRow {
@@ -25,7 +25,7 @@ const setup = (lanes: Partial<Record<TierChip, Tier>>): TierSetup => ({ board: {
 
 function model(classes: readonly ClassAbbr[]): TierModel {
   const conv = conversionsFor(classes, 55)
-  return { conv, melee: { level: 55, classes, ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 55) }
+  return { conv, melee: { level: 55, classes, ambidexterity: false }, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 55) }
 }
 
 // One belt slot and one cloak slot, each with a STR piece that outscores its haste piece; the Any cells take neither.
@@ -70,7 +70,7 @@ test("his sheet (WAR/MNK/SHM, level 55, +11, his board, Haste in A or B, holding
   const classes: ClassAbbr[] = ['WAR', 'MNK', 'SHM']
   const rows = corpus.map((r) => scaleGearRow(r, { full: 11, fraction: 0 }))
   const m = buildTierModel(corpus, classes, 55, { admit: (r) => !eraHides(r as never, true) })
-  const his = (haste: Tier): TierSetup => setup({ AC: 'S', HP: 'S', RESISTS: 'S', STR: 'S', RATIO_1H: 'S', DEX: 'A', HASTE: haste, ATTACK: 'B', MANA_REGEN: 'B', AGI: 'C', MANA: 'D', END: 'B', END_REGEN: 'B' })
+  const his = (haste: Tier): TierSetup => setup({ AC: 'S', HP: 'S', RESISTS: 'S', STR: 'S', RATIO_1H: 'S', DEX: 'A', HASTE: haste, ATTACK: 'B', MANA_REGEN: 'B', AGI: 'C', MANA_INT: 'D', MANA_WIS: 'D', END: 'B', END_REGEN: 'B' })
   const held = new Map([['belt of the four winds', 1], ["blood's unity", 1], ['jagged blade of war', 1], ["wu's fist of mastery", 2]])
   const opts = (haste: Tier): BisOptions => ({ rows, setup: his(haste), model: m, classes, admit: (r) => !eraUnconfirmed(r as never, true), held, hasteRoom: 85, statCaps: attributeCaps({ value: 553, over: 0.2 }), outside: { STR: 299, DEX: 293, AGI: 237, STA: 204 } })
   for (const haste of ['A', 'B'] as const) {

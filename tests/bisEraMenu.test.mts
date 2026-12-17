@@ -18,7 +18,7 @@ import { UNKNOWN_ERA, eraView } from '../src/shared/eraView'
 import { setMet } from '../src/shared/metInLog'
 import type { GearRow } from '../src/shared/planner/gear'
 import { bisAdmits, buildBisSheet, type BisOptions } from '../src/shared/planner/bisSheet'
-import { CHIP_KEYS, uniformBoard } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, uniformBoard } from '../src/shared/planner/tierChips'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
 
 afterEach(() => {
@@ -66,7 +66,7 @@ function ring(name: string, str: number): GearRow {
 }
 const MODEL: TierModel = (() => {
   const conv = conversionsFor([], 60)
-  return { conv, melee: { level: 60, classes: [], ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
+  return { conv, melee: { level: 60, classes: [], ambidexterity: false }, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
 })()
 
 test('on the sheet: a worn ring of a release left out is no pick, in either mode; Current era still lets a held copy through', () => {

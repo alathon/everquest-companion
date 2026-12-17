@@ -16,7 +16,7 @@
 
 import { useEffect, useState, type JSX } from 'react'
 import { Box, Button, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
-import type { TierChip, TierSetup } from '@shared/planner/tierChips'
+import type { BoardStat, TierSetup } from '@shared/planner/tierChips'
 import { statCapCaption, type StatCap } from '@shared/reincarnationCap'
 import { AimBar, AimNote } from './BisAims'
 import { CAPPED_ATTRIBUTES, LEGENDS_STAT_CAP, statCapFor, tankResistTargets, withAims, withCaps, type BisPrefs } from './bisPrefs'
@@ -85,7 +85,7 @@ function Toolbar({ prefs, setPrefs, setup, statCap: inForce }: Omit<BisTargetsPr
   const typed = statCapFor(prefs, inForce.value)
   const [cap, setCap] = useState(String(typed))
   useEffect(() => setCap(String(typed)), [typed])
-  const set = (change: Partial<Record<TierChip, number | undefined>>): void => setPrefs(withCaps(prefs, setup, change))
+  const set = (change: Partial<Record<BoardStat, number | undefined>>): void => setPrefs(withCaps(prefs, setup, change))
   const statCap = Number(cap) > 0 ? Math.round(Number(cap)) : inForce.value
   // Only a number the player changed is kept, so the cap follows the next reincarnation by itself.
   const kept = statCap === inForce.value ? LEGENDS_STAT_CAP : statCap

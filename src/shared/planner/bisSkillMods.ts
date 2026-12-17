@@ -11,23 +11,21 @@
 //
 // THE PLAN'S GATES, READ OFF THE BOARD: a focus that weighs the stand-in at 0 scores the mod 0 there, so
 // a stand-in the board has in Unassigned scores it 0 here. Channeling's casting stat is Mana by the
-// picked classes' conversion (none for a pure melee party); Archery and Throwing count only while the
+// picked classes' conversion (none for a pure melee party), at the Mana chip of the attribute they cast from
+// (`castingStandIn`); Archery and Throwing count only while the
 // Ranged ratio chip is in a tier (the Plan counts them for the Ranged focus only).
 //
 // PURE, relative imports (the shared/planner house rule).
 
 import type { GearRole } from './roleWeights'
 import type { SkillMod } from './skillMod'
-import { skillModWorth, type SkillModStandIn } from './skillModWorth'
-import { tierWeight, type TierChip, type TierSetup } from './tierChips'
-
-/** The board chip a stand-in stat is: the casting stat is the Mana it gives. */
-const CHIP_OF: Readonly<Record<SkillModStandIn, TierChip>> = { ATTACK: 'ATTACK', AC: 'AC', BACKSTAB: 'BACKSTAB', DEX: 'DEX', manaStat: 'MANA' }
+import { skillModWorth } from './skillModWorth'
+import { MANA_CHIPS, boardStat, laneOf, lowerMana, tierWeight, type BoardStat, type ScoredChip, type TierSetup } from './tierChips'
 
 /** Mana per point of the casting stat, and the board's units: what a stand-in's points come to on the board. */
 export interface SkillModBoard {
   setup: TierSetup
-  units: Readonly<Record<TierChip, number>>
+  units: Readonly<Record<BoardStat, number>>
   /** mana per point of INT and of WIS for the picked classes (`tierWeights.conversionsFor`) */
   conv: { manaPerInt: number; manaPerWis: number }
 }
@@ -35,16 +33,27 @@ export interface SkillModBoard {
 /** Does the board serve one of the focuses a skill is limited to? */
 function servesFocus(focuses: readonly GearRole[] | undefined, setup: TierSetup): boolean {
   if (focuses === undefined) return true
-  return focuses.some((f) => (f === 'range' ? setup.board.RATIO_RANGED !== 'Off' : setup.board.MANA !== 'Off'))
+  return focuses.some((f) => (f === 'range' ? setup.board.RATIO_RANGED !== 'Off' : laneOf(setup.board, 'MANA') !== 'Off'))
+}
+
+/**
+ * The casting stat as a board chip: the Mana it gives, at the chip of the attribute these classes cast from. Classes
+ * that cast from both, with the two chips in lanes of their own: the attribute that is worth more on this board.
+ */
+function castingStandIn(points: number, { setup, conv }: SkillModBoard): { chip: ScoredChip; value: number } {
+  if (lowerMana(setup.board) === undefined) return { chip: 'MANA', value: points * Math.max(conv.manaPerInt, conv.manaPerWis) }
+  const [int, wis] = MANA_CHIPS.map((chip) => ({ chip, perPoint: chip === 'MANA_INT' ? conv.manaPerInt : conv.manaPerWis }))
+  const worth = (c: typeof int): number => c.perPoint * tierWeight(setup.board[c.chip], setup.step)
+  const best = worth(wis) > worth(int) ? wis : int
+  return { chip: best.chip, value: points * best.perPoint }
 }
 
 /** One mod on this board: the chip it stands in as, its stand-in points (Mana for the casting stat), its points in C. */
-function modOnBoard(mod: SkillMod, board: SkillModBoard): { chip: TierChip; value: number; atC: number } | undefined {
+function modOnBoard(mod: SkillMod, board: SkillModBoard): { chip: ScoredChip; value: number; atC: number } | undefined {
   const worth = skillModWorth(mod)
   if (worth === undefined || !servesFocus(worth.focuses, board.setup)) return undefined
-  const chip = CHIP_OF[worth.standIn]
-  const value = worth.standIn === 'manaStat' ? worth.points * Math.max(board.conv.manaPerInt, board.conv.manaPerWis) : worth.points
-  return { chip, value, atC: (tierWeight(board.setup.board[chip], board.setup.step) * value) / board.units[chip] }
+  const { chip, value } = worth.standIn === 'manaStat' ? castingStandIn(worth.points, board) : { chip: worth.standIn, value: worth.points }
+  return { chip, value, atC: (tierWeight(laneOf(board.setup.board, chip), board.setup.step) * value) / board.units[boardStat(chip)] }
 }
 
 /** One mod's points with the Skill mods chip in C: its stand-in points at the board's lane for the stand-in. */
@@ -60,7 +69,7 @@ export function skillModAtC(mod: SkillMod, board: SkillModBoard): number {
  */
 export interface SkillModPart {
   mod: SkillMod
-  chip: TierChip
+  chip: ScoredChip
   amount: number
   points: number
 }
@@ -98,7 +107,7 @@ export function skillModShare(mods: readonly SkillMod[] | undefined, board: Skil
 /** One skill as the hover's table compares it: each side's percent and stand-in amount; a side that states none is undefined. */
 export interface SkillModPair {
   skill: string
-  chip: TierChip
+  chip: ScoredChip
   best?: { percent: number; amount: number }
   worn?: { percent: number; amount: number }
   /** every part on either side, for the row's hover */
@@ -122,6 +131,6 @@ export function skillModPairs(best: readonly SkillModPart[], worn: readonly Skil
 }
 
 /** A score's terms without the Skill mods one: the card words the mods on a line of their own. */
-export function withoutSkillMods<T extends { chip: TierChip }>(terms: readonly T[]): T[] {
+export function withoutSkillMods<T extends { chip: ScoredChip }>(terms: readonly T[]): T[] {
   return terms.filter((t) => t.chip !== 'SKILL_MOD')
 }
