@@ -61,11 +61,15 @@ function ScreenFound({ screen }: { screen: MoteScreen }): JSX.Element | null {
   )
 }
 
+/** Side by side only where the PAGE has room for both, the side menu counted: the window's own width let a 900 px window
+ *  squeeze the table until its counts were cut off (2026-12-16). */
 function UpgradePane({ table }: { table: MoteTable }): JSX.Element {
   return (
-    <Box sx={{ display: 'grid', gap: 1.5, alignItems: 'start', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '340px minmax(0, 1fr)' } }}>
-      <MoteTargetPanel />
-      <MoteStepTable table={table} />
+    <Box sx={{ containerType: 'inline-size' }}>
+      <Box sx={{ display: 'grid', gap: 1.5, alignItems: 'start', gridTemplateColumns: 'minmax(0, 1fr)', '@container (min-width: 780px)': { gridTemplateColumns: '340px minmax(0, 1fr)' } }}>
+        <MoteTargetPanel />
+        <MoteStepTable table={table} />
+      </Box>
     </Box>
   )
 }

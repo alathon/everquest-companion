@@ -68,7 +68,7 @@ export function HeldFrom({ held, feed }: { held: HeldCounts; feed: MoteFeed }): 
   )
 }
 
-/** The ten boxes, two across. */
+/** The ten boxes, two across beside the step table, more where the panel is wide. */
 export function MoteHoldings(): JSX.Element {
   const state = useMoteCalc()
   const feed = useMoteFeed()
@@ -77,7 +77,7 @@ export function MoteHoldings(): JSX.Element {
     <Box data-testid="mote-holdings">
       <Typography variant="subtitle2">{`${state.fam === 'm' ? 'Motes' : 'Fragments'} you hold`}</Typography>
       <HeldFrom held={held} feed={feed} />
-      <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', columnGap: 1.5, rowGap: 0.75, mt: 0.75 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(148px, 1fr))', columnGap: 1.5, rowGap: 0.75, mt: 0.75 }}>
         {MOTE_GRADES.map((g, i) => (
           <Stack key={g} direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between' }}>
             <Typography variant="body2" title={g === 'Plain' ? `${state.fam === 'm' ? 'Mote' : 'Fragment'} of Potential` : undefined}>

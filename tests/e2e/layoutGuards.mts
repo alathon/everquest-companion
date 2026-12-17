@@ -160,3 +160,32 @@ export async function expectNoBrokenWords(page: Page, root: string, label: strin
   check(`[${label}] no word breaks across lines`, judged > 0 && broken.length === 0, detail)
   return broken
 }
+
+/**
+ * Every match of `selector` is drawn whole across: nothing that clips it (a card, a scroller, the window) cuts its left
+ * or right side, no box around it scrolls sideways, and a text box shows its whole text. Asked of the few things a screen
+ * must never lose at a narrow width (2026-12-16: Motes' "How many" and the spell set's name at 900 px).
+ */
+export async function expectShownWhole(page: Page, selector: string, label: string): Promise<void> {
+  const { n, cut } = await page.evaluate((sel) => {
+    const els = Array.from(document.querySelectorAll(sel))
+    const cut = els.flatMap((el) => {
+      const r = el.getBoundingClientRect()
+      const name = `${el.getAttribute('data-testid') ?? el.tagName.toLowerCase()} "${(el instanceof HTMLInputElement ? el.value : (el.textContent ?? '')).slice(0, 24)}"`
+      if (r.width < 1) return [`${name} is not drawn`]
+      const why: string[] = []
+      if (Math.max(-r.left, r.right - window.innerWidth) > 1) why.push(`${name} is past the window`)
+      if (el instanceof HTMLInputElement && el.scrollWidth > el.clientWidth + 1) why.push(`${name} shows ${String(el.clientWidth)} of ${String(el.scrollWidth)} px`)
+      // every box around it that clips or scrolls (no named helper in here: the loader wraps one in `__name`)
+      for (const p of Array.from(document.querySelectorAll('*')).filter((b) => b !== el && b.contains(el) && getComputedStyle(b).overflowX !== 'visible')) {
+        const b = p.getBoundingClientRect()
+        const where = p.getAttribute('data-testid') ?? p.tagName.toLowerCase()
+        if (Math.max(b.left - r.left, r.right - b.right) > 1) why.push(`${name} is cut by ${where}`)
+        if (p.scrollWidth > p.clientWidth + 1) why.push(`${where} scrolls sideways`)
+      }
+      return why
+    })
+    return { n: els.length, cut: [...new Set(cut)] }
+  }, selector)
+  check(`[${label}] shown whole`, n > 0 && cut.length === 0, cut.length === 0 ? `${String(n)} judged` : cut.slice(0, 6).join('; '))
+}
