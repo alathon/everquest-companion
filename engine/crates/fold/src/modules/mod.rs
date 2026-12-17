@@ -21,6 +21,9 @@ pub mod alerts_early;
 /// The alerts module's matcher half: the evaluator is a different kind of thing from the two maps
 /// the fold keeps, and one file would put it past the repo's factoring ceiling.
 pub mod alerts_rules;
+/// `auctionHouse`: the player's own Auction House sales, purchases and take-downs, and what merchants
+/// offered, for the Auction House tab.
+pub mod auction_house;
 pub mod bazaar;
 mod bazaar_index;
 pub mod bazaar_offers;

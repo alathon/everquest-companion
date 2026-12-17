@@ -45,7 +45,7 @@ export type View =
   // INVENTORY (fork #34, 2026-12-16; the owner: "I think inventory as a tab"): what the newest inventory
   // export lists, what each item is for, and the player's keep and junk marks.
   | 'inventory'
-  // BAZAAR (2026-10-06): what trade chat asked and offered per item, per day.
+  // AUCTION HOUSE (the Bazaar until 2026-12-16; the id stays): the player's own trades and what trade chat asks.
   | 'bazaar'
   // CHAT (owner, 2026-12-06, after upstream PR #42's idea): every chat message the log holds, searchable.
   | 'chat'
@@ -149,7 +149,7 @@ export const VIEW_LABELS: Record<View, string> = {
   overlays: 'Overlays',
   loot: 'Loot',
   inventory: 'Inventory',
-  bazaar: 'Bazaar',
+  bazaar: 'Auction House',
   chat: 'Chat',
   // "Wiki Gaps" (owner, 2026-10-19): what the tab lists is what the WIKI lacks. Label only; the view id stays `gaps`.
   gaps: 'Wiki Gaps',

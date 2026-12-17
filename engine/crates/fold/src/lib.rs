@@ -380,6 +380,8 @@ pub const WIRING_ORDER: &[&str] = &[
     // Each spell scroll a merchant offered or sold the player, for the Spells tab's sources
     // (`spell_vendors.rs`).
     "spellVendors",
+    // The player's own Auction House trades and the merchant prices beside them (`auction_house.rs`).
+    "auctionHouse",
     "eventFeed",
 ];
 
@@ -1032,6 +1034,7 @@ pub fn registered(deps: ClusterDeps) -> Registry {
     r.register(Box::new(modules::voidlings::VoidlingsModule::new()));
     r.register(Box::new(modules::chat::ChatModule::new()));
     r.register(Box::new(modules::spell_vendors::SpellVendorsModule::new()));
+    r.register(Box::new(modules::auction_house::AuctionHouseModule::new()));
     r.register(Box::new(modules::event_feed::EventFeedModule::sharing(
         mark_slot,
     )));

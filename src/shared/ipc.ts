@@ -1013,9 +1013,11 @@ export const IPC = {
   // ways, normalized at the handler; returns what was stored.
   bazaarWatchGet: 'bazaarWatch:get',
   bazaarWatchSet: 'bazaarWatch:set',
-  // renderer -> main: save the Bazaar's offers as a CSV through a save dialog. Returns the path,
+  // renderer -> main: save the Auction House tab's ledger as a CSV through a save dialog. Returns the path,
   // or null when the player cancelled.
   bazaarSaveCsv: 'bazaar:saveCsv',
+  // renderer -> main: the class and type of each item named (shared/bazaarFacts.ts ItemTradeFacts).
+  bazaarItemFacts: 'bazaar:itemFacts',
   // renderer -> main: "that sighting WAS the spawn — start this row's clock from it" (owner
   // ruling, prototype round 3). The app never does this on its own: a sighting proves the mob is
   // up and says nothing about when it spawned, so re-basing a clock is a judgement and needs a

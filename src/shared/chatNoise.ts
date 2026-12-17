@@ -40,7 +40,7 @@ export const DEFAULT_NOISE_RULES: readonly NoiseRule[] = [
   },
   {
     id: 'trade',
-    label: 'Trade spam (the Bazaar tab reads it)',
+    label: 'Trade spam (the Auction House tab reads it)',
     kind: 'words',
     match: 'wts, wtb, wtt',
     on: true,
