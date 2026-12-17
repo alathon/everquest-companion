@@ -11,16 +11,18 @@ import type { QuestGraph, QuestGraphInput, QuestGraphNode, QuestNodeMore } from 
 import { pinLogHits } from './questLogHits'
 import { questTickKey } from './questProgressStore'
 import { markAway, markFetch } from './questAway'
-import { gateReading, heldCount, makeStateCtx, nodeVerdict, readyPass, type StateCtx } from './questState'
+import { gateReading, makeStateCtx } from './questState'
 import { questGateYouLine } from './questFactionCon'
-import { addKillSources, finalsOf, parentsFirst, placeFields, setSourceWords, shareApart, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
+import { addKillSources, finalsOf, longestRunFirst, parentsFirst, placeFields, setSourceWords, shareApart, shareSameItem, spawnFields, talkFields, yieldSplitFields } from './questGraphFields'
 import { questTreeNodes } from './questFinalReward'
 import { questGivenItems } from './questPrereqPlace'
 import { questTemplate } from './questStepTree'
 import { gateMerged, itemKey, leafNode, type TEdge, type TemplateCtx, type TNode } from './questTemplate'
 import { questApartKey, questChainOnly, questGivenApart, questTicksApart } from './questGraphApart'
-import { boxRoots, boxStandsFor, boxTakes, boxWith, pieceOf, plannedBoxEdges, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
-import { multiplyNeeds, optionQuests } from './questGraphOptions'
+import { boxRoots, boxStandsFor, boxTakes, boxWith, joinedStep, otherPagesStep, pieceOf, plannedBoxEdges, StandIns, standInItem, standInStep, takenBy } from './questGraphStandIn'
+import { QuestNeeds } from './questGraphNeeds'
+import { optionQuests } from './questGraphOptions'
+import { must, settleGraph } from './questGraphSettle'
 import { questTrimmed } from './questGraphTrim'
 import { nodeLines, nodeVerb } from './questText'
 import { questTakes } from './questTakes'
@@ -28,8 +30,12 @@ import { assignZones } from './questZone'
 import { EMPTY_QUEST_EVIDENCE, EMPTY_QUEST_PROGRESS } from './types'
 import type { QuestItemNeed } from './types'
 
+export { must }
 export const DEFAULT_DEPTH_LIMIT = 3
-export const DEFAULT_FAN_OUT = 16
+/** A guard against a runaway page, never a limit a real one meets: at 16 the Beastlord Epic's last 19 steps, the Coldain
+ *  shawls' last 65 and 80 of The Worldly Path's were in no graph, no list and no Keep line, and nothing brought them back
+ *  (2026-12-16). The largest page has 96. */
+export const DEFAULT_FAN_OUT = 250
 
 /** The renderer's `itemCountKey` rule (lower-cased, a trailing ` +N` variant folded); pass the real one. */
 export const defaultCountKey = (name: string): string => name.replace(/ \+\d+$/, '').toLowerCase()
@@ -50,6 +56,10 @@ interface Acc {
   mergedFrom: Map<string, { page: string; via: 'quest' | 'hand' }>
   /** parent key -> the items that parent takes from this node, when it yields several (`TEdge.items`) */
   takes: Map<string, QuestItemNeed[]>
+  /** parent key -> the quest that edge is asked once per run of (`TEdge.once`) */
+  once: Map<string, string>
+  /** parent key -> the quest whose page alone hangs this node there (`joinKids`): only its share of that parent asks */
+  onlyFor: Map<string, string>
   /** the copies of this step other pages wrote, already lent to it (`lendCopy`) */
   lent: Set<TNode>
   need: number
@@ -265,12 +275,47 @@ class Walker {
       this.stack.add(key)
       this.expand(n, sub)
       this.stack.delete(key)
-    }
+    } else this.joinKids(n, t, sub)
     return n
   }
 
+  /**
+   * Another quest's step for the same item, merged into the one drawn first: what only its page hangs under it hangs there
+   * too. The Bar of Ronium is one node of Ivy Etched Armor and Armor of Ro, and the seven Ro molds (or Ivy's Platinum Bars,
+   * planned the other way round) were in no graph and no Keep line (2026-12-16). What both name is asked once per step.
+   */
+  joinKids(n: Acc, t: TNode, sub: number): void {
+    if (!otherPagesStep(n.t, t) || n.lent.has(t) || this.stack.has(n.key)) return
+    n.lent.add(t)
+    this.stack.add(n.key)
+    for (const e of t.kids) {
+      const kids = n.kidKeys.flatMap((k) => this.map.get(k) ?? [])
+      const had = kids.find((k) => k.key === e.t.key) ?? joinedStep(kids, e.t)
+      if (had !== undefined && had.key !== e.t.key) {
+        this.takeTicks(had, e.t)
+        this.joinKids(had, e.t, sub)
+        continue
+      }
+      const kn = this.walk(e.t, sub)
+      if (kn && had === undefined) this.hang(n, kn, e, t.page)
+    }
+    this.stack.delete(n.key)
+  }
+
+  /** Adds `kn` under `n` by edge `e` of `page`'s tree. */
+  hang(n: Acc, kn: Acc, e: TEdge, page: string): void {
+    if (kn === n || n.kidKeys.includes(kn.key) || this.leads(kn, n.key)) return
+    n.kidKeys.push(kn.key)
+    n.kidCounts.push(e.n)
+    kn.parentKeys.push(n.key)
+    if (e.items !== undefined) kn.takes.set(n.key, e.items)
+    kn.onlyFor.set(n.key, page)
+    if (e.once === true) kn.once.set(n.key, page)
+    kn.need += e.n
+  }
+
   fresh(key: string, t: TNode): Acc {
-    const n: Acc = { key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), notTicks: new Set(), mergedFrom: new Map(), takes: new Map(), lent: new Set(), need: 0 }
+    const n: Acc = { key, t: this.named(t), kidKeys: [], kidCounts: [], parentKeys: [], own: new Set(), alsoTicks: new Set(), notTicks: new Set(), mergedFrom: new Map(), takes: new Map(), once: new Map(), onlyFor: new Map(), lent: new Set(), need: 0 }
     this.map.set(key, n)
     if (key !== t.key) this.apart.set(t.key, [...(this.apart.get(t.key) ?? []), n])
     return n
@@ -314,6 +359,7 @@ class Walker {
         kn.parentKeys.push(n.key)
         const items = e.items ?? (kn.t.kind === 'quest' ? boxTakes(e) : [])
         if (items.length > 0) kn.takes.set(n.key, items)
+        if (e.once === true) kn.once.set(n.key, n.t.page)
       }
       kn.need += e.n
     }
@@ -344,13 +390,6 @@ class Walker {
     n.more = { reason: 'depth', hidden: 0 }
     return [[], sub]
   }
-}
-
-/** A key the graph itself produced; missing means a builder bug, not bad data. */
-export function must<T>(map: ReadonlyMap<string, T>, key: string): T {
-  const v = map.get(key)
-  if (v === undefined) throw new Error('quest graph: no node ' + key)
-  return v
 }
 
 /** Ticks stored under other keys that are the node's, and those under its own key that are another step's. */
@@ -414,32 +453,6 @@ function toNode(a: Acc, w: Walker): QuestGraphNode {
   }
 }
 
-function orderQs(qs: Set<string>, order: readonly string[]): string[] {
-  const rank = (p: string): number => (order.includes(p) ? order.indexOf(p) : order.length)
-  return [...qs].sort((a, b) => rank(a) - rank(b))
-}
-
-/** Depth, columns, quests served, states (parents first), then ready (kids first). */
-function settle(nodes: QuestGraphNode[], byKey: Map<string, QuestGraphNode>, w: Walker, sc: StateCtx): number {
-  const order = w.input.quests.map((q) => q.page)
-  const get = (k: string): QuestGraphNode => must(byKey, k)
-  for (const n of nodes) {
-    const parents = n.parents.map(get)
-    n.depth = parents.length ? Math.max(...parents.map((p) => p.depth)) + 1 : 0
-    n.qs = orderQs(new Set([...n.own, ...parents.flatMap((p) => p.qs)]), order)
-    n.have = heldCount(n.item, sc)
-    if (n.yields) n.yieldsHave = n.yields.map((y) => heldCount(y, sc))
-    if (n.swapWith) n.swapHave = n.swapWith.map((y) => heldCount(y, sc))
-    const v = nodeVerdict(n, parents, w.map.get(n.key)?.t.gives, sc)
-    n.state = v.state
-    n.why = v.why
-    n.evidence = v.evidence
-  }
-  // an NPC step waits on the step that spawns its NPC too, even past a step between them (questSpawn.ts)
-  for (let i = nodes.length - 1; i >= 0; i--) readyPass(nodes[i], nodes[i].kids.map(get), (nodes[i].spawnedBy ?? []).flatMap((k) => byKey.get(k) ?? []))
-  return Math.max(0, ...nodes.map((n) => n.depth))
-}
-
 /** Every crafted node's recipe ingredients (and theirs), as the tick keys an open recipe's nodes would carry. */
 function recipeTickKeys(nodes: readonly QuestGraphNode[], w: Walker): Set<string> {
   const out = new Set<string>()
@@ -484,12 +497,13 @@ function drawGraph(w: Walker, questRoots: Record<string, string>, questRootKeys:
   const { input } = w
   const rootAccs = [...w.map.values()].filter((a) => !a.parentKeys.length)
   const order = parentsFirst(rootAccs, w.map)
-  const nodes = order.map((a) => toNode(a, w))
+  const nodes = longestRunFirst(order.map((a) => toNode(a, w)))
   const byKey = new Map(nodes.map((n) => [n.key, n]))
   const questOptions = optionQuests(input, questRootKeys)
-  multiplyNeeds(nodes, byKey, (key) => w.map.get(key)?.takes, new Set(questOptions.flatMap((p) => questRootKeys[p])))
+  const needs = new QuestNeeds(byKey, (key) => w.map.get(key), new Set(questOptions.flatMap((p) => questRootKeys[p]))).fill(nodes)
   shareSameItem(nodes, byKey)
-  shareApart([...w.apart].map(([key, list]) => [key, ...list.map((a) => a.key)].filter((k) => byKey.has(k))), byKey)
+  const apart = [...w.apart].map(([key, list]) => [key, ...list.map((a) => a.key)].filter((k) => byKey.has(k)))
+  shareApart(apart, byKey)
   const progress = input.progress ?? EMPTY_QUEST_PROGRESS
   const sc = makeStateCtx({
     ticks: progress.ticks,
@@ -501,7 +515,7 @@ function drawGraph(w: Walker, questRoots: Record<string, string>, questRootKeys:
     subQuestFinal: (page, item) => w.finalHandIn(page, item),
     talkLines: (page) => input.details[page]?.sayLines
   })
-  const maxDepth = settle(nodes, byKey, w, sc)
+  const maxDepth = settleGraph(nodes, byKey, { order: input.quests.map((q) => q.page), gives: (key) => w.map.get(key)?.t.gives, sc, needs, apart })
   // held but not on you (owner 2026-12-08: "It's not in my hand it's in my bank"): the place, and a ready step's fetch
   markAway(nodes, sc.countKey, sc.evidence.inventory?.where)
   markFetch(nodes, byKey)
@@ -526,7 +540,7 @@ function drawGraph(w: Walker, questRoots: Record<string, string>, questRootKeys:
     roots: rootAccs.map((a) => a.key),
     questRoots,
     questRootKeys,
-    questFinals: finalsOf(questRootKeys, byKey),
+    questFinals: finalsOf(questRootKeys, byKey, input.quests),
     questOptions,
     maxDepth,
     sparse: sparseQuests.length > 0,

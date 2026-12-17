@@ -46,6 +46,7 @@ const CollectionsTab = lazyTab('collections', async () => (await import('./featu
 const InventoryTab = lazyTab('inventory', async () => (await import('./features/inventory/InventoryTab')).InventoryTab)
 const PetsTab = lazyTab('pets', async () => (await import('./features/pets/PetsTab')).PetsTab)
 const ChatTab = lazyTab('chat', async () => (await import('./features/chat/ChatTab')).ChatTab)
+const MotesTab = lazyTab('motes', async () => (await import('./features/loot/motes/MotesView')).MotesTab)
 const MacrosTab = lazyTab('macros', async () => (await import('./features/macros/MacrosView')).MacrosTab)
 const PlannerView = lazyView(() => import('./features/planner/PlannerView'))
 const GearView = lazyView(() => import('./features/gear/GearView'))
@@ -210,6 +211,7 @@ function PlainView({
       <PetsTab view={view} viewKey={viewKey} routing={routing} />
       <ChatTab view={view} viewKey={viewKey} />
       {/* MACROS (fork #11). Its view check lives in its own file; not keyed by character. */}
+      <MotesTab view={view} />
       <MacrosTab view={view} />
       {/* The Plan tab (its place in the gear area's tab bar comes from appViews, not this list).
           Its routes out (user rulings, 2026-08-18): item names to the Loot drill-down, zone chips

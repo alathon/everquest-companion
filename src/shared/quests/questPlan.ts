@@ -11,6 +11,7 @@ import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import { factionSquash, isIgnored, NO_IGNORED } from './questMarks'
 import { questOtherWayKeys, standingRank } from './questState'
 import { standInName } from './questGraphStandIn'
+import { questNeedLeft } from './questHeld'
 import { itemSourceLine } from './questText'
 import { questZonesShort } from './questZoneWords'
 import type { QuestItemIndex } from './types'
@@ -137,7 +138,8 @@ function rowsOf(n: QuestGraphNode, plan: readonly string[], items: QuestItemInde
   const where = whereGot(n, items)
   return yields.map((item, i) => {
     const have = i === 0 ? n.have : (n.yieldsHave?.[i] ?? 0)
-    const need = n.yieldsNeed?.[i] ?? n.need
+    // what the steps still open ask for: a copy a done step used up is not kept twice
+    const need = n.yieldsNeed?.[i] ?? questNeedLeft(n)
     return {
       key: i === 0 ? n.key : n.key + '#' + item.toLowerCase(),
       node: n.key,

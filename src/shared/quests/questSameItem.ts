@@ -80,9 +80,17 @@ export function questContainerLent(steps: readonly QuestStep[], item: string, co
   return steps.some((t) => t !== combine && t.order > combine.order && takes(t) && !questContainerKept(steps, item, t) && questContainerBack(steps, item, t) === combine)
 }
 
-/** How many of need `g` step `s` takes as its own: none when it only borrows a container (`questContainerLent`). */
+/** A talk or a trip that needs X on you, which a later step then takes: the same copy, so this one takes none (Princess
+ *  Lenya's room key opens the door to Tearon Bleanix and is handed to him at the end). */
+function onlyCarried(steps: readonly QuestStep[], item: string, s: QuestStep): boolean {
+  if ((s.kind !== 'talk' && s.kind !== 'travel') || (s.gives?.length ?? 0) > 0 || (s.receives?.length ?? 0) > 0) return false
+  return steps.some((t) => t.order > s.order && [...(t.gives ?? []), ...(t.needs ?? [])].some((g) => lower(g.item) === lower(item)))
+}
+
+/** How many of need `g` step `s` takes as its own: none when it only borrows a container (`questContainerLent`) or only
+ *  carries the item (`onlyCarried`). */
 export function questNeedCount(steps: readonly QuestStep[], g: QuestItemNeed, s: QuestStep): number {
-  return questContainerLent(steps, g.item, s) ? 0 : (g.count ?? 1)
+  return questContainerLent(steps, g.item, s) || onlyCarried(steps, g.item, s) ? 0 : (g.count ?? 1)
 }
 
 /** A step's needs it does not also hand over (`given`, lower-cased), less a container an earlier combine already used:
@@ -169,15 +177,16 @@ export function questLaterNeed(steps: readonly QuestStep[], s: QuestStep, item: 
 }
 
 /**
- * As many hand-ins in a row each take X as there are steps getting it before them, and nothing gets X in between: each
- * hand-in takes the copy of the step in its place (The Emissary: a troll slayer's necklace, then the Captain's, each its
- * own hand-in to Emissary Glib; 2026-12-16, the plan asked for one and the player would have sold the other). Undefined
- * for any other shape: one step's X handed over again came back (questStepTree `handedBack`), and steps worded as
- * another way are ways to one copy (`questSameItemCounts`).
+ * As many hand-ins or combines in a row each take X as there are steps getting it before them, and nothing gets X in
+ * between: each takes the copy of the step in its place (The Emissary: a troll slayer's necklace, then the Captain's,
+ * each its own hand-in to Emissary Glib; 2026-12-16, the plan asked for one and the player would have sold the other;
+ * Trueshot Longbow's two spools of Dwarven Wire, one for each combine). Undefined for any other shape: one step's X
+ * handed over again (questCameBack.ts), and steps worded as another way are ways to one copy (`questSameItemCounts`).
  */
 export function questCopyTaken(steps: readonly QuestStep[], item: string, consumer: QuestStep, drawn: (s: QuestStep) => boolean): QuestStep | undefined {
   const x = lower(item)
-  const gives = (s: QuestStep): boolean => drawn(s) && !otherWay(s) && !!s.gives?.some((g) => lower(g.item) === x)
+  const takes = (s: QuestStep): QuestItemNeed[] => [...(s.gives ?? []), ...(s.kind === 'craft' && questCombineContainer(s) !== x ? (s.needs ?? []) : [])]
+  const gives = (s: QuestStep): boolean => drawn(s) && !otherWay(s) && takes(s).some((g) => lower(g.item) === x)
   const gets = (s: QuestStep): boolean => !gives(s) && !!s.receives?.some((r) => lower(r) === x)
   if (!gives(consumer)) return undefined
   const last = steps.filter((s) => gets(s) && s.order < consumer.order).at(-1)
@@ -194,7 +203,7 @@ export function questCopyTaken(steps: readonly QuestStep[], item: string, consum
 
 /** One hand-in asks for two or more of X, or gives X back. */
 const asksSeveral = (t: QuestStep, x: string): boolean =>
-  COPIES.test(t.text) || !!t.receives?.some((r) => lower(r) === x) || (t.gives ?? []).some((g) => lower(g.item) === x && (g.count ?? 1) > 1)
+  COPIES.test(t.text) || !!t.receives?.some((r) => lower(r) === x) || [...(t.gives ?? []), ...(t.needs ?? [])].some((g) => lower(g.item) === x && (g.count ?? 1) > 1)
 
 /** A step's hand-ins with an item named twice as one entry of the summed count ("gives: Totem, Totem" is two Totems). */
 export function questMergedGives(gives: readonly QuestItemNeed[] | undefined): QuestItemNeed[] {

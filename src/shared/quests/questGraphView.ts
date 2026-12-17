@@ -11,7 +11,7 @@ import { questSourcesLine } from './questKillSources'
 import { questTickKey, splitTickKey } from './questProgressStore'
 import { shortTitle } from './questText'
 import { questHiddenByDefault } from './questWikiDeleted'
-import type { QuestDetailIndex, QuestItemIndex, QuestProgressState } from './types'
+import type { QuestDetailIndex, QuestItemIndex, QuestProgressState, QuestStep } from './types'
 
 /** Graph or List: the only views (the Wiki guide opens in the side panel, secondary; owner 2026-12-05). */
 export type QuestViewMode = 'graph' | 'list'
@@ -146,10 +146,27 @@ export function questTakesIn(d: QuestDetailIndex[string] | undefined, item: stri
   const key = plainName(item)
   const { steps = [], handIns = [], mentioned = [] } = d ?? {}
   if (steps.length === 0 && handIns.length === 0) return !mentioned.some((m) => plainName(m) === key)
-  const taken = [...handIns, ...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])])]
+  const taken = [...handIns, ...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? []), ...(s.carry ?? []).map((i) => ({ item: i }))])]
   const gets = steps.map((s) => ({ text: plainName(s.text), items: (s.receives ?? []).map(plainName) }))
   if (gets.some((s) => s.items.some((r) => r.startsWith(key + ' (')))) return false
   return taken.some((g) => plainName(g.item) === key) || gets.some((s) => s.text.includes(key) && !s.items.includes(key))
+}
+
+const noArticle = (s: string | undefined): string => (s ?? '').toLowerCase().replace(/^(?:an?|the) /, '')
+
+/** The steps of a page that give the item. */
+const gettingOf = (d: QuestDetailIndex[string] | undefined, item: string): QuestStep[] => (d?.steps ?? []).filter((s) => (s.receives ?? []).some((r) => plainName(r) === plainName(item)))
+
+/**
+ * Quest page `to` takes another item of the same name: its own step gets it from the mob our record names as the item's
+ * only source, and quest `from` is handed its own by a person who is not it (the Torn Parchment Sornita Eltern gives in
+ * Shakey's Head is not Ronn Castekin's, which Merona's Brother brings home).
+ */
+function questOtherItem(from: QuestDetailIndex[string] | undefined, to: QuestDetailIndex[string] | undefined, item: string, info: QuestItemIndex[string] | undefined): boolean {
+  const known = new Set((info?.sources ?? []).map((s) => (s.kind === 'dropped' ? noArticle(s.from) : '')))
+  if (known.size === 0 || known.has('')) return false
+  const mine = gettingOf(from, item)
+  return mine.length > 0 && mine.every((s) => (s.kind === 'give' || s.kind === 'talk') && !known.has(noArticle(s.npc))) && gettingOf(to, item).some((s) => known.has(noArticle(s.npc)))
 }
 
 /** An item's name as the pages and the held counts spell it alike: "Crow's Special Brew" is the Crows Special Brew Gharin
@@ -165,7 +182,7 @@ function usedByUpTo(x: { quest: QuestEntry; items: QuestItemIndex; quests: reado
   for (const name of x.rewards ?? (x.quest.rewards ?? []).map((r) => r.name)) {
     const listed = x.items[name]?.usedBy
     const users = listed?.length ? listed : needing(name.toLowerCase())
-    users.filter((page) => x.takesIn !== true || questTakesIn(x.details[page], name)).forEach(add)
+    users.filter((page) => x.takesIn !== true || (questTakesIn(x.details[page], name) && !questOtherItem(x.details[x.quest.page], x.details[page], name, x.items[name]))).forEach(add)
   }
   return out
 }

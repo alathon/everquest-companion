@@ -9,6 +9,7 @@ import { Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/ma
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera'
 import type { MoteTable } from '@shared/moteCalc'
 import { moteScreenLine, moteScreenSays } from '@shared/moteScreen'
+import type { View } from '../../../appViews'
 import { ViewToggle, type ViewChoiceOption } from '../../../components/ViewToggle'
 import { MoteConvert } from './MoteConvert'
 import { MoteStepTable } from './MoteStepTable'
@@ -108,4 +109,9 @@ export default function MotesView(): JSX.Element {
       {table !== null && (pane === 'upgrade' ? <UpgradePane table={table} /> : <MoteConvert table={table} />)}
     </Stack>
   )
+}
+
+/** The same page from its own row in the side menu (Config / Tools). */
+export function MotesTab({ view }: { view: View }): JSX.Element | null {
+  return view === 'motes' ? <MotesView /> : null
 }

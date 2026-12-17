@@ -27,7 +27,7 @@
 // secondary text under the status, never a step of its own.
 
 import type { QuestGraphNode } from './questGraphTypes'
-import { questHeldNeed } from './questHeld'
+import { questEnoughFor, questHeldNeed, questNeedLeft, questRuns } from './questHeld'
 import { questBringSplit, questYieldHave, type QuestBringRow } from './questGraphView'
 import { questItemShownName } from './questItemCard'
 import { itemStepSource } from './questItemFallback'
@@ -164,19 +164,26 @@ function sourceOf(k: QuestGraphNode, ctx: QuestFocusCtx): string | undefined {
  *  before an export). */
 function tallyOf(k: QuestGraphNode, item: string | undefined = k.item): string {
   const have = questYieldHave(k, item)
-  const need = item === k.item ? questHeldNeed(k) : k.need
+  const need = item === k.item ? questHeldNeed(k) : questNeedLeft(k)
   return questNodeFinished(k.state) && have < need ? 'done' : `${String(Math.min(have, need))} of ${String(need)}`
 }
 
+/** "1 of 1" for a step with enough for itself of an item other steps want more of (never "1 of 8"). */
+const enoughTally = (k: QuestGraphNode, item: string | undefined, asks: number): string | undefined =>
+  !questInputDone(k, item) && questEnoughFor(k, asks) ? `${String(asks)} of ${String(asks)}` : undefined
+
+const isDone = (k: QuestGraphNode, item: string | undefined, enough: string | undefined): boolean => enough !== undefined || questInputDone(k, item)
+
 /** One input of a step: a coin (no count: the app cannot see coin), an item (have / need, from), else its
  *  line. `item` is the item the row stands for: one kill dropping Miragul's Robe and Head is two inputs. */
-function inputOf(k: QuestGraphNode, count: number, item: string | undefined, ctx: QuestFocusCtx): QuestFocusInput {
-  const done = questInputDone(k, item)
+function inputOf([k, count, item]: QuestBringRow, ctx: QuestFocusCtx, asks: number): QuestFocusInput {
+  const enough = enoughTally(k, item, asks)
+  const done = isDone(k, item, enough)
   if (k.kind === 'coin') return { name: k.coin ?? k.lines[1], done, ...(done ? { tally: 'ticked' } : {}) }
   const from = done ? undefined : sourceOf(k, ctx)
   if (item === undefined) return { name: k.quest === undefined ? k.lines[1] : questSourceName(k.quest, undefined, ctx.questName?.(k.quest)), done, ...(from === undefined ? {} : { from }) }
   const name = shownItem(ctx.items, item) + (count > 1 ? ` ×${String(count)}` : '')
-  return { name, item, ...(count > 1 ? { count } : {}), tally: tallyOf(k, item), done, ...(from === undefined ? {} : { from }), ...awayOf(k, done, item) }
+  return { name, item, ...(count > 1 ? { count } : {}), tally: enough ?? tallyOf(k, item), done, ...(from === undefined ? {} : { from }), ...awayOf(k, done, item) }
 }
 
 /** The input's place when it is held but not on you (questAway.ts); nothing otherwise. */
@@ -186,9 +193,9 @@ function awayOf(k: Pick<QuestGraphNode, 'away' | 'item'>, done: boolean, item: s
 
 /** Rows naming ONE item by two of the page's names (shown by the same real name: `A Froglok Head` and `Froglok
  *  Head`) as one input: "Froglok Head ×2", their have / need summed, each "from" said once (owner, 2026-12-05). */
-function mergedInput(rows: readonly QuestBringRow[], ctx: QuestFocusCtx): QuestFocusInput {
-  const [k0, , item0] = rows[0]
-  if (rows.length === 1 || item0 === undefined) return inputOf(k0, rows[0][1], item0, ctx)
+function mergedInput(rows: readonly QuestBringRow[], ctx: QuestFocusCtx, runs: number): QuestFocusInput {
+  const [, , item0] = rows[0]
+  if (rows.length === 1 || item0 === undefined) return inputOf(rows[0], ctx, rows[0][1] * runs)
   const count = Math.max(1, rows.reduce((t, [, c]) => t + c, 0))
   // the steps a hand-in takes the SAME item from share one held count (`sameItemNeed`: the two Metal Pipes, "1 of 2")
   const shared = rows.every(([k, , item]) => k.sameItemNeed !== undefined && item?.toLowerCase() === k.item?.toLowerCase())
@@ -211,7 +218,7 @@ function handInputs(n: QuestGraphNode, ctx: QuestFocusCtx): QuestFocusInput[] {
     const key = item === undefined || k.kind === 'coin' ? `#${String(i)}` : shownItem(ctx.items, item).toLowerCase()
     groups.set(key, [...(groups.get(key) ?? []), row])
   })
-  return [...groups.values()].map((rows) => mergedInput(rows, ctx))
+  return [...groups.values()].map((rows) => mergedInput(rows, ctx, questRuns(n)))
 }
 
 /** Each output's "have of need" on an open step yielding several items (all of them its outputs). */

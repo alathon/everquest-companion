@@ -108,6 +108,18 @@ export function standInStep<T extends { t: TNode }>(kids: readonly T[], copy: TN
   return of.find((k) => npc !== undefined && same(npc, k.t.npc ?? k.t.from)) ?? of.find((k) => standInItem(k.t.item ?? '') === item && sameStandInStep(k.t, copy))
 }
 
+/** `t` is another page's step for the node `kept` was drawn from, with steps of its own under it. */
+export const otherPagesStep = (kept: TNode, t: TNode): boolean => kept !== t && kept.page !== t.page && t.kids.length > 0 && kept.kind !== 'gate' && kept.kind !== 'quest'
+
+/** Of a step's kids, the one another quest's step `t` under the same item is (questGraph.ts `joinKids`): the same item by
+ *  `standInStep`, or with no item the same thing done with the same NPC. */
+export function joinedStep<T extends { t: TNode }>(kids: readonly T[], t: TNode): T | undefined {
+  if (t.kind === 'gate' || t.kind === 'coin' || t.kind === 'quest') return undefined
+  if (t.item !== undefined) return standInStep(kids, t, standInItem(t.item))
+  const gives = (x: TNode): string => (x.gives ?? []).map((g) => standInItem(g.item)).sort().join('|')
+  return kids.find((k) => k.t.item === undefined && k.t.kind === t.kind && same(k.t.npc, t.npc) && gives(k.t) === gives(t))
+}
+
 /** An item the game gives one of: Lore, No Drop or No Trade. */
 export const oneOfAKind = (info: QuestItemInfo | undefined): boolean => (info?.flags ?? []).some((f) => /^(?:lore|no[ -]?(?:drop|trade))/i.test(f))
 
@@ -219,16 +231,15 @@ export function takenBy(stood: TNode): Set<string> {
  * completions: per page, the hand-ins' sum or the links', whichever is more (Monk Epic: one Lost Circle). A link is an
  * order (a count of 0) or a step taking the quest's item, so links add up: Warrior Pike Quests' four combines each use
  * up a Geozite Tool (2026-12-16: with the Geozite Tool Quest planned too they asked for one). Plain edges and different
- * quests add up (Fiery Avenger and Torrid Corruptor each take a SoulFire).
+ * quests add up (Fiery Avenger and Torrid Corruptor each take a SoulFire). `runs`: a parent edge's ask
+ * (questGraphNeeds.ts).
  */
-export function parentsNeed(n: QuestGraphNode, byKey: ReadonlyMap<string, QuestGraphNode>): number {
+export function parentsNeed(n: Pick<QuestGraphNode, 'parents' | 'mergedParents'>, runs: (parent: string) => number): number {
   const merged = new Map((n.mergedParents ?? []).map((m) => [m.parent, m]))
   let need = 0
   const perPage = new Map<string, { link: number; hands: number }>()
   for (const pk of n.parents) {
-    const p = byKey.get(pk)
-    if (p === undefined) throw new Error(`questGraph: no node ${pk}`)
-    const asks = (p.kidCounts[p.kids.indexOf(n.key)] ?? 1) * p.need
+    const asks = runs(pk)
     const m = merged.get(pk)
     if (m === undefined) {
       need += asks

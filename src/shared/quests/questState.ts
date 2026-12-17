@@ -13,7 +13,7 @@ import { CONSIDER_FACTION_RUNGS } from '../considerFaction'
 import { mobKey } from '../mobKey'
 import type { QuestGraphNode, QuestNodeEvidence, QuestNodeState, QuestNodeWhy } from './questGraphTypes'
 import { questItemShownName } from './questItemCard'
-import { questHeldNeed } from './questHeld'
+import { questEnoughFor, questHeldNeed, questKidAsks, questNeedLeft } from './questHeld'
 import { rewardProvesQuest } from './questItemTags'
 import { questGateEvidence, questGateNpcs, questGateReading, type QuestGateReading } from './questFactionCon'
 import { questSameNpc } from './questSpawn'
@@ -193,7 +193,7 @@ function swapCoversRewards(n: QuestGraphNode): boolean {
 /** Enough of the node's item held; a step yielding several items (Miragul's Robe and Head) needs every one of them. */
 function allYieldsHeld(n: QuestGraphNode): boolean {
   if (n.have < questHeldNeed(n)) return false
-  return (n.yields ?? []).every((_, i) => i === 0 || (n.yieldsHave?.[i] ?? 0) >= n.need)
+  return (n.yields ?? []).every((_, i) => i === 0 || (n.yieldsHave?.[i] ?? 0) >= questNeedLeft(n))
 }
 
 /** A swap's other form held instead (Blade of Strategy and Blade of Tactics for the Jagged Blade of War): all of it. */
@@ -270,7 +270,7 @@ export function lootKillVerdict(
 /** A parent that covers the step under it. A talk the NPC's answer marked (why 'talk') does not: an NPC answers its
  *  keywords whatever the player has done before (the owner's hail of Bait Masterson would have marked four Fisherman
  *  Convert steps he never did; questTalk.ts). */
-const settles = (p: QuestGraphNode): boolean => (p.state === 'done' && p.why !== 'talk') || (p.state === 'held' && p.kind !== 'item')
+export const settles = (p: QuestGraphNode): boolean => (p.state === 'done' && p.why !== 'talk') || (p.state === 'held' && p.kind !== 'item')
 
 /** Every parent done or held: covered. A held parent is named, so the panel can say what covers it. */
 function parentVerdict(parents: readonly QuestGraphNode[]): Verdict {
@@ -396,9 +396,11 @@ export function questOtherWayKeys(n: Pick<QuestGraphNode, 'kids'> & Partial<Pick
 export function readyPass(n: QuestGraphNode, kids: readonly QuestGraphNode[], spawners: readonly QuestGraphNode[] = []): void {
   const other = questOtherWayKeys(n, (key) => kids.find((k) => k.key === key))
   const needed = kids.filter((k) => !other.has(k.key) && (k.optional !== true || n.optional === true || feedsHandIn(k, n)))
-  n.missing = needed.filter((k) => k.state === 'todo').length
+  // enough held for this step, though others want more of it
+  const had = (k: QuestGraphNode): boolean => SATISFIED.has(k.state) || questEnoughFor(k, questKidAsks(n, n.kids.indexOf(k.key)))
+  n.missing = needed.filter((k) => k.state === 'todo' && !had(k)).length
   if (n.state !== 'todo' || !READY_KINDS.has(n.kind) || !kids.length) return
-  if (needed.every((k) => SATISFIED.has(k.state)) && spawners.every((k) => SATISFIED.has(k.state))) {
+  if (needed.every(had) && spawners.every((k) => SATISFIED.has(k.state))) {
     n.state = 'ready'
     n.why = 'kids'
   }

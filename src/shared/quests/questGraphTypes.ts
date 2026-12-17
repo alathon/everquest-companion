@@ -213,6 +213,10 @@ export interface QuestGraphNode {
   col: number
   /** summed over every parent edge (SoulFire x2 in a plan of Fiery Avenger + Torrid Corruptor) */
   need: number
+  /** how many of `need` the steps not done yet still ask for, when some are done (questGraphNeeds.ts); absent: all of it */
+  needLeft?: number
+  /** the player unticked it: never read as held, for any step */
+  undone?: true
   /** one of two or more steps a hand-in takes the SAME item from (Monk Epic Quest: A Metal Pipe from an iksar betrayer
    *  and from a drolvarg pawbuster, two pipes): the hand-in's whole count of it. The held count cannot tell the copies
    *  apart, so each such step reads held only once this many are held (`questHeldNeed`) */
@@ -310,7 +314,7 @@ export interface QuestGraph {
 export interface QuestGraphOptions {
   /** nested sub-quest / recipe expansions allowed below a quest (default 3) */
   depthLimit?: number
-  /** most kids one node shows (default 16) */
+  /** most kids one node shows (questGraph.ts DEFAULT_FAN_OUT) */
   fanOut?: number
   /** the held / hand-in key for an item name; pass the renderer's `itemCountKey` (the default matches it) */
   countKey?: (name: string) => string
