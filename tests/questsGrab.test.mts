@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { parseInventoryDump } from '../src/main/outputs/inventoryParse'
 import { carryAll, slotText } from '../src/shared/carryAll'
 import { heldWhereIndex } from '../src/shared/outputs/heldWhere'
+import { withLoggedStorages, type OwnedLogDepotMove } from '../src/shared/ownedLog'
 import { countsByStorage, type StorageSnapshots } from '../src/shared/outputs/storageSnapshots'
 import { questWithEarlier } from '../src/shared/quests/questEarlier'
 import { questCountKey } from '../src/shared/quests/questEvidence'
@@ -39,6 +40,8 @@ interface Ask {
   /** storages an older export saw */
   older?: StorageSnapshots
   ticks?: Record<string, boolean>
+  /** the log's depot lines after the export */
+  moves?: OwnedLogDepotMove[]
   plan?: string[]
 }
 
@@ -46,7 +49,7 @@ function grab(x: Ask): QuestGrab {
   const dump = parseInventoryDump(['Location\tName\tID\tCount\tSlots', ...x.rows.map(([at, name, n], i) => [at, name, String(i + 1), String(n), at.includes('-') ? '10' : '50'].join('\t'))].join('\n'))
   const { counts, seen } = countsByStorage(dump)
   const storages: StorageSnapshots = { ...x.older, ...Object.fromEntries(seen.map((s) => [s, { at: AT, counts: counts[s] ?? {} }])) }
-  const where = heldWhereIndex(storages, questCountKey)
+  const where = heldWhereIndex(withLoggedStorages(storages, { scribed: [], keyRing: [], depot: x.moves ?? [] }, AT), questCountKey)
   const held = Object.fromEntries([...where].map(([k, l]) => [k, l.reduce((t, e) => t + e.count, 0)]))
   const inventory = { at: AT, counted: true, only: true, counts: held, where }
   const pages = x.plan ?? ['Main Quest']
@@ -85,6 +88,12 @@ test('by place in the order of the slots, with the slot, the hand-in and what is
 test('only what is still needed and not on you: 2 needed, 1 on you, 29 in the depot is take 1', () => {
   assert.deepEqual(flat(grab({ rows: [['General1', 'Dragon Scale', 1], ['Personal-Depot57', 'Dragon Scale', 29]] })), ['Tradeskill Depot: 1 Dragon Scale [] Give to Danl'])
   assert.deepEqual(flat(grab({ rows: [['General1', 'Dragon Scale', 2], ['Personal-Depot57', 'Dragon Scale', 29]] })), [], 'enough on you: nothing to fetch')
+})
+
+test('a take from the depot the log shows leaves the list by itself', () => {
+  const rows: Ask['rows'] = [['Personal-Depot57', 'Dragon Scale', 29]]
+  assert.deepEqual(flat(grab({ rows, moves: [{ ts: AT + 5, item: 'Dragon Scale', n: -1 }] })), ['Tradeskill Depot: 1 Dragon Scale [] Give to Danl'])
+  assert.deepEqual(flat(grab({ rows, moves: [{ ts: AT + 5, item: 'Dragon Scale', n: -2 }] })), [])
 })
 
 test('a step that is done asks for nothing; what is under it neither', () => {
