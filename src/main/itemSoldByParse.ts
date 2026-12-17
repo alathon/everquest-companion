@@ -16,14 +16,16 @@
 // zone (a piped link's label is what the page calls it), vendor, an area note, the position in /loc
 // order. No price is stated. `Vel` marks the row Velious-era (`velious`); the era rule that reads it
 // is shared/tradeskillSellers.ts. A struck row (`<s>[[Zok Rurpp]]</s>`: the merchant no longer sells
-// it) is no seller. A bare `* [[Vendor]]` bullet is read too; the few prose lines (`Zatok in Grobb at
-// Gunthak's Belch - Loc: 154, -280`) are not.
+// it) is no seller. A bare `* [[Vendor]]` bullet is read too, under the zone an unbulleted link line above it
+// names (18 pages, 2026-12-16: `[[Rathe Mountains]]` then `* [[Stablehand Fleeb]]`, mostly drums); the few prose
+// lines (`Zatok in Grobb at Gunthak's Belch - Loc: 154, -280`) are not.
 
 import type { ItemSoldBy } from '../shared/types'
 import { display, linksIn, locIn, normalizeLine, tokenize } from '../shared/wikiLine'
+import { zoneEntryFromCatalog } from '../shared/zones'
 
 const ROW_RE = /\{\{\s*(ItemWhereRow\w*)\s*\|([^{}]*)\}\}/gi
-const BULLET_RE = /^\s*\*?\s*\[\[[^\]]+\]\]\s*$/
+const LINK_LINE_RE = /^\s*(\*?)\s*\[\[[^\]]+\]\]\s*$/
 const STRUCK_RE = /<s>[\s\S]*?<\/s>/gi
 
 function rowOf(template: string, body: string): ItemSoldBy | undefined {
@@ -42,6 +44,25 @@ function rowOf(template: string, body: string): ItemSoldBy | undefined {
   return row
 }
 
+/**
+ * The merchants written as lines of one link. An unbulleted link with bullets under it is their zone, and so is one
+ * that names a zone, bullets or not: a zone sells nothing. Any other text ends the zone it stood under.
+ */
+function listedRows(block: string): ItemSoldBy[] {
+  const out: ItemSoldBy[] = []
+  const lines = block.split('\n').filter((line) => line.trim() !== '')
+  let zone: string | undefined
+  for (const [i, line] of lines.entries()) {
+    const bullet = LINK_LINE_RE.exec(line)?.[1]
+    const link = bullet === undefined ? undefined : tokenize(normalizeLine(line)).links.at(0)
+    const heads = bullet === '' && LINK_LINE_RE.exec(lines[i + 1] ?? '')?.[1] === '*'
+    if (link === undefined) zone = undefined
+    else if (heads || zoneEntryFromCatalog(link.target) !== null) zone = link.label
+    else out.push({ vendor: link.target, ...(bullet === '' || zone === undefined ? {} : { zone }) })
+  }
+  return out
+}
+
 /** The vendors a `|soldby` block lists, in page order, each (vendor, zone) once. */
 export function parseSoldBy(block: string): ItemSoldBy[] {
   const out: ItemSoldBy[] = []
@@ -53,9 +74,6 @@ export function parseSoldBy(block: string): ItemSoldBy[] {
     out.push(row)
   }
   for (const m of block.matchAll(ROW_RE)) add(rowOf(m[1], m[2]))
-  for (const line of block.split('\n')) {
-    const link = BULLET_RE.test(line) ? tokenize(normalizeLine(line)).links.at(0) : undefined
-    if (link !== undefined) add({ vendor: link.target })
-  }
+  for (const row of listedRows(block)) add(row)
   return out
 }
