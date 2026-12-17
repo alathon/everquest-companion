@@ -37,13 +37,16 @@ import type { ZoneShort } from './maps'
  *     owner's log, 2026-12-08 18:36: "Translocator Gethia says, '... If you need to [travel to Timorous
  *     Deep] ...'", then "You have entered Timorous Deep." The wiki's Travel page (page 97, rev 173989)
  *     says the Kunark boats leave from Oasis of Marr and Butcherblock Mountains.
- *   overthere, firiona — the water zone lines the boats crossed: brewall's timorous `to_The_Overthere`,
- *     `to_Firiona_Vie`; the Travel page: the Bloated Belly "reaches The Overthere", and from the Maiden's
- *     Voyage "you will pass into the zone called Firiona Vie".
+ * NOT The Overthere, NOT Firiona Vie (owner, 2026-12-17, on "translocator to Timorous Deep → translocator to The Overthere":
+ *     "are we certain there is a Translocator in TD to OT?"). Only brewall, a pack made for live EverQuest, states them
+ *     (`to_The_Overthere_&_South_Desert_of_Ro_(Translocator_Jorbin)`, `to_Butcherblock_&_Firiona_Vie_(Translocator_Deela)`,
+ *     and the old boats' water lines). The client's own maps of all three zones label neither way, and Deela on that dock
+ *     offers "[travel to Butcherblock] or the [Field of Bone]" (owner's log, 2026-12-16 23:58). The wiki's Travel page has
+ *     the boats going there; every dock translocator says the boats are not running.
  * East Freeport is no dock of Timorous Deep's (a firepot leads there, one way: `TIMOROUS_FIREPOTS`). Its dock goes to the Ocean of Tears and Qeynos (wiki Translocators page, page 58041,
  * rev 169445: Translocator Setikan, East Freeport → South Qeynos, Ocean of Tears).
  */
-export const TIMOROUS_KEEP: ReadonlySet<string> = new Set(['overthere', 'firiona', 'butcher', 'oasis', 'fieldofbone'])
+export const TIMOROUS_KEEP: ReadonlySet<string> = new Set(['butcher', 'oasis', 'fieldofbone'])
 
 /**
  * THE FIREPOTS: Timorous Deep's underwater portal room, ONE WAY to the home cities (owner, 2026-12-12, with the room's
@@ -104,18 +107,6 @@ export const ADDED_SEAMS: readonly AddedSeam[] = [
     to: 'fieldofbone',
     kind: 'translocator',
     source: 'default pack: fieldofbone `to_Timorous_Deep_(translocator)`, timorous `to_Butcherblock/Field_of_Bone_(translocator)` and `to_Oasis_of_Marr/Field_of_Bone_(translocator)`'
-  },
-  {
-    from: 'timorous',
-    to: 'overthere',
-    kind: 'walk',
-    source: 'brewall timorous `to_The_Overthere`; wiki Travel page (rev 173989): the Bloated Belly crosses Timorous Deep and reaches The Overthere'
-  },
-  {
-    from: 'timorous',
-    to: 'firiona',
-    kind: 'walk',
-    source: 'brewall timorous `to_Firiona_Vie`; wiki Travel page (rev 173989): on the Maiden\'s Voyage "you will pass into the zone called Firiona Vie"'
   },
   {
     from: 'freporte',

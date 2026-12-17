@@ -70,7 +70,9 @@ const PORTS: ZonePort[] = [
 test('the firepots are one-way portals, the docks are translocators, and the unlabelled docks are added', () => {
   const fixed = withSeamFixes(RAW)
   const tim = (fixed.get('timorous') ?? []).map((e) => `${e.zone}:${e.kind}`).sort()
-  assert.deepEqual(tim, ['butcher:translocator', 'cabeast:portal', 'fieldofbone:translocator', 'firiona:walk', 'freporte:portal', 'gfaydark:portal', 'halas:portal', 'oasis:translocator', 'overthere:walk'])
+  assert.deepEqual(tim, ['butcher:translocator', 'cabeast:portal', 'fieldofbone:translocator', 'freporte:portal', 'gfaydark:portal', 'halas:portal', 'oasis:translocator'])
+  // only brewall, made for live, states these two; the client's maps and the dock's translocator do not (owner, 2026-12-17)
+  assert.deepEqual([seamRule('timorous', 'overthere'), seamRule('firiona', 'timorous')], ['drop', 'drop'])
   assert.equal(seamRule('timorous', 'halas'), 'portal')
   assert.equal(seamRule('timorous', 'sro'), 'drop', 'an old boat stop is no firepot')
   assert.equal(seamRule('freporte', 'timorous'), 'drop', 'a firepot has no way back')
@@ -147,7 +149,7 @@ test('on the packs: every Kunark zone is reached from North Freeport, and throug
   const hops = zoneHops(g, 'freportn', { maxHops: 12, eraOnly: false })
   for (const z of KUNARK) assert.ok(hops.has(z), `${z} is reachable from North Freeport`)
   const tim = new Set((g.get('timorous') ?? []).map((e) => e.zone))
-  assert.deepEqual([...tim].sort(), [...TIMOROUS_FIREPOTS, 'butcher', 'fieldofbone', 'firiona', 'oasis', 'overthere'].sort(), 'the client map labels all twelve firepots')
+  assert.deepEqual([...tim].sort(), [...TIMOROUS_FIREPOTS, 'butcher', 'fieldofbone', 'oasis'].sort(), 'the client map labels all twelve firepots')
   for (const z of ['butcher', 'oasis', 'fieldofbone']) {
     assert.ok(net.adj.get(z)?.some((h) => h.to === 'timorous' && h.kind === 'd'), `${z} docks to Timorous Deep`)
   }

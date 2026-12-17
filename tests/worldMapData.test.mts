@@ -64,7 +64,7 @@ test('the net: one link per pair, walk beats dock beats portal, one-way doors ke
   assert.equal(link('ecommons', 'freporte'), 'w', 'the walk wins over the portal on the same pair')
   assert.equal(link('timorous', 'halas'), 'p', "Timorous Deep's firepot to Halas, one way (owner, 2026-12-12)")
   assert.equal(link('timorous', 'butcher'), 'd', 'the Butcherblock dock is kept as a dock')
-  assert.equal(link('timorous', 'overthere'), 'w')
+  assert.equal(link('timorous', 'overthere'), undefined, 'no way there from Timorous Deep (owner, 2026-12-17)')
   const into = (from: string): string[] => (all.adj.get(from) ?? []).map((h) => h.to)
   assert.ok(into('timorous').includes('halas') && !into('halas').includes('timorous'), 'a firepot has no way back')
   assert.ok(into('oasis').includes('hateplane'))

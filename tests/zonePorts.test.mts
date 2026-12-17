@@ -132,6 +132,11 @@ test('a druid port stated as `Teleport target: dreadlands` is offered: Zephyr: C
   assert.equal(byName.get('Egress I'), undefined)
 })
 
+test('Courier`s Potion lands in The Overthere: the wiki has no page for its spell, the client has (owner, 2026-12-17)', () => {
+  const p = zonePorts().filter((x) => x.item === 'Courier`s Potion')
+  assert.deepEqual(p.map((x) => [x.zone, x.via, x.at]), [['overthere', 'item', { x: -3394, y: -2675 }]])
+})
+
 test('the port potions are item ports, used up: their spells are NPC-only, the potions are real (2026-12-04)', () => {
   // `Field of Bone Port`, `Frost Port`, `Swamp Port` and `Thurgadin Gate` carry the class line "cast by NPCs
   // only", which once dropped every potion that clicks them (the owner named "the cazic thule potion port").
