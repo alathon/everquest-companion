@@ -230,6 +230,15 @@ function replacedIndex(): ReplacedByIndex {
   return replacedIdx
 }
 
+/** The committed record for a name with the local quest sources merged in (null when the DB lacks it), and the quest
+ *  uses either knows: what a list asks about names it holds (`itemMarks`, itemRowFacts.ts). No cache read, no request. */
+export function heldKnowledge(name: string): { record: Omit<ItemKnowledge, 'cached'> | null; uses: readonly ItemQuestUse[] } {
+  const fromDb = dbKnowledge(cacheKey(name), normalizeItemName(name))
+  const local = localKnowledge(name)
+  const record = fromDb === null ? null : mergeLocal(fromDb, local)
+  return { record, uses: record?.questUses ?? local ?? [] }
+}
+
 /** The list-row marks for many names in one call: the committed DB plus the local quest sources,
  *  exactly what `lookupItem`'s DB path answers, minus the record. No cache read, no request. A
  *  name the DB lacks is absent (the row shows nothing rather than asking the wiki). */
@@ -237,9 +246,9 @@ export function itemMarks(names: readonly string[]): Record<string, ItemMarks> {
   const out: Record<string, ItemMarks> = {}
   for (const name of names) {
     const key = cacheKey(name)
-    const fromDb = dbKnowledge(key, normalizeItemName(name))
+    const fromDb = heldKnowledge(name).record
     if (!fromDb) continue
-    const marks = marksOf(mergeLocal(fromDb, localKnowledge(name)))
+    const marks = marksOf(fromDb)
     const { era, releases } = eraOfRecord(name, fromDb, itemDb().get(key)?.page)
     out[name] = { ...marks, ...(boughtKeys().has(key) ? { bought: true as const } : {}), ...(era === undefined ? {} : { eras: era.eras }), ...(releases.length === 0 ? {} : { releases: [...releases] }) }
   }

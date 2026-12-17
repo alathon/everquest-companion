@@ -10748,3 +10748,16 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Offers hold at most `SPELL_OFFER_LOG_MAX` of the shared list's 30 lines, so other players never push quest items out.
 - Nothing is read until an offer arrives: `Judge` mounts the spellbook and held-count readers for that offer only.
 - Not seen on screen by the owner. Not built: `Song:` scrolls, offers typed by hand or as item links.
+
+## Inventory tab (2026-12-16, branch `inventory-tab-1216`, fork #34; requirements/inventory.md)
+
+- One table, two screens: `features/inventory/CarryTable.tsx` draws the Inventory tab and Gear > Character's "Everything you
+  carry"; `CountChips.tsx` is the button row of both. A new column is an entry in `heldItems.ts` `HELD_COLUMNS`.
+- "No known use" is a claim an item is destroyed on (`shared/itemUse.ts usesOf`): said only when nothing the app holds gives
+  the item a job. The item page alone is not enough: it often lists no recipe while the pages of what it makes name it
+  (`main/itemRowFacts.ts usedIn`), and an effect, bag space, a scroll or a wiki note is a job too (the page's quests, recipes
+  and slot alone called the owner's unlock tokens, keys, potions and bags useless).
+- An item page's `|relatedquests` says nothing about which side of the quest the item is on, and files zones there too:
+  `questSides` drops zones and reads a Plane of Sky test's reward as a reward. A quest that only hands it out is not a use.
+- `Hoard <n>` is the `hoard` lane of `shared/carryAll.ts` since real exports showed it (base token, `Location` table). A row
+  in a socket carries `socketOf`; the Inventory tab gives those a place of their own.
