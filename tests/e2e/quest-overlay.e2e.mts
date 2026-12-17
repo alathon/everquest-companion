@@ -29,6 +29,7 @@ import { launchOnFixture, writeInventoryItems, type FixtureLog } from './logFixt
 import { stepFocusContext, stepReadyOffOrder, stepThisZone, stepTickKeepsTree, stepTree, stepTwoQuests } from './questOverlayTreeSteps.mjs'
 import { stepWayCopy } from './questOverlayWaySteps.mjs'
 import { stepSortFocus } from './questOverlayFocusSteps.mjs'
+import { stepSayLines } from './questOverlaySaySteps.mjs'
 import { stepSeveralZones } from './questOverlayZoneSteps.mjs'
 
 const QUEST = "Zimel's Blades (SoulFire)"
@@ -306,6 +307,7 @@ async function main(): Promise<void> {
         await stepThisZone(overlay, log, shoot)
         await stepTwoQuests(page, overlay, shoot)
         await stepSeveralZones(page, overlay, log, shoot)
+        await stepSayLines({ app, page, overlay, log, shoot })
         await stepEventLog(page, app)
         await stepSilent(page)
       }
