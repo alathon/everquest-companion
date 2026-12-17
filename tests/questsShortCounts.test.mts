@@ -134,6 +134,10 @@ test("Princess Lenya: the room key opens the door and is handed over at the end,
   assert.equal(need('Highkeep Royal Suite', 'Princess Lenya (Quest)'), 1)
 })
 
+test('a thing the page says to collect and then lists for the combine is one thing: the Beastlord Epic\'s two gems', () => {
+  assert.equal(need('Gem of the Void', 'Beastlord Epic Quest'), 2)
+})
+
 // ---- two quests planned -----------------------------------------------------------------------------------------------
 
 test('Ivy Etched Armor and Armor of Ro, in either order, keep the seven molds and the platinum bars', () => {

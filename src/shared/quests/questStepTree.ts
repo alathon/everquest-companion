@@ -371,18 +371,26 @@ class StepTree {
       if (this.nodes.has(s.id)) continue
       const loose = (s.needs ?? []).filter((g) => !given.has(lower(g.item)) && !this.toSubQuest(g.item, s))
       if (!loose.length) continue
-      const target = this.nextInPart(s, consumes) ?? root
+      const own = this.nextInPart(s, consumes)
+      const target = own ?? root
       for (const g of loose) {
-        const n = Math.max(0, (g.count ?? 1) - questLaterNeed(this.steps, s, g.item, this.drawn))
+        const n = Math.max(0, (g.count ?? 1) - questLaterNeed(this.steps, s, g.item, this.drawn) - (own === undefined ? this.listedLater(s, g.item) : 0))
         if (n === 0) continue
         const [src, asked] = this.source(g.item, s, n)
         addEdge(target, src, asked)
         noteYieldEdge(target, src, g.item, asked)
         // the page's last line only gets an item ("Melatite x2"): what hangs on it is asked once, not once per copy
-        const own = target.kind === 'item' ? target.kids.find((e) => e.t === src) : undefined
-        if (own !== undefined) own.once = true
+        const last = target.kind === 'item' ? target.kids.find((e) => e.t === src) : undefined
+        if (last !== undefined) last.once = true
       }
     }
+  }
+
+  /** How many of X later lines list for the combine of their own part: a line before them that feeds no step of its part
+   *  gets those same ones ("Collect a total of two Gem of the Void", then "2x Gem of the Void" for the armory box). */
+  listedLater(s: QuestStep, item: string): number {
+    const lists = (t: QuestStep): boolean => t.order > s.order && !this.nodes.has(t.id) && this.nextInPart(t, consumes) !== undefined
+    return this.steps.filter(lists).reduce((sum, t) => sum + (t.needs ?? []).filter((g) => lower(g.item) === lower(item)).reduce((a, g) => a + (g.count ?? 1), 0), 0)
   }
 
   /**
