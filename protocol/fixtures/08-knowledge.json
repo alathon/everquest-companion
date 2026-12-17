@@ -198,7 +198,7 @@
       "message": {
         "id": 8,
         "op": "knowledge.trade",
-        "params": { "message": "WTS Spell: Call of Flame 9k / free Spell: Banishment" }
+        "params": { "message": "WTS Spell: Call of Flame 25g / free Spell: Banishment" }
       }
     },
     {
@@ -208,7 +208,7 @@
         "id": 8,
         "ok": true,
         "result": {
-          "scrolls": [{ "spell": "Call of Flame", "deal": "sale", "price": 9000 }, { "spell": "Banishment" }]
+          "scrolls": [{ "spell": "Call of Flame", "deal": "sale", "price": 2.5 }, { "spell": "Banishment" }]
         }
       }
     }
