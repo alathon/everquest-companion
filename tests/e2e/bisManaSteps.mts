@@ -9,7 +9,7 @@
  * ONLY THE HIGHER OF INT AND WIS GIVES MANA (owner, 2026-12-16: "if you have 300 int and 200 wis, it uses the int and the wis
  * does nothing"; tests/manaHighest.test.mts has the search): `stepManaHighest` picks classes that cast from both and
  * reads the board's line, the totals row, the cards and the losing chip's menu, then that the sheet turns to the
- * other attribute when only its Mana stat is in a tier. The classes are put back by a reload.
+ * other attribute when only its Mana stat is in a tier. The classes and the board are put back.
  */
 import type { Page } from 'playwright-core'
 import { check, countOf, settle } from './appHarness.mjs'
@@ -48,9 +48,10 @@ const noteText = (page: Page, ok: (m: RegExpExecArray) => boolean = () => true):
     return m !== null && ok(m)
   }, { timeoutMs: 30_000 })
 
-async function withClasses(page: Page, classes: readonly string[], open: (page: Page) => Promise<boolean>): Promise<string | null> {
+/** Opens the tab with other classes picked; the stored classes and board as they were, for putting back. */
+async function withClasses(page: Page, classes: readonly string[], open: (page: Page) => Promise<boolean>): Promise<[string, string | null][]> {
   const was = await page.evaluate((c) => {
-    const held = localStorage.getItem('eq.gear.classes')
+    const held = ['eq.gear.classes', 'eq.gear.tiers'].map((k): [string, string | null] => [k, localStorage.getItem(k)])
     localStorage.setItem('eq.gear.classes', JSON.stringify({ '*': c }))
     return held
   }, classes)
@@ -90,10 +91,11 @@ export async function stepManaHighest(page: Page, shoot: (page: Page, name: stri
   check('with only the other stat in a tier the sheet builds for it', LINE.exec(turned)?.[1] === loses, turned)
   await shoot(page, '0-mana-highest-one')
   await page.evaluate((held) => {
-    if (held === null) localStorage.removeItem('eq.gear.classes')
-    else localStorage.setItem('eq.gear.classes', held)
+    for (const [k, v] of held) {
+      if (v === null) localStorage.removeItem(k)
+      else localStorage.setItem(k, v)
+    }
   }, was)
-  await page.click('[data-testid="bis-reset"]', { timeout: 15_000 })
   await page.reload()
   check('back on the trio', await open(page))
   check('…with no line again', (await countOf(page, NOTE)) === 0)
