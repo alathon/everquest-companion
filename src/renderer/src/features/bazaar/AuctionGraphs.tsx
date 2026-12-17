@@ -1,8 +1,8 @@
 // AuctionGraphs — the Auction House tab's four graphs, each titled with the question it answers (owner, 2026-12-16):
 // Am I making money? What sells for me? Did I buy below what a merchant pays? Is trade chat still busy? They follow
-// the filters above, and fold away. What they draw is shared/auctionGraphs.ts; the plots are AuctionPlots.tsx.
+// the filters above, stand over the list (owner: "move graphs to top"), and fold away. What they draw is shared/auctionGraphs.ts; the plots are AuctionPlots.tsx.
 
-import { type JSX, type ReactNode, type RefObject, memo, useMemo, useState } from 'react'
+import { type JSX, type ReactNode, memo, useMemo, useState } from 'react'
 import { Box, Button, Paper, Stack, Typography } from '@mui/material'
 import type { MerchantPrice } from '@shared/auctionHouse'
 import { bargainsOf, bestSellers, chatWeeks, moneyDays, offersThisWeek } from '@shared/auctionGraphs'
@@ -198,17 +198,15 @@ interface Props {
   src: TradeSource
   today: string
   merchants: readonly MerchantPrice[]
-  /** Where "Go to graphs" scrolls. */
-  top: RefObject<HTMLDivElement | null>
 }
 
 /** Memoized: typing in the search draws the letter before the graphs follow. */
-export const AuctionGraphs = memo(function AuctionGraphs({ ledger, src, today, merchants, top }: Props): JSX.Element {
+export const AuctionGraphs = memo(function AuctionGraphs({ ledger, src, today, merchants }: Props): JSX.Element {
   const [hidden, setHidden] = useBoolPref(HIDDEN_KEY, false)
   const totals = useMemo(() => ledgerTotals(ledger.rows), [ledger])
   const of = { ledger, totals, today }
   return (
-    <Stack spacing={1} ref={top} data-testid="bazaar-graphs">
+    <Stack spacing={1} data-testid="bazaar-graphs">
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
         <Typography variant="h6">Graphs</Typography>
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
