@@ -1191,6 +1191,9 @@ where one exists.
   A `- Group` / `- Solo` line is the RAID instance: 186 such stays in the owner's log Aug 12 to Dec 15, none printed a
   crawl completion. Kept in step with crawl_kills by `fold/tests/loot_place_lines.rs` (a row's `stay` equals its run's
   `startTs`); change one, change both.
+- A STAY CAN BE CORRECTED AFTER ITS ZONE LINE (2026-12-16, fork #33): the open tier and your instance print the same line, so
+  `PlaceTrack` may hold a stay `Unsure`; `on_line`, `on_zone` and `was_open` say when it proved to be the open world's. The respawn
+  module then moves the stay's clocks (`respawn_places.rs was_open`); loot rows already folded keep `instance`, later ones are right.
 - ROWS ARE NEVER REWRITTEN: the app concatenates appended loot rows (`useLootHistory`), so the crawl verdict, printed
   only at the end, is a JOIN: `shared/lootPlace.ts lootRowPlace` calls a row `crawl` when a COMPLETED `crawlKills` run
   (runs or live) starts at its `stay`. An open stay a completion made a run joins the same way. An instance with no
@@ -6404,6 +6407,8 @@ Asks: `requirements/meter-scope.md`, `requirements/meter-dps-clock.md`.
 - Law (2026-12-16, fork #33): a clock's base and estimate never move for time spent out of its zone. The engine
   carries it on the row (`respawn_away.rs`: `awayMs`, `awaySince`) and `shared/respawnLate.ts` draws the range; a
   surface that prints a clock reads `respawnLatestMs` too. `due`, the order and the alert keep the earliest time.
+- Law (2026-12-16, fork #33): any new field a kill or a sighting writes on a clock (`MobHistory`) must be moved by
+  `respawn_places.rs join_open` too, or a corrected stay leaves it behind (MEASURED.md, "A pick or a step into the instance").
 - `respawnFloored` is true only when the wiki time is the floor in force (no `agreedMs` under
   `wikiMs`); the label and the hover both key off it and off `agreedUnderWiki`.
 - An archive segment captured before this build has no `agreedMs`: an archived-only row keeps the

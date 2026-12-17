@@ -2230,10 +2230,39 @@ The owner's logs, Aug 12 to Dec 16, deduped. Ground truth: `<You> has been remov
 - Shipped: 264, 86, and right in the minutes between that no removal line tests. From inside, the identical line is
   the step OUT to the zone's open version (a login excepted); outside, it is the step back IN when the line before it
   was this zone's, at any tier; walking in from another zone lands in the open version (4 of 4 cases: Sky 3, Hate 1).
-- Its known misses: an evac inside the instance (Sebilis, 2026-12-08 17:49:03), and `/pickzone` from the open +0 to the
-  instance's own tier within the hour (Lake Nerius 4, 2026-11-08 14:10:13): the log prints the same lines for both.
-  The 5 minute `/pickzone` wait can settle some of them (below): two picks are never under 5 minutes apart, and
-  `You must wait 5 minutes between switching zones using /pickzone.  Remaining wait: 115 seconds.` dates the last one.
+- Its two known misses, an evacuation inside the instance and a pick of the instance's own tier, are the next section.
+
+### A pick or a step into the instance (2026-12-16, fork #33)
+
+The owner's logs (Aug 12 to Dec 16) and Malkil's (Aug 7 to Dec 5), through the real parser and the respawn module. What the log says:
+- 274 wait lines (`... using /pickzone.  Remaining wait: 115 seconds.`), every one dating the last pick to a LOADING line
+  within 2 s, and every one of those a change of tier in one zone. Never the same line twice.
+- Two picks: 373 open tier changes, none under 296 s apart (LOADING to LOADING) except where one side was +0 or an instance was
+  involved: the +0 is also where a gate, a walk or the way out of an instance puts you. A line WITH a tier is a pick or your instance.
+- Out of a tiered instance you land in the +0. So the same tiered line twice, no login and no evacuation between, is the open
+  tier and then the instance (4 of 4; two confirmed by the mobs, one by a removal line).
+- `You cannot use /pickzone while in combat.`, then LOADING 5 to 18 s later: 81 sure picks. One step into an instance had it
+  too, under five minutes after a pick, where no pick is possible.
+- An evacuation (`Lesser Succor`, `Lesser Evacuate`) prints the zone's line again and leaves you in the instance: 44 stays, 2 to 11 s after the cast;
+  a removal line says so for 7 and against it for none.
+- A mob with at least three gaps agreeing (50 s), none shorter, five minutes or more: up 15 s before that after its kill in the
+  instance, it is the open tier's. On 49 returns whose side was known another way it never spoke wrongly; with two minutes for the five it
+  did once in 61 (`a treant`).
+- Not used: strangers fighting beside you (seen in 50 of 890 known instance stays, group and raid mates the log never named, and in only 52 of
+  653 open-tier stays); the length of the loading; no line at all names the side at the entry.
+
+| | before | now |
+| --- | --- | --- |
+| Removal lines, inside (owner / Malkil) | 266 of 269 / 409 of 417 | 267 / 415 |
+| Removal lines, outside | 85 of 87 / 87 of 89 | 86 / 88 |
+| Dated picks read as the open tier | 50 of 52 / 79 of 82 | 52 / 82 |
+| Clocks with a minute or more out, named before the earliest time | 14 of 92 / 0 of 22 | 0 of 94 / 0 of 21 |
+| The same, named within 10 s of the latest time | 19 / 3 | 28 / 5 |
+
+- Without the mob rule the 14 are 7 (that rule is scored on its own kind of evidence; the last line of the table is not). No case that was right is wrong now.
+- The counts differ a little from the section above (267 and 88): these are per stay, over both kinds of instance.
+- Still not knowable: 16 entries in four months of both players, from another tier five minutes or more after a pick with nothing said after it.
+  They are read as the step in, as before; the two with a removal line were.
 
 ### A zone nobody is in runs its respawns slower (2026-12-16, fork #33)
 
@@ -2257,7 +2286,8 @@ respawn, killed, its zone left, the player back BEFORE it was due; how much late
   away; whether an instance starts over after a long absence (every mob was due by then, so a reset and a finished clock
   look the same; after 9:51 away it had not, the mobs came on the slow clock's second). A group mate inside was never provable.
 - The module over the owner's Nov 3 and Nov 8 lines: 18 of 65 clocks with a minute or more out were first named within 10 s of the
-  latest time. The 14 named before the earliest are all in instances #81, #87 and #88: the tracker's known miss above.
+  latest time. The 14 named before the earliest, all in instances #81, #87 and #88, were picks read as the instance (fixed the same
+  day: "A pick or a step into the instance").
 
 ## Spells offered in ordinary chat (2026-12-16, the owner's log, archives and .bak, Aug 12 to Dec 16, Malkil's Aug 7 to Dec 5)
 

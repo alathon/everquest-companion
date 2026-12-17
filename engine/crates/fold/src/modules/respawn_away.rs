@@ -79,6 +79,19 @@ impl Absences {
         });
     }
 
+    /// The stay entered at `ts` was in `is`, not in `was`: you are still out of `was`, and came into `is`.
+    pub fn misread(&mut self, was: &str, is: &str, ts: i64) {
+        if let Some(p) = self.places.get_mut(was) {
+            if p.out.last().is_some_and(|(_, back)| *back == ts) {
+                p.left = p.out.pop().map(|(left, _)| left);
+            }
+        }
+        let here = self.places.entry(is.to_string()).or_default();
+        if let Some(left) = here.left.take().filter(|l| ts > *l) {
+            here.out.push((left, ts));
+        }
+    }
+
     /// How long you were out of `zone` since `base`.
     #[must_use]
     pub fn since(&self, zone: &str, base: i64) -> Away {
