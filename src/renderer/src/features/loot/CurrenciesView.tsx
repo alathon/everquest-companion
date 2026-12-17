@@ -14,7 +14,8 @@ import { useMemo, useState, type JSX } from 'react'
 import { Box, Button, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import ContentPasteIcon from '@mui/icons-material/ContentPaste'
 import type { ProgressionSnap } from '@shared/types'
-import { ACQUIRED_HEAD_HINT, ACQUIRED_UNKNOWN_HINT, arrivalMoves, currencyHint, currencyRows, currencySourceText, currencyUse, searchCurrencyRows, type CurrencyRow } from '@shared/currencyWindow'
+import { ACQUIRED_AT_LEAST_HINT, ACQUIRED_HEAD_HINT, ACQUIRED_UNKNOWN_HINT, arrivalMoves, currencyHint, currencyRows, currencySourceText, currencyUse, searchCurrencyRows, type CurrencyRow } from '@shared/currencyWindow'
+import { weeklyRaidsDone } from '@shared/weeklyRaids'
 import { EMPTY_TERM_SEARCH, matchWords, searchWords, type TermSearch } from '@shared/searchTerms'
 import { namesUpNumbersDown, sortByColumn, TABLE_SORT_KEYS, type SortValue } from '@shared/tableSort'
 import { ChipTermSearch } from '../../components/ChipTermSearch'
@@ -56,6 +57,7 @@ function useRows(): CurrencyRow[] {
   const reads = useCurrencyReads()
   const prog = useModule<ProgressionSnap>('progression')
   const voidGiven = prog?.voidTs
+  const raidsDone = useMemo(() => weeklyRaidsDone(prog), [prog])
   // every arrival line (given, placed in your inventory, a parcel, bought with a currency) and every currency a buy
   // spent, per item key (a few hundred rows over months)
   const arrivals = useMemo(() => arrivalMoves(prog, itemCountKey), [prog])
@@ -73,12 +75,13 @@ function useRows(): CurrencyRow[] {
         exported: src ? (progress?.inventory ?? {}) : null,
         ...(exportAt === undefined ? {} : { exportAt }),
         voidGiven: voidGiven ?? [],
+        raidsDone,
         weekStart,
         arrivals
       },
       itemCountKey
     )
-  }, [runes, progress, reads, voidGiven, weekStart, arrivals])
+  }, [runes, progress, reads, voidGiven, raidsDone, weekStart, arrivals])
   return useMemo(() => withTokenNotes(rows, tokens), [rows, tokens])
 }
 
@@ -125,7 +128,11 @@ function CurrencyLine({ r, onOpen }: { r: CurrencyRow; onOpen: (item: string) =>
         )}
       </TableCell>
       <TableCell align="right" data-testid="currency-acquired">
-        {r.acquired === null ? <Hinted text="-" hint={ACQUIRED_UNKNOWN_HINT} /> : r.acquired.toLocaleString('en-US')}
+        {r.acquired === null ? (
+          <Hinted text="-" hint={ACQUIRED_UNKNOWN_HINT} />
+        ) : (
+          <Hinted text={`${r.acquiredAtLeast === true ? 'at least ' : ''}${r.acquired.toLocaleString('en-US')}`} hint={r.acquiredAtLeast === true ? ACQUIRED_AT_LEAST_HINT : undefined} />
+        )}
       </TableCell>
       <TableCell sx={{ color: 'text.secondary' }}>{currencyUse(r)}</TableCell>
       <TableCell data-testid="currency-from">

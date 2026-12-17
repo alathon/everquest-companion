@@ -24,10 +24,12 @@
 //   4  2026-12-15  each loot row's `place` (open, instance, raid) and `stay` (loot_place.rs): an archive folded before
 //                  carries loot rows with neither, and the item hovers' "You looted it" line shows no Open world /
 //                  Dungeon Crawl / Raid chip for that history.
+//   5  2026-12-16  progression `raid*` (the weekly raid tasks' lines): a log archived in the middle of a week carries
+//                  that week's Kunark raid tasks nowhere else, so "Raid tasks this week" would read low.
 
 import type { Segment } from './segment'
 
-export const ARCHIVE_REREAD_EPOCH = 4
+export const ARCHIVE_REREAD_EPOCH = 5
 
 /** The epoch an archive was folded at: 0 for one written before the epoch existed. */
 export function segmentEpoch(s: Pick<Segment, 'producedBy'>): number {

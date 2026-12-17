@@ -3763,8 +3763,11 @@ Laws
   `shared/currencyWindow.ts` `currencyRows`: window rows (`CURRENCY_WINDOW`, the window's own spelling in `shown`,
   the log's in `item`) read a screen read (a rune adds the ledger's `moves` after it; a mote does not), else the
   ledger (runes), else unknown; `EXPORT_TOKENS` read `progress.inventory`, unknown with no export. The void mote:
-  export plus `progression.voidTs` given after the export, at most `MOTE_RULES.perWeek`, `estimate`; "This week: N of
-  3" counts `voidTs` since `lockoutWindow(now).start`. Screen reads: `loot/currencyReads.ts` (merge: only rows seen,
+  export plus `progression.voidTs` given after the export, at most `MOTE_RULES.perWeek`, `estimate`; "Raid
+  tasks this week: N of 3" (both void motes, the token card, the Void pill) counts `shared/weeklyRaids.ts`
+  `weeklyRaidsDone` since `lockoutWindow(now).start`: the raid tasks' own lines (progression `raid*`), because Kunark's
+  print no given line; a given line in the same 2 s is the same task. TRAP: an `updated` line is not a finished task
+  when the raid updates once per boss (`STEPS`: Veeshan's Peak 3). Screen reads: `loot/currencyReads.ts` (merge: only rows seen,
   older never over newer), `useCurrencyReads.ts` (localStorage `eq.loot.currencyReads.<name>_<server>`,
   `recordCurrencyRead(seen, at)` callable outside a render). WORDS (owner 2026-12-06, "what the heck does looted less
   handed in mean"): `currencySourceText` (Screen read, From your log, Inventory export, Estimate; '' for unknown) and

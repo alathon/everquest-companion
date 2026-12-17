@@ -40,6 +40,30 @@ fn each_void_mote_given_is_a_row() {
     assert_eq!(s["voidTs"], json!([4000, 7000]));
 }
 
+/// The owner's lines of Dec 1 (an old raid: the given line in the same second) and Dec 15, 2026 (Kunark: no given line,
+/// and Veeshan's Peak's task updated once a dragon).
+#[test]
+fn the_weekly_raid_tasks_lines_are_columns() {
+    let s = fold(&[
+        r#"{"kind":"unknown","seq":1,"ts":1000,"raw":"[Tue Dec 01 20:30:25 2026] You have been assigned the task 'Potential of the Void - Master Yael - Weekly'."}"#,
+        r#"{"kind":"unknown","seq":2,"ts":2000,"raw":"[Tue Dec 01 20:34:34 2026] Your task 'Potential of the Void - Master Yael - Weekly' has been updated."}"#,
+        r#"{"kind":"itemReceived","seq":3,"ts":2000,"raw":"[Tue Dec 01 20:34:34 2026] You have been given: Void-Touched Potential","item":"Void-Touched Potential","via":"given"}"#,
+        r#"{"kind":"unknown","seq":4,"ts":3000,"raw":"[Tue Dec 15 18:25:01 2026] You have been assigned the task 'Fragment of the Void - Veeshans Guardians - Weekly'."}"#,
+        r#"{"kind":"unknown","seq":5,"ts":4000,"raw":"[Tue Dec 15 18:44:35 2026] Your task 'Fragment of the Void - Veeshans Guardians - Weekly' has been updated."}"#,
+        r#"{"kind":"unknown","seq":6,"ts":5000,"raw":"[Tue Dec 15 18:49:12 2026] Your task 'Fragment of the Void - Veeshans Guardians - Weekly' has been updated."}"#,
+        r#"{"kind":"unknown","seq":7,"ts":6000,"raw":"[Sun Dec 13 12:00:00 2026] Your task 'Alchemical Solution' has been updated."}"#,
+    ]);
+    let yael = "Potential of the Void - Master Yael - Weekly";
+    let peak = "Fragment of the Void - Veeshans Guardians - Weekly";
+    assert_eq!(s["raidTs"], json!([1000, 2000, 3000, 4000, 5000]));
+    assert_eq!(s["raidTask"], json!([yael, yael, peak, peak, peak]));
+    assert_eq!(
+        s["raidStep"],
+        json!(["assigned", "updated", "assigned", "updated", "updated"])
+    );
+    assert_eq!(s["voidTs"], json!([2000]));
+}
+
 #[test]
 fn a_bonus_line_sets_bit_4_and_the_old_bits_keep_their_meaning() {
     let s = fold(&[

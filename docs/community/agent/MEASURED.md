@@ -730,7 +730,14 @@ that has only AC gives the rate past the AC cap and the units the cap is in.
   (patch notes say it works as a Potential), either on a spell or discipline. Chat only: two Potentials stop at 1023/1024.
 - **No line says a Kunark void mote was given**: the last `You have been given: Void-Touched Potential` is Dec 1; on Dec 15
   three `Fragment of the Void - <raid> - Weekly` tasks finished and the export of Dec 16 holds 3 Potentials and 2
-  Fragments. So the week's count from the log is short since Kunark; the export is right.
+  Fragments. Looked for on the whole log, 2026-12-16: an old raid's task prints `has been updated` and, the same second,
+  the given line (48 of 48 tasks, Aug 18 to Dec 1); a Kunark task prints the update alone (6 of 6 tasks, Dec 9, 10 and
+  15): no given, loot, parcel or currency line names either mote, and `Void Fragment` is only ever in chat and a
+  merchant's reply. So the app counts raid tasks done: 3 in every week from Aug 18, Kunark's two included (no task was
+  assigned after a week's third). `Veeshans Guardians` updates once a dragon (Nexona, Hoshkar, Phara Dar: 3 updates, one
+  task); Karnor's Castle, Skyfire and Sebilis once. Not seen: which of the two motes a Kunark task gives (Dec 12 spent 2
+  of each, so the two weeks gave at least 4 Fragments and 2 Potentials), the steps of any other Kunark raid, Malkil's
+  log (the one here is 100 bytes).
 - **Ordinary motes at level 50 in Refined zones** (70.8 active hours, gaps under 5 min; 5,093 kills):
   Major 215, Greater 27, Superior 9, Grand 1, Ascendant 1, Infinite 0, plus fragments Major 4,
   Greater 2. Condensed two to one upward, the item experience an hour usable at a tier: +4 18.6, +5
