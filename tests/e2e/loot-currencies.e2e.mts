@@ -182,7 +182,7 @@ async function main(): Promise<void> {
     const mote = await rowOf(page, 'Mote of Major Potential')
     check('a Mote of Major Potential looted stays Unknown, never a log count', mote?.count === 'Unknown', JSON.stringify(mote))
     const shown = await page.evaluate(() => document.querySelectorAll('[data-testid="currency-row"]').length)
-    check('every window row and token is listed (37 + 7)', shown === 44, String(shown))
+    check('every window row and token is listed (37 + 8)', shown === 45, String(shown))
     const vm = await settle(() => rowOf(page as Page, 'Void-Touched Potential'), (r) => r !== null && /This week: [1-3] of 3/.test(r.text), { timeoutMs: 45_000 })
     check('a void mote given today counts toward this week', vm !== null && /This week: [1-3] of 3/.test(vm.text), JSON.stringify(vm))
     await totalAcquired(page)
