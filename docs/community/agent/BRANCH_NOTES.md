@@ -3451,7 +3451,7 @@ quests, progress), the quest pack, the AI review pipeline. Plane of Sky is a sep
 Where things are
 - Contract: `src/shared/quests/types.ts`. Pure logic: `src/shared/quests/` (graph `questGraph.ts` +
   `questStepTree.ts` / `questSubQuest.ts` / `questTemplate.ts` / `questState.ts` / `questZone.ts` / `questText.ts`; layout
-  `questLayout.ts` + `questBubbles.ts`; `questNext.ts`, `questPlan.ts`, `questBrowse.ts`,
+  `questLayout.ts` + `questRows.ts` + `questBubbles.ts`; `questNext.ts`, `questPlan.ts`, `questBrowse.ts`,
   `questPageView.ts`, `questGraphView.ts`, `questNodeLog.ts`, `questItemTags.ts`, `questHeld.ts`,
   `questMarks.ts`, `questReady.ts`, `questLegend.ts`; progress
   `questProgressStore.ts`, `questProgressKeys.ts`, `questEvidence.ts`). UI:
@@ -3862,20 +3862,29 @@ Laws
 - Zone names go through `zoneEntryFor`: one zone, one bubble. Bubbles never intersect, never cover
   a node of another zone, labels sit in their own band (property test over random graphs, and over
   every real quest page).
+- A BOX STANDS BESIDE WHAT IT CONNECTS TO (owner 2026-12-16, the Charred Scale four rows above Kill Gwan: "why stack this
+  step way up at the top instead of directly to the left?"), in every mode. `questRows.ts`: the order in a column (walk down
+  from the finals, then sweeps by the middle of the connected boxes, kept only when fewer lines cross), the rows
+  (`questRowsSolve.ts`, the network simplex Graphviz and dagre use: the shortest lines against the height), then a step to
+  the middle of what feeds it. The weights `W` and `TALL` are measured over the pack: change one only with the numbers of
+  every mode beside it. With `TALL` at `W.plain` pages grew by up to 1.5 rows, at `W.chain` chains bend; at 12 none by more than one.
+  Rows are whole or half. Columns never move. A link that only repeats a chain (`a > b > c` beside `a > c`) does not
+  count against the chain. Measured 2026-12-16, 916 pages, with Group by zone: lines 22% shorter, crossings 1620 to 853,
+  lines through a box 294 to 0, height 2.6% lower. Tests: `tests/questsRows.test.mts`.
+- A LINE THAT SKIPS COLUMNS carries `via`, its level through each one, between the boxes; it takes no row. Whatever draws
+  or measures a line uses `questEdgePath` / `via`, never only its two ends.
 - ONE ZONE, ONE PIECE where the dependency order allows (owner 2026-12-04, the Tenal Redblade chain of
   the Warrior Epic broke in two once a done drop was hidden; "do what you think is the easiest for users
-  to understand and visually pleasing"). Grouped mode only (`assignRows`, `zoneOrder`, `wantRow`;
-  flat mode is unchanged): a parent's own-zone kids go FIRST and the parent sits by them (their mean
-  while one is within half a row, else the nearest one's row), so a zone's run is a level line with
-  other inputs hanging below; a parent pushed down by its column's next free row takes its sub-tree
-  with it, at most `MAX_SHIFT` (2) rows (uncapped, Warrior Pike Quests grew 2.8x tall). Columns
-  never move. Bubbles bridge the same column up to two rows apart (one empty slot), never further (a
-  tall empty stripe). Measured 2026-12-04 on the 913 pages: extra pieces 998 to 418 of 2213 zones,
-  total height 0.2% lower, the three-epic plans shorter; over 5541 Hide-complete states 15534 to 8645.
+  to understand and visually pleasing"). Grouped mode only (`zoneOrder`, `W.zone`): a parent's own-zone kids stand in the
+  MIDDLE of its kids and weigh most, so a zone's run is a level line with the other inputs above and below it (own kids
+  first hung everything below the line: lines 7% longer, one page 3 rows taller). Bubbles bridge the same column up to two
+  rows apart (one empty slot), never further (a tall empty stripe). Extra pieces over the pack: 455
+  (448 before 2026-12-16; a step and its own feeder parted 17 times, 36 before).
   What is left is a zone visited again after another zone's step (Paineel, Kerra Isle, Paineel): kept
   as separate pieces on purpose, same tint and name on each, because merging them would hide the trip.
   Trap: kids sorted with `localeCompare` and a '~' stand-in put zoneless kids FIRST (Intl collation);
   `zoneOrder` puts them last with a plain compare. Tests: `tests/questsLayout.test.mts`.
+- The next-quest boxes stand centred on their final step; from the seventh on they go below, so "+N more" moves nothing.
 - The graph is as tall as it needs with no inner vertical scroll; sideways scroll only inside the
   graph pane. Below 900 px the list is the default; below 600 px it is the only view.
 - Where steps came from is said quietly (D23, amends D6): the header keeps only what changes play
