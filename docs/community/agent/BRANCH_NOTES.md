@@ -3529,6 +3529,8 @@ Laws
   `QuestGraph.questFinals` is it per quest; the Next boxes read it, and skip a page whose steps never take the item in
   (`questTakesIn`) and every quest the graph draws (`questsBefore`). A last step that combines the one reward ends the
   quest: no turn-in to the giver is invented (`combineEnds`); the thing made, held, reads the step held.
+- ONE SUM OF WHAT A PLAN NEEDS: `questItemsNeeded` (questPlan.ts), read by the Keep line, the Sell warnings, the tables and
+  the maps' loot list through `questPlanItemNeeds`; a node that is only another way to a copy has no row. Never total needs elsewhere.
 - "KILL X AND LOOT Y OR PERFORM THE FOLLOWING" as a part's name is a step of its own beside the group (`questShortcut.ts`,
   id `<first step>~or`, an edge of 0): never keyed by the item, never a Next tile. Only the Monk Epic has one.
 - EXPAND EARLIER QUESTS (`questEarlier.ts`): the graph is built again a level at a time (2 to 4 builds, at most 30 ms). The

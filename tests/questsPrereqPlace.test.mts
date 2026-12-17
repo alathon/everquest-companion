@@ -16,6 +16,9 @@ import { buildQuestGraph, must } from '../src/shared/quests/questGraph'
 import type { QuestGraph, QuestGraphNode } from '../src/shared/quests/questGraphTypes'
 import { questOldSteps } from '../src/shared/quests/questGraphView'
 import { questNextAll, questsBefore } from '../src/shared/quests/questNextChain'
+import { questCountKey } from '../src/shared/quests/questEvidence'
+import { questItemWarning, questPlanItemNeeds } from '../src/shared/quests/questLootWarn'
+import { questItemsNeeded } from '../src/shared/quests/questPlan'
 import { questNextSteps } from '../src/shared/quests/questNext'
 import { hydrateQuestPack, type QuestPackFiles } from '../src/shared/quests/questPackCodec'
 import { questMakeWords, questNodeTally } from '../src/shared/quests/questTakes'
@@ -268,6 +271,28 @@ test('TICKS, the two Metal Pipes: the epic\'s tick on the iksar betrayer\'s pipe
   const ticks = { [`${MONK}|i:a metal pipe`]: true }
   const g = buildQuestGraph({ quests: [MONK, ...CHAIN].map((p) => must(BY, p)), catalog: (p) => BY.get(p), details: REAL.details, items: REAL.items, npcs: REAL.npcs, inPlan: new Set([MONK, ...CHAIN]), progress: { ...EMPTY_QUEST_PROGRESS, ticks } })
   assert.deepEqual([must(g.byKey, 'i:metal pipe'), must(g.byKey, 'i:a metal pipe')].map((n) => [n.npc, n.state]), [['an iksar betrayer', 'done'], ['a drolvarg pawbuster', 'todo']])
+})
+
+test('THE KEEP LINE and every reader of a plan\'s needs: 4 scalps for one headband, 4 of 4 when they are all there, a fifth says nothing', () => {
+  // owner, 2026-12-16, in game with the epic's quests planned: "Keep: Gnoll Pup Scalp, 4 of 8 (since export)"
+  const plan = [MONK, ...CHAIN]
+  const needs = (scalps: number) => questPlanItemNeeds(real(plan, {}, { 'gnoll pup scalp': scalps }), plan, REAL.items, questCountKey)
+  const loot = (scalps: number): string | undefined =>
+    questItemWarning({ kind: 'looted', item: 'Gnoll Pup Scalp', count: 1 }, needs(scalps).get('gnoll pup scalp'), { sinceExport: true })?.short
+  assert.equal(loot(3), 'Keep: Gnoll Pup Scalp, 3 of 4 (since export)')
+  assert.equal(loot(4), 'Keep: Gnoll Pup Scalp, 4 of 4 (since export)')
+  assert.equal(loot(5), undefined)
+  const all = needs(0)
+  for (const item of ['putrid rib bone', 'head of shen', 'robe of the lost circle', 'shadow silk', 'the idol']) assert.equal(all.get(item)?.need, item === 'putrid rib bone' ? 3 : 1, item)
+  assert.equal(questItemsNeeded(real(plan), plan, REAL.items).find((r) => r.item === 'Gnoll Pup Scalp')?.need, 4, 'the table reads the same sum')
+})
+
+test('the epic alone in the plan still keeps the headband and the sash, from their quests', () => {
+  const g = real([MONK])
+  const needs = questPlanItemNeeds(g, [MONK], REAL.items, questCountKey)
+  assert.deepEqual(['purple headband', 'red sash of order'].map((k) => needs.get(k)?.need), [1, 1])
+  assert.equal(questItemsNeeded(g, [MONK], REAL.items).find((r) => r.item === 'Purple Headband')?.where, 'Quest: Monk Headband Quests')
+  assert.equal(needs.get('robe of the lost circle')?.need, 1, 'the kill beside the combine is no second robe')
 })
 
 test('the whole pack: no quest has two places in one graph, and a box opened brings no count up', () => {
