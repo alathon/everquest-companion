@@ -44,7 +44,7 @@ Tomar's Terrorfields is a zone in EverQuest Legends.
 == Map ==
 {|cellspacing="0" cellpadding="0" style="border: 1px solid gray; max-width: 1000px;" width="100%"
 |-
-|style="background:#f0f0ff;padding:10px;"|
+|style="padding:10px;"|
 [[File:map_firionavie.jpg|right|border]]
 '''Tomar's Terrorfields'''
 * 1. Empty Ruins
@@ -62,7 +62,7 @@ Tomar's Terrorfields is a zone in EverQuest Legends.
 |}
 {|cellspacing="0" cellpadding="0" style="border: 1px solid gray; max-width: 1000px;" width="100%"
 |-
-|style="background:#f0f0ff;padding:10px;"|
+|style="padding:10px;"|
 [[File:map_firionaviedocks.jpg|right|border]]
 '''Drolvarg - Docks'''
 * 1. 

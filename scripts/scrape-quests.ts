@@ -408,6 +408,11 @@ function printSummary(quests: QuestEntry[], skipped: { page: string; reason: str
   }
 }
 
+/** A mob's page filed under a quest category ("A rogue marauder" in Necromancer Quests, 2026-12-17) is no quest, unless it
+ *  writes a talk down: "The Bread Shipment" is a quest on its giver's mob page. */
+const MOB_PAGE_RE = /\{\{\s*Namedmobpage\b/i
+const TALK_RE = /\byou say\b/i
+
 interface CatalogRun {
   quests: QuestEntry[]
   skipped: { page: string; reason: string }[]
@@ -429,7 +434,7 @@ export function buildCatalog(
       continue
     }
     const parsed = parseQuestPage(p.title, wt, isItem)
-    const reason = nonQuestReason(parsed)
+    const reason = MOB_PAGE_RE.test(wt) && !TALK_RE.test(wt) ? 'a mob page in a quest category' : nonQuestReason(parsed)
     if (reason) run.skipped.push({ page: p.title, reason })
     else run.quests.push({ ...toQuestEntry(parsed), ...repeatFields(parsed, wt, isItem) })
   }

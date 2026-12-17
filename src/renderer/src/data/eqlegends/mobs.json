@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-16T09:46:07.786Z",
+  "scrapedAt": "2026-12-17T09:30:22.240Z",
   "source": "eqlwiki.com — Category:NPCs/Named Mobs/Merchants/Raid Encounters ∪ embeddedin Template:Namedmobpage/MerchantPage, filtered to pages opening a mob template + recentchanges delta (scripts/scrape-delta.mts)",
   "mobs": [
     {
@@ -1110,7 +1110,8 @@
         "Low Quality Wolf Skin",
         "Medium Quality Wolf Skin",
         "Ruined Wolf Pelt",
-        "Wolf Meat"
+        "Wolf Meat",
+        "Shadow Wolf Pelt"
       ],
       "image": "npc_a_black_wolf.png",
       "relatedQuests": [
@@ -1294,7 +1295,8 @@
         "Crystalline Silk",
         "Crystal Chitin Armplates",
         "Crystal Chitin Boots",
-        "Crystal Chitin Gauntlets"
+        "Crystal Chitin Gauntlets",
+        "Crystal Chitin Circlet"
       ],
       "outOfEra": true,
       "factions": [
@@ -1782,7 +1784,8 @@
         "Shiverback-hide Boots",
         "Thorny Vine Boots",
         "Valorium Boots",
-        "Vermiculated Boots"
+        "Vermiculated Boots",
+        "Eye of Fright"
       ],
       "loc": [
         {
@@ -3118,6 +3121,13 @@
       "drops": [
         "Jade Magma"
       ],
+      "loc": [
+        {
+          "ns": 795,
+          "ew": -2740,
+          "z": 12
+        }
+      ],
       "outOfEra": true,
       "factions": [
         "Burynai Legion"
@@ -3287,7 +3297,8 @@
         "The Estate of Unrest"
       ],
       "drops": [
-        "Ghoul Carrion"
+        "Ghoul Carrion",
+        "A Ghoul's Heart"
       ],
       "loc": [
         {
@@ -3867,7 +3878,11 @@
         "Insidious Pantaloons",
         "Midnight Clad Leggings",
         "Umbral Platemail Greaves",
-        "Woven Shadow Greaves"
+        "Woven Shadow Greaves",
+        "Cloak of the Assassin",
+        "Mantle of Study",
+        "Songshawl",
+        "Teir`Dal Sai"
       ],
       "loc": [
         {
@@ -4318,7 +4333,28 @@
         "Melody of Ervaj",
         "Spell: Flame of Light",
         "Spell: Shroud of Pain",
-        "Spell: Call of Earth"
+        "Spell: Call of Earth",
+        "Aged Velium Claidhmore",
+        "Carved Velium Spear",
+        "Crafted Velium Warsword",
+        "Engraved Velium Spear",
+        "Engraved velium spear (duplicate)",
+        "Etched Velium War Lance",
+        "Etched Velium Warsword",
+        "Fired Velium Warsword",
+        "Folded Velium War Lance",
+        "Folded Velium Warsword",
+        "Forged Velium Claidhmore",
+        "Forged Velium Warsword",
+        "Honed Velium War Lance",
+        "Light Velium Battle Axe",
+        "Light Velium Bow",
+        "Light Velium Claidhmore",
+        "Light Velium Warsword",
+        "Massive Velium Claidhmore",
+        "Recurved Velium Bow",
+        "Runed Velium Claidhmore",
+        "Tempered Velium War Lance"
       ],
       "loc": [
         {
@@ -4373,7 +4409,8 @@
         "Hammered Velium Warsword",
         "Light Velium Claidhmore",
         "Spell: Improved Invisibility",
-        "Spell: Translocate: Group"
+        "Spell: Translocate: Group",
+        "Light Velium Battle Axe"
       ],
       "outOfEra": true,
       "factions": [
@@ -4425,7 +4462,14 @@
         "Flawed Flame Emerald",
         "Flawed Lava Ruby",
         "Chipped Onyx Sapphire",
-        "Imperfect Diamond"
+        "Imperfect Diamond",
+        "Crafted Velium Battle Axe",
+        "Fired Velium Warsword",
+        "Honed Velium War Lance",
+        "Light Velium Spear",
+        "Tempered Velium Battle Axe",
+        "Tempered Velium Claidhmore",
+        "Weighted Velium Battle Axe"
       ],
       "outOfEra": true,
       "factions": [
@@ -4458,7 +4502,18 @@
         "Flayed Paebala Gloves",
         "Velium Weapons",
         "Piece of Rat Fur",
-        "Chetari Bonecrafted Shield"
+        "Chetari Bonecrafted Shield",
+        "Balanced Velium Warsword",
+        "Crafted Velium Brawl Stick",
+        "Forged Velium Battle Axe",
+        "Light Velium War Lance",
+        "Polished Velium Battlehammer",
+        "Shining Velium Battlehammer",
+        "Tempered Velium Battle Axe",
+        "Tempered Velium Warsword",
+        "Velium War Lance",
+        "Velium Warsword",
+        "Weighted Velium Battle Axe"
       ],
       "loc": [
         {
@@ -4560,7 +4615,9 @@
         "Dragon Necropolis"
       ],
       "drops": [
-        "Hammered Velium Warsword"
+        "Hammered Velium Warsword",
+        "Double recurve velium bow",
+        "Wrapped Velium Bow"
       ],
       "loc": [
         {
@@ -4617,7 +4674,8 @@
         "Velium Morning Star",
         "Velium Great Staff",
         "Velium Dagger",
-        "Velium Rapier"
+        "Velium Rapier",
+        "Exquisite Velium Battlehammer"
       ],
       "loc": [
         {
@@ -4695,7 +4753,8 @@
         "Dragon Necropolis"
       ],
       "drops": [
-        "Velium Warhammer"
+        "Velium Warhammer",
+        "Golden dragon claw"
       ],
       "loc": [
         {
@@ -5014,7 +5073,8 @@
         "Chipped Black Marble",
         "Imperfect Diamond",
         "Engraved velium spear",
-        "Old Dragon Horn"
+        "Old Dragon Horn",
+        "Wrapped Velium Brawl Stick"
       ],
       "outOfEra": true,
       "factions": [
@@ -8024,7 +8084,8 @@
         "Flawed Flame Emerald",
         "Flawed Lava Ruby",
         "Chipped Onyx Sapphire",
-        "Imperfect Diamond"
+        "Imperfect Diamond",
+        "Swordfish tooth"
       ],
       "outOfEra": true,
       "factions": [
@@ -8067,7 +8128,8 @@
         "Karnor's Castle"
       ],
       "drops": [
-        "Donal's Gauntlets of Mourning"
+        "Donal's Gauntlets of Mourning",
+        "Flayed Skin Cap"
       ],
       "loc": [
         {
@@ -8500,7 +8562,8 @@
         "Blade of Nobility",
         "Small Cloth Armor",
         "Fine Steel Weapons",
-        "Small Ringmail Armor"
+        "Small Ringmail Armor",
+        "RunnyEye Warbeads"
       ],
       "loc": [
         {
@@ -8807,7 +8870,9 @@
         "Flame of Vox",
         "Velishoul's Tome Pg. 75",
         "Velishoul's Tome Pg. 109",
-        "Velishoul's Tome Pg. 43"
+        "Velishoul's Tome Pg. 43",
+        "Crystal Grinder",
+        "Crystalline Silk Net"
       ],
       "outOfEra": true,
       "image": "npc_a_crystal_crawler.png",
@@ -9113,7 +9178,8 @@
       ],
       "drops": [
         "Golem Tear Ring",
-        "Straps of Savagery"
+        "Straps of Savagery",
+        "Salvaged Golem Plating (Exaltation)"
       ],
       "factions": [
         "Brood of Di`Zok",
@@ -9242,7 +9308,8 @@
         "Jade Earring",
         "Words of Cazic-Thule",
         "Words of the Suffering",
-        "Rune of the Catalyst"
+        "Rune of the Catalyst",
+        "Crystalized Web Silk"
       ],
       "outOfEra": true,
       "image": "A_crystal_webmaster.jpg",
@@ -9331,7 +9398,8 @@
         "Shardwurm Skin",
         "Shard Wurm Fang",
         "Star Ruby",
-        "Fire Opal"
+        "Fire Opal",
+        "Shardwurm Claw"
       ],
       "loc": [
         {
@@ -9353,12 +9421,12 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "A crystalline shardwurm"
-      ],
       "image": "npc_a_crystaline_shardwurm.png",
       "relatedQuests": [
         "Slaggak's Bounty"
+      ],
+      "otherNames": [
+        "A crystalline shardwurm"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -9371,7 +9439,12 @@
         "Plane of Sky"
       ],
       "drops": [
-        "Pearlescent Globe"
+        "Pearlescent Globe",
+        "Adumbrate Globe",
+        "Diaphanous Globe",
+        "Gridelin Globe",
+        "Hyaline Globe",
+        "Phosphoric Globe"
       ],
       "image": "npc_a_crystalline_cloud.png",
       "relatedQuests": [
@@ -9798,7 +9871,8 @@
       "drops": [
         "Donal's Gauntlets of Mourning",
         "Fine Steel Morning Star",
-        "Fire Opal"
+        "Fire Opal",
+        "Ring of the Construct"
       ],
       "loc": [
         {
@@ -10801,7 +10875,8 @@
         "Mistmoore Castle"
       ],
       "drops": [
-        "Black Silk Gloves"
+        "Black Silk Gloves",
+        "Rune of Ivy"
       ],
       "factions": [
         "Mayong Mistmoore",
@@ -11341,7 +11416,8 @@
         "Northern Desert of Ro"
       ],
       "drops": [
-        "Spider Silk"
+        "Spider Silk",
+        "Desert Tarantula Chitin"
       ],
       "image": "npc_a_desert_tarantula.jpeg",
       "relatedQuests": [
@@ -11381,7 +11457,8 @@
         "Chardok"
       ],
       "drops": [
-        "Spell: Enlightenment"
+        "Spell: Enlightenment",
+        "Ivory Imbued Collar"
       ],
       "loc": [
         {
@@ -11655,6 +11732,9 @@
       "level": "55",
       "zones": [
         "Chardok"
+      ],
+      "drops": [
+        "Goblin Juntah Harvester"
       ],
       "loc": [
         {
@@ -12296,6 +12376,23 @@
         "Thorny Vine Greaves",
         "Valorium Greaves",
         "Vermiculated Leggings",
+        "Crown of Harmony",
+        "Cryosilk Amice",
+        "Cryosilk Lined Shoes",
+        "Cryosilk Sash",
+        "Cryosilk Veil",
+        "Darkmetal Falchion",
+        "Gloves of Harmony",
+        "Greaves of Harmony",
+        "Hate's Edge",
+        "Hauberk of Harmony",
+        "Sandals of Harmony",
+        "Silverleaf Belt",
+        "Silverleaf Girdle",
+        "Songshawl",
+        "Teir`Dal Sai",
+        "Vambraces of Harmony",
+        "Wristguard of Harmony",
         "Cryosilk Choker"
       ],
       "loc": [
@@ -12554,7 +12651,8 @@
       "drops": [
         "Giant Militia Longsword",
         "Bladesman's Sword",
-        "Giant Warrior Helmet"
+        "Giant Warrior Helmet",
+        "Drakkel Wolfhide Gloves"
       ],
       "loc": [
         {
@@ -13082,11 +13180,8 @@
         "Fearsome Shield",
         "Grotesque Girdle",
         "Shawl of Protection",
-        "Zombie Flesh Bracer"
-      ],
-      "otherNames": [
-        "Draco",
-        "Dracoliche"
+        "Zombie Flesh Bracer",
+        "Sash of Infinite Blows"
       ],
       "factions": [
         "Denizens of Fear"
@@ -13096,6 +13191,10 @@
       ],
       "image": "npc_dracoliche.jpg",
       "raidTarget": true,
+      "otherNames": [
+        "Draco",
+        "Dracoliche"
+      ],
       "class": "Shadow Knight",
       "raidZones": [
         "Plane of Fear"
@@ -13613,7 +13712,8 @@
         "Silver Amulet",
         "Words of Allure",
         "Words of Dimension",
-        "A Canine"
+        "A Canine",
+        "Chilled Berries"
       ],
       "outOfEra": true,
       "image": "npc_a_drolvarg_growler.png",
@@ -13669,7 +13769,8 @@
         "Karnor's Castle"
       ],
       "drops": [
-        "Metal Pipe"
+        "Metal Pipe",
+        "A Metal Pipe"
       ],
       "loc": [
         {
@@ -13841,7 +13942,8 @@
         "Flayed Skin Sleeves",
         "Flayed Skin Bracers",
         "Flayed Skin Leggings",
-        "Flayed Skin Boots"
+        "Flayed Skin Boots",
+        "Ringed Mace of the Ykesha"
       ],
       "loc": [
         {
@@ -14424,7 +14526,8 @@
       ],
       "drops": [
         "Dwarven Blood",
-        "Dwarf Meat"
+        "Dwarf Meat",
+        "Forging Hammer"
       ],
       "loc": [
         {
@@ -15492,7 +15595,10 @@
         "Bloodstained Hilt",
         "Fire Sky Ruby",
         "Nebulous Emerald",
-        "Replica of the Wyrm Queen"
+        "Replica of the Wyrm Queen",
+        "Bottled Djinni",
+        "Sphinx Tallow",
+        "Writ of Quellious"
       ],
       "image": "npc_a_fatestealer_drake.png",
       "class": "Wizard"
@@ -15902,7 +16008,17 @@
         "Amanita Phalloide",
         "Globe of Mist",
         "Scuffed Silver Key",
-        "Velishoul's Tome Pg. 109"
+        "Velishoul's Tome Pg. 109",
+        "Gossamer Amice",
+        "Gossamer Cap",
+        "Gossamer Cape",
+        "Gossamer Collar",
+        "Gossamer Gloves",
+        "Gossamer Leggings",
+        "Gossamer Sash",
+        "Gossamer Sleeves",
+        "Gossamer Veil",
+        "Gossamer Wristbands"
       ],
       "factions": [
         "Unrest Inhabitants"
@@ -15934,7 +16050,9 @@
         "Indicolite Bracer",
         "Insidious Manacle",
         "Umbral Platemail Bracer",
-        "Woven Shadow Bracer"
+        "Woven Shadow Bracer",
+        "Fetid Skin",
+        "Valorium Chestplate"
       ],
       "image": "npc_a_fetid_fiend.png",
       "commonDrops": [
@@ -17124,7 +17242,9 @@
         "Hammer of Flattening",
         "Lumberjack's Cap",
         "Leg-Chopper",
-        "Straw Spun Belt"
+        "Straw Spun Belt",
+        "Gem Encrusted Ring",
+        "Misscribed Gate"
       ],
       "loc": [
         {
@@ -17280,6 +17400,9 @@
         "Midnight Clad Armbands",
         "Umbral Platemail Vambraces",
         "Woven Shadow Vambraces",
+        "Rune of Flash",
+        "Staff of Elemental Mastery: Fire",
+        "Wand of Swords",
         "Anthemion Armbands",
         "Ethereal Mist Vambraces",
         "Lustrous Russet Vambraces",
@@ -20925,7 +21048,9 @@
         "Torque of Hoar Frost",
         "Drakkel Icereaver",
         "Rune of Al'Kabor",
-        "Words of Cazic-Thule"
+        "Words of Cazic-Thule",
+        "Drakkel Forged Sledgehammer",
+        "Frost Giant Scout Beard"
       ],
       "loc": [
         {
@@ -21199,7 +21324,9 @@
         "Kromrif Head",
         "Words of Acquisition (Azia)",
         "Words of Dark Paths",
-        "Words of Sight"
+        "Words of Sight",
+        "Drakkel Icereaver",
+        "Frozen Mantle"
       ],
       "loc": [
         {
@@ -21488,7 +21615,8 @@
       ],
       "drops": [
         "Peridot",
-        "Crushed Diamond Dust"
+        "Crushed Diamond Dust",
+        "Jagged Ice Shard"
       ],
       "loc": [
         {
@@ -22274,7 +22402,9 @@
         "Small Piece of Velium",
         "Large Brick of Velium",
         "Gargoyle Eye",
-        "Velium Gargoyle Pieces"
+        "Velium Gargoyle Pieces",
+        "Focused Ethereal Short Sword",
+        "Tiny Coin Purse"
       ],
       "loc": [
         {
@@ -22338,6 +22468,7 @@
         "Turquoise",
         "Cat's Eye Agate",
         "Hematite",
+        "Cat Skull Cap",
         "Ale",
         "Bottle of Kalish"
       ],
@@ -22881,7 +23012,9 @@
         "Words of Endurance",
         "Words of Motion",
         "Words of Abatement",
-        "Words of Resolve"
+        "Words of Resolve",
+        "Crystallized Shadow Helm",
+        "Crystallized Shadow Sleeves"
       ],
       "outOfEra": true,
       "factions": [
@@ -22981,7 +23114,8 @@
       ],
       "drops": [
         "Guise of the Deceiver",
-        "Serrated Bone Dirk"
+        "Serrated Bone Dirk",
+        "Mask of Deception"
       ],
       "loc": [
         {
@@ -23692,6 +23826,23 @@
       "class": "Warrior"
     },
     {
+      "page": "A giant myotis bat",
+      "eraTag": "Classic",
+      "name": "a giant myotis bat",
+      "level": "7-8",
+      "zones": [
+        "Qeynos Hills"
+      ],
+      "loc": [
+        {
+          "ns": 4537,
+          "ew": -693
+        }
+      ],
+      "image": "npc_a_giant_myotis_bat.png",
+      "class": "Warrior"
+    },
+    {
       "page": "A giant plague rat",
       "name": "a giant plague rat",
       "level": "10",
@@ -23809,6 +23960,9 @@
       "level": "8-10",
       "zones": [
         "Field of Bone"
+      ],
+      "drops": [
+        "Scorpion Pincer"
       ],
       "outOfEra": true,
       "image": "npc_a_giant_scorpion.png",
@@ -24524,7 +24678,9 @@
         "Melodic Helm",
         "Melodic Bracer",
         "Melodic Gauntlets",
-        "Melodic Boots"
+        "Melodic Boots",
+        "Melodic Vambraces",
+        "Spirit Weaver's Coif"
       ],
       "loc": [
         {
@@ -24579,7 +24735,8 @@
         "Thorny Vine Chestplate",
         "Valorium Chestplate",
         "Vermiculated Tunic",
-        "Wand of Lava"
+        "Wand of Lava",
+        "Lustrous Russet Breastplate"
       ],
       "loc": [
         {
@@ -25260,6 +25417,9 @@
       "zones": [
         "Mistmoore Castle"
       ],
+      "drops": [
+        "Stone Marker"
+      ],
       "image": "npc_a_glyphed_sentry.png",
       "noImage": true
     },
@@ -25301,7 +25461,8 @@
         "Words of Absorption",
         "Words of Allure",
         "Words of Dimension",
-        "Part of Tasarin's Grimoire Pg. 390 (Left)"
+        "Part of Tasarin's Grimoire Pg. 390 (Left)",
+        "Stone Marker"
       ],
       "loc": [
         {
@@ -25342,7 +25503,11 @@
       "drops": [
         "Gnoll Fang",
         "Patch of Gnoll Fur",
-        "Blackburrow Gnoll Pelt"
+        "Blackburrow Gnoll Pelt",
+        "Ruined Gnoll Chain Boots",
+        "Ruined Gnoll Chain Coat",
+        "Ruined Gnoll Chain Sleeves",
+        "Studded Leather Collar"
       ],
       "factions": [
         "Sabertooths of Blackburrow",
@@ -25480,7 +25645,8 @@
         "Patch of Gnoll Fur",
         "Blackburrow Gnoll Pelt",
         "Gnoll Fang",
-        "Blackburrow Cask"
+        "Blackburrow Cask",
+        "Mammoth Skin"
       ],
       "loc": [
         {
@@ -25751,7 +25917,9 @@
       "drops": [
         "Gnoll Fang",
         "Patch of Gnoll Fur",
-        "Blackburrow Gnoll Pelt"
+        "Blackburrow Gnoll Pelt",
+        "Ruined Gnoll Chain Boots",
+        "Ruined Gnoll Chain Coat"
       ],
       "factions": [
         "Sabertooths of Blackburrow",
@@ -25838,7 +26006,8 @@
         "Snakeskin Mask",
         "Snakeskin Gloves",
         "Runed Totem Staff",
-        "Ration"
+        "Ration",
+        "Snakeskin Jerkin"
       ],
       "loc": [
         {
@@ -26144,7 +26313,8 @@
         "Blackburrow"
       ],
       "drops": [
-        "Studded Leather Collar"
+        "Studded Leather Collar",
+        "Wooden Totem"
       ],
       "image": "npc_a_gnoll_shaman_(Blackburrow).png",
       "noImage": true,
@@ -26184,6 +26354,9 @@
       "name": "A gnoll shaman",
       "zones": [
         "Lake Rathetear"
+      ],
+      "drops": [
+        "Snakeskin Mask"
       ],
       "image": "npc_a_gnoll_shaman_(Highpass_Hold).png",
       "noImage": true,
@@ -27141,7 +27314,8 @@
         "Frontier Mountains"
       ],
       "drops": [
-        "Green Goblin Skin"
+        "Green Goblin Skin",
+        "Goblin Forged Iron Armplates"
       ],
       "outOfEra": true,
       "factions": [
@@ -27201,7 +27375,11 @@
         "Green Goblin Skin",
         "Mt. Death Mineral Salts",
         "Pearl Ring",
-        "Drogan Warlord's Insignia"
+        "Drogan Warlord's Insignia",
+        "Goblin Forged Chainmail Cape",
+        "Idol of Woven Grass",
+        "Iksar Witch Doll",
+        "Ring of the Rockchanters"
       ],
       "outOfEra": true,
       "factions": [
@@ -27328,7 +27506,10 @@
         "Sainy's Singing Dagger",
         "Blade of the Earthcaller",
         "Crystallized Sulfur",
-        "Words of Detachment"
+        "Words of Detachment",
+        "Goblin Parrying Dagger",
+        "Hollow Bone Shank",
+        "Smokey Quartz Dagger"
       ],
       "outOfEra": true,
       "factions": [
@@ -27415,6 +27596,9 @@
         "Mines of Nurga",
         "Frontier Mountains"
       ],
+      "drops": [
+        "Goblin Forged Iron Armplates"
+      ],
       "outOfEra": true,
       "factions": [
         "Goblins of Mountain Death",
@@ -27442,7 +27626,8 @@
       "drops": [
         "Green Goblin Skin",
         "Blade of the Earthcaller",
-        "Sainy's Singing Dagger"
+        "Sainy's Singing Dagger",
+        "Drogan Obsidian Dagger"
       ],
       "outOfEra": true,
       "factions": [
@@ -27810,7 +27995,8 @@
         "Lake of Ill Omen - near Cabilis"
       ],
       "drops": [
-        "Goblin Hunter Javelin"
+        "Goblin Hunter Javelin",
+        "Red Headband (Kunark)"
       ],
       "factions": [
         "Goblin"
@@ -28011,7 +28197,11 @@
         "Torn Page of Mastery Fire",
         "Torn Page of Mastery Wind",
         "Torn Page of Mastery Earth",
-        "Torn Page of Mastery Water"
+        "Torn Page of Mastery Water",
+        "Ruby Lens",
+        "Stone Bracelet",
+        "Stone Collar",
+        "Stone Totem"
       ],
       "loc": [
         {
@@ -28576,7 +28766,8 @@
         "Flame of Vox",
         "Words of the Incorporeal",
         "Words of Dissemination",
-        "Velishoul's Tome Pg.67"
+        "Velishoul's Tome Pg.67",
+        "Goblin Forged Iron Legplates"
       ],
       "outOfEra": true,
       "factions": [
@@ -29681,7 +29872,13 @@
         "Jasper",
         "Onyx",
         "Pearl",
-        "Topaz"
+        "Topaz",
+        "Blackened Iron Armplates",
+        "Blackened Iron Bracers",
+        "Blackened Iron Collar",
+        "Blackened Iron Legplates",
+        "Blackened Iron Mail",
+        "Blackened Iron Spaulder"
       ],
       "image": "npc_a_goblin_warlord.png",
       "noImage": true,
@@ -29986,6 +30183,10 @@
       "level": "13-15",
       "zones": [
         "Warsliks Woods"
+      ],
+      "drops": [
+        "Idol of Woven Grass",
+        "Iksar Witch Doll"
       ],
       "outOfEra": true,
       "factions": [
@@ -30292,7 +30493,11 @@
         "Pearlescent Globe",
         "Red Face Paint",
         "Animal Figurine",
-        "Blade of Abrogation"
+        "Blade of Abrogation",
+        "Ethereal Opal",
+        "Nature Walker's Sky Emerald",
+        "Small Pick",
+        "Small Sapphire"
       ],
       "loc": [
         {
@@ -30761,7 +30966,8 @@
         "Fine Steel Two Handed Sword",
         "Fine Steel Scimitar",
         "Fine Steel Morning Star",
-        "Fine Steel Spear"
+        "Fine Steel Spear",
+        "Large Splinted Bronze Cloak"
       ],
       "loc": [
         {
@@ -30793,7 +30999,8 @@
       ],
       "drops": [
         "Odd Cold Iron Necklace",
-        "Kobold Shaman's Pouch"
+        "Kobold Shaman's Pouch",
+        "Odd Bronze Necklace"
       ],
       "loc": [
         {
@@ -30998,7 +31205,9 @@
         "Raw-Hide Mask",
         "Raw-Hide Tunic",
         "Raw-Hide Wristbands",
-        "Rusty Weapons"
+        "Rusty Weapons",
+        "Burynai Hide Mask",
+        "Solist's Icy Wand"
       ],
       "image": "npc_a_greater_skeleton.png",
       "class": "Warrior"
@@ -31054,7 +31263,11 @@
         "Crown of Elemental Mastery",
         "Replica of the Wyrm Queen",
         "Lightning Rod",
-        "Gem of Invigoration"
+        "Gem of Invigoration",
+        "Black Sky Diamond",
+        "Copper Air Band",
+        "Golden Hilt",
+        "Writ of Quellious"
       ],
       "image": "npc_a_greater_sphinx.png",
       "class": "Enchanter"
@@ -31931,7 +32144,8 @@
         "Hyaline Globe",
         "Adumbrate Globe",
         "Phosphoric Globe",
-        "Animal Figurine"
+        "Animal Figurine",
+        "Gridelin Globe"
       ],
       "image": "npc_a_gust_of_wind.png",
       "relatedQuests": [
@@ -32498,7 +32712,10 @@
         "Merchant's Letter",
         "Peridot",
         "Written Announcement",
-        "Priest's Diary Page"
+        "Priest's Diary Page",
+        "Obsidian Ring of Quintessence",
+        "Research Notes - Part 4",
+        "Research Notes - Part 5"
       ],
       "loc": [
         {
@@ -32775,7 +32992,8 @@
         "Spell: Reckoning",
         "Nilitim's Grimoire Pg. 450",
         "Glowing Iksar Skull",
-        "Brittle Bone"
+        "Brittle Bone",
+        "Rotbone Sleeves"
       ],
       "factions": [
         "Drusella Sathir",
@@ -33149,7 +33367,18 @@
       "drops": [
         "Fine Steel Jutte",
         "Kobold Meat",
-        "Fish Wine"
+        "Fish Wine",
+        "Etched Iron Boots",
+        "Etched Iron Bracers",
+        "Etched Iron Breastplate",
+        "Etched Iron Collar",
+        "Etched Iron Gauntlets",
+        "Etched Iron Girdle",
+        "Etched Iron Greaves",
+        "Etched Iron Helm",
+        "Etched Iron Mask",
+        "Etched Iron Pauldron",
+        "Etched Iron Vambraces"
       ],
       "factions": [
         "Clan Kolbok",
@@ -33190,7 +33419,18 @@
         "Bamboo Splint Skirt",
         "Odd Bronze Necklace",
         "Odd Cold Iron Necklace",
-        "Kobold Parts"
+        "Kobold Parts",
+        "Etched Iron Boots",
+        "Etched Iron Bracers",
+        "Etched Iron Breastplate",
+        "Etched Iron Collar",
+        "Etched Iron Gauntlets",
+        "Etched Iron Girdle",
+        "Etched Iron Greaves",
+        "Etched Iron Helm",
+        "Etched Iron Mask",
+        "Etched Iron Pauldron",
+        "Etched Iron Vambraces"
       ],
       "loc": [
         {
@@ -34241,6 +34481,8 @@
         "Spider Legs",
         "Black Spider Silk",
         "Spiderling Silk",
+        "Jungle Spider Poison Sac",
+        "Spider Fang",
         "Pristine Spider Silk"
       ],
       "image": "npc_a_jungle_spider.png",
@@ -35597,7 +35839,16 @@
         "Shuriken of the Tranquil",
         "Midnight Clad Wristbands",
         "Umbral Platemail Bracer",
-        "Woven Shadow Bracer"
+        "Woven Shadow Bracer",
+        "Legionnaire Scale Boots",
+        "Legionnaire Scale Bracers",
+        "Legionnaire Scale Breastplate",
+        "Legionnaire Scale Gauntlets",
+        "Legionnaire Scale Greaves",
+        "Legionnaire Scale Helm",
+        "Legionnaire Scale Pauldron",
+        "Legionnaire Scale Vambraces",
+        "Slowstone Amber"
       ],
       "factions": [
         "Inhabitants of Hate"
@@ -35716,7 +35967,8 @@
         "Crescent Headband",
         "Sarnak Earring of Station",
         "Ketchata Koro Mis",
-        "Sarnak Ceremonial Dagger"
+        "Sarnak Ceremonial Dagger",
+        "Iksar Stave"
       ],
       "loc": [
         {
@@ -35848,7 +36100,8 @@
         "Dagger Hilt",
         "Rod Segment 'II'",
         "Ancient Coin",
-        "Sarnak Earring of Station"
+        "Sarnak Earring of Station",
+        "Rod Segment 'I'"
       ],
       "loc": [
         {
@@ -35934,7 +36187,16 @@
         "Shiverback-hide Leggings",
         "Thorny Vine Greaves",
         "Valorium Greaves",
-        "Vermiculated Leggings"
+        "Vermiculated Leggings",
+        "Band of Discipline",
+        "Boots of the Righteous",
+        "Bracer of the Righteous",
+        "Breastplate of the Righteous",
+        "Gauntlets of the Righteous",
+        "Greaves of the Righteous",
+        "Helm of the Righteous",
+        "Spiritguard",
+        "Vambraces of the Righteous"
       ],
       "loc": [
         {
@@ -36179,7 +36441,8 @@
         "Toxxulia Forest"
       ],
       "drops": [
-        "Half of a Spell"
+        "Half of a Spell",
+        "Odd Kobold Paw"
       ],
       "loc": [
         {
@@ -36872,7 +37135,8 @@
         "Odd Kobold Paw",
         "Ruined Kobold Pelt",
         "Pristine Kobold Pelt",
-        "Rusty Dagger"
+        "Rusty Dagger",
+        "Ajrah Leaf"
       ],
       "loc": [
         {
@@ -36964,7 +37228,8 @@
         "Kobold Meat",
         "Bamboo Splint Mantle",
         "Bamboo Wakizashi Bo",
-        "Odd Cold Iron Necklace"
+        "Odd Cold Iron Necklace",
+        "Kobold Shaman's Pouch"
       ],
       "factions": [
         "Clan Kolbok",
@@ -38220,7 +38485,8 @@
         "Snake Fang",
         "Snake Egg",
         "Snake Venom Sac",
-        "Large Briar Snake Skin"
+        "Large Briar Snake Skin",
+        "Snake Bile"
       ],
       "loc": [
         {
@@ -38302,6 +38568,30 @@
       "image": "a_large_velium_statue.png",
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "A large whiskered bat",
+      "eraTag": "Classic",
+      "name": "a large whiskered bat",
+      "level": "4-6",
+      "zones": [
+        "Qeynos Hills"
+      ],
+      "loc": [
+        {
+          "ns": 3448,
+          "ew": -128
+        },
+        {
+          "ns": 3569,
+          "ew": -833
+        },
+        {
+          "ns": 4160,
+          "ew": -1147
+        }
+      ],
+      "image": "npc_a_large_whiskered_bat.png"
     },
     {
       "page": "A large widow",
@@ -38683,12 +38973,13 @@
       "page": "A lava walker",
       "eraTag": "Kunark",
       "name": "a lava walker",
-      "level": "52",
+      "level": "49",
       "zones": [
         "Skyfire Mountains"
       ],
       "drops": [
-        "Immortals"
+        "Immortals",
+        "Fiery Orb"
       ],
       "loc": [
         {
@@ -38698,22 +38989,14 @@
         }
       ],
       "outOfEra": true,
+      "image": "npc_a_lava_walker.png",
+      "relatedQuests": [
+        "Monk Epic Quest",
+        "Necromancer Skullcap Quests#Necromancer_9th_rank"
+      ],
       "otherNames": [
         "A lava walker (Wyvern)"
       ],
-      "factions": [
-        "Minions of Scale",
-        "Ring of Scale"
-      ],
-      "factionAmounts": [
-        "-30",
-        "-30"
-      ],
-      "image": "npc_a_lava_walker.png",
-      "relatedQuests": [
-        "Monk Epic Quest"
-      ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -38934,7 +39217,11 @@
         "Copper Band",
         "Hematite",
         "Silver Earring",
-        "Star Rose Quartz"
+        "Star Rose Quartz",
+        "Ebon Drake Bile",
+        "Ebon Drake Wing",
+        "Ebon Drakeling Bile",
+        "Young Ebon Drake Bile"
       ],
       "loc": [
         {
@@ -38957,6 +39244,9 @@
       "level": "53",
       "zones": [
         "Chardok"
+      ],
+      "drops": [
+        "Burnt Wood Staff"
       ],
       "outOfEra": true,
       "factions": [
@@ -39123,10 +39413,8 @@
         "Bamboo Wakizashi Bo",
         "Bamboo Tanto Bo",
         "Bronze Tonfa",
-        "Fish Wine"
-      ],
-      "otherNames": [
-        "A lesser shaman"
+        "Fish Wine",
+        "Odd Bronze Necklace"
       ],
       "factions": [
         "Clan Kolbok",
@@ -39139,6 +39427,9 @@
         "1"
       ],
       "image": "a_lesser_shaman.png",
+      "otherNames": [
+        "A lesser shaman"
+      ],
       "noImage": true,
       "class": "Shaman"
     },
@@ -39438,7 +39729,8 @@
         "Cazic Thule"
       ],
       "drops": [
-        "Fine Steel Weapons"
+        "Fine Steel Weapons",
+        "Lizardman Claws"
       ],
       "factions": [
         "Allize Taeew",
@@ -39528,7 +39820,9 @@
         "Cazic Thule"
       ],
       "drops": [
-        "Mudwater Rune"
+        "Mudwater Rune",
+        "Lizardman Claws",
+        "Lizardman Scales"
       ],
       "loc": [
         {
@@ -39791,7 +40085,9 @@
         "Cazic Thule"
       ],
       "drops": [
-        "Fine Steel Weapons"
+        "Fine Steel Weapons",
+        "Lizardman Claws",
+        "Lizardman Scales"
       ],
       "factions": [
         "Allize Taeew",
@@ -39852,7 +40148,9 @@
         "Cazic Thule"
       ],
       "drops": [
-        "Fine Steel Weapons"
+        "Fine Steel Weapons",
+        "Lizardman Claws",
+        "Lizardman Scales"
       ],
       "factions": [
         "Allize Taeew",
@@ -39892,7 +40190,9 @@
       "drops": [
         "Lizard Tail",
         "Lizard Meat",
-        "Large Cloth Armor"
+        "Large Cloth Armor",
+        "Lizardman Claws",
+        "Lizardman Scales"
       ],
       "factions": [
         "Allize Taeew",
@@ -40565,7 +40865,8 @@
         "Preserved Split Paw Eye",
         "Wolves Bane",
         "White Hellebore",
-        "Rain Water"
+        "Rain Water",
+        "Gnoll Tongue"
       ],
       "loc": [
         {
@@ -40622,7 +40923,8 @@
         "Preserved Split Paw Eye",
         "Wolves Bane",
         "White Hellebore",
-        "Rain Water"
+        "Rain Water",
+        "Gnoll Tongue"
       ],
       "loc": [
         {
@@ -41070,6 +41372,9 @@
       "zones": [
         "Swamp of No Hope"
       ],
+      "drops": [
+        "A Giant Blood Sac"
+      ],
       "outOfEra": true,
       "image": "npc_a_marsh_leech.png",
       "class": "Warrior"
@@ -41331,7 +41636,8 @@
       ],
       "drops": [
         "Mithril Earring",
-        "Excellent Gorilla Hide"
+        "Excellent Gorilla Hide",
+        "Gorilla Fang"
       ],
       "loc": [
         {
@@ -42269,7 +42575,9 @@
         "Howling Stones"
       ],
       "drops": [
-        "Dusty Rusted Vambraces"
+        "Dusty Rusted Vambraces",
+        "Dusty Rusted Shackles",
+        "Runed Brass Disk"
       ],
       "factions": [
         "Drusella Sathir",
@@ -42402,7 +42710,8 @@
         "Steamfont Mountains"
       ],
       "drops": [
-        "Brownie Parts"
+        "Brownie Parts",
+        "Brownie Torso"
       ],
       "factions": [
         "Brownie"
@@ -43145,7 +43454,9 @@
         "Velvet-Trimmed Satin Robe",
         "Elven Blood",
         "Topaz",
-        "Amber"
+        "Amber",
+        "Necromancer Meat",
+        "Shimmering Sapphire Ring"
       ],
       "loc": [
         {
@@ -43338,7 +43649,10 @@
         "Spell: Monster Summoning II",
         "Spell: Improved Invisibility",
         "Spell: Improved Invis vs Undead",
-        "Spell: Circle of Great Divide"
+        "Spell: Circle of Great Divide",
+        "Netted Kelp Cloak",
+        "Netted Kelp Gloves",
+        "Rune of Flash"
       ],
       "outOfEra": true,
       "factions": [
@@ -43367,7 +43681,12 @@
         "Conch Shell Horn",
         "Netted Kelp Armor",
         "Sapphire Necklace",
-        "Translocate"
+        "Translocate",
+        "Ball of Kelp",
+        "Enchanted Kelp Gauntlets",
+        "Gloves of Watery Distraction",
+        "Netted Kelp Cloak",
+        "Netted Kelp Gloves"
       ],
       "outOfEra": true,
       "factions": [
@@ -43436,7 +43755,8 @@
         "Walrus Skin Drum",
         "Immaculate Shell Horn",
         "Ornately Runed Shell Necklace",
-        "Runed Walrus Fang Ring"
+        "Runed Walrus Fang Ring",
+        "Enchanted Kelp Gauntlets"
       ],
       "loc": [
         {
@@ -43551,7 +43871,14 @@
         "Midnight Clad Footwraps",
         "Umbral Platemail Boots",
         "Wand of Darkness",
-        "Woven Shadow Boots"
+        "Woven Shadow Boots",
+        "Greenmist Boots",
+        "Greenmist Bracer",
+        "Greenmist Breastplate",
+        "Greenmist Greaves",
+        "Greenmist Helm",
+        "Greenmist Mask",
+        "Greenmist Vambraces"
       ],
       "image": "npc_a_nightmare.png",
       "commonDrops": [
@@ -43983,7 +44310,8 @@
         "Velium Dagger",
         "Velium Spear",
         "Velium Rapier",
-        "Velium Rings"
+        "Velium Rings",
+        "Bat Fur Belt"
       ],
       "loc": [
         {
@@ -44034,7 +44362,8 @@
         "Velium Dagger",
         "Velium Spear",
         "Velium Rapier",
-        "Velium Rings"
+        "Velium Rings",
+        "Wrapped Velium Brawl Stick"
       ],
       "outOfEra": true,
       "factions": [
@@ -44076,7 +44405,8 @@
         "Velium Dagger",
         "Velium Spear",
         "Velium Rapier",
-        "Velium Rings"
+        "Velium Rings",
+        "Wrapped Velium Brawl Stick"
       ],
       "loc": [
         {
@@ -44651,7 +44981,9 @@
         "Blackened Alloy Longsword",
         "Blackened Alloy Armor Set",
         "Blackened Alloy Bastard Sword",
-        "Blackened Iron Armor Set"
+        "Blackened Iron Armor Set",
+        "Black Alloy Girdle",
+        "Black Alloy Medallion"
       ],
       "factions": [
         "Pickclaw Goblins",
@@ -44676,7 +45008,8 @@
         "RunnyEye Citadel"
       ],
       "drops": [
-        "Bag of Bread Loaves"
+        "Bag of Bread Loaves",
+        "Gossamer Veil"
       ],
       "factions": [
         "Pickclaw Goblins",
@@ -44730,7 +45063,16 @@
       "drops": [
         "Black Alloy Girdle",
         "Blackened Alloy Armplates",
-        "Blackened Alloy Boots"
+        "Blackened Alloy Boots",
+        "Blackened Alloy Bracers",
+        "Blackened Alloy Coif",
+        "Blackened Alloy Collar",
+        "Blackened Alloy Gloves",
+        "Blackened Alloy Legplates",
+        "Blackened Alloy Mail",
+        "Blackened Alloy Spaulder",
+        "Blackened Alloy Waistband",
+        "Supple Black Cloak"
       ],
       "factions": [
         "Pickclaw Goblins",
@@ -45088,6 +45430,15 @@
       ],
       "drops": [
         "Black Alloy Medallion",
+        "Dark Muslin Amice",
+        "Dark Muslin Cap",
+        "Dark Muslin Gloves",
+        "Dark Muslin Leggings",
+        "Dark Muslin Sash",
+        "Dark Muslin Sleeves",
+        "Dark Muslin Tunic",
+        "Dark Muslin Veil",
+        "Dark Muslin Wristbands",
         "Bag of Bread Loaves",
         "Dark Muslin Collar"
       ],
@@ -45194,6 +45545,10 @@
       "zones": [
         "RunnyEye Citadel"
       ],
+      "drops": [
+        "Gossamer Amice",
+        "Gossamer Gloves"
+      ],
       "factions": [
         "Pickclaw Goblins",
         "Guardians of the Vale",
@@ -45229,7 +45584,10 @@
         "Blackened Alloy Bastard Sword",
         "Blackened Alloy Longsword",
         "Blackened Alloy Waistband",
-        "Supple Black Cloak"
+        "Supple Black Cloak",
+        "Blackened Alloy Bracers",
+        "Blackened Alloy Collar",
+        "Blackened Iron Bastard Sword"
       ],
       "loc": [
         {
@@ -45257,6 +45615,9 @@
       "level": "25",
       "zones": [
         "High Keep"
+      ],
+      "drops": [
+        "Amstaf's Scroll"
       ],
       "factions": [
         "Pickclaw Goblins",
@@ -45338,7 +45699,17 @@
         "Blackened Iron Collar",
         "Blackened Iron Gloves",
         "Rusty Scimitar",
-        "Rusty Two Handed Sword"
+        "Rusty Two Handed Sword",
+        "Dark Muslin Amice",
+        "Dark Muslin Cap",
+        "Dark Muslin Collar",
+        "Dark Muslin Gloves",
+        "Dark Muslin Leggings",
+        "Dark Muslin Sash",
+        "Dark Muslin Sleeves",
+        "Dark Muslin Tunic",
+        "Dark Muslin Veil",
+        "Dark Muslin Wristbands"
       ],
       "factions": [
         "Pickclaw Goblins",
@@ -45387,6 +45758,9 @@
       "level": "27",
       "zones": [
         "Firiona Vie"
+      ],
+      "drops": [
+        "Scribblings"
       ],
       "loc": [
         {
@@ -45624,7 +45998,8 @@
         "Toxxulia Forest"
       ],
       "drops": [
-        "Pixie Dust"
+        "Pixie Dust",
+        "Arrow of Contagion"
       ],
       "loc": [
         {
@@ -46125,7 +46500,8 @@
       ],
       "drops": [
         "Sludged Girdle",
-        "Imbued Fighters Staff"
+        "Imbued Fighters Staff",
+        "Bone Mask of the Jarsath"
       ],
       "loc": [
         {
@@ -46670,7 +47046,8 @@
         "Iron Ration",
         "Water Flask",
         "Bandages",
-        "Short Beer"
+        "Short Beer",
+        "Dwarf Bones"
       ],
       "loc": [
         {
@@ -47167,7 +47544,18 @@
         "Bamboo Splint Armor",
         "Reinforced Bamboo Weapons",
         "Etched Iron Armor",
-        "Fine Steel Weapons"
+        "Fine Steel Weapons",
+        "Etched Iron Boots",
+        "Etched Iron Bracers",
+        "Etched Iron Breastplate",
+        "Etched Iron Collar",
+        "Etched Iron Gauntlets",
+        "Etched Iron Girdle",
+        "Etched Iron Greaves",
+        "Etched Iron Helm",
+        "Etched Iron Mask",
+        "Etched Iron Pauldron",
+        "Etched Iron Vambraces"
       ],
       "factions": [
         "Clan Kolbok",
@@ -48144,7 +48532,8 @@
         "Withered Leather Sleeves",
         "Withered Leather Shoulderpads",
         "Withered Leather Tunic",
-        "Paineel Steel Armor Set"
+        "Paineel Steel Armor Set",
+        "Paineel Plate Girdle"
       ],
       "image": "npc_a_revenant.png",
       "commonDrops": [
@@ -48179,7 +48568,8 @@
         "Midnight Clad Wristbands",
         "Revultant Whip",
         "Umbral Platemail Bracer",
-        "Woven Shadow Bracer"
+        "Woven Shadow Bracer",
+        "Darkwar Mask"
       ],
       "factions": [
         "Inhabitants of Hate"
@@ -48273,7 +48663,8 @@
       "drops": [
         "Imbued Granite Spauldors",
         "Mudman Enforcer",
-        "Bow of the Underfoot"
+        "Bow of the Underfoot",
+        "Block of Black Ore"
       ],
       "factions": [
         "Minions of Underfoot"
@@ -48436,6 +48827,31 @@
       "class": "Warrior"
     },
     {
+      "page": "A rogue marauder",
+      "eraTag": "Kunark",
+      "name": "a rogue marauder",
+      "level": "49",
+      "zones": [
+        "Trakanon's Teeth"
+      ],
+      "drops": [
+        "Rogue Marauder's Head"
+      ],
+      "loc": [
+        {
+          "ns": -2037,
+          "ew": 1545,
+          "z": -320
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_a_rogue_marauder.png",
+      "relatedQuests": [
+        "Necromancer Skullcap Quests#Necromancer_9th_rank"
+      ],
+      "class": "Warrior"
+    },
+    {
       "page": "A rogue shaman",
       "eraTag": "Kunark",
       "name": "a rogue shaman",
@@ -48446,7 +48862,8 @@
       ],
       "drops": [
         "Mandible",
-        "Jawless Skull"
+        "Jawless Skull",
+        "A Tattered Note (Shaman Skull Quest 2)"
       ],
       "loc": [
         {
@@ -48913,7 +49330,9 @@
         "Size 4 Gizmo",
         "Size 5 Gizmo",
         "Size 6 Gizmo",
-        "Scrap Metal"
+        "Scrap Metal",
+        "Clockwork Oil Extract",
+        "Mechanical Light Emitter"
       ],
       "loc": [
         {
@@ -49786,7 +50205,11 @@
         "Insidious Pantaloons",
         "Midnight Clad Leggings",
         "Umbral Platemail Greaves",
-        "Woven Shadow Greaves"
+        "Woven Shadow Greaves",
+        "Cloak of the Assassin",
+        "Neriak Ceremonial Robe",
+        "Raiment of the Chosen",
+        "Silverleaf Belt"
       ],
       "loc": [
         {
@@ -50060,7 +50483,9 @@
         "Fist of the Silver Moon",
         "Silver Moon Slippers",
         "Stonewood Mail",
-        "Oakleaf Girdle"
+        "Oakleaf Girdle",
+        "Resplendent Sleeves",
+        "Silver Moon Arm Wraps"
       ],
       "loc": [
         {
@@ -50308,13 +50733,10 @@
         "Sarnak Blood",
         "A Faded Velishoul's Tome Page",
         "Sarnak Berserker Head",
-        "Rune of Rallos Zek"
+        "Rune of Rallos Zek",
+        "A Sarnak War Braid"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "A Sarnak Berserker",
-        "A Sarnak berserker"
-      ],
       "factions": [
         "Brood of Di`Zok",
         "Sarnak Collective",
@@ -50329,6 +50751,10 @@
       "relatedQuests": [
         "Protect the Shipyard",
         "Dreadscale Armor Quests"
+      ],
+      "otherNames": [
+        "A Sarnak Berserker",
+        "A Sarnak berserker"
       ],
       "noImage": true
     },
@@ -50747,7 +51173,8 @@
         "Golden Pendant",
         "Sarnak Emblazened Tabard",
         "Words of Cazic-Thule",
-        "Faded Salil's Writ Page"
+        "Faded Salil's Writ Page",
+        "Sarnak Eitchatka"
       ],
       "outOfEra": true,
       "factions": [
@@ -50916,6 +51343,9 @@
       "level": "55",
       "zones": [
         "Chardok"
+      ],
+      "drops": [
+        "Goblin Juntah Harvester"
       ],
       "loc": [
         {
@@ -51410,7 +51840,9 @@
         "Rune of Presence",
         "Rune of Karana",
         "Rune of Neglect",
-        "Rune of Velious"
+        "Rune of Velious",
+        "Sarnak Great Cleaver",
+        "Sarnak Recruitment Letter"
       ],
       "loc": [
         {
@@ -51495,7 +51927,8 @@
         "Sarnak Ceremonial Sword",
         "Sarnak Emblazened Tabard",
         "Topaz",
-        "Pearl"
+        "Pearl",
+        "Foot of Candlestick"
       ],
       "loc": [
         {
@@ -51746,7 +52179,8 @@
         "Lake of Ill Omen"
       ],
       "drops": [
-        "Sarnak Blood"
+        "Sarnak Blood",
+        "Fire Seared Gorget"
       ],
       "outOfEra": true,
       "factions": [
@@ -52978,7 +53412,8 @@
       ],
       "drops": [
         "Shield of Prexus",
-        "Rod of Health"
+        "Rod of Health",
+        "Wand of Ice"
       ],
       "loc": [
         {
@@ -52988,9 +53423,6 @@
         }
       ],
       "respawn": "15 minutes",
-      "otherNames": [
-        "Seahorse Matriarch"
-      ],
       "factions": [
         "Phinigel Autropos"
       ],
@@ -52998,6 +53430,9 @@
         "-30"
       ],
       "image": "npc_a_seahorse_matriarch2.png",
+      "otherNames": [
+        "Seahorse Matriarch"
+      ],
       "noImage": true,
       "class": "Cleric"
     },
@@ -53045,7 +53480,8 @@
         "Spell: Gift of Xev",
         "Worn Cloth Mantle",
         "Fire Opal",
-        "Fire Emerald"
+        "Fire Emerald",
+        "Deepwater Bracer"
       ],
       "outOfEra": true,
       "factions": [
@@ -53071,7 +53507,8 @@
       "drops": [
         "Worn Shai`din Naginata",
         "Polished Shai`din Naginata",
-        "Incarnadine Legplates"
+        "Incarnadine Legplates",
+        "A captured message"
       ],
       "loc": [
         {
@@ -53101,6 +53538,9 @@
       "level": "34-36",
       "zones": [
         "Temple of Solusek Ro"
+      ],
+      "drops": [
+        "Darkwood Staff"
       ],
       "loc": [
         {
@@ -53145,7 +53585,8 @@
         "Old Sebilis"
       ],
       "drops": [
-        "Sludged Girdle"
+        "Sludged Girdle",
+        "Bone Mask of the Jarsath"
       ],
       "loc": [
         {
@@ -53224,7 +53665,9 @@
         "Words of Incarceration",
         "Words of Obligation",
         "Words of Requisition",
-        "Words of the Psyche"
+        "Words of the Psyche",
+        "Rotbone Bracelet",
+        "Rotbone Sleeves"
       ],
       "outOfEra": true,
       "factions": [
@@ -53752,7 +54195,9 @@
         "Words of Collection (Azia)",
         "Words of the Suffering",
         "Words of Bidding",
-        "Words of the Spectre"
+        "Words of the Spectre",
+        "Research Notes - Part 4",
+        "Research Notes - Part 5"
       ],
       "outOfEra": true,
       "image": "npc_a_shadow.png",
@@ -53815,7 +54260,8 @@
         "Rune of Xegony",
         "Words of Dominion",
         "Velishoul's Tome Pg. 9",
-        "A Faded Velishoul's Tome Page"
+        "A Faded Velishoul's Tome Page",
+        "Gnome Skin Wristband"
       ],
       "loc": [
         {
@@ -53887,7 +54333,9 @@
         "Crystallized Shadow Weapons",
         "Velium Weapons",
         "Gnome Skin Armor",
-        "Spell: Tumultuous Strength"
+        "Spell: Tumultuous Strength",
+        "Gnome Skin Mask",
+        "Gnome Skin Wristband"
       ],
       "outOfEra": true,
       "factions": [
@@ -54586,7 +55034,8 @@
         "Smoked Glass Key",
         "Splintered Wooden Key",
         "Charred Bone Key",
-        "Dark Elf Parts"
+        "Dark Elf Parts",
+        "Barbed Legplates"
       ],
       "loc": [
         {
@@ -54663,7 +55112,8 @@
         "Charred Bone Key",
         "Human Blood",
         "Rusty Weapons",
-        "Splintered Wooden Key"
+        "Splintered Wooden Key",
+        "Bronze Claymore"
       ],
       "loc": [
         {
@@ -55259,7 +55709,8 @@
         "Wyvern Hide Boots",
         "Wyvern Hide Tunic",
         "Wyvern Wing Cape",
-        "Xialn Mask"
+        "Xialn Mask",
+        "Winters Fury"
       ],
       "loc": [
         {
@@ -55752,7 +56203,8 @@
         "Diaphanous Globe",
         "Hyaline Globe",
         "Adumbrate Globe",
-        "Phosphoric Globe"
+        "Phosphoric Globe",
+        "Gridelin Globe"
       ],
       "image": "npc_a_shimmering_meteor.png",
       "relatedQuests": [
@@ -55860,7 +56312,8 @@
         "Peridot",
         "Emerald",
         "Opal",
-        "Undead Froglok Tongue"
+        "Undead Froglok Tongue",
+        "Shin Greaves"
       ],
       "loc": [
         {
@@ -56376,7 +56829,10 @@
         "Flawed Flame Emerald",
         "Flawed Lava Ruby",
         "Chipped Onyx Sapphire",
-        "Imperfect Diamond"
+        "Imperfect Diamond",
+        "Ball of Kelp",
+        "Gloves of Watery Distraction",
+        "Walrus Hide Pauldrons"
       ],
       "outOfEra": true,
       "factions": [
@@ -56396,6 +56852,10 @@
       "level": "55",
       "zones": [
         "Siren's Grotto"
+      ],
+      "drops": [
+        "Lyendlln's Lute",
+        "Sleeves of the Kelpmaidens"
       ],
       "outOfEra": true,
       "factions": [
@@ -56482,7 +56942,9 @@
         "Runed Shell Necklace",
         "Siren Hair",
         "Walrus Skin Drum",
-        "Words of Motion"
+        "Words of Motion",
+        "Immaculate Shell Horn",
+        "Ornately Runed Shell Necklace"
       ],
       "loc": [
         {
@@ -56540,7 +57002,10 @@
         "Flawed Flame Emerald",
         "Flawed Lava Ruby",
         "Chipped Onyx Sapphire",
-        "Imperfect Diamond"
+        "Imperfect Diamond",
+        "Ball of Kelp",
+        "Enchanted Kelp Gauntlets",
+        "Walrus Hide Pauldrons"
       ],
       "outOfEra": true,
       "factions": [
@@ -56694,7 +57159,8 @@
         "Siren's Grotto"
       ],
       "drops": [
-        "Platinum Dragon Scale"
+        "Platinum Dragon Scale",
+        "Walrus Skin Drum"
       ],
       "outOfEra": true,
       "factions": [
@@ -56731,7 +57197,11 @@
         "Flawed Flame Emerald",
         "Flawed Lava Ruby",
         "Chipped Onyx Sapphire",
-        "Imperfect Diamond"
+        "Imperfect Diamond",
+        "Ball of Kelp",
+        "Enchanted Kelp Gauntlets",
+        "Gloves of Watery Distraction",
+        "Walrus Hide Pauldrons"
       ],
       "outOfEra": true,
       "factions": [
@@ -57651,7 +58121,6 @@
       "relatedQuests": [
         "Monk Epic Quest"
       ],
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -57923,7 +58392,8 @@
       ],
       "drops": [
         "Snow Bunny Meat",
-        "Snow Bunny Pelt"
+        "Snow Bunny Pelt",
+        "Frost Bunny Meat"
       ],
       "outOfEra": true,
       "image": "NPC a snow bunny.png",
@@ -58257,7 +58727,9 @@
         "Pegasus Statuette",
         "Djinni Statuette",
         "Black Griffon Feather",
-        "Bird Whistle"
+        "Bird Whistle",
+        "Griffon Statuette",
+        "Spiroc Statuette"
       ],
       "loc": [
         {
@@ -58542,7 +59014,8 @@
       ],
       "drops": [
         "Blade of Abrogation",
-        "Hardened Clay"
+        "Hardened Clay",
+        "Shimmering Diamond"
       ],
       "image": "npc_a_soul_tamer.png",
       "noImage": true,
@@ -58883,15 +59356,16 @@
         "Words of Quivering",
         "Words of Seizure",
         "Words of the Spectre",
-        "Words of the Suffering"
-      ],
-      "otherNames": [
-        "Spectre"
+        "Words of the Suffering",
+        "Polished Steel Dirk"
       ],
       "image": "npc_a_spectre.png",
       "relatedQuests": [
         "Necromancer Words - X`Ta Tempi",
         "Necromancer Words - X`Ta Timpi"
+      ],
+      "otherNames": [
+        "Spectre"
       ],
       "class": "Warrior"
     },
@@ -58978,6 +59452,8 @@
         "Midnight Clad Wristbands",
         "Umbral Platemail Bracer",
         "Woven Shadow Bracer",
+        "Cryosilk Amice",
+        "Cryosilk Bracelet",
         "Cryosilk Armor",
         "Cryosilk Cap",
         "Cryosilk Veil",
@@ -59126,7 +59602,9 @@
         "Berserker's Gauntlets",
         "Berserker's Boots",
         "Stonewood Mail",
-        "Oakleaf Girdle"
+        "Oakleaf Girdle",
+        "Assassin's Chain Sleeves",
+        "Berserker's Vambraces"
       ],
       "outOfEra": true,
       "factions": [
@@ -59272,7 +59750,8 @@
       ],
       "drops": [
         "Spiroc Wind Totem",
-        "Dull Stone"
+        "Dull Stone",
+        "Spiroc Peace Totem"
       ],
       "loc": [
         {
@@ -59326,7 +59805,9 @@
         "Mottled Spiroc Feather",
         "Carmine Spiroc Feather",
         "Emerald Spiroc Feather",
-        "Spiroc Wind Totem"
+        "Spiroc Wind Totem",
+        "White Spiroc Feather",
+        "White-tipped Spiroc Feather"
       ],
       "loc": [
         {
@@ -59444,7 +59925,8 @@
       "drops": [
         "Mottled Spiroc Feather",
         "Carmine Spiroc Feather",
-        "Spiroc Wind Totem"
+        "Spiroc Wind Totem",
+        "Spiroc Peace Totem"
       ],
       "loc": [
         {
@@ -59504,7 +59986,8 @@
         "Mottled Spiroc Feather",
         "Carmine Spiroc Feather",
         "Spiroc Wind Totem",
-        "Spiroc Talon"
+        "Spiroc Talon",
+        "Black Nebulous Sapphire"
       ],
       "loc": [
         {
@@ -59591,7 +60074,15 @@
         "Runewood Shield",
         "Spitestone Shield",
         "Umbral Platemail Helm",
-        "Woven Shadow Helm"
+        "Woven Shadow Helm",
+        "Scaled Hierophant Boots",
+        "Scaled Hierophant Bracers",
+        "Scaled Hierophant Breastplate",
+        "Scaled Hierophant Cloak",
+        "Scaled Hierophant Gauntlets",
+        "Scaled Hierophant Greaves",
+        "Scaled Hierophant Helm",
+        "Scaled Hierophant Vambraces"
       ],
       "factions": [
         "Inhabitants of Hate"
@@ -59849,7 +60340,10 @@
         "Tiny Ruby",
         "Small Pick",
         "Small Sapphire",
-        "Animal Figurine"
+        "Animal Figurine",
+        "Dark Wood",
+        "Ethereal Amber",
+        "Red Face Paint"
       ],
       "loc": [
         {
@@ -59858,14 +60352,14 @@
           "pct": 100
         }
       ],
-      "otherNames": [
-        "A spirited harpie"
-      ],
       "image": "npc_a_sprited_harpie.png",
       "relatedQuests": [
         "Necromancer Epic Quest",
         "Necromancer Plane of Sky Tests",
         "Warrior Plane of Sky Tests"
+      ],
+      "otherNames": [
+        "A spirited harpie"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -60028,7 +60522,8 @@
       "drops": [
         "Rubicite Gauntlets",
         "Ravenscale Gloves",
-        "Golem Metal Wand"
+        "Golem Metal Wand",
+        "Golem Metal Rod"
       ],
       "loc": [
         {
@@ -61375,7 +61870,9 @@
         "Jade Earring",
         "Opal Bracelet",
         "Ruby Crown",
-        "Star Ruby Earring"
+        "Star Ruby Earring",
+        "Oily Goo Secretion",
+        "Oily goo secretions"
       ],
       "loc": [
         {
@@ -61775,7 +62272,8 @@
         "Rune Etched Chestplate",
         "Thorny Vine Chestplate",
         "Valorium Chestplate",
-        "Vermiculated Tunic"
+        "Vermiculated Tunic",
+        "Thorny Vine Boots"
       ],
       "loc": [
         {
@@ -61810,7 +62308,8 @@
         "Crystal Caverns"
       ],
       "drops": [
-        "Stalagterror Spine Spear"
+        "Stalagterror Spine Spear",
+        "Crystal Covered Shroud"
       ],
       "loc": [
         {
@@ -61916,7 +62415,8 @@
         "Weighted Gloves",
         "Gnoll Hide Lariat",
         "Rain Water",
-        "Tanned Splitpaw Skin"
+        "Tanned Splitpaw Skin",
+        "Thick Amber Potion"
       ],
       "loc": [
         {
@@ -62040,7 +62540,8 @@
       ],
       "drops": [
         "Rain Water",
-        "White Hellebore"
+        "White Hellebore",
+        "Gnoll Tongue"
       ],
       "loc": [
         {
@@ -63937,7 +64438,8 @@
       ],
       "drops": [
         "Snake Fang",
-        "Snake Egg"
+        "Snake Egg",
+        "Tree Snake Fang"
       ],
       "image": "npc_a_tree_snake.png",
       "class": "Warrior",
@@ -64258,7 +64760,8 @@
         "Onyx",
         "Opal",
         "Pearl",
-        "Peridot"
+        "Peridot",
+        "Chilled Berries"
       ],
       "loc": [
         {
@@ -65684,7 +66187,8 @@
       ],
       "drops": [
         "Large Bone Shield",
-        "Bone Spear"
+        "Bone Spear",
+        "Bone Shield"
       ],
       "image": "BST 216 213200.jpg",
       "class": "Warrior"
@@ -65800,7 +66304,9 @@
         "Music Box",
         "Ethereal Amber",
         "Small Pick",
-        "Animal Figurine"
+        "Animal Figurine",
+        "Harpy Tongue",
+        "Red Face Paint"
       ],
       "loc": [
         {
@@ -65970,7 +66476,8 @@
         "Mistmoore Castle"
       ],
       "drops": [
-        "Lute of the Gypsy Princess"
+        "Lute of the Gypsy Princess",
+        "Mistmoore Battle Drums"
       ],
       "outOfEra": true,
       "factions": [
@@ -66374,7 +66881,10 @@
         "Sphinx Crown",
         "Lightning Rod",
         "Nebulous Emerald",
-        "Replica of the Wyrm Queen"
+        "Replica of the Wyrm Queen",
+        "Bottled Djinni",
+        "Golden Hilt",
+        "Sphinx Tallow"
       ],
       "image": "npc_a_windrider_drake.png",
       "class": "Wizard"
@@ -66801,7 +67311,8 @@
         "Nilitim's Grimoire Pg. 300",
         "Nilitim's Grimoire Pg. 351",
         "Nilitim's Grimoire Pg. 352",
-        "Tears of Prexus"
+        "Tears of Prexus",
+        "Master Wu's Trance Stick"
       ],
       "outOfEra": true,
       "image": "npc_a_wraith.png",
@@ -67120,6 +67631,9 @@
       "level": "8",
       "zones": [
         "Steamfont Mountains"
+      ],
+      "drops": [
+        "Young Ebon Drake Bile"
       ],
       "loc": [
         {
@@ -67784,7 +68298,8 @@
         "Rusty Long Sword",
         "Algae Covered Flesh",
         "Zombie Skin",
-        "Blurred Map"
+        "Blurred Map",
+        "Ship Manifesto"
       ],
       "loc": [
         {
@@ -68012,7 +68527,8 @@
         "Katana of Pain",
         "Hand of the Master",
         "Circlet of Summer",
-        "Mask of Fall"
+        "Mask of Fall",
+        "Aasimon's Vorpal Burrito"
       ],
       "loc": [
         {
@@ -68022,9 +68538,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Aary"
-      ],
       "factions": [
         "Claws of Veeshan",
         "Guardians of Veeshan"
@@ -68035,6 +68548,9 @@
       ],
       "image": "npc_aaryonar.png",
       "raidTarget": true,
+      "otherNames": [
+        "Aary"
+      ],
       "noImage": true,
       "class": "Paladin",
       "raidZones": [
@@ -71007,6 +71523,9 @@
       "zones": [
         "Najena"
       ],
+      "drops": [
+        "Dark Gold Sr Apprentice Robe*"
+      ],
       "loc": [
         {
           "ns": 372,
@@ -71301,7 +71820,8 @@
         "Alexa's Robe",
         "Ring of the Eldest",
         "Nektropos Private Chamber Key",
-        "Pyrosilk Robe"
+        "Pyrosilk Robe",
+        "Fractured Malice"
       ],
       "loc": [
         {
@@ -71450,7 +71970,6 @@
         }
       ],
       "merchant": true,
-      "image": "npc_alladria_skyetcher.png",
       "sells": [
         "Animal Template",
         "Barbarian Template",
@@ -71473,6 +71992,7 @@
         "Troll Template",
         "Urn Sketch Template"
       ],
+      "image": "npc_alladria_skyetcher.png",
       "class": "Merchant"
     },
     {
@@ -72272,7 +72792,8 @@
         "Midnight Clad Straps",
         "Umbral Platemail Breastplate",
         "Woven Shadow Chestplate",
-        "Amygdalan Tendril"
+        "Amygdalan Tendril",
+        "Nautilus Shield"
       ],
       "image": "npc_amygdalan_knight.png",
       "commonDrops": [
@@ -72554,10 +73075,23 @@
         "Insidious Pantaloons",
         "Midnight Clad Leggings",
         "Umbral Platemail Greaves",
-        "Woven Shadow Greaves"
-      ],
-      "otherNames": [
-        "Agent of Innoruuk"
+        "Woven Shadow Greaves",
+        "Band of Discipline",
+        "Boots of the Untamed",
+        "Bracer of the Untamed",
+        "Breastplate of the Untamed",
+        "Cloak of the Assassin",
+        "Darkwar Mask",
+        "Gauntlets of the Untamed",
+        "Greaves of the Untamed",
+        "Healer's Earring",
+        "Helm of the Untamed",
+        "Life's Guard",
+        "Nightgrowth Blade",
+        "Silverleaf Belt",
+        "Silverleaf Girdle",
+        "Teir`Dal Sai",
+        "Vambraces of the Untamed"
       ],
       "factions": [
         "Inhabitants of Hate"
@@ -72568,6 +73102,9 @@
       "image": "npc_an_Agent_of_Innoruuk.png",
       "commonDrops": [
         "Classic Raid Tier Treasures"
+      ],
+      "otherNames": [
+        "Agent of Innoruuk"
       ],
       "class": "Rogue"
     },
@@ -73385,6 +73922,31 @@
       "class": "Shadowknight"
     },
     {
+      "page": "An angered spirit",
+      "eraTag": "Kunark",
+      "name": "An angered spirit",
+      "level": "49",
+      "zones": [
+        "Emerald Jungle"
+      ],
+      "drops": [
+        "Poisoned Soul"
+      ],
+      "loc": [
+        {
+          "ns": 3480,
+          "ew": 1290,
+          "z": -340
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_an_angered_spirit.png",
+      "relatedQuests": [
+        "Necromancer Skullcap Quests#Necromancer_9th_rank"
+      ],
+      "class": "Warrior"
+    },
+    {
       "page": "An angry chef",
       "eraTag": "Velious",
       "name": "an angry chef",
@@ -73574,7 +74136,8 @@
         "Sapphire",
         "Green Jade Broadsword",
         "Viik's Dark Defender",
-        "Words of Dissolution"
+        "Words of Dissolution",
+        "Master Wu's Trance Stick"
       ],
       "outOfEra": true,
       "image": "npc_an_apparition.png",
@@ -73729,7 +74292,8 @@
         "Raw-hide Shoulderpads",
         "Raw-hide Skullcap",
         "Raw-hide Wristbands",
-        "Lake Pebble"
+        "Lake Pebble",
+        "Lord Bergurgle's Crown"
       ],
       "loc": [
         {
@@ -74046,7 +74610,8 @@
         "Frost Giant Meat",
         "Rock Fern",
         "Giant Warrior Helmet",
-        "Frost Giant Toes"
+        "Frost Giant Toes",
+        "Bracelet of Swirling Smoke"
       ],
       "outOfEra": true,
       "factions": [
@@ -74078,7 +74643,8 @@
       "drops": [
         "Armadillo Meat",
         "Chunk of Meat",
-        "Armadillo Husk"
+        "Armadillo Husk",
+        "Armadillo Carapace"
       ],
       "loc": [
         {
@@ -74114,7 +74680,9 @@
         "Velium Great Staff",
         "Gnome Skin Leggings",
         "Spell: Ro's Fiery Sundering",
-        "Crystallized Shadows"
+        "Crystallized Shadows",
+        "Gnome Skin Mask",
+        "Gnome Skin Wristband"
       ],
       "loc": [
         {
@@ -74144,7 +74712,8 @@
       ],
       "drops": [
         "Strange Ochre Clay",
-        "Merchant's Letter"
+        "Merchant's Letter",
+        "Priest's Diary Page"
       ],
       "outOfEra": true,
       "image": "npc_an_army_behemoth.png",
@@ -74360,7 +74929,9 @@
       ],
       "drops": [
         "Spiroc Feathers",
-        "Animal Figurine"
+        "Animal Figurine",
+        "Harpy Tongue",
+        "Red Face Paint"
       ],
       "loc": [
         {
@@ -74464,6 +75035,9 @@
       "zones": [
         "Ocean of Tears"
       ],
+      "drops": [
+        "Aviak Talon"
+      ],
       "loc": [
         {
           "ns": 1726,
@@ -74533,6 +75107,9 @@
       "level": "13 - 15",
       "zones": [
         "Ocean of Tears"
+      ],
+      "drops": [
+        "Aviak Talon"
       ],
       "loc": [
         {
@@ -74653,7 +75230,9 @@
       "drops": [
         "Ruined Ebon Drakeling Scales",
         "Ebon Drakeling Scales",
-        "Ebon Drakeling Bile"
+        "Ebon Drakeling Bile",
+        "Ebon Drake Backbone",
+        "Young Ebon Drake Bile"
       ],
       "loc": [
         {
@@ -74802,7 +75381,11 @@
         "Holgresh Grand Vizier Beads",
         "Holgresh Fur",
         "Holgresh Wing",
-        "Spell:Wandering Mind"
+        "Spell:Wandering Mind",
+        "Holgresh Mojo Stick (Air)",
+        "Holgresh Mojo Stick (Earth)",
+        "Holgresh Mojo Stick (Fire)",
+        "Holgresh Mojo Stick (Water)"
       ],
       "outOfEra": true,
       "factions": [
@@ -75243,7 +75826,9 @@
         "Loam Encrusted Amice",
         "Smoldering Brand",
         "Earthen Blade",
-        "Elemental Binder"
+        "Elemental Binder",
+        "Dull Black Ore",
+        "Loam Encrusted Gloves"
       ],
       "factions": [
         "Minions of Underfoot"
@@ -75631,6 +76216,8 @@
         "Thorny Vine Greaves",
         "Valorium Greaves",
         "Vermiculated Leggings",
+        "Crown of Hatred",
+        "Darkmetal Falchion",
         "Apothic Kilt",
         "Blighted Trousers",
         "Carmine Pants",
@@ -76671,12 +77258,10 @@
         "Crystallized Shadow Gloves",
         "Crystallized Shadow Helm",
         "Spell: Ro`s Fiery Sundering",
-        "Crystallized Shadow Boots"
+        "Crystallized Shadow Boots",
+        "Crystallized Shadow Sleeves"
       ],
       "outOfEra": true,
-      "otherNames": [
-        "An enraged vampire (male)"
-      ],
       "factions": [
         "Tserrina Syl'Tor"
       ],
@@ -76684,6 +77269,9 @@
         "-30"
       ],
       "image": "npc_an_enraged_vampire_(male).png",
+      "otherNames": [
+        "An enraged vampire (male)"
+      ],
       "noImage": true,
       "class": "Enchanter"
     },
@@ -76769,7 +77357,8 @@
         "Crushed Sea Sapphire",
         "Bulthar Hide",
         "Bulthar Trunk",
-        "Fatty Walrus Meat"
+        "Fatty Walrus Meat",
+        "Rune of Flash"
       ],
       "outOfEra": true,
       "factions": [
@@ -76843,7 +77432,9 @@
         "Deepwater Ink",
         "Ulthork Meat",
         "Ulthork Tusks",
-        "Ulthork Hide"
+        "Ulthork Hide",
+        "Netted Kelp Cloak",
+        "Netted Kelp Gloves"
       ],
       "loc": [
         {
@@ -77410,7 +78001,8 @@
         "Efreeti Statuette",
         "Harpy Statuette",
         "Bird Whistle",
-        "Imp Statuette"
+        "Imp Statuette",
+        "Griffon Statuette"
       ],
       "loc": [
         {
@@ -77468,7 +78060,8 @@
       ],
       "drops": [
         "Shadowed Book",
-        "Ethereal Mist Armor"
+        "Ethereal Mist Armor",
+        "Ethereal Mist Helm"
       ],
       "loc": [
         {
@@ -77511,7 +78104,8 @@
         "Star Rose Quartz",
         "Bloodstone Ring",
         "Words of Possession",
-        "Flame Agate"
+        "Flame Agate",
+        "Beholder Optic Fluid"
       ],
       "loc": [
         {
@@ -77670,7 +78264,9 @@
       "drops": [
         "Animated Shield",
         "Animated Sword2",
-        "Animated Sword3"
+        "Animated Sword3",
+        "Animated Sword4",
+        "Onyx Ring"
       ],
       "image": "npc_an_evil_eye_pet.png",
       "noImage": true,
@@ -77693,7 +78289,8 @@
         "Bottom of a Fractured Rune",
         "Middle of a Fractured Rune",
         "Top of a Fractured Rune",
-        "Bunch of Optic Nerves"
+        "Bunch of Optic Nerves",
+        "Blackened Iron Eye Totem"
       ],
       "loc": [
         {
@@ -77897,7 +78494,8 @@
       ],
       "drops": [
         "Ice Burrower Skin",
-        "Ice Burrower Silk"
+        "Ice Burrower Silk",
+        "Ice Burrower Meat"
       ],
       "outOfEra": true,
       "image": "npc_an_ice_burrower.png",
@@ -78380,7 +78978,8 @@
         "Spell: Tumultuous Strength",
         "Spell: Ro`s Fiery Sundering",
         "Spell: Turning of the Unnatural",
-        "Crystallized Shadows"
+        "Crystallized Shadows",
+        "Globe of Fear"
       ],
       "loc": [
         {
@@ -79293,7 +79892,8 @@
         "Chardok"
       ],
       "drops": [
-        "Metal Pipe"
+        "Metal Pipe",
+        "A Metal Pipe"
       ],
       "loc": [
         {
@@ -79591,7 +80191,8 @@
         "Silver Ring",
         "Silver Stud",
         "Marauder Snout Ring 'MM'",
-        "Words of Materials"
+        "Words of Materials",
+        "Marauder Snout Ring"
       ],
       "outOfEra": true,
       "factions": [
@@ -80143,6 +80744,9 @@
       "level": "53",
       "zones": [
         "Chardok"
+      ],
+      "drops": [
+        "Incarnadine Vambraces"
       ],
       "outOfEra": true,
       "factions": [
@@ -80776,7 +81380,8 @@
         "Split Paw Hide Gloves",
         "Fine Steel Rapier",
         "A Split Paw",
-        "Tanned Split Paw Skin"
+        "Tanned Split Paw Skin",
+        "Tanned Split Paw Skin (lore)"
       ],
       "loc": [
         {
@@ -81244,7 +81849,8 @@
       "drops": [
         "Bronze Armor",
         "Ice of Velious",
-        "Bronze Weapons"
+        "Bronze Weapons",
+        "Large Splinted Bronze Cloak"
       ],
       "loc": [
         {
@@ -81867,7 +82473,9 @@
       "drops": [
         "Cracked Staff",
         "Bronze Two Handed Hammer",
-        "Raw-hide Armor"
+        "Raw-hide Armor",
+        "Pickbringers Chainmail Coif",
+        "Pickbringers Chainmail Faceguard"
       ],
       "loc": [
         {
@@ -82934,7 +83542,10 @@
         "Ulthork Tusks",
         "Ulthork Hide",
         "Ulthork Meat",
-        "Walrus Tooth"
+        "Walrus Tooth",
+        "Ulthork Hide Arms",
+        "Ulthork Hide Boots",
+        "Ulthork Hide Skullcap"
       ],
       "loc": [
         {
@@ -82944,10 +83555,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "A Ulthork Man O War",
-        "A ulthork man o war"
-      ],
       "factions": [
         "Ulthork",
         "Othmir"
@@ -82980,6 +83587,10 @@
         "Ultra Rare",
         "Ultra Rare",
         "Ultra Rare"
+      ],
+      "otherNames": [
+        "A Ulthork Man O War",
+        "A ulthork man o war"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -83275,7 +83886,8 @@
         "Tower of Frozen Shadow"
       ],
       "drops": [
-        "Mummy Wrappings"
+        "Mummy Wrappings",
+        "Signet Ring"
       ],
       "loc": [
         {
@@ -83608,7 +84220,8 @@
         "Spell: Inferno of Al`Kabor",
         "Spell: Scars of Sigil",
         "Shadowed Spear",
-        "Guard of the Marines"
+        "Guard of the Marines",
+        "Rune of Flash"
       ],
       "loc": [
         {
@@ -83870,7 +84483,8 @@
       "drops": [
         "Rotbone Bracelet",
         "Bone Chips",
-        "Glowing Iksar Skull"
+        "Glowing Iksar Skull",
+        "Dusty Iksar Skull"
       ],
       "outOfEra": true,
       "factions": [
@@ -83912,7 +84526,14 @@
       ],
       "drops": [
         "Shimmering Topaz",
-        "Lightning Rod"
+        "Lightning Rod",
+        "Black Sky Diamond",
+        "Bloodstained Hilt",
+        "Bottled Djinni",
+        "Glowing Black Pearl",
+        "Golden Hilt",
+        "Sphinx Tallow",
+        "Writ of Quellious"
       ],
       "loc": [
         {
@@ -83924,10 +84545,10 @@
           "ew": -936
         }
       ],
+      "image": "npc_an_undine_spirit.jpg",
       "otherNames": [
         "Undine spirit"
       ],
-      "image": "npc_an_undine_spirit.jpg",
       "class": "Warrior"
     },
     {
@@ -85834,7 +86455,9 @@
         "Torn Enchanted Silk Boots",
         "Torn Enchanted Silk Wristband",
         "Torn Enchanted Silk Turban",
-        "Torn Enchanted Silk Gloves"
+        "Torn Enchanted Silk Gloves",
+        "Thunder Runed Great Sword",
+        "Velium Swiftblade"
       ],
       "loc": [
         {
@@ -87333,7 +87956,8 @@
         "Burning Woods"
       ],
       "drops": [
-        "Dragon Scales (Item)"
+        "Dragon Scales (Item)",
+        "Dragon Scales"
       ],
       "loc": [
         {
@@ -90619,7 +91243,8 @@
         "Shai`din Revenant Bauble",
         "Nathsar Gauntlets",
         "Spell: Shroud of Undeath",
-        "Spell: Incinerate Bones"
+        "Spell: Incinerate Bones",
+        "Book of the Righteous"
       ],
       "loc": [
         {
@@ -90697,7 +91322,13 @@
         "Blackened Alloy Longsword",
         "Blackened Alloy Mail",
         "Blackened Alloy Waistband",
-        "Mithril Amulet"
+        "Mithril Amulet",
+        "Blackened Alloy Bracers",
+        "Blackened Alloy Coif",
+        "Blackened Alloy Collar",
+        "Blackened Alloy Gloves",
+        "Blackened Alloy Spaulder",
+        "Supple Black Cloak"
       ],
       "loc": [
         {
@@ -90781,7 +91412,17 @@
         "Black Alloy Medallion",
         "Sapphire",
         "Opal Bracelet",
-        "Rune of Concussion"
+        "Rune of Concussion",
+        "Dark Muslin Amice",
+        "Dark Muslin Cap",
+        "Dark Muslin Collar",
+        "Dark Muslin Gloves",
+        "Dark Muslin Leggings",
+        "Dark Muslin Sash",
+        "Dark Muslin Sleeves",
+        "Dark Muslin Tunic",
+        "Dark Muslin Veil",
+        "Dark Muslin Wristbands"
       ],
       "loc": [
         {
@@ -90880,7 +91521,8 @@
         "White Gold Earring",
         "Wind Tablet",
         "Silvered Spiroc Necklace",
-        "Pulsating Ruby"
+        "Pulsating Ruby",
+        "Dull Dragon Scale"
       ],
       "respawn": "Triggered",
       "despawn": {
@@ -90927,11 +91569,11 @@
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
       ],
+      "raidTarget": true,
       "otherNames": [
         "Queen Bee",
         "Queen bee"
       ],
-      "raidTarget": true,
       "class": "Shadow Knight",
       "raidZones": [
         "Plane of Sky"
@@ -90962,7 +91604,15 @@
         "Manna Nectar",
         "Sweet Nectar",
         "Jar of Honey",
-        "Thickened Nectar"
+        "Thickened Nectar",
+        "Acidic Venom",
+        "Bixie Essence",
+        "Blood Sky Amethyst",
+        "Ethereal Amethyst",
+        "Glowing Sapphire",
+        "Lush Nectar",
+        "Obsidian Shard (Sky)",
+        "Virulent Poison"
       ],
       "image": "npc_bazzzazzt.png",
       "class": "Warrior"
@@ -93566,7 +94216,8 @@
         "Great Divide"
       ],
       "drops": [
-        "Blizzent's Fang"
+        "Blizzent's Fang",
+        "Bllizent's Fang"
       ],
       "outOfEra": true,
       "image": "npc_blizzent2.png",
@@ -96315,7 +96966,8 @@
         "Spell: Burnout IV",
         "Spell: Gift of Insight",
         "Spell: Call of the Predator",
-        "Dragon Meat"
+        "Dragon Meat",
+        "First Half of Vin`Pekir's Tome"
       ],
       "loc": [
         {
@@ -97858,7 +98510,8 @@
       ],
       "drops": [
         "Lupine Runed Armband",
-        "Serpent Insignia Collar"
+        "Serpent Insignia Collar",
+        "Ancient Thin Flute"
       ],
       "loc": [
         {
@@ -98200,15 +98853,16 @@
       ],
       "drops": [
         "Black Headband",
-        "Robe of the Lost Circle"
-      ],
-      "otherNames": [
-        "Bro z",
-        "Brother Z"
+        "Robe of the Lost Circle",
+        "Torn Cloth Tunic*"
       ],
       "image": "Npc_brother_zephyl.jpg",
       "relatedQuests": [
         "Monks of The Whistling Fist"
+      ],
+      "otherNames": [
+        "Bro z",
+        "Brother Z"
       ],
       "class": "GM Monk"
     },
@@ -99100,7 +99754,8 @@
         "Cobalt Scar"
       ],
       "drops": [
-        "Opal"
+        "Opal",
+        "Crustacean Shell Greaves"
       ],
       "loc": [
         {
@@ -99407,7 +100062,8 @@
         "Kurn's Tower"
       ],
       "drops": [
-        "Excavator Claws"
+        "Excavator Claws",
+        "Solist's Icy Wand"
       ],
       "outOfEra": true,
       "factions": [
@@ -99522,7 +100178,9 @@
         "Burynai Hide Shoulder Pads",
         "Burynai Hide Cloak",
         "Burynai Hide Choker",
-        "A Dusty Sealed Canopic"
+        "A Dusty Sealed Canopic",
+        "Dried Tongue",
+        "Velvet Choker"
       ],
       "loc": [
         {
@@ -100095,7 +100753,12 @@
         "Nebulous Ruby",
         "Obsidian Shard (Sky)",
         "Pulsating Sapphire",
-        "Virulent Poison"
+        "Virulent Poison",
+        "Acidic Venom",
+        "Blood Sky Amethyst",
+        "Ethereal Amethyst",
+        "Ganoric Poison",
+        "Glowing Sapphire"
       ],
       "image": "npc_bzzzt.png",
       "class": "Warrior"
@@ -101298,7 +101961,8 @@
         "Dagnor's Cauldron"
       ],
       "drops": [
-        "Warbone Chips"
+        "Warbone Chips",
+        "Chalice of Conquest"
       ],
       "loc": [
         {
@@ -101838,7 +102502,10 @@
         "Western Wastes"
       ],
       "drops": [
-        "Cargalia's Talisman"
+        "Cargalia's Talisman",
+        "Matchless Dragonhorn Boots",
+        "Peerless Dragonhorn Boots",
+        "Reinforced Dragonhorn Boots"
       ],
       "loc": [
         {
@@ -102424,10 +103091,10 @@
         "Eye of Cazic Thule",
         "Halo of the Enlightened",
         "Pauldrons of Ferocity",
-        "Robe of Inspiration"
-      ],
-      "otherNames": [
-        "Cazic Thule (God)"
+        "Robe of Inspiration",
+        "BladeStorm, Katana of Steel Sleet",
+        "Cazic's Skin",
+        "Slime Blood of Cazic-Thule"
       ],
       "factions": [
         "Denizens of Fear",
@@ -102444,6 +103111,9 @@
         "Wizard Epic Quest"
       ],
       "raidTarget": true,
+      "otherNames": [
+        "Cazic Thule (God)"
+      ],
       "class": "Shadow Knight",
       "raidZones": [
         "Plane of Fear"
@@ -104217,6 +104887,31 @@
       "class": "Shaman"
     },
     {
+      "page": "Child of Charasis",
+      "eraTag": "Kunark",
+      "name": "child of Charasis",
+      "level": "50",
+      "zones": [
+        "The Overthere"
+      ],
+      "drops": [
+        "Child of Charasis Remains"
+      ],
+      "loc": [
+        {
+          "ns": 100,
+          "ew": -1048,
+          "z": -539
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_child_of_charasis.png",
+      "relatedQuests": [
+        "Necromancer Skullcap Quests#Necromancer_9th_rank"
+      ],
+      "class": "Warrior"
+    },
+    {
       "page": "Chizzlik",
       "eraTag": "Classic",
       "name": "Chizzlik",
@@ -104374,7 +105069,8 @@
       "drops": [
         "Rune of the One Eye",
         "Cyclops Toes",
-        "Velishoul's Tome Pg. 75"
+        "Velishoul's Tome Pg. 75",
+        "Rune of the One Eye (top)"
       ],
       "loc": [
         {
@@ -109094,7 +109790,8 @@
         "Great Divide"
       ],
       "drops": [
-        "War Wolf Choker"
+        "War Wolf Choker",
+        "Velium War Wolf Choker"
       ],
       "outOfEra": true,
       "factions": [
@@ -109252,7 +109949,10 @@
         "Robe of Smothering",
         "Lyran's Mystical Lute",
         "The Scimitar of Lifestealing",
-        "The Jagged Scimitar of Slaying"
+        "The Jagged Scimitar of Slaying",
+        "Chrysanthemum Flower Katana",
+        "Dragon Spine Staff",
+        "Robe of Asphyxiation"
       ],
       "loc": [
         {
@@ -109386,7 +110086,8 @@
       ],
       "drops": [
         "Straeven's Head",
-        "Falchion of the Koada'Vie"
+        "Falchion of the Koada'Vie",
+        "Streaven's Head"
       ],
       "outOfEra": true,
       "factions": [
@@ -109606,7 +110307,8 @@
         "Helm of Rile",
         "Polished Obsidian Great Axe",
         "Fang Amulet of Calling",
-        "Jaundiced Bone Gauntlets"
+        "Jaundiced Bone Gauntlets",
+        "Blessed Mallet"
       ],
       "loc": [
         {
@@ -110045,6 +110747,9 @@
       "level": "39",
       "zones": [
         "Qeynos Aqueducts"
+      ],
+      "drops": [
+        "Shimmering Sapphire Ring"
       ],
       "loc": [
         {
@@ -113892,7 +114597,8 @@
         "Runed Elder Staff",
         "Oiled Greaves",
         "Frosted Gloves",
-        "Medium Coin Purse"
+        "Medium Coin Purse",
+        "Saldaren Spear"
       ],
       "loc": [
         {
@@ -113902,9 +114608,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Dalshim Fe'Dhar"
-      ],
       "factions": [
         "Claws of Veeshan",
         "Yelinak",
@@ -113916,6 +114619,9 @@
         "10"
       ],
       "image": "npc_dalshim_fe`dhar.png",
+      "otherNames": [
+        "Dalshim Fe'Dhar"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -115466,7 +116172,8 @@
         "Fine Steel Great Staff",
         "Rune of Infraction",
         "Onyx",
-        "Bone Chips"
+        "Bone Chips",
+        "Flayed Skin Leggings"
       ],
       "loc": [
         {
@@ -115608,7 +116315,11 @@
         "Flayed Skin Boots",
         "Faded Salil's Writ Page",
         "Bone Chips",
-        "Nilitim's Grimoire Pg. 35"
+        "Nilitim's Grimoire Pg. 35",
+        "Flayed Skin Leggings",
+        "Flayed Skin Sleeves",
+        "Flayed Skin Tunic",
+        "Singing Steel Gauntlets"
       ],
       "outOfEra": true,
       "factions": [
@@ -115779,7 +116490,8 @@
         "Kithicor Forest"
       ],
       "drops": [
-        "Fine Steel Weapons"
+        "Fine Steel Weapons",
+        "Tainted Steel Bastard Sword"
       ],
       "image": "npc_decaying_swordsman.png",
       "noImage": true,
@@ -119915,6 +120627,9 @@
       "zones": [
         "West Freeport"
       ],
+      "drops": [
+        "Violet Sr Apprentice Robe*"
+      ],
       "loc": [
         {
           "ns": 108,
@@ -120577,7 +121292,8 @@
         "Draazak's Talisman",
         "Dragon Meat",
         "Greater Dragon's Head",
-        "First Half of Vin`Pekir's Tome"
+        "First Half of Vin`Pekir's Tome",
+        "Bloody Claw of Draazak"
       ],
       "loc": [
         {
@@ -121505,24 +122221,8 @@
         "Plane of Fear"
       ],
       "drops": [
-        "Amulet of Necropotence",
         "Ball of Everliving Golem",
-        "Barbarian Spiritist`s Hammer",
-        "Blood Fire",
-        "Bone-Clasped Girdle",
-        "Crimson Robe of Alendine",
-        "Darkwood Trunk",
-        "DawnFire, Morning Star of Light",
-        "Lyssa`s Darkwood Piccolo",
-        "Monsoon, Sword of the Swiftwind",
-        "Puppet Strings",
-        "Shield of Rainbow Hues",
-        "Slime Blood of Cazic Thule",
-        "Soul Leech, Dark Sword of Blood",
-        "Spined Dragon Claws",
-        "Staff of Undead Legions",
-        "Staff of the Earthcrafter",
-        "Withered Totem of Widdershins"
+        "Slime Blood of Cazic Thule"
       ],
       "loc": [
         {
@@ -121807,7 +122507,8 @@
         "Stiletto of the Bloodclaw",
         "Earring of Disease Reflection",
         "Bloodstained Key",
-        "Golden Crescent Key"
+        "Golden Crescent Key",
+        "Soft Leather Shoes"
       ],
       "loc": [
         {
@@ -124631,6 +125332,13 @@
         "Torn Page of Mastery Earth",
         "Torn Page of Mastery Water"
       ],
+      "loc": [
+        {
+          "ns": -114,
+          "ew": -61,
+          "z": -21
+        }
+      ],
       "factions": [
         "Najena (Faction)"
       ],
@@ -124740,6 +125448,27 @@
       "outOfEra": true,
       "image": "npc_eldak_howlingbear.png",
       "class": "Warrior"
+    },
+    {
+      "page": "Elder Animist Dumu",
+      "eraTag": "Kunark",
+      "name": "elder animist dumu",
+      "level": "60",
+      "zones": [
+        "Field of Bone"
+      ],
+      "loc": [
+        {
+          "ns": 3305,
+          "ew": 2068
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_elder_animist_dumu.png",
+      "relatedQuests": [
+        "Beastlord Epic Quest"
+      ],
+      "class": "Beastlord"
     },
     {
       "page": "Elder Hajnix",
@@ -126208,7 +126937,8 @@
         "Nathsar Greatsword",
         "Deepwater Vambraces",
         "Rod of Lamentation",
-        "Spell: Emissary of Thule"
+        "Spell: Emissary of Thule",
+        "Rod of Mourning"
       ],
       "loc": [
         {
@@ -126239,7 +126969,9 @@
       ],
       "drops": [
         "Dwarven Ringmail Tunic",
-        "Crown of Crush"
+        "Crown of Crush",
+        "Crushbone Battle Beads",
+        "Dwarven Mace"
       ],
       "loc": [
         {
@@ -126251,9 +126983,6 @@
         "Orc Oracle (Crushbone)"
       ],
       "respawn": "9 minutes",
-      "otherNames": [
-        "Emporer Crush"
-      ],
       "factions": [
         "Crushbone Orcs",
         "Indigo Brotherhood",
@@ -126271,6 +127000,9 @@
       "image": "npc_emperor_crush.png",
       "relatedQuests": [
         "Screaming Mace Quest"
+      ],
+      "otherNames": [
+        "Emporer Crush"
       ],
       "class": "Warrior"
     },
@@ -126292,6 +127024,7 @@
       "outOfEra": true,
       "image": "npc_emperor_ganak.png",
       "relatedQuests": [
+        "Sebilis and Veeshan's Peak Key Quest",
         "Rune of Scale Quest",
         "Trakanon Idol"
       ],
@@ -128137,7 +128870,8 @@
       "drops": [
         "Cloth Armor",
         "Rusty Weapons",
-        "Blood Stained Note"
+        "Blood Stained Note",
+        "Blood Stained Note (Klunga's Blood)"
       ],
       "loc": [
         {
@@ -129305,7 +130039,8 @@
         "Sea Dragon Meat",
         "McVaxius` Horn of War",
         "Pod of Seawater",
-        "Spell: Torpor"
+        "Spell: Torpor",
+        "Dragon Bone Bracelet"
       ],
       "outOfEra": true,
       "factions": [
@@ -130285,7 +131020,8 @@
         "Withered 2.5 Inch Finger",
         "Withered 3 Inch Finger",
         "Withered 3.1 Inch Finger",
-        "Withered 4 Inch Finger"
+        "Withered 4 Inch Finger",
+        "Burynai Hide Mask"
       ],
       "loc": [
         {
@@ -132533,7 +133269,8 @@
         "Truesilver Mail Sleeves",
         "Strathbone Anti-Venom",
         "Power of Water",
-        "Strathbone Shell Shield"
+        "Strathbone Shell Shield",
+        "Strathbone Silk"
       ],
       "loc": [
         {
@@ -132595,24 +133332,8 @@
         "Plane of Fear"
       ],
       "drops": [
-        "Amulet of Necropotence",
         "Ball of Everliving Golem",
-        "Barbarian Spiritist`s Hammer",
-        "Blood Fire",
-        "Bone Razor",
-        "Bone-Clasped Girdle",
-        "Crimson Robe of Alendine",
-        "Darkwood Trunk",
-        "DawnFire, Morning Star of Light",
-        "Lyssa`s Darkwood Piccolo",
-        "Monsoon, Sword of the Swiftwind",
-        "Puppet Strings",
-        "Shield of Rainbow Hues",
-        "Slime Blood of Cazic Thule",
-        "Soul Leech, Dark Sword of Blood",
-        "Spined Dragon Claws",
-        "Staff of Undead Legions",
-        "Staff of the Earthcrafter"
+        "Slime Blood of Cazic Thule"
       ],
       "loc": [
         {
@@ -133038,7 +133759,8 @@
         "Crystallized Sulfur",
         "Green Froglok Skin",
         "Froglok Blood",
-        "Nodding Blue Lily"
+        "Nodding Blue Lily",
+        "Dragon Horn Ykesha"
       ],
       "outOfEra": true,
       "factions": [
@@ -133433,7 +134155,8 @@
         "Froglok Meat",
         "Green Froglok Skin",
         "Froglok Blood",
-        "Wax Flower"
+        "Wax Flower",
+        "Iksar Hide Boots"
       ],
       "outOfEra": true,
       "factions": [
@@ -133486,7 +134209,8 @@
       "drops": [
         "Froglok Meat",
         "Green Froglok Skin",
-        "Froglok Blood"
+        "Froglok Blood",
+        "Iksar Hide Boots"
       ],
       "outOfEra": true,
       "factions": [
@@ -133779,7 +134503,8 @@
         "Froglok Meat",
         "Green Froglok Skin",
         "Froglok Blood",
-        "Wax Flower"
+        "Wax Flower",
+        "Adamantite Bo Stick"
       ],
       "outOfEra": true,
       "factions": [
@@ -133861,7 +134586,8 @@
         "Froglok Meat",
         "Green Froglok Skin",
         "Froglok Blood",
-        "Nok Shaman Powder"
+        "Nok Shaman Powder",
+        "Powder of Nok"
       ],
       "loc": [
         {
@@ -133964,7 +134690,8 @@
         "Froglok Blood",
         "Ticket Stub",
         "Tome Binder",
-        "Page of a Tome"
+        "Page of a Tome",
+        "Strange Writing on a Bookmark"
       ],
       "loc": [
         {
@@ -134084,7 +134811,8 @@
         "Blue Diamond",
         "Froglok Blood",
         "Nodding Blue Lily",
-        "Wax Flower"
+        "Wax Flower",
+        "Blade of the Black Dragon Eye"
       ],
       "outOfEra": true,
       "factions": [
@@ -134186,7 +134914,8 @@
         "Blue Diamond",
         "Froglok Blood",
         "Nodding Blue Lily",
-        "Wax Flower"
+        "Wax Flower",
+        "Cobalt Helm"
       ],
       "outOfEra": true,
       "factions": [
@@ -134288,7 +135017,8 @@
         "Blue Diamond",
         "Froglok Blood",
         "Nodding Blue Lily",
-        "Wax Flower"
+        "Wax Flower",
+        "Cobalt Helm"
       ],
       "outOfEra": true,
       "factions": [
@@ -139699,7 +140429,8 @@
         "Spell: Shroud of Death",
         "Spell: Death Peace",
         "Spell: Call of the Predator",
-        "Spell: Nature Walker's Behest"
+        "Spell: Nature Walker's Behest",
+        "First Half of Vin`Pekir's Tome"
       ],
       "loc": [
         {
@@ -141112,6 +141843,9 @@
       "zones": [
         "Frontier Mountains"
       ],
+      "drops": [
+        "Goblin Warlord Warbeads"
+      ],
       "loc": [
         {
           "ns": -2952,
@@ -141355,7 +142089,8 @@
         "Lavastorm Mountains"
       ],
       "drops": [
-        "Goblin Supply Pouch"
+        "Goblin Supply Pouch",
+        "Runner Pouch"
       ],
       "loc": [
         {
@@ -141460,7 +142195,9 @@
       ],
       "drops": [
         "Idol of Woven Grass",
-        "Illegible Note"
+        "Illegible Note",
+        "Koada'Dal Blood Doll",
+        "Spirit Caller Beads"
       ],
       "outOfEra": true,
       "factions": [
@@ -141564,7 +142301,8 @@
         "Cat's Eye Agate",
         "Onyx",
         "Jade Shard",
-        "Warlord Drawing Pen"
+        "Warlord Drawing Pen",
+        "Scaled Wolf Hide Gloves"
       ],
       "loc": [
         {
@@ -142028,10 +142766,9 @@
         "Light Woolen Mask",
         "Silken Strands",
         "Silver Hoop",
-        "Worn Leather Mask"
-      ],
-      "otherNames": [
-        "Gorgolosk"
+        "Worn Leather Mask",
+        "Music Box",
+        "Small Pick"
       ],
       "image": "npc_gorgalosk.png",
       "commonDrops": [
@@ -142074,6 +142811,9 @@
         "Wizard Plane of Sky Tests"
       ],
       "raidTarget": true,
+      "otherNames": [
+        "Gorgolosk"
+      ],
       "class": "Warrior",
       "raidZones": [
         "Plane of Sky"
@@ -142598,7 +143338,10 @@
         "Shrunken Goblin Skull Earring",
         "Totem of the Warrior Spirit",
         "Goblin Slaver's Whip",
-        "Earring of Grachnist"
+        "Earring of Grachnist",
+        "Scaled Wolf Hide Belt",
+        "Scaled Wolf Hide Gloves",
+        "Totem of the Wizened Spirits"
       ],
       "loc": [
         {
@@ -143351,7 +144094,11 @@
         "Holgresh Grand Vizier Beads",
         "Spell: Boon of the Garou",
         "Holgresh Mojo Stick",
-        "Jacinth"
+        "Jacinth",
+        "Holgresh Mojo Stick (Air)",
+        "Holgresh Mojo Stick (Earth)",
+        "Holgresh Mojo Stick (Fire)",
+        "Holgresh Mojo Stick (Water)"
       ],
       "loc": [
         {
@@ -143361,10 +144108,10 @@
         }
       ],
       "outOfEra": true,
+      "image": "npc_grand_vizier_poolakacha`tei.png",
       "otherNames": [
         "Grand Vizier Poolakacha'tei"
       ],
-      "image": "npc_grand_vizier_poolakacha`tei.png",
       "noImage": true,
       "class": "Wizard"
     },
@@ -143412,7 +144159,14 @@
         "Rakusha Cloak",
         "Eye of Innoruuk",
         "Slowstone Amber",
-        "Shattered Emerald of Corruption"
+        "Shattered Emerald of Corruption",
+        "Legionnaire Scale Boots",
+        "Legionnaire Scale Bracers",
+        "Legionnaire Scale Breastplate",
+        "Legionnaire Scale Gauntlets",
+        "Legionnaire Scale Greaves",
+        "Legionnaire Scale Helm",
+        "Legionnaire Scale Vambraces"
       ],
       "loc": [
         {
@@ -143980,7 +144734,9 @@
         "Words of Descrying",
         "Words of Cazic-Thule",
         "Words of the Spectre",
-        "Words of Collection (Azia)"
+        "Words of Collection (Azia)",
+        "Lost Staff of the Scorned",
+        "Runewood Great Staff"
       ],
       "outOfEra": true,
       "image": "npc_greater_plaguebone.png",
@@ -144008,6 +144764,9 @@
         "Tarnished Sheer Blade",
         "Tarnished Shan`Tok",
         "Ruined Scaled Armor",
+        "A Glowing Skull",
+        "Burynai Hide Boots",
+        "Solist's Icy Wand",
         "Reinforced Rhino Armor",
         "Burynai Hide Armor"
       ],
@@ -144085,7 +144844,11 @@
         "Mithril Earring",
         "Golden Pendant",
         "Opal",
-        "Words of Coercion"
+        "Words of Coercion",
+        "Kunzar Ku'juch",
+        "Personal Diary Page",
+        "Runewood Great Staff",
+        "Wraith Bone Hammer"
       ],
       "outOfEra": true,
       "image": "npc_greater_spurbone.png",
@@ -144582,7 +145345,8 @@
         "Words of Wealth: Bottom Left",
         "Words of Wealth: Bottom Right",
         "Words of Wealth: Top Left",
-        "Words of Wealth: Top Right"
+        "Words of Wealth: Top Right",
+        "A Red Knight"
       ],
       "loc": [
         {
@@ -144595,6 +145359,25 @@
       "image": "grenn.jpg",
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "Grennet Stormhand",
+      "eraTag": "Classic",
+      "name": "Grennet Stormhand",
+      "level": "12",
+      "zones": [
+        "North Qeynos"
+      ],
+      "drops": [
+        "Tarnished Two Handed Sword"
+      ],
+      "loc": [
+        {
+          "ns": 436,
+          "ew": -162
+        }
+      ],
+      "image": "npc_grennet_stormhand.png"
     },
     {
       "page": "Greta O`Reilly",
@@ -145674,7 +146457,8 @@
       "drops": [
         "Froglok Bonecaster's Robe",
         "Elder Spiritist's Bracer",
-        "Sarnak Warhammer"
+        "Sarnak Warhammer",
+        "Runed Fighters Staff"
       ],
       "loc": [
         {
@@ -151201,7 +151985,8 @@
         "Western Plains of Karana"
       ],
       "drops": [
-        "Rusty Long Sword"
+        "Rusty Long Sword",
+        "Message in Thieves Cant"
       ],
       "loc": [
         {
@@ -161763,7 +162548,8 @@
         "Crystallized Sulfur",
         "The Scent of Marr",
         "Words of Motion",
-        "Golden Pendant"
+        "Golden Pendant",
+        "Dusty Ransacker's Pack"
       ],
       "loc": [
         {
@@ -163400,7 +164186,9 @@
         "Spell: Quiver of Marr",
         "Spell: Scars of Sigil",
         "Spell: Spirit of Scale",
-        "Spell: Cripple"
+        "Spell: Cripple",
+        "Gooey Adhesive",
+        "Springwood Club"
       ],
       "outOfEra": true,
       "image": "npc_gyrating_goo.png",
@@ -163417,6 +164205,7 @@
       ],
       "drops": [
         "Ornate Rune Shield",
+        "Ornate Rune Blade",
         "Broken Seal"
       ],
       "loc": [
@@ -163427,6 +164216,9 @@
         }
       ],
       "outOfEra": true,
+      "commonDrops": [
+        "Star Ruby"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -164165,7 +164957,8 @@
       "drops": [
         "Elder Spiritist's Vambraces",
         "Elder Spiritist's Gauntlets",
-        "Donal's Gauntlets of Mourning"
+        "Donal's Gauntlets of Mourning",
+        "Flayed Skin Sleeves"
       ],
       "loc": [
         {
@@ -164868,7 +165661,8 @@
         "Plane of Sky"
       ],
       "drops": [
-        "Animal Figurine"
+        "Animal Figurine",
+        "Harpy Tongue"
       ],
       "loc": [
         {
@@ -164965,7 +165759,8 @@
         "Peerless Dragonspine Vambraces",
         "Matchless Dragonspine Vambraces",
         "Spell: Burnout IV",
-        "Hechaeva's Talisman"
+        "Hechaeva's Talisman",
+        "First Half of Vin`Pekir's Tome"
       ],
       "loc": [
         {
@@ -165467,6 +166262,9 @@
       "level": "4",
       "zones": [
         "Chardok"
+      ],
+      "drops": [
+        "Di'Zok Signet of Service"
       ],
       "loc": [
         {
@@ -166778,7 +167576,8 @@
       ],
       "drops": [
         "Patch of Gnoll Fur",
-        "Gnoll Fang"
+        "Gnoll Fang",
+        "Wooden Totem"
       ],
       "loc": [
         {
@@ -169385,7 +170184,8 @@
         "Crystallized Sulfur",
         "Ashroot",
         "Rune of Attraction",
-        "Burnt Sash"
+        "Burnt Sash",
+        "A Burnt Sash"
       ],
       "image": "npc_imp_protector.png",
       "relatedQuests": [
@@ -171817,7 +172617,15 @@
         "Rod of Unbound Thought",
         "Shattered Emerald of Corruption",
         "Skinner's Belt",
-        "Triumphant Mask"
+        "Triumphant Mask",
+        "Ashenbone Warhammer",
+        "Beckon",
+        "Briarzephyr",
+        "Diamond Rod",
+        "Gardash",
+        "Sode of Empowerment",
+        "Truesight Hammer",
+        "Vexthorne"
       ],
       "loc": [
         {
@@ -171833,15 +172641,15 @@
         "-30"
       ],
       "image": "npc_innoruuk.png",
-      "otherNames": [
-        "Innoruuk (God - Hate Revamp)",
-        "Prince of Hate"
-      ],
       "relatedQuests": [
         "Necromancer Epic Quest",
         "Ranger Epic Quest"
       ],
       "raidTarget": true,
+      "otherNames": [
+        "Innoruuk (God - Hate Revamp)",
+        "Prince of Hate"
+      ],
       "class": "Warrior (Wizard)",
       "raidZones": [
         "Plane of Hate"
@@ -171914,6 +172722,11 @@
         "Thorny Vine Greaves",
         "Valorium Greaves",
         "Vermiculated Leggings",
+        "Abjurer's Earring",
+        "Darkmetal Falchion",
+        "Hate's Edge",
+        "Nightgrowth Blade",
+        "Silverleaf Belt",
         "Apothic Kilt",
         "Blighted Trousers",
         "Carmine Pants",
@@ -172081,7 +172894,8 @@
         "Ring of Stealthy Travel",
         "Oakleaf Scimitar",
         "Spell: Zumaik`s Animation",
-        "Spell: Call of the Hero"
+        "Spell: Call of the Hero",
+        "Blood Stained Note"
       ],
       "loc": [
         {
@@ -172480,7 +173294,8 @@
       ],
       "drops": [
         "Withered Leather Wristbands",
-        "Withered Leather Belt"
+        "Withered Leather Belt",
+        "Gold Lined Heretic Cloak"
       ],
       "placeholders": [
         "a revenant",
@@ -173149,6 +173964,31 @@
       ]
     },
     {
+      "page": "Ixpacan",
+      "eraTag": "Kunark",
+      "name": "Ixpacan",
+      "level": "61",
+      "zones": [
+        "The Overthere"
+      ],
+      "drops": [
+        "None"
+      ],
+      "loc": [
+        {
+          "ns": 51,
+          "ew": -1066,
+          "z": -564
+        }
+      ],
+      "outOfEra": true,
+      "image": "npc_ixpacan.png",
+      "relatedQuests": [
+        "Necromancer Skullcap Quests#Necromancer_9th_rank"
+      ],
+      "class": "Wizard"
+    },
+    {
       "page": "Izarod Fristan",
       "name": "Izarod Fristan",
       "level": "50",
@@ -173509,7 +174349,8 @@
         "Twisted Oaken Staff",
         "Vindication",
         "Winters Fury",
-        "Wurm Lord Shawl"
+        "Wurm Lord Shawl",
+        "Brightwood Spear"
       ],
       "loc": [
         {
@@ -173615,6 +174456,9 @@
       "level": "29",
       "zones": [
         "West Commonlands"
+      ],
+      "drops": [
+        "Blue Training Robe*"
       ],
       "loc": [
         {
@@ -174888,7 +175732,8 @@
         "Crushed Onyx Sapphire",
         "Spider Fur Cloak",
         "Spider Fur Belt",
-        "Spider Fur Collar"
+        "Spider Fur Collar",
+        "Bitter Blade of the Icepaw"
       ],
       "loc": [
         {
@@ -175031,7 +175876,10 @@
         "Peerless Dragonskull Helm",
         "Matchless Dragonskull Helm",
         "Jen Sapara's Talisman",
-        "Second Half of Vin`Pekir's Tome"
+        "Second Half of Vin`Pekir's Tome",
+        "Exquisite Velium Battle Axe",
+        "Exquisite Velium Brawl Stick",
+        "Exquisite Velium Warsword"
       ],
       "loc": [
         {
@@ -176682,7 +177530,8 @@
         "Runed Elder Staff",
         "Oiled Greaves",
         "Frosted Gloves",
-        "Medium Coin Purse"
+        "Medium Coin Purse",
+        "Tome of Elemental Thought"
       ],
       "loc": [
         {
@@ -177121,7 +177970,8 @@
         "Western Plains of Karana"
       ],
       "drops": [
-        "Swordfish Bill"
+        "Swordfish Bill",
+        "Fishing Spear"
       ],
       "loc": [
         {
@@ -177902,7 +178752,8 @@
         "Runed Elder Staff",
         "Oiled Greaves",
         "Frosted Gloves",
-        "Medium Coin Purse"
+        "Medium Coin Purse",
+        "Winters Fury"
       ],
       "loc": [
         {
@@ -177912,9 +178763,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Kalacs Fe'Dhar"
-      ],
       "factions": [
         "Claws of Veeshan",
         "Yelinak",
@@ -177926,6 +178774,9 @@
         "10"
       ],
       "image": "npc_kalacs_fe`dhar.png",
+      "otherNames": [
+        "Kalacs Fe'Dhar"
+      ],
       "noImage": true,
       "class": "Warrior"
     },
@@ -178729,7 +179580,8 @@
       ],
       "drops": [
         "Cloak of the Ice Bear",
-        "Gigantic Zweihander"
+        "Gigantic Zweihander",
+        "Greater Lightstone"
       ],
       "loc": [
         {
@@ -180305,7 +181157,8 @@
       "drops": [
         "Hammered Golden Loop",
         "Iksar Hide Cap",
-        "Poison Washed Spaulders"
+        "Poison Washed Spaulders",
+        "Hammered Golden Hoop"
       ],
       "loc": [
         {
@@ -180626,7 +181479,8 @@
         "Raw-hide Skullcap",
         "Fresh Fish",
         "Bottle of Milk",
-        "Kerran Doll"
+        "Kerran Doll",
+        "Heretic Insurrection Orders"
       ],
       "loc": [
         {
@@ -180634,9 +181488,6 @@
           "ew": -150,
           "pct": 100
         }
-      ],
-      "otherNames": [
-        "Kerren Tiger Spahi"
       ],
       "factions": [
         "Heretics",
@@ -180657,6 +181508,9 @@
       "image": "npc_kerran_tiger_spahi.png",
       "relatedQuests": [
         "This Means Warrr"
+      ],
+      "otherNames": [
+        "Kerren Tiger Spahi"
       ],
       "class": "Warrior"
     },
@@ -181087,7 +181941,8 @@
         "Crushed Flame Opal",
         "Crushed Flame Emerald",
         "Crushed Lava Ruby",
-        "Crushed Onyx Sapphire"
+        "Crushed Onyx Sapphire",
+        "Black Ice Sleeves"
       ],
       "loc": [
         {
@@ -181523,7 +182378,8 @@
       ],
       "drops": [
         "Impskin Gloves",
-        "Obsidian Ring"
+        "Obsidian Ring",
+        "Imp Blood"
       ],
       "loc": [
         {
@@ -181976,6 +182832,9 @@
       "zones": [
         "Kerra Island"
       ],
+      "drops": [
+        "Karran's Head"
+      ],
       "loc": [
         {
           "ns": -48.7,
@@ -182162,7 +183021,8 @@
       ],
       "drops": [
         "Kizdean Gix Note",
-        "Dark Elf Parts"
+        "Dark Elf Parts",
+        "Sealed Note"
       ],
       "loc": [
         {
@@ -182540,7 +183400,9 @@
         "Matchless Dragonhide Breastplate",
         "Exquisite Velium Claidhmore",
         "Klandicar's Talisman",
-        "Spell: Torpor"
+        "Spell: Torpor",
+        "Exquisite Velium Battlehammer",
+        "Heavy Dragonhide Gauntlets"
       ],
       "loc": [
         {
@@ -182550,9 +183412,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Klandi"
-      ],
       "factions": [
         "Claws of Veeshan",
         "Yelinak",
@@ -182567,6 +183426,9 @@
       "relatedQuests": [
         "Key to Sleeper's Tomb",
         "Sad Klandicar"
+      ],
+      "otherNames": [
+        "Klandi"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -184472,7 +185334,8 @@
         "Giant Scalemail Leggings",
         "Giant Scalemail Boots",
         "Giant Scalemail Gauntlets",
-        "Giant Scalemail Tunic"
+        "Giant Scalemail Tunic",
+        "Ceremonial Giant War Sword"
       ],
       "loc": [
         {
@@ -184703,6 +185566,9 @@
       "level": "15",
       "zones": [
         "The Warrens"
+      ],
+      "drops": [
+        "Cold Iron Shackle"
       ],
       "loc": [
         {
@@ -185065,7 +185931,8 @@
         "Qeynos Hills"
       ],
       "drops": [
-        "Yellow Headband"
+        "Yellow Headband",
+        "Torn Cloth Tunic*"
       ],
       "loc": [
         {
@@ -185409,7 +186276,8 @@
         "Incarnadine Legplates",
         "Jade Inlaid Crescent Axe",
         "Worn Crescent Axe",
-        "Worn Shai`din Naginata"
+        "Worn Shai`din Naginata",
+        "Polished Shai`din Naginata"
       ],
       "loc": [
         {
@@ -186643,7 +187511,9 @@
         "Black Sapphire",
         "Diamond",
         "Jacinth",
-        "Blue Diamond"
+        "Blue Diamond",
+        "Adamantite Bo Stick",
+        "Small Froglok Bone Vial"
       ],
       "outOfEra": true,
       "factions": [
@@ -186995,6 +187865,9 @@
       "level": "54",
       "zones": [
         "The Overthere"
+      ],
+      "drops": [
+        "Letter to Duriek"
       ],
       "loc": [
         {
@@ -188695,7 +189568,9 @@
         "Mythril Edged Skull Splitter",
         "Tome of Elemental Cognizance",
         "Tome of Elemental Contemplation",
-        "Tome of Elemental Thought"
+        "Tome of Elemental Thought",
+        "Brightwood Spear",
+        "Tome of Elemental Understanding"
       ],
       "loc": [
         {
@@ -191127,7 +192002,8 @@
         "East Freeport"
       ],
       "drops": [
-        "Long Sword"
+        "Long Sword",
+        "Ak`Anon's Portrait"
       ],
       "loc": [
         {
@@ -191558,7 +192434,8 @@
         "Words of Radiance",
         "Words of Possession",
         "Reinforced Rhino Armor",
-        "Burynai Hide Armor"
+        "Burynai Hide Armor",
+        "A Glowing Skull"
       ],
       "outOfEra": true,
       "image": "npc_lesser_charbone_skeleton.png",
@@ -191587,7 +192464,19 @@
         "Words of Possession",
         "Reinforced Rhino Armor",
         "Burynai Hide Armor",
-        "Solist's Icy Wand"
+        "Solist's Icy Wand",
+        "A Glowing Skull",
+        "Burynai Hide Boots",
+        "Burynai Hide Bracelets",
+        "Burynai Hide Cap",
+        "Burynai Hide Choker",
+        "Burynai Hide Cloak",
+        "Burynai Hide Gloves",
+        "Burynai Hide Mask",
+        "Burynai Hide Pants",
+        "Burynai Hide Shoulder Pads",
+        "Burynai Hide Sleeves",
+        "Burynai Hide Tunic"
       ],
       "outOfEra": true,
       "image": "npc_lesser_icebone_skeleton.png",
@@ -191852,7 +192741,8 @@
         "Crystallized Shadow Boots",
         "Crystallized Shadow Belt",
         "Crystallized Shadow Sleeves",
-        "Crystallized Shadow Bracer"
+        "Crystallized Shadow Bracer",
+        "Crystallized Shadow Tunic"
       ],
       "loc": [
         {
@@ -194475,7 +195365,8 @@
       ],
       "drops": [
         "Dark Elf Decapitated Head",
-        "Dark Stained Training Robe*"
+        "Dark Stained Training Robe*",
+        "Dark Stained Training Robe"
       ],
       "loc": [
         {
@@ -194717,7 +195608,8 @@
         "Dwarven Two-Handed Axe",
         "Torn Elvish Tapestry",
         "Bandolier of Teeth",
-        "Crushbone Battle Plans"
+        "Crushbone Battle Plans",
+        "Crushbone Battle Beads"
       ],
       "loc": [
         {
@@ -195488,6 +196380,9 @@
         "Grotesque Alloy Mask",
         "Blackened Alloy Spaulder",
         "Emerald Ring",
+        "Blackened Alloy Bracers",
+        "Blackened Alloy Mail",
+        "Blackened Alloy Waistband",
         "Tarnished Bastard Sword",
         "Supple Black Cloak"
       ],
@@ -197428,6 +198323,9 @@
       "zones": [
         "West Freeport"
       ],
+      "drops": [
+        "Old Violet Robe*"
+      ],
       "loc": [
         {
           "ns": -10,
@@ -197564,7 +198462,8 @@
       ],
       "drops": [
         "Club",
-        "Large Ruby (Eye of Toque)"
+        "Large Ruby (Eye of Toque)",
+        "Large Ruby"
       ],
       "loc": [
         {
@@ -198179,7 +199078,9 @@
         "Kelin`s Seven Stringed Lute",
         "Mempo of Likato",
         "Shield of the Stalwart Seas",
-        "Six Note Blade"
+        "Six Note Blade",
+        "Hand of the Maestro",
+        "Tome of Dark Healing"
       ],
       "loc": [
         {
@@ -199635,6 +200536,24 @@
       "class": "Warrior"
     },
     {
+      "page": "Marinda Flockwings",
+      "eraTag": "Kunark",
+      "name": "Marinda Flockwings",
+      "level": "48",
+      "zones": [
+        "Tomar's Terrorfields"
+      ],
+      "drops": [
+        "Pure Essence"
+      ],
+      "outOfEra": true,
+      "image": "npc_marinda_flockwings.png",
+      "relatedQuests": [
+        "Necromancer Skullcap Quests#Necromancer_9th_rank"
+      ],
+      "class": "Ranger"
+    },
+    {
       "page": "Mariz Ixtaz",
       "eraTag": "Classic",
       "name": "Mariz Ixtaz",
@@ -200249,7 +201168,8 @@
       "drops": [
         "Raw-Hide Armor Set",
         "Cloak of the Ice Bear",
-        "Warthread Kilt"
+        "Warthread Kilt",
+        "Tishan's Kilt"
       ],
       "loc": [
         {
@@ -200537,7 +201457,8 @@
         "Blackburrow Cask",
         "Blackburrow Gnoll Pelt",
         "Keg Mallet",
-        "Pub Pants"
+        "Pub Pants",
+        "Mammoth Skin"
       ],
       "loc": [
         {
@@ -200644,7 +201565,8 @@
         "Spitestone Shield",
         "Gardash",
         "Shattered Emerald of Corruption",
-        "Tunarian Scimitar"
+        "Tunarian Scimitar",
+        "Tome of Dark Healing"
       ],
       "loc": [
         {
@@ -200879,16 +201801,14 @@
         "Loam Encrusted Robe",
         "Brell's Girdle",
         "Fusible Earthen Ore",
-        "Drop of Mercury"
+        "Drop of Mercury",
+        "Paineel Plate Girdle"
       ],
       "loc": [
         {
           "ns": 800,
           "ew": 200
         }
-      ],
-      "otherNames": [
-        "Yael"
       ],
       "factions": [
         "Minions of Underfoot"
@@ -200901,6 +201821,9 @@
         "Fusibility Research"
       ],
       "raidTarget": true,
+      "otherNames": [
+        "Yael"
+      ],
       "class": "Wizard",
       "raidZones": [
         "The Hole"
@@ -204648,6 +205571,9 @@
       "zones": [
         "Steamfont Mountains"
       ],
+      "drops": [
+        "Sealed Sack"
+      ],
       "loc": [
         {
           "ns": -1933,
@@ -205420,7 +206346,8 @@
         "Truesilver Mail Coif",
         "Truesilver Mail Shirt",
         "Rune of Arrest",
-        "Truesilver Mail Bracelets"
+        "Truesilver Mail Bracelets",
+        "Truesilver Mail Sleeves"
       ],
       "loc": [
         {
@@ -206865,7 +207792,8 @@
       "drops": [
         "Bronze Armor",
         "Whore's Bane",
-        "Guard's Keyring"
+        "Guard's Keyring",
+        "Large Splinted Bronze Cloak"
       ],
       "factions": [
         "Najena"
@@ -207664,7 +208592,8 @@
       ],
       "drops": [
         "Head of Glohnor",
-        "Glohnor wrappings"
+        "Glohnor wrappings",
+        "Head of Ghlonor"
       ],
       "loc": [
         {
@@ -208154,7 +209083,9 @@
         "Spell: Augment",
         "Spell: Bonds of Tunare",
         "Spell: Cannibalize IV",
-        "Clarifying Spores"
+        "Clarifying Spores",
+        "Chunk of Dense Fungal Padding",
+        "Dankglow Vine Sap"
       ],
       "loc": [
         {
@@ -208260,7 +209191,8 @@
         "Blue Slumber Fungus",
         "Blue Diamond",
         "Clarifying Spores",
-        "Spores of Forgetfulness"
+        "Spores of Forgetfulness",
+        "Chunk of Dense Fungal Padding"
       ],
       "outOfEra": true,
       "factions": [
@@ -208353,7 +209285,8 @@
         "Ruby",
         "Black Sapphire",
         "Diamond",
-        "Blue Diamond"
+        "Blue Diamond",
+        "Spores of Forgetfulness"
       ],
       "outOfEra": true,
       "factions": [
@@ -208379,7 +209312,9 @@
       "drops": [
         "Fungus Covered Scale Tunic",
         "Robe of Living Fungus",
-        "Fungi Covered Great Staff"
+        "Fungi Covered Great Staff",
+        "Chunk of Dense Fungal Padding",
+        "Fungus Covered Great Staff"
       ],
       "loc": [
         {
@@ -208481,7 +209416,8 @@
         "Black Sapphire",
         "Diamond",
         "Blue Slumber Fungus",
-        "Blue Diamond"
+        "Blue Diamond",
+        "Chunk of Dense Fungal Padding"
       ],
       "outOfEra": true,
       "factions": [
@@ -209045,7 +209981,8 @@
       "drops": [
         "Black Tome with Silver Runes",
         "Clawed Knuckle-Ring",
-        "Flowing Black Robe"
+        "Flowing Black Robe",
+        "Soft Leather Shoes"
       ],
       "loc": [
         {
@@ -209169,6 +210106,9 @@
       "level": "46",
       "zones": [
         "Skyshrine"
+      ],
+      "drops": [
+        "Tiny Coin Purse"
       ],
       "loc": [
         {
@@ -209346,7 +210286,8 @@
       "drops": [
         "Narandi's Lance",
         "Narandi's head",
-        "Frost Giant Meat"
+        "Frost Giant Meat",
+        "Shorn Head of Narandi"
       ],
       "loc": [
         {
@@ -209356,9 +210297,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Narandi"
-      ],
       "factions": [
         "Kromrif",
         "Kromzek",
@@ -209374,6 +210312,9 @@
       "image": "npc_narandi_the_wretched.png",
       "relatedQuests": [
         "Coldain Ring Quests#Ring_of_Dain_Frostreaver_IV_.28.2310.29"
+      ],
+      "otherNames": [
+        "Narandi"
       ],
       "noImage": true,
       "class": "Shadow Knight"
@@ -209782,7 +210723,8 @@
         "Paebala Warbone",
         "Flawless Diamond",
         "Black Marble",
-        "Pristine Emerald"
+        "Pristine Emerald",
+        "Massive Velium Knuckledusters"
       ],
       "loc": [
         {
@@ -210828,6 +211770,10 @@
       "zones": [
         "Rathe Mountains"
       ],
+      "drops": [
+        "Klunga's Bracelet",
+        "Stem of Candlestick"
+      ],
       "loc": [
         {
           "ns": 3070,
@@ -210887,7 +211833,6 @@
       "relatedQuests": [
         "Putrid Skeletons"
       ],
-      "noImage": true,
       "class": "Paladin"
     },
     {
@@ -211188,6 +212133,7 @@
       "drops": [
         "Withered Leather Gloves",
         "Withered Leather Mask",
+        "Paineel Plate Girdle",
         "Dulled Silver Paineel Earring"
       ],
       "loc": [
@@ -211309,7 +212255,8 @@
         "Spell: Call of the Predator",
         "Spell: Nature Walker's Behest",
         "Greater Dragon's Head",
-        "Great Dragon's Head"
+        "Great Dragon's Head",
+        "Heavy Dragonleg Breeches"
       ],
       "loc": [
         {
@@ -211586,7 +212533,11 @@
         "Golden Efreeti Bracers",
         "Golden Efreeti Gauntlets",
         "Golden Efreeti Greaves",
-        "Large Sky Pearl"
+        "Large Sky Pearl",
+        "Wind Etched Boots of Ro",
+        "Wind Etched Bracers of Ro",
+        "Wind Etched Gauntlets of Ro",
+        "Wind Etched Helm of Ro"
       ],
       "image": "npc_noble_dojorn.png",
       "commonDrops": [
@@ -212199,7 +213150,8 @@
         "Gnome Skin Leggings",
         "Gnome Skin Sleeves",
         "Crystallized Shadows",
-        "Crystallized Shadow Weapons"
+        "Crystallized Shadow Weapons",
+        "Laced Veil"
       ],
       "loc": [
         {
@@ -212383,7 +213335,8 @@
       ],
       "drops": [
         "Green Silken Drape",
-        "Golden Chitin Bracer"
+        "Golden Chitin Bracer",
+        "Box of Abu-Kar"
       ],
       "loc": [
         {
@@ -212392,10 +213345,10 @@
           "pct": 25
         }
       ],
+      "image": "npc_noxious_spider.png",
       "otherNames": [
         "Nox spider"
       ],
-      "image": "npc_noxious_spider.png",
       "class": "Warrior"
     },
     {
@@ -213307,7 +214260,8 @@
         "Dull Wooden Spear",
         "Fine Steel Spear",
         "Officer's Gauntlets",
-        "Splinted Bronze Cloak"
+        "Splinted Bronze Cloak",
+        "Large Splinted Bronze Cloak"
       ],
       "loc": [
         {
@@ -213361,7 +214315,8 @@
         "Runed Elder Staff",
         "Oiled Greaves",
         "Frosted Gloves",
-        "Medium Coin Purse"
+        "Medium Coin Purse",
+        "Tome of Elemental Contemplation"
       ],
       "loc": [
         {
@@ -214430,7 +215385,8 @@
         "Giant Scalemail Boots",
         "Giant Scalemail Gauntlets",
         "Giant Scalemail Tunic",
-        "Rune Etched Icewurm Fang"
+        "Rune Etched Icewurm Fang",
+        "Belt of Dwarfskulls"
       ],
       "loc": [
         {
@@ -215004,7 +215960,8 @@
         "Lesser Faydark"
       ],
       "drops": [
-        "Crushbone Belt"
+        "Crushbone Belt",
+        "Crushbone Battle Beads"
       ],
       "factions": [
         "Crushbone Orcs",
@@ -215560,7 +216517,8 @@
       ],
       "drops": [
         "A Sealed Letter",
-        "Runner Pouch"
+        "Runner Pouch",
+        "Sealed Letter"
       ],
       "loc": [
         {
@@ -215776,7 +216734,8 @@
         "Shackle Key 24",
         "Shackle Key 17",
         "Shackle Key 18",
-        "Shackle Key 21"
+        "Shackle Key 21",
+        "Master Crushbone Cell Key"
       ],
       "loc": [
         {
@@ -215985,7 +216944,9 @@
       ],
       "drops": [
         "Bracers of Battle",
-        "Deterioriated Ancient Faydark Longbow"
+        "Deterioriated Ancient Faydark Longbow",
+        "Crushbone Shoulderpads",
+        "Deteriorated Ancient Faydark Longbow"
       ],
       "loc": [
         {
@@ -216687,7 +217648,8 @@
         "Sarnak Backstabber",
         "Overseer`s Signet",
         "Iksar Hide Cape",
-        "Desiccated Halfling Mask"
+        "Desiccated Halfling Mask",
+        "Shard of Night"
       ],
       "loc": [
         {
@@ -218962,7 +219924,8 @@
         "Staff of Elemental Mastery: Water",
         "Trident of the Seven Seas",
         "Wand of Mana Tapping",
-        "Fusible Coral Ore"
+        "Fusible Coral Ore",
+        "Dusty Old Finger Bones"
       ],
       "loc": [
         {
@@ -218970,9 +219933,6 @@
           "ew": 111,
           "pct": 100
         }
-      ],
-      "otherNames": [
-        "Phinny"
       ],
       "factions": [
         "Phinigel Autropos"
@@ -218996,6 +219956,9 @@
         "Wizard Epic Quest"
       ],
       "raidTarget": true,
+      "otherNames": [
+        "Phinny"
+      ],
       "class": "Wizard",
       "raidZones": [
         "Kedge Keep"
@@ -219706,7 +220669,9 @@
       "drops": [
         "Cap of the Arcanist",
         "Deathcaller's Ring",
-        "Staff of the Plaguecaller"
+        "Staff of the Plaguecaller",
+        "Mantle of Inoculation",
+        "Necklace of Refuge"
       ],
       "loc": [
         {
@@ -219760,7 +220725,8 @@
         "Words of Seizure",
         "Words of Cazic-Thule",
         "Bone Chips",
-        "Rune of the Combine"
+        "Rune of the Combine",
+        "Kunzar Ku'juch"
       ],
       "loc": [
         {
@@ -220291,7 +221257,8 @@
         "Oiled Greaves",
         "Frosted Gloves",
         "Saldaren Spear",
-        "Medium Coin Purse"
+        "Medium Coin Purse",
+        "Walrusbone Shield"
       ],
       "loc": [
         {
@@ -221642,7 +222609,6 @@
         }
       ],
       "image": "npc_prince_klicnik.png",
-      "noImage": true,
       "class": "Warrior"
     },
     {
@@ -222159,7 +223125,8 @@
         "Small Ruby",
         "Songbird Statuette",
         "Sphinx Eye Opal",
-        "Ysgaril Root"
+        "Ysgaril Root",
+        "Broken Mirror"
       ],
       "image": "npc_protector_of_sky.png",
       "commonDrops": [
@@ -223878,7 +224845,9 @@
         "Iceclad Ocean"
       ],
       "drops": [
-        "Cougar Claw Earring"
+        "Cougar Claw Earring",
+        "Low Quality Cougarskin",
+        "Medium Quality Cougarskin"
       ],
       "outOfEra": true,
       "image": "npc_rabid_snow_cougar.png",
@@ -224559,7 +225528,10 @@
         "Square Helm",
         "Runed Elder Staff",
         "Oiled Greaves",
-        "Frosted Gloves"
+        "Frosted Gloves",
+        "Tome of Elemental Contemplation",
+        "Tome of Elemental Thought",
+        "Tome of Elemental Understanding"
       ],
       "loc": [
         {
@@ -224819,7 +225791,8 @@
         "Surefall Glade"
       ],
       "drops": [
-        "Fine Steel Great Staff"
+        "Fine Steel Great Staff",
+        "Great Staff"
       ],
       "loc": [
         {
@@ -227202,6 +228175,9 @@
       "zones": [
         "Qeynos Hills"
       ],
+      "drops": [
+        "Grilled Rat Ears"
+      ],
       "loc": [
         {
           "ns": 3944,
@@ -228562,10 +229538,8 @@
         "Bamboo Tanto Bo",
         "Etched Iron Girdle",
         "Kobold Head",
-        "Aged Filthy Bastard Sword"
-      ],
-      "otherNames": [
-        "Rognarog"
+        "Aged Filthy Bastard Sword",
+        "Etched Iron Greaves"
       ],
       "factions": [
         "Clan Kolbok",
@@ -228582,6 +229556,9 @@
       "image": "npc_rognarog_the_infuriated.png",
       "relatedQuests": [
         "Rognarog's Head"
+      ],
+      "otherNames": [
+        "Rognarog"
       ],
       "class": "Warrior"
     },
@@ -228995,6 +229972,9 @@
       "level": "61",
       "zones": [
         "West Freeport"
+      ],
+      "drops": [
+        "Violet Sr Apprentice Robe*"
       ],
       "loc": [
         {
@@ -229695,6 +230675,9 @@
       "level": "36 or 50",
       "zones": [
         "Great Divide"
+      ],
+      "drops": [
+        "Coldain Crossbow"
       ],
       "factions": [
         "Coldain",
@@ -230404,7 +231387,9 @@
         "Size 5 Gizmo",
         "Size 6 Gizmo",
         "Blackbox Fragment",
-        "Scrap Metal"
+        "Scrap Metal",
+        "Mechanical Light Emitter",
+        "Micro Servo"
       ],
       "loc": [
         {
@@ -231285,7 +232270,9 @@
         "Runed Elder Staff",
         "Oiled Greaves",
         "Frosted Gloves",
-        "Medium Coin Purse"
+        "Medium Coin Purse",
+        "Saldaren Spear",
+        "Winters Fury"
       ],
       "loc": [
         {
@@ -231774,7 +232761,8 @@
         "Melodic Vambraces",
         "Sleeves of Conjuration",
         "Sleeves of the Bonecaster",
-        "Berserker's Vambraces"
+        "Berserker's Vambraces",
+        "Spirit Weaver's Vambraces"
       ],
       "loc": [
         {
@@ -232195,6 +233183,8 @@
         "Tarnished Fer`Esh",
         "Tarnished Sheer Blade",
         "Tarnished Shan`Tok",
+        "Burynai Hide Bracelets",
+        "Burynai Hide Sleeves",
         "Reinforced Rhino Armor",
         "Burynai Hide Armor"
       ],
@@ -238717,6 +239707,13 @@
       "zones": [
         "Skyshrine"
       ],
+      "drops": [
+        "Sentry Bracer",
+        "Sentry Choker",
+        "Sentry Gauntlets",
+        "Sentry Girdle",
+        "Sentry Leggings"
+      ],
       "loc": [
         {
           "ns": 194,
@@ -239750,7 +240747,6 @@
         }
       ],
       "merchant": true,
-      "image": "npc_serenica_greenfinger.png",
       "sells": [
         "Bottle of Milk",
         "Cup of Flour",
@@ -239764,6 +240760,7 @@
         "Spit",
         "Vinegar"
       ],
+      "image": "npc_serenica_greenfinger.png",
       "class": "Merchant"
     },
     {
@@ -242388,7 +243385,8 @@
       ],
       "drops": [
         "E'cian Ice Scales",
-        "Halfling Head"
+        "Halfling Head",
+        "Hog Key No 2"
       ],
       "loc": [
         {
@@ -243906,17 +244904,14 @@
         "West Freeport"
       ],
       "drops": [
-        "Testimony of Truth"
+        "Testimony of Truth",
+        "Boots of Brawn"
       ],
       "loc": [
         {
           "ns": 29,
           "ew": -178
         }
-      ],
-      "otherNames": [
-        "Lucan",
-        "Sir Lucan D'Lere"
       ],
       "factions": [
         "Coalition of Tradefolk Underground",
@@ -243933,6 +244928,10 @@
       "image": "Srlcn2.JPG",
       "relatedQuests": [
         "Zimel's Blades (SoulFire)"
+      ],
+      "otherNames": [
+        "Lucan",
+        "Sir Lucan D'Lere"
       ],
       "class": "Warrior"
     },
@@ -244870,7 +245869,8 @@
         "Great Dragon's Head",
         "Spell: Form of the Great Bear",
         "Spell: Call of Fire",
-        "Spell: Aegolism"
+        "Spell: Aegolism",
+        "Matchless Dragonhide Belt"
       ],
       "outOfEra": true,
       "factions": [
@@ -244990,7 +245990,9 @@
         "Spell: Wind of Tashani",
         "Spell: Zumaik`s Animation",
         "Fire Opal",
-        "Bone Chips"
+        "Bone Chips",
+        "Blood Ember Vambraces",
+        "Brell's Keg Popper"
       ],
       "loc": [
         {
@@ -245122,7 +246124,8 @@
         "Spell: Theft of Thought",
         "Spell: Convergence",
         "Fire Opal",
-        "Bone Chips"
+        "Bone Chips",
+        "Brell's Keg Popper"
       ],
       "loc": [
         {
@@ -245180,7 +246183,8 @@
         "Spell: Sedulous Subversion",
         "Spell: Augment",
         "Star Ruby",
-        "Bone Chips"
+        "Bone Chips",
+        "Brell's Keg Popper"
       ],
       "loc": [
         {
@@ -245239,7 +246243,14 @@
         "Fine Steel Spear",
         "Onyx",
         "Truesilver Mail",
-        "Flayed Skin Bracers"
+        "Flayed Skin Bracers",
+        "Deathwatch Sword",
+        "Flayed Skin Cap",
+        "Singing Steel Gauntlets",
+        "Truesilver Mail Boots",
+        "Truesilver Mail Bracelets",
+        "Truesilver Mail Pants",
+        "Truesilver Mail Sleeves"
       ],
       "loc": [
         {
@@ -245308,7 +246319,8 @@
         "Spell: Dementia",
         "Spell: Sedulous Subversion",
         "Spell: Augment",
-        "Spell: Infusion"
+        "Spell: Infusion",
+        "Blood Ember Vambraces"
       ],
       "loc": [
         {
@@ -245420,6 +246432,7 @@
       ],
       "drops": [
         "Fine Steel Weapons",
+        "Truesilver Mail Gloves",
         "Truesilver Mail"
       ],
       "loc": [
@@ -245864,7 +246877,8 @@
         "Bronze Rapier",
         "Bronze Spear",
         "Fairy Dust",
-        "Blackbox XIVD"
+        "Blackbox XIVD",
+        "Skeletal Leg"
       ],
       "image": "npc_skeleton_trooper.png",
       "noImage": true,
@@ -247769,7 +248783,9 @@
       ],
       "drops": [
         "Firewalker Boots",
-        "Words of Purification"
+        "Words of Purification",
+        "Goblin Blood",
+        "Goblin Meat"
       ],
       "loc": [
         {
@@ -248046,7 +249062,11 @@
         "Flawed Flame Emerald",
         "Flawed Lava Ruby",
         "Chipped Onyx Sapphire",
-        "Imperfect Diamond"
+        "Imperfect Diamond",
+        "Exquisite Velium Brawl Stick",
+        "Exquisite Velium Claidhmore",
+        "Exquisite Velium Spear",
+        "Matchless Dragonhorn Bracers"
       ],
       "loc": [
         {
@@ -248056,9 +249076,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Sont"
-      ],
       "factions": [
         "Claws of Veeshan",
         "Yelinak",
@@ -248072,6 +249089,9 @@
       "image": "Sontalak.png",
       "relatedQuests": [
         "Key to Sleeper's Tomb"
+      ],
+      "otherNames": [
+        "Sont"
       ],
       "noImage": true,
       "class": "Warrior"
@@ -248698,6 +249718,7 @@
         "Granite Face Grinder",
         "Jarsath Battle Sword",
         "Rune of Rathe",
+        "Ancient Iksar Bone Inkwell",
         "Blood Ember Bracer"
       ],
       "factions": [
@@ -249654,7 +250675,8 @@
         "Jasper",
         "Velishoul's Tome Pg. 68",
         "Words of Possession",
-        "Bone Chips"
+        "Bone Chips",
+        "Crier's Scroll"
       ],
       "outOfEra": true,
       "image": "npc_spurbone_skeleton.png",
@@ -250895,7 +251917,8 @@
         "Frontier Mountains"
       ],
       "drops": [
-        "Stone Thunder"
+        "Stone Thunder",
+        "Excavator Claws"
       ],
       "outOfEra": true,
       "image": "stonegrinder.png",
@@ -251297,7 +252320,8 @@
         "Kylong War Dagger",
         "Blade of Fiery Lamentations",
         "Dagger of Frost",
-        "Strathbone Anti-Venom"
+        "Strathbone Anti-Venom",
+        "Strathbone Silk"
       ],
       "loc": [
         {
@@ -252860,7 +253884,8 @@
         "Oiled Greaves",
         "Seer Lore Book",
         "Frosted Gloves",
-        "Medium Coin Purse"
+        "Medium Coin Purse",
+        "Joined Ethereal Cape"
       ],
       "loc": [
         {
@@ -252870,9 +253895,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Taegria Fe'Dhar"
-      ],
       "factions": [
         "Claws of Veeshan",
         "Yelinak",
@@ -252884,6 +253906,9 @@
         "1"
       ],
       "image": "npc_taegria_fe`dhar.png",
+      "otherNames": [
+        "Taegria Fe'Dhar"
+      ],
       "noImage": true,
       "class": "Monk"
     },
@@ -253010,7 +254035,8 @@
         "Rusty Long Sword",
         "Rune of Sorcery",
         "Arrow",
-        "Hunting Bow"
+        "Hunting Bow",
+        "Opoline Helm"
       ],
       "loc": [
         {
@@ -253992,7 +255018,8 @@
         "East Freeport"
       ],
       "drops": [
-        "Barbarian Head (Talym's Head)"
+        "Barbarian Head (Talym's Head)",
+        "Barbarian Head"
       ],
       "loc": [
         {
@@ -254421,7 +255448,8 @@
         "Western Wastes"
       ],
       "drops": [
-        "Tantor's Tusk"
+        "Tantor's Tusk",
+        "Velium Mastodon Fur"
       ],
       "loc": [
         {
@@ -256575,22 +257603,8 @@
         "Plane of Fear"
       ],
       "drops": [
-        "Amulet of Necropotence",
         "Ball of Everliving Golem",
-        "Barbarian Spiritist`s Hammer",
-        "Blood Fire",
-        "Bone Razor",
-        "Crimson Robe of Alendine",
-        "Darkwood Trunk",
-        "DawnFire, Morning Star of Light",
-        "Lyssa`s Darkwood Piccolo",
-        "Puppet Strings",
-        "Shield of Rainbow Hues",
-        "Slime Blood of Cazic Thule",
-        "Soul Leech, Dark Sword of Blood",
-        "Spined Dragon Claws",
-        "Staff of Undead Legions",
-        "Staff of the Earthcrafter"
+        "Slime Blood of Cazic Thule"
       ],
       "loc": [
         {
@@ -257695,7 +258709,9 @@
         "Blackburrow Gnoll Skin",
         "Clay Totem",
         "Elven Charm Necklace",
-        "Gnoll Head"
+        "Gnoll Head",
+        "An Elven Charm Necklace",
+        "Wooden Totem"
       ],
       "loc": [
         {
@@ -257773,7 +258789,15 @@
         "Blackened Iron Bastard Sword",
         "Blackened Iron Eye Totem",
         "Blackened Wand",
-        "Grotesque Mask"
+        "Grotesque Mask",
+        "Blackened Iron Armplates",
+        "Blackened Iron Boots",
+        "Blackened Iron Bracers",
+        "Blackened Iron Collar",
+        "Blackened Iron Legplates",
+        "Blackened Iron Mail",
+        "Blackened Iron Spaulder",
+        "Blackened Iron Waistband"
       ],
       "loc": [
         {
@@ -257814,7 +258838,8 @@
         "Snowfall Algae",
         "Gossamer Robe",
         "Tares Lichen",
-        "Fine Steel Dagger"
+        "Fine Steel Dagger",
+        "Gossamer Cap"
       ],
       "loc": [
         {
@@ -258013,7 +259038,8 @@
         "Dark Mail Mittens",
         "Ogre War Maul",
         "Whore's Bane",
-        "Shiny Metal Key"
+        "Shiny Metal Key",
+        "Dark Mail Gauntlets (Najena)"
       ],
       "loc": [
         {
@@ -258661,7 +259687,11 @@
         "Damask Amice",
         "Wilder's Girdle",
         "Obsidian Amulet",
-        "Finely Woven Cloth Amice"
+        "Finely Woven Cloth Amice",
+        "Dark Spiroc Feather",
+        "Emerald Spiroc Feather",
+        "Saffron Spiroc Feather",
+        "White-tipped Spiroc Feather"
       ],
       "loc": [
         {
@@ -258669,9 +259699,6 @@
           "ew": 766,
           "pct": 100
         }
-      ],
-      "otherNames": [
-        "Spiroc Guardian"
       ],
       "image": "npc_the_spiroc_guardian.png",
       "relatedQuests": [
@@ -258682,6 +259709,9 @@
         "Rogue Plane of Sky Tests",
         "Warrior Plane of Sky Tests",
         "Wizard Plane of Sky Tests"
+      ],
+      "otherNames": [
+        "Spiroc Guardian"
       ],
       "class": "Druid"
     },
@@ -259342,7 +260372,9 @@
         "An Emerald",
         "A Sapphire",
         "Thick Iksar Skull",
-        "Skeletal Feet"
+        "Skeletal Feet",
+        "Burynai Hide Shoulder Pads",
+        "Burynai Hide Sleeves"
       ],
       "loc": [
         {
@@ -260215,7 +261247,8 @@
       ],
       "drops": [
         "Giants Reminder String",
-        "Giant Laceless Sandal"
+        "Giant Laceless Sandal",
+        "Gaint Laceless Sandal"
       ],
       "image": "npc_timbur_the_tiny.png",
       "relatedQuests": [
@@ -261473,6 +262506,9 @@
       "zones": [
         "North Qeynos"
       ],
+      "drops": [
+        "Black Headband"
+      ],
       "loc": [
         {
           "ns": 289,
@@ -261989,6 +263025,9 @@
       "level": "1",
       "zones": [
         "North Qeynos"
+      ],
+      "drops": [
+        "Torn Cloth Tunic*"
       ],
       "loc": [
         {
@@ -263311,7 +264350,8 @@
         "Spell: Tunare's Request",
         "Spell: Wind of Tishanian",
         "Undead Dragon Sinew",
-        "Ton Po's Bo Stick of Understanding"
+        "Ton Po's Bo Stick of Understanding",
+        "Tunic of Wrath"
       ],
       "loc": [
         {
@@ -265271,7 +266311,8 @@
         "Giant Scalemail Leggings",
         "Giant Scalemail Boots",
         "Giant Scalemail Gauntlets",
-        "Giant Scalemail Tunic"
+        "Giant Scalemail Tunic",
+        "Thunder Runed Great Sword"
       ],
       "loc": [
         {
@@ -266089,7 +267130,8 @@
         "Giant Scalemail Leggings",
         "Giant Scalemail Boots",
         "Giant Scalemail Gauntlets",
-        "Giant Scalemail Tunic"
+        "Giant Scalemail Tunic",
+        "Velium Swiftblade"
       ],
       "loc": [
         {
@@ -267736,7 +268778,8 @@
         "Giant Scalemail Leggings",
         "Giant Scalemail Boots",
         "Giant Scalemail Gauntlets",
-        "Giant Scalemail Tunic"
+        "Giant Scalemail Tunic",
+        "Thunder Runed Great Sword"
       ],
       "loc": [
         {
@@ -270466,6 +271509,9 @@
       "zones": [
         "Skyshrine"
       ],
+      "drops": [
+        "Tiny Coin Purse"
+      ],
       "loc": [
         {
           "ns": 780,
@@ -270807,7 +271853,8 @@
         "Crushed Flame Opal",
         "Crushed Flame Emerald",
         "Crushed Lava Ruby",
-        "Crushed Onyx Sapphire"
+        "Crushed Onyx Sapphire",
+        "Cold Steel Bracelet"
       ],
       "loc": [
         {
@@ -271328,7 +272375,8 @@
         "Fine Steel Morning Star",
         "Iksar Skull with an 'X' (Caste)",
         "Iksar Skull with an 'X' (Leader)",
-        "Burynai Hide Armor"
+        "Burynai Hide Armor",
+        "Burynai Hide Cloak"
       ],
       "loc": [
         {
@@ -271356,7 +272404,8 @@
         "Jarsath Scale Leggings",
         "Mrylokar's Boots",
         "Baton of Faith",
-        "Thin Strands of Silver Silk"
+        "Thin Strands of Silver Silk",
+        "Boots of Wrath"
       ],
       "loc": [
         {
@@ -273545,13 +274594,14 @@
         "Poisoned Whip",
         "Barbed Ringmail Shoulderpads",
         "Girdle of Wurmslaying",
-        "Stein of Bitter Cold"
+        "Stein of Bitter Cold",
+        "Black Ice Wrist Guard"
       ],
       "outOfEra": true,
+      "image": "velketors_experiment.png",
       "otherNames": [
         "Velketor's Experiment"
       ],
-      "image": "velketors_experiment.png",
       "noImage": true,
       "class": "Warrior"
     },
@@ -273943,7 +274993,8 @@
         "Waters of Impenetrable Aura",
         "Lycanthropic Staff",
         "Gnarled Staff",
-        "Pulsing Green Stone"
+        "Pulsing Green Stone",
+        "A Failed Phylactery"
       ],
       "loc": [
         {
@@ -274067,7 +275118,12 @@
       ],
       "drops": [
         "Staff of Cancellation",
-        "Staff of Null"
+        "Staff of Null",
+        "Envenomed Runeblade",
+        "Left Eye of Xygoz",
+        "Malevolent Runeblade",
+        "Razor Fang of Xygoz",
+        "Razor Sharp Short Sword"
       ],
       "loc": [
         {
@@ -274569,7 +275625,8 @@
         "East Cabilis"
       ],
       "drops": [
-        "Xolion Rod"
+        "Xolion Rod",
+        "Words of Torment"
       ],
       "loc": [
         {
@@ -275899,6 +276956,7 @@
       ],
       "drops": [
         "Bronze Tanto",
+        "Ceramic Dirk",
         "Fine Steel Dagger"
       ],
       "loc": [
@@ -277096,7 +278154,9 @@
         "Ssra`s Bloodstone Eyepatch",
         "Sirran`s Boots of Insanity",
         "Camii`s Bracer of Vigor",
-        "Kelsiferous' Armband of Artistry"
+        "Kelsiferous' Armband of Artistry",
+        "Mrylokar's Dagger of Blood",
+        "Zeriphra's Dagger of Blood"
       ],
       "loc": [
         {
@@ -277105,10 +278165,6 @@
         }
       ],
       "outOfEra": true,
-      "otherNames": [
-        "Vulak",
-        "Vulak'Aerr"
-      ],
       "factions": [
         "Claws of Veeshan",
         "Guardians of Veeshan"
@@ -277119,6 +278175,10 @@
       ],
       "image": "vulakaerr.png",
       "raidTarget": true,
+      "otherNames": [
+        "Vulak",
+        "Vulak'Aerr"
+      ],
       "class": "Warrior",
       "raidZones": [
         "Temple of Veeshan"
@@ -277602,6 +278662,9 @@
       "zones": [
         "Butcherblock Mountains"
       ],
+      "drops": [
+        "Purple Sr Apprentice Robe*"
+      ],
       "loc": [
         {
           "ns": 2518,
@@ -277795,7 +278858,8 @@
         "Balanced Sheer Blade",
         "Warbone Chips",
         "Skeleton Fist",
-        "Bone Chips"
+        "Bone Chips",
+        "A Skeleton Fist"
       ],
       "outOfEra": true,
       "image": "npc_war_boned_skeleton.png",
@@ -277984,7 +279048,9 @@
       "drops": [
         "Cold Iron Boots",
         "Cold Iron Vambraces",
-        "Blood Crusted Two-Handed Sword"
+        "Blood Crusted Two-Handed Sword",
+        "Cold Iron Mask",
+        "Globe of the Everburning Flame"
       ],
       "loc": [
         {
@@ -278221,6 +279287,7 @@
       ],
       "drops": [
         "Scroll of Insight",
+        "Forged Velium Battle Axe",
         "Chetari Bonecrafted Shield"
       ],
       "loc": [
@@ -278316,6 +279383,22 @@
       "image": "npc_watch_captain_hir`roul.png",
       "noImage": true,
       "class": "Warrior"
+    },
+    {
+      "page": "Watch Captain Troveg",
+      "eraTag": "EpicQuests",
+      "name": "Watch Captain Troveg",
+      "zones": [
+        "Karnor's Castle"
+      ],
+      "outOfEra": true,
+      "factions": [
+        "Venril Sathir"
+      ],
+      "factionAmounts": [
+        "-30"
+      ],
+      "noImage": true
     },
     {
       "page": "Watch Sergeant Coldbones",
@@ -282009,7 +283092,8 @@
       "drops": [
         "Rat Whiskers",
         "Rat Meat",
-        "Piece of Rat Fur"
+        "Piece of Rat Fur",
+        "Sharp Tooth"
       ],
       "image": "npc_wharf_rat.png",
       "relatedQuests": [
@@ -282181,6 +283265,9 @@
       "level": "16",
       "zones": [
         "South Qeynos"
+      ],
+      "drops": [
+        "Willie's Confession"
       ],
       "loc": [
         {
@@ -283487,6 +284574,7 @@
         {
           "ns": -112,
           "ew": 560,
+          "z": -293,
           "pct": 50
         }
       ],
@@ -283984,7 +285072,9 @@
         "Staff of Null",
         "Spear of Constriction",
         "Robe of the Spring",
-        "Razor Sharp Short Sword"
+        "Razor Sharp Short Sword",
+        "Envenomed Runeblade",
+        "Ykeshan Broad Axe"
       ],
       "loc": [
         {
@@ -284172,7 +285262,8 @@
         "Heavy Dragonskull Helm",
         "Peerless Dragonskull Helm",
         "Matchless Dragonskull Helm",
-        "Yal's Talisman"
+        "Yal's Talisman",
+        "Matchless Dragonskin Mask"
       ],
       "outOfEra": true,
       "image": "Yal_dragon_npc.jpg",
@@ -284528,7 +285619,8 @@
         "Spell: Stun Command",
         "Spell: Shroud of Death",
         "Spell: Burnout IV",
-        "Dragon Meat"
+        "Dragon Meat",
+        "First Half of Vin`Pekir's Tome"
       ],
       "loc": [
         {

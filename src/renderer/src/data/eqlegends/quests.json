@@ -1,5 +1,5 @@
 {
-  "scrapedAt": "2026-12-16T09:46:07.786Z",
+  "scrapedAt": "2026-12-17T09:30:22.240Z",
   "source": "eqlwiki.com — Category:Quests + quest subcategories + recentchanges delta (scripts/scrape-delta.mts)",
   "quests": [
     {
@@ -3010,6 +3010,18 @@
         {
           "name": "Emerald Cloak of the Faydark"
         }
+      ]
+    },
+    {
+      "name": "Blue Slumber Fungus",
+      "page": "Blue Slumber Fungus",
+      "requiredItems": [
+        "Medicine Bag",
+        "Reinforced Medicine Bag",
+        "Black Extract",
+        "Empty Vial",
+        "Water Flask",
+        "Charcoal"
       ]
     },
     {
@@ -19257,7 +19269,8 @@
         }
       ],
       "requiredItems": [
-        "Xalgozian Fang"
+        "Xalgozian Fang",
+        "Green Jade Chokidai Prod"
       ],
       "expReward": true
     },
@@ -23809,6 +23822,12 @@
         },
         {
           "name": "Sorcerer Skullcap"
+        },
+        {
+          "name": "Necromancer Skullcap"
+        },
+        {
+          "name": "Demi Lich Skullcap"
         }
       ],
       "requiredItems": [
@@ -23846,7 +23865,21 @@
         "Flaxen Lock of Hair",
         "Large Tassel Bookmark",
         "Barbed Scale Whip",
-        "Necromancer Skullcap"
+        "Ixpacan's Tome",
+        "Brittle Bone",
+        "Poisoned Soul",
+        "Fiery Orb",
+        "Gem of Reflection",
+        "Rogue Marauder's Head",
+        "Glosk's Sack",
+        "Mt. Death Mineral Salts",
+        "Green Goblin Skin",
+        "Spiroc Bone Dust",
+        "Essence of Rathe",
+        "Blue Slumber Fungus",
+        "Pure Essence",
+        "Ixpacan's Tome-Full",
+        "Child of Charasis Remains"
       ],
       "factions": [
         {
@@ -37230,6 +37263,9 @@
           "name": "Partisan's Pike"
         },
         {
+          "name": "Flask of Bloodwater"
+        },
+        {
           "name": "Ragged Book"
         },
         {
@@ -37244,7 +37280,6 @@
       ],
       "requiredItems": [
         "Rites of Exoneration",
-        "Flask of Bloodwater",
         "Bone Fragment",
         "Powdered Bone",
         "Filled Penance Bag"
@@ -42017,9 +42052,9 @@
         "Gnarled Staff",
         "Green Oil",
         "Note to Arantir",
+        "Arantir's Ring",
         "Cazic's Skin",
-        "Mistletoe Powder",
-        "Arantir's Ring"
+        "Mistletoe Powder"
       ],
       "factions": [
         {

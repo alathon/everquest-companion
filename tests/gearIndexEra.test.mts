@@ -84,25 +84,23 @@ test('SILVER FULL BREASTPLATE: the set page the item corpus could not hold now d
   assert.equal(eraHides(sfb, false), false, 'the filter OFF still shows it, chip and all')
 })
 
-test("LIFE'S GUARD: the dropper edge overrules the zone, and the chip names the mob", () => {
-  // The owner's fourth example, and the one that made layer 3 able to overrule anything. This row
-  // is NOT era?: its page opens `{{Classic Era}}`, its dropper sits under a `Plane of Hate` heading,
-  // and the planner offered it as farmable AC 30 loot. The wiki badges the dropper itself out —
-  // Agent of Innoruuk is revamp content — and a revamp changes a zone's contents without changing
-  // its name, so the mob is the witness (`definitive`, the JOS-298 argument one link further out).
-  const guard = byKey.get("life's guard")
-  assert.ok(guard, 'the fourth owner example left the gear index')
+test('COLD STEEL BRACELET: the dropper edge overrules a page that says Classic, and the chip names the mob', () => {
+  // Life's Guard was the example here until 2026-12-17, when the wiki listed it on a classic mob's page too
+  // (tests/plannerEraCorpus.test.mts). This row's page opens `{{Classic Era}}` as well, and the wiki badges its
+  // one dropper out, so the mob is the witness (`definitive`, the JOS-298 argument one link further out).
+  const guard = byKey.get('cold steel bracelet')
+  assert.ok(guard, 'the example left the gear index')
   assert.equal(guard.eraTag, 'Classic', 'its own page claims Classic — which is what gets overruled')
   assert.deepEqual(guard.eraDerived, {
     basis: 'drop-mob',
     verdict: 'out-of-era',
     definitive: true,
-    target: 'Agent of Innoruuk',
-    detail: 'Agent of Innoruuk'
+    target: 'Ular Icepaw',
+    detail: 'Ular Icepaw'
   })
   const chip = eraChip(guard)
   assert.equal(chip?.unknown, false)
-  assert.match(chip?.tooltip ?? '', /Agent of Innoruuk/, 'the tooltip must name the mob that decided')
+  assert.match(chip?.tooltip ?? '', /Ular Icepaw/, 'the tooltip must name the mob that decided')
   assert.equal(eraHides(guard, true), true, 'the default era filter must hide it now')
   assert.equal(eraHides(guard, false), false, 'and it must still be there with the filter off')
 })
