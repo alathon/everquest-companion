@@ -213,16 +213,17 @@ export function catalogMerchant(name: string, zone?: string): MobEntry | null {
 /**
  * A merchant's name, from the log's purchase lines or from the recipe guide: the standard mob
  * link when the catalog holds that name on one page (`shared/tradeskillMerchant`), plain text
- * when it does not. `zone` chooses between pages that share the name.
+ * when it does not. `zone` chooses between pages that share the name; `label` shows other words for it (the Loot item
+ * page drops a page title's `(NPC)`).
  */
-export function MerchantLink({ name, zone }: { name: string; zone?: string }): JSX.Element {
+export function MerchantLink({ name, zone, label = name }: { name: string; zone?: string; label?: string }): JSX.Element {
   const doors = useContext(DoorsContext)
   const entry = doors === null ? null : catalogMerchant(name, zone)
-  if (doors === null || entry === null) return <>{name}</>
+  if (doors === null || entry === null) return <>{label}</>
   return (
     <span data-testid="tradeskill-merchant-link">
       <CellLink
-        text={name}
+        text={label}
         onOpen={() => {
           doors.onOpenMob({ mob: entry.name, entry })
         }}

@@ -37,9 +37,12 @@ import type { ZoneShort } from '@shared/maps'
 import type { NavBack } from '../../appRouting'
 import type { MobTarget } from '../mobs/mobTarget'
 import { useBackTarget } from '../../appBack'
-import { useFilterState, useHistoryState, useRestored, useViewPart } from '../../lib/useViewHistory'
+import { useFilterState, useHistoryScroll, useHistoryState, useRestored, useViewPart } from '../../lib/useViewHistory'
 import { useWindowedRows } from '../../lib/useWindowedRows'
 import { itemCountKey } from '../../lib/itemName'
+import { lootOf } from '../../lib/lootedByYou'
+import { itemDisplayName } from '@shared/itemDisplayName'
+import type { MapFocus } from '../maps/mapFocus'
 import type { InventoryRow } from '../inventory/reconcile'
 import { useInventoryRows } from '../posky/useProgress'
 import { ItemDetailPane } from './ItemDetailPane'
@@ -142,6 +145,8 @@ export interface LootViewProps {
    *  Sky quest's page on the Plane of Sky tab (App's `openQuest`). */
   onOpenMob?: (t: MobTarget) => void
   onOpenMapZone?: (zone: ZoneShort) => void
+  /** the Maps tab on a merchant's own pin */
+  onOpenMapAt?: (focus: MapFocus) => void
   onOpenQuest?: (key: string) => void
 }
 
@@ -151,7 +156,19 @@ interface LootDetail {
   open: (item: string) => void
   /** ITEM → ITEM, in place: a reward named on one page opens its own page. See `useLootDetail`. */
   hop: (item: string) => void
+  /** the item whose page `hop` left, which Back returns to; null on the first page of the visit */
+  from: string | null
+  /** Back to that item, where it was scrolled */
+  back: () => void
   close: () => void
+  /** the item page's scroller */
+  pageRef: React.RefObject<HTMLDivElement | null>
+}
+
+/** An item page a hop left behind, and where it was scrolled. */
+interface LeftItem {
+  item: string
+  top: number
 }
 
 /**
@@ -179,12 +196,25 @@ function useLootDetail(
   const restoredScroll = useRestored<number>('loot', 'scroll')
   const savedScroll = useRef(restoredScroll ?? 0)
   useViewPart('loot', 'scroll', () => (selected === null ? (scrollRef.current?.scrollTop ?? 0) : savedScroll.current))
+  // THE ITEMS HOPPED THROUGH (owner, 2026-12-16: every link of the item page, "with Back returning here"): a reward or a
+  // recipe opens its page in place, and Back walks the items before it leaves the page.
+  const [trail, setTrail] = useHistoryState<readonly LeftItem[]>('loot', 'itemTrail', [])
+  const pageRef = useRef<HTMLDivElement>(null)
+  useHistoryScroll('loot', 'itemScroll', pageRef)
+  // Where the next item page opens: the top for a new one, its old place on Back. Null: leave the scroller alone.
+  const nextTop = useRef<number | null>(null)
+  useLayoutEffect(() => {
+    if (nextTop.current === null || pageRef.current === null) return
+    pageRef.current.scrollTop = nextTop.current
+    nextTop.current = null
+  }, [selected])
 
   // An inbound focus opens the detail pane, then is consumed. Keyed on the NONCE, not the item's
   // identity — the same item asked for twice must open twice.
   useEffect(() => {
     if (focusItem == null) return
     savedScroll.current = 0
+    setTrail([])
     setSelected(focusItem)
     onFocusConsumed?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -206,18 +236,40 @@ function useLootDetail(
       // IS where back goes — and whatever a link parked before belongs to a journey that ended
       // when they started browsing here (navOrigin.ts).
       nav?.clear()
+      setTrail([])
       setSelected(item)
     },
-    [nav, scrollRef, setSelected]
+    [nav, scrollRef, setSelected, setTrail]
   )
+  // A hop parks no tab: the origin behind the page and the ledger's scroll stay where they were, and the item it left
+  // goes on the trail.
+  const hop = useCallback(
+    (item: string) => {
+      if (selected === null || item === selected) return
+      const top = pageRef.current?.scrollTop ?? 0
+      nextTop.current = 0
+      setTrail((t) => [...t, { item: selected, top }])
+      setSelected(item)
+    },
+    [selected, setSelected, setTrail]
+  )
+  const last = trail.at(-1)
   return {
     selected,
     open,
-    // A hop parks nothing and saves nothing, by the spell drilldown's rule (appRouting.ts): you
-    // did not travel, so the trail behind you — the parked origin and the ledger's scroll — is
-    // still the trail behind you, and ONE Back leaves the whole excursion.
-    hop: (item: string) => setSelected(item),
-    close: () => setSelected(null)
+    hop,
+    from: last?.item ?? null,
+    back: () => {
+      if (last === undefined) return
+      nextTop.current = last.top
+      setTrail(trail.slice(0, -1))
+      setSelected(last.item)
+    },
+    close: () => {
+      setTrail([])
+      setSelected(null)
+    },
+    pageRef
   }
 }
 
@@ -234,17 +286,18 @@ interface TakeoverProps {
   slice: Timeslice
   detail: LootDetail
   nav?: NavBack
-  /** countKey → reconciled inventory row, so the pane can state what the export vouches for. */
+  /** countKey → reconciled inventory row, for what came after the export and a currency's own count. */
   invByKey: Map<string, InventoryRow>
   onOpenMob?: (t: MobTarget) => void
   onOpenMapZone?: (zone: ZoneShort) => void
+  onOpenMapAt?: (focus: MapFocus) => void
   onOpenQuest?: (key: string) => void
 }
 
 function LootDetailTakeover(p: TakeoverProps): JSX.Element {
   const { item, events, history, slice, detail, nav, invByKey } = p
-  // Back consults the origin stack FIRST and falls back to closing the pane — the whole JOS-43
-  // contract in one line. `nav.back()` reports whether it navigated, so a natively opened drill
+  // Back returns to the item a hop left, then consults the origin stack, then closes the pane (the JOS-43
+  // contract). `nav.back()` reports whether it navigated, so a natively opened drill
   // (nothing parked) behaves exactly as it did before.
   //
   // ONE expression, read by TWO things (JOS-201): the arrow below, and the mouse's Back button,
@@ -255,15 +308,16 @@ function LootDetailTakeover(p: TakeoverProps): JSX.Element {
   // The tab it returns to comes back as it was left (the mob page whose drop dialog sent the reader
   // here opens on that page): the history entry carries it (lib/viewHistory.ts).
   const back = (): boolean => {
-    if (!nav?.back()) detail.close()
+    if (detail.from !== null) detail.back()
+    else if (!nav?.back()) detail.close()
     return true
   }
   useBackTarget(back)
   // The item's WHOLE record, then its slice cut by the same shared rule the ledger's was (`sliceLedger`): the
   // drill-down's counts read the slice, the drop chance the whole record (its kills are the whole record,
   // ItemDetailProps.chanceEvents). Under All the slice is the history itself and the chance needs nothing extra.
-  // eslint-disable-next-line eqc/no-domain-munging -- JOS-459 cutover ledger item 3: no served view source answers this yet, so the renderer still derives LootEvent. Becomes a view descriptor when the source lands.
-  const itemHistory = history.filter((e) => e.item.toLowerCase() === item.toLowerCase())
+  // Every +N of the item, as the hover card's "You looted it" and the copies you hold count them; the page says which.
+  const itemHistory = lootOf(history, item)
   const whole = events === history
   return (
     <ItemDetailPane
@@ -271,7 +325,7 @@ function LootDetailTakeover(p: TakeoverProps): JSX.Element {
       // NOT sliced, unlike `events` below, and deliberately: an inventory export is a single
       // observation of what you hold NOW and carries no timestamps at all (JOS-160). Cutting it to
       // a window would be inventing dates the file does not have.
-      owned={invByKey.get(itemCountKey(item))?.inv}
+      held={invByKey.get(itemCountKey(item))}
       // SLICED, like the ledger it came from: the drill-down's counts, its mob table and its
       // per-zone rates all describe the stretch the control says they do.
       events={whole ? itemHistory : sliceLedger(itemHistory, slice, ledgerSpan(itemHistory))}
@@ -281,9 +335,11 @@ function LootDetailTakeover(p: TakeoverProps): JSX.Element {
       isQuestItem={questItemNames.has(itemCountKey(item))}
       onBack={back}
       onList={detail.close}
-      origin={nav?.origin?.label ?? null}
+      origin={detail.from === null ? (nav?.origin?.label ?? null) : itemDisplayName(detail.from)}
+      scrollRef={detail.pageRef}
       onOpenMob={p.onOpenMob}
       onOpenMapZone={p.onOpenMapZone}
+      onOpenMapAt={p.onOpenMapAt}
       onOpenQuest={p.onOpenQuest}
       onOpenItem={detail.hop}
     />
@@ -449,7 +505,7 @@ export default function LootView(props: LootViewProps = {}): JSX.Element {
   const selected = detail.selected
   if (selected !== null) {
     const p = { item: selected, events: sliced, history, slice, detail, nav: props.nav, invByKey }
-    return <LootDetailTakeover {...p} onOpenMob={props.onOpenMob} onOpenMapZone={props.onOpenMapZone} onOpenQuest={props.onOpenQuest} />
+    return <LootDetailTakeover {...p} onOpenMob={props.onOpenMob} onOpenMapZone={props.onOpenMapZone} onOpenMapAt={props.onOpenMapAt} onOpenQuest={props.onOpenQuest} />
   }
 
   const served = { client: engineClient, source, setSource, knowledgeByKey, onSelect: detail.open }

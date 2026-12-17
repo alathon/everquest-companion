@@ -64,7 +64,9 @@ export function sliceCoversLedger(slice: Timeslice, span: LedgerSpan | null): bo
  * The rows the slice admits, in the ledger's own order. THE SAME ARRAY when the slice admits all
  * of them (`sliceCoversLedger`), so a consumer keyed on the ledger's identity keeps its answer.
  */
-export function sliceLedger(history: LootEvent[], slice: Timeslice, span: LedgerSpan | null): LootEvent[] {
+export function sliceLedger(history: LootEvent[], slice: Timeslice, span: LedgerSpan | null): LootEvent[]
+export function sliceLedger(history: readonly LootEvent[], slice: Timeslice, span: LedgerSpan | null): readonly LootEvent[]
+export function sliceLedger(history: readonly LootEvent[], slice: Timeslice, span: LedgerSpan | null): readonly LootEvent[] {
   if (sliceCoversLedger(slice, span)) return history
   return history.filter((e) => inSlice(slice, e.ts, e.zone))
 }

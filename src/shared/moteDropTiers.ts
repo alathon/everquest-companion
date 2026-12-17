@@ -161,11 +161,15 @@ export function dropChance(
   return k >= DROP_CHANCE_MIN_KILLS ? { n, k, p: n / k } : { n, k }
 }
 
-/** "8 of 120 kills (6.7%)", "3 of 7 kills": the Dropped by row's chance. */
+/** "8 of 120 kills": the count behind the chance, on its hover. */
+export function dropKillsText(c: DropChance): string {
+  return `${String(c.n)} of ${String(c.k)} ${c.k === 1 ? 'kill' : 'kills'}`
+}
+
+/** "6.7% of 120 kills", or "3 of 7 kills" when they are too few for a percent: a dropper's chance on the item page. */
 export function dropChanceText(c: DropChance): string {
-  const base = `${String(c.n)} of ${String(c.k)} kills`
-  if (c.p === undefined) return base
+  if (c.p === undefined) return dropKillsText(c)
   const pct = c.p * 100
   const shown = pct >= 10 ? pct.toFixed(0) : pct >= 1 ? pct.toFixed(1) : pct.toFixed(2)
-  return `${base} (${shown}%)`
+  return `${shown}% of ${String(c.k)} kills`
 }

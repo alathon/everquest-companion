@@ -37,9 +37,9 @@ export function useMobPlaces(): (mob: string) => MobPlaces {
 }
 
 /** A dropper's place chips, after its source line; nothing for a mob nothing places. */
-export function MobPlaceChips({ mob }: { mob: string }): JSX.Element | null {
+export function MobPlaceChips({ mob, fontSize }: { mob: string; fontSize?: number }): JSX.Element | null {
   const at = useMobPlaces()(mob)
-  return <PlaceChips places={at.places} titles={at.titles} openGuess={at.openGuess} />
+  return <PlaceChips places={at.places} titles={at.titles} openGuess={at.openGuess} fontSize={fontSize} />
 }
 
 /** The place chip's word, for the card width (gear/sheetCardWidth.ts); undefined with no chip. */

@@ -2,7 +2,7 @@
 // the wiki's, the zones the wiki adds, quests with later expansions last, and where the held copies are.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { heldLines, itemDroppers, itemQuests, laterQuest, lootedTiers, mobCount, otherZones, sortDroppers, viewDroppers, type DropperFacts } from '../src/shared/itemPage'
+import { heldLines, itemDroppers, heldSlots, heldTotal, itemQuests, laterQuest, lootBins, lootedNote, mobCount, mostSeen, otherZones, sortDroppers, viewDroppers, type DropperFacts } from '../src/shared/itemPage'
 import type { ItemSource } from '../src/shared/itemSources'
 import { dropChance, killsThatCount } from '../src/shared/moteDropTiers'
 import { rankedDrops, rankedSellers, sellerName } from '../src/shared/planner/sourceText'
@@ -87,8 +87,9 @@ test('a quest of a later expansion goes last and is named, by its banner or by w
 })
 
 test('upgraded copies are said, plain ones are not', () => {
-  assert.equal(lootedTiers(loot('a', 'b', 3)), undefined)
-  assert.equal(lootedTiers([...loot('a', 'b', 2, { item: 'Test Gem +5' }), ...loot('a', 'b'), ...loot('a', 'b', 1, { item: 'Test Gem +1' })]), '1 at +1, 2 at +5')
+  assert.equal(lootedNote(loot('a', 'b', 3)), undefined)
+  assert.equal(lootedNote([...loot('a', 'b', 2, { item: 'Test Gem +5' }), ...loot('a', 'b'), ...loot('a', 'b', 1, { item: 'Test Gem +1' })]), '1 at +1, 2 at +5')
+  assert.equal(lootedNote(loot('a', 'b', 1, { count: 3 })), '3 counting stacks')
 })
 
 test('the held copies by storage, every +N of the item, most first', () => {
@@ -99,6 +100,19 @@ test('the held copies by storage, every +N of the item, most first', () => {
     { storage: 'bank', words: 'in the bank', count: 1, at: 2, tiers: '1 at +5' }
   ])
   assert.deepEqual(heldLines(undefined, 'test gem', key), [])
+  assert.equal(heldTotal(lines), 80)
+  const row = (name: string, location: string, lane: string, socketOf?: string) => ({ name, searchKey: name.toLowerCase(), location, count: 1, lane, line: 1, ...(socketOf === undefined ? {} : { socketOf }) })
+  const rows = [row('Test Gem +5*', 'Bank3-Slot2', 'bank'), row('Test Gem', 'Personal-Depot1', 'depot'), row('Test Gem', 'Ear-Slot7', 'worn', 'Other Gem'), row('Other Gem', 'Ear', 'worn')]
+  assert.deepEqual(heldSlots(rows, 'test gem', key), ['Bank3-Slot2'])
+})
+
+test('the bars hold every dated loot, the first and the last at the ends', () => {
+  const bins = lootBins(loot('a', 'b', 5), 4)
+  assert.deepEqual(bins?.counts.reduce((a, b) => a + b, 0), 5)
+  assert.ok((bins?.counts[0] ?? 0) > 0 && (bins?.counts[3] ?? 0) > 0)
+  assert.deepEqual(lootBins(loot('a', 'b', 1), 4)?.counts, [1, 0, 0, 0], 'one loot is one bar')
+  assert.equal(lootBins([], 4), null)
+  assert.equal(mostSeen([]), 1, 'never a bar over nothing')
 })
 
 test('the kills that count: every one, a mote tier at its own difficulty, one zone of two mobs with one name', () => {

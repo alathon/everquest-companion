@@ -3,6 +3,7 @@
 // its quests with the ones not in the game yet last, and where the copies in the last inventory export are. The page
 // (renderer features/loot/itemPage/) only draws them. Relative imports; tests/itemPage.test.mts.
 
+import type { CarryRow } from './carryAll'
 import { lootedPlaces } from './droppedBy'
 import { sourceMobId, type WitnessedSource } from './itemSources'
 import { itemTierFromName } from './itemStats'
@@ -210,6 +211,9 @@ export function viewDroppers(rows: readonly DropperRow[], view: DropperView): Dr
 /** How many MOBS a view lists: the chest and a nameless line are rows, never mobs. */
 export const mobCount = (rows: readonly DropperRow[]): number => rows.filter((r) => r.kind === 'mob').length
 
+/** The most any one of them dropped, which the bars are drawn against. */
+export const mostSeen = (rows: readonly DropperRow[]): number => rows.reduce((n, r) => Math.max(n, r.seen), 1)
+
 // ---- the zones the wiki adds ---------------------------------------------------------------
 
 export interface WikiZone {
@@ -254,8 +258,34 @@ export function itemQuests(uses: readonly ItemQuestUse[]): { use: ItemQuestUse; 
 
 // ---- how many the player looted, and holds ------------------------------------------------------
 
+/** What the looted count does not say by itself, "91 counting stacks, 2 at +1": stacks that make more items than loot
+ *  lines (the Loot table's column counts those), and the copies that dropped upgraded. Undefined with neither. */
+export function lootedNote(looted: readonly LootEvent[]): string | undefined {
+  const items = looted.reduce((n, e) => n + (e.count ?? 1), 0)
+  const parts = [items > looted.length ? `${items.toLocaleString()} counting stacks` : undefined, lootedTiers(looted)].filter((s) => s !== undefined)
+  return parts.length === 0 ? undefined : parts.join(', ')
+}
+
+/** The loots between the first and the last in `bins` equal stretches; null with no dated loot. */
+export interface LootBins {
+  counts: number[]
+  from: number
+  to: number
+  max: number
+}
+
+export function lootBins(looted: readonly LootEvent[], bins: number): LootBins | null {
+  const ts = looted.map((e) => e.ts).filter((t) => t > 0)
+  if (ts.length === 0) return null
+  const from = ts.reduce((a, b) => Math.min(a, b))
+  const to = ts.reduce((a, b) => Math.max(a, b))
+  const counts = new Array<number>(bins).fill(0)
+  for (const t of ts) counts[Math.min(bins - 1, Math.floor(((t - from) / Math.max(1, to - from)) * (bins - 1)))]++
+  return { counts, from, to, max: Math.max(...counts) }
+}
+
 /** "2 at +1, 1 at +5": the looted copies that were not the plain item; undefined when all were. */
-export function lootedTiers(looted: readonly LootEvent[]): string | undefined {
+function lootedTiers(looted: readonly LootEvent[]): string | undefined {
   const tiers = new Map<number, number>()
   for (const e of looted) {
     const tier = itemTierFromName(e.item) ?? 0
@@ -313,4 +343,14 @@ export function heldLines(storages: StorageSnapshots | undefined, key: string, k
     out.push({ storage, words: HELD_WORDS[storage], count: copies.reduce((n, [, c]) => n + c, 0), at: snap.at, ...(words === undefined ? {} : { tiers: words }) })
   }
   return out.sort((a, b) => b.count - a.count)
+}
+
+export const heldTotal = (lines: readonly HeldLine[]): number => lines.reduce((n, l) => n + l.count, 0)
+
+/** The lanes whose slot says something: a depot's number is no place to look. */
+const SLOT_LANES: ReadonlySet<string> = new Set(['worn', 'bags', 'bank'])
+
+/** The newest export's own slots for the copies worn, in a bag or in a bank (`Bank3-Slot2`); what sits in a socket is no copy. */
+export function heldSlots(rows: readonly CarryRow[], key: string, keyOf: (name: string) => string): string[] {
+  return rows.filter((r) => SLOT_LANES.has(r.lane) && r.socketOf === undefined && keyOf(r.name) === key).map((r) => r.location)
 }
