@@ -118,8 +118,8 @@ where one exists.
 - **Void motes tab** (2026-11-18, a tab since 2026-11-19; `shared/planner/voidMotes.ts`,
   `gear/VoidMoteView.tsx` hosting `VoidMotePanel.tsx`, view id `voidMotes`, stored at
   `eq.gear.motes`). A void mote is Void-Touched Potential: +1 full tier on
-  any item, 3 a week from raids (MEASURED.md, patch notes 07-28). One row per WORN item below +10
-  (the hover card's `plannerInventory` join; bags and bank are not read).
+  any item, 3 a week from raids (MEASURED.md, patch notes 07-28). One row per WORN item below +11 (since 2026-12-16: a +10
+  takes a Fragment of the Beyond and one more void mote; "Mote calculator" below) (the hover card's `plannerInventory` join; bags and bank are not read).
   - Where it lives: its own gear-area tab, right of Exaltations (owner, 2026-11-19: as a chip-opened
     panel over the Gear tab's table it was a second list on the catalog page; it asks about what is
     WORN, not about the catalog). Never put it back on the Gear tab. `VoidMotePanel` fills whatever
@@ -6174,6 +6174,14 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
   Typed counts are kept apart, for one character, and a Read screen that sees the Currencies window drops them.
 - Read screen: `shotCapture.readGameOnce` shares the wiki capture's grab and its one-at-a-time guard, but answers the
   caller and keeps nothing for Gaps (`ipc/moteScreen.ts`, `shared/moteScreen.ts`). A linked item's window has no Tier bar.
+- ONE PAGE (branch `mote-merge-1216`): Upgrade | Convert | Best use. Best use IS `gear/VoidMoteView.tsx`, the Void motes
+  tab's own component and stored choices (`eq.gear.motes`); never copy it. The open view is `moteStore.ts useMotesPane`, for
+  the session; `fillMoteCalc` always shows Upgrade, so every "Cost" and "Mote cost" lands on the steps.
+- VOID MOTES IN THE STEPS: +10 to +11 is two rows (`stepKey` 10-half and 10), half the bar and the crossing; the first
+  Potential goes on the half, since no mote works there, the rest on the last steps. Evidence and what is assumed:
+  `moteCalc.ts` header, MEASURED.md. Held counts are the inventory export's (`feed.voidHeld`, `useTokenStatus`).
+- RANKING A +10 PIECE (`planner/voidMotes.ts`): by the gain alone, every one at the same hours, because copies and motes
+  buy none of +11. Pricing it by its copies (the first cut) put the owner's belt, +6, over the breastplate, +8.
 - `motesToReach` and friends (`spellUpgrade.ts`) count POINTS whatever their names say; on screen they are "mote points".
 
 ## Overlay on/off list: groups, and the copy in Preferences (owner, 2026-11-28; requirements/overlay-reset.md) — built, not seen on screen

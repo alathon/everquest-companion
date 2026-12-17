@@ -5,9 +5,9 @@
 import { useState, type JSX, type ReactNode } from 'react'
 import { Button, Menu, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown'
-import { CONDENSE_TOP, countWith, gradeWorks, MOTE_GRADES, moteItemName, moteSteps, planHeld, stepTotals, type CalcStep, type MoteQuery, type MoteStep, type MoteTable, type StepHeld } from '@shared/moteCalc'
+import { CONDENSE_TOP, countWith, gradeWorks, MOTE_GRADES, moteItemName, moteSteps, planHeld, stepKey, stepTotals, voidSavings, type CalcStep, type MoteQuery, type MoteStep, type MoteTable, type StepHeld } from '@shared/moteCalc'
 import { heldCounts, moteQuery, type MoteCalcState } from '@shared/moteCalcState'
-import { BEYOND_STEP, beyondNote, FAMILY_WORD, gradeList, heldNotes, plural, stepName, VOID_STEP } from '@shared/moteCalcText'
+import { BEYOND_STEP, beyondNote, FAMILY_WORD, gradeList, halfNote, heldNotes, OR_VOID, plural, savingsText, stepName, VOID_NAME, VOID_STEP, voidCount, voidNote } from '@shared/moteCalcText'
 import { FilterChip } from '../../../components/FilterChip'
 import { FamilyToggle } from './MoteHoldings'
 import { setMoteCalc, useMoteCalc, useMoteFeed } from './moteStore'
@@ -60,7 +60,7 @@ function GradePick({ table, q, step }: { table: MoteTable; q: MoteQuery; step: M
 
 /** What a mote row says under its grade. */
 function stepNotes(q: MoteQuery, r: MoteStep, held: StepHeld | null): string[] {
-  const out = [`${plural(r.each, 'point')} each`]
+  const out = [`${plural(r.each, 'point')} each, ${OR_VOID}`]
   if (r.covered > 0) out.push(`Spare copies cover ${num(r.covered)} of the points.`)
   if (held !== null) out.push(...heldNotes(r, held))
   if (!q.item && q.fam === 'm' && r.grade === 1) out.push('The wiki gives Minor two values on a spell, 1 and 2: 1 is counted here.')
@@ -95,18 +95,31 @@ function MoteCells({ table, q, r, held }: { table: MoteTable; q: MoteQuery; r: M
   )
 }
 
-const PLAIN_WORD = { copies: 'Spare copies', void: VOID_STEP, beyond: BEYOND_STEP } as const
+type NoMoteStep = Exclude<CalcStep, MoteStep>
+
+function plainWord(r: NoMoteStep): string {
+  if (r.kind === 'copies') return 'Spare copies'
+  return r.kind === 'void' ? VOID_NAME[r.by] : BEYOND_STEP
+}
+
+/** What a step no mote does says under its name. */
+function plainNote(r: NoMoteStep, s: MoteCalcState, table: MoteTable, q: MoteQuery): string {
+  if (r.kind === 'void') return voidNote(s.kind, r, voidSavings(table, q, [r]).takes)
+  if (r.kind === 'beyond') return beyondNote(s.cur === r.from ? s.x : 0)
+  return r.half === true ? halfNote(s.kind, null) : ''
+}
 
 /** A step no mote does: spare copies, a void mote, the Beyond fragment. */
-function PlainCells({ r, s }: { r: Exclude<CalcStep, MoteStep>; s: MoteCalcState }): JSX.Element {
+function PlainCells({ r, s, table, q }: { r: NoMoteStep; s: MoteCalcState; table: MoteTable; q: MoteQuery }): JSX.Element {
   const copies = r.kind === 'copies'
+  const note = plainNote(r, s, table, q)
   return (
     <>
       <TableCell>
         <Typography variant="body2" sx={{ fontWeight: 600 }}>
-          {PLAIN_WORD[r.kind]}
+          {plainWord(r)}
         </Typography>
-        {r.kind === 'beyond' && <Note>{beyondNote(s.kind, s.cur === r.from ? s.x : 0)}</Note>}
+        {note !== '' && <Note>{note}</Note>}
       </TableCell>
       <TableCell align="right" sx={COUNT_SX}>
         {copies ? '' : '1'}
@@ -116,25 +129,37 @@ function PlainCells({ r, s }: { r: Exclude<CalcStep, MoteStep>; s: MoteCalcState
   )
 }
 
+/** What the mote counts rest on. */
+function carryNote(s: MoteCalcState): string {
+  if (s.kind === 'item') return 'Points left over count toward the next step. A grade works on an item up to its limit: Infinitesimal to +1, then one more for each grade.'
+  return `Points left over count toward the next step. Any grade works at any level on a ${s.kind === 'disc' ? 'discipline' : 'spell'}: shown is the biggest that wastes nothing, up to Ascendant.`
+}
+
 /** All the steps together, and what is missing. `plan` null: no count is known. */
-function Totals({ rows, plan, s }: { rows: CalcStep[]; plan: StepHeld[] | null; s: MoteCalcState }): JSX.Element | null {
-  const { points, takes, short, voids } = stepTotals(rows, plan)
-  if (takes.length === 0) return null
+function Totals({ rows, plan, s, saved }: { rows: CalcStep[]; plan: StepHeld[] | null; s: MoteCalcState; saved: string }): JSX.Element | null {
+  const { points, takes, short, voids, beyonds } = stepTotals(rows, plan)
+  const spent = voidCount(voids, beyonds)
+  if (takes.length === 0 && spent === '') return null
+  const motes = takes.length > 0 ? `${gradeList(takes)} ${FAMILY_WORD[s.fam]}s` : ''
   return (
     <Stack spacing={0.25} data-testid="mote-totals">
       <Typography variant="body2">
-        <b>{`All together, ${plural(points, 'point')}:`}</b>
-        {` ${gradeList(takes)} ${FAMILY_WORD[s.fam]}s${voids > 0 ? ` and ${plural(voids, VOID_STEP)}` : ''}.`}
+        <b>{motes === '' ? 'All together:' : `All together, ${plural(points, 'point')}:`}</b>
+        {` ${[motes, spent].filter((t) => t !== '').join(', and ')}.`}
       </Typography>
-      {plan !== null && (
+      {saved !== '' && (
+        <Typography variant="body2" sx={{ color: 'text.secondary' }} data-testid="mote-void-saves">
+          {saved}
+        </Typography>
+      )}
+      {plan !== null && takes.length > 0 && (
         <Typography variant="body2" sx={{ color: short.length > 0 ? 'error.main' : 'success.main' }} data-testid="mote-short">
           {short.length > 0 ? `Still short: ${gradeList(short)}.` : 'You hold enough.'}
         </Typography>
       )}
+      {motes !== '' && <Note>{carryNote(s)}</Note>}
       <Note>
-        {s.kind === 'item'
-          ? 'Points left over count toward the next step. A grade works on an item up to its limit: Infinitesimal to +1, then one more for each grade.'
-          : `Points left over count toward the next step. Any grade works at any level on a ${s.kind === 'disc' ? 'discipline' : 'spell'}: shown is the biggest that wastes nothing, up to Ascendant.`}
+        {`A void mote gives the whole step, up to 512 points, and what the bar holds stays.${s.kind === 'item' ? '' : ' Seen on items; assumed the same here.'}`}
       </Note>
     </Stack>
   )
@@ -184,17 +209,17 @@ export function MoteStepTable({ table }: { table: MoteTable }): JSX.Element {
           </TableHead>
           <TableBody>
             {rows.map((r, i) => (
-              <TableRow key={r.from} data-testid="mote-step" data-step={r.from}>
+              <TableRow key={stepKey(r)} data-testid="mote-step" data-step={stepKey(r)}>
                 <TableCell sx={{ whiteSpace: 'nowrap' }}>
                   <b>{stepName(r)}</b>
                   {r.need > 0 && <Note>{plural(r.need, 'point')}</Note>}
                 </TableCell>
-                {r.kind === 'mote' ? <MoteCells table={table} q={q} r={r} held={plan === null ? null : plan[i]} /> : <PlainCells r={r} s={s} />}
+                {r.kind === 'mote' ? <MoteCells table={table} q={q} r={r} held={plan === null ? null : plan[i]} /> : <PlainCells r={r} s={s} table={table} q={q} />}
               </TableRow>
             ))}
           </TableBody>
         </Table>
-        <Totals rows={rows} plan={plan} s={s} />
+        <Totals rows={rows} plan={plan} s={s} saved={savingsText(voidSavings(table, q, rows))} />
       </Stack>
     </Paper>
   )

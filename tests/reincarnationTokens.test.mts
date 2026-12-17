@@ -41,7 +41,7 @@ const owner: Partial<TokenInputs> = { voidGiven, crawlTs: crawls, tokenTs, token
 
 test("the owner's week: void 3 of 3 with the token held, crawls wasted since Nov 19", () => {
   const s = status(owner)
-  assert.deepEqual(s.void, { week: 3, cap: 3, tokenHeld: true, motesHeld: 3 })
+  assert.deepEqual(s.void, { week: 3, cap: 3, tokenHeld: true, motesHeld: 3, beyondHeld: 0 })
   assert.equal(s.crawl.week, 8)
   assert.equal(s.crawl.tokenHeld, true)
   assert.equal(s.crawl.progress, 0, 'no progress while a token is held')

@@ -4,7 +4,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { arrivalMoves, CURRENCY_WINDOW, currencyHint, currencyRows, currencySourceText, currencyUse, VOID_MOTE, type CurrencyInputs } from '../src/shared/currencyWindow'
+import { arrivalMoves, CURRENCY_WINDOW, currencyHint, currencyRows, currencySourceText, currencyUse, VOID_BEYOND, VOID_MOTE, type CurrencyInputs } from '../src/shared/currencyWindow'
 import { itemCountKey } from '../src/renderer/src/lib/itemName'
 
 const T = 1_765_000_000_000
@@ -106,6 +106,8 @@ test('what each row is for, in a few words', () => {
   assert.equal(use('Dungeon Crawlers Reincarnation Token'), 'Reincarnation')
   assert.equal(use('Primary Class Unlock Token'), 'Unlocks a class')
   assert.equal(use(VOID_MOTE), 'Lifts an item a full tier')
+  assert.equal(use(VOID_BEYOND), 'Lifts an item a full tier, and +10 to +11')
+  assert.equal(row({ exported: { 'void fragment of the beyond': 2 }, exportAt: T - H }, VOID_BEYOND).count, 2, "the export's count")
 })
 
 test('the void estimate says its sum in the hover, the week under the name', () => {

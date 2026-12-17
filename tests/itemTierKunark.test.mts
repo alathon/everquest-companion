@@ -140,21 +140,25 @@ test('the Kunark exaltation slot opens only at +11', () => {
   assert.equal(at11[5]?.type, 'Amplification', 'the 12-08 notes: "creates an amplification exaltation that adds heroic stats"')
 })
 
-// ---- void motes: they lift nothing past +10 ------------------------------------------------
+// ---- void motes: a +10 piece takes the Fragment ---------------------------------------------
 
 function row(name: string): GearRow {
   const key = name.toLowerCase()
   return { key, name, searchKey: key, slots: ['CHEST'], classes: [], races: ['ALL'], flags: [], quest: false, playerCrafted: false, stats: { AC: 30 }, effects: [] }
 }
 
-test('void motes: a +10 or +11 piece is never ranked or listed, a +9 still costs 512', () => {
+test('void motes: a +10 piece is a row since the Fragment of the Beyond is one (owner, 2026-12-16), a +11 never', () => {
   const rows = [row('Nine'), row('Ten'), row('Eleven')]
   const hosts: PlannerInventoryHost[] = rows.map((r, i) => ({ slot: (['CHEST', 'LEGS', 'ARMS'] as const)[i], name: r.name, key: r.key, tier: 9 + i }))
   const byKey = new Map(rows.map((r) => [r.key, r]))
   const list = moteAdvice(hosts, byKey, { target: 'AC', classes: [] })
   assert.deepEqual(
     list.map((a) => [a.name, a.tier, a.copies]),
-    [['Nine', 9, 512]]
+    [
+      ['Nine', 9, 512],
+      ['Ten', 10, 512]
+    ],
+    'half the +10 bar is the 512 points a +9 takes'
   )
-  assert.deepEqual(moteUnranked(hosts, new Map([[rows[0].key, rows[0]]])), [], 'nothing below +10 is missing')
+  assert.deepEqual(moteUnranked(hosts, new Map([[rows[0].key, rows[0]]])).map((h) => h.name), ['Ten'], 'a +11 takes nothing more')
 })

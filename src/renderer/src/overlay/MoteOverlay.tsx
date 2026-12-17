@@ -10,9 +10,9 @@
 // MUI-FREE, plain divs and inline styles, like every file in this bundle. No tooltips (JOS-358).
 
 import type { JSX } from 'react'
-import { moteSteps, planHeld, type CalcStep, type MoteTable, type StepHeld } from '@shared/moteCalc'
+import { moteSteps, planHeld, stepKey, VOID_WORTH_FROM, type CalcStep, type MoteTable, type StepHeld } from '@shared/moteCalc'
 import { heldCounts, moteQuery, type MoteCalcState, type MoteFeed } from '@shared/moteCalcState'
-import { beyondNote, heldNotes, plural, stepName, stepTakes } from '@shared/moteCalcText'
+import { beyondNote, halfNote, heldNotes, plural, stepName, stepTakes } from '@shared/moteCalcText'
 import { goodBadVar } from '../../../shared/goodBad'
 import { OVERLAY_FONT } from '../../../shared/overlayFont'
 import { useMoteCalc, useMoteFeed } from '../features/loot/motes/moteStore'
@@ -34,11 +34,14 @@ const AFTER = 3
 
 /** The line under the big one: its points, and the other family's count for the same step. */
 function costLine(step: CalcStep, s: MoteCalcState, table: MoteTable): string {
-  if (step.kind !== 'mote') return step.kind === 'beyond' ? beyondNote(s.kind, s.cur === step.from ? s.x : 0) : ''
+  if (step.kind === 'beyond') return beyondNote(s.cur === step.from ? s.x : 0)
+  if (step.kind !== 'mote') return step.half === true ? halfNote(s.kind, step.kind === 'void' ? step.by : null) : ''
   const other = s.fam === 'm' ? 'f' : 'm'
   const same = moteSteps(table, moteQuery(s, other))[0]
   const or = same.kind === 'mote' ? `. Or ${stepTakes(same, other)}` : ''
-  return `${plural(step.need - step.covered, 'point')}, ${String(step.each)} each${or}`
+  // A void mote is said only where one is worth spending (owner: "almost never below +7").
+  const orVoid = step.from >= VOID_WORTH_FROM ? `${or === '' ? '. Or' : ', or'} 1 void mote` : ''
+  return `${plural(step.need - step.covered, 'point')}, ${String(step.each)} each${or}${orVoid}`
 }
 
 /** Whether the player's own cover the step; nothing is said when no count is known. */
@@ -79,7 +82,7 @@ function Steps({ s, feed, table }: { s: MoteCalcState; feed: MoteFeed; table: Mo
       {rest.length > 0 && (
         <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', marginTop: 6, paddingTop: 4 }}>
           {rest.slice(0, AFTER).map((r) => (
-            <div key={r.from} data-testid="mote-overlay-after" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5, padding: '1px 0', fontVariantNumeric: 'tabular-nums' }}>
+            <div key={stepKey(r)} data-testid="mote-overlay-after" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 12.5, padding: '1px 0', fontVariantNumeric: 'tabular-nums' }}>
               <span style={{ whiteSpace: 'nowrap' }}>{stepName(r)}</span>
               <span style={{ textAlign: 'right' }}>{stepTakes(r, s.fam)}</span>
             </div>

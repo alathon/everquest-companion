@@ -722,6 +722,15 @@ that has only AC gives the rate past the AC cap and the units the cap is in.
   tier, soon after motes arrived), never read. Inferred uses, all at +7 or higher: Blood's Unity
   +8/+9/+10 (Oct 30), Talisman of Kejaar Kerrath +8/+9/+10 (Nov 3), Slime Blood of Cazic-Thule
   +9/+10 and Shield of Rainbow Hues +9 (Nov 11), Shield of Rainbow Hues +10 (Nov 17).
+- **What a void mote gives** (both windows, 2026-12-16: `Upgrade: +1 Tier`, `Max Upgrade: 512`, `Max Tier: 10`, the
+  Fragment 11): the whole step, 2^N points, at most 512, and **banked points stay**. Bloodstar Pendant +7 took one on
+  Nov 25 20:28:59 (the log's only merge of it up to the window), and its window read +8 at 43/256 on Nov 28. At +10 the 512
+  is half the bar: Dec 12, Engineer's Ring stayed +10 at 13:54:59 and went +11 at 13:55:12, Wu's Fist of Mastery the same at
+  13:55:54 and 13:55:57 (a Potential, then a Fragment; the owner's words of 12-12). Not seen: a Fragment filling the half
+  (patch notes say it works as a Potential), either on a spell or discipline. Chat only: two Potentials stop at 1023/1024.
+- **No line says a Kunark void mote was given**: the last `You have been given: Void-Touched Potential` is Dec 1; on Dec 15
+  three `Fragment of the Void - <raid> - Weekly` tasks finished and the export of Dec 16 holds 3 Potentials and 2
+  Fragments. So the week's count from the log is short since Kunark; the export is right.
 - **Ordinary motes at level 50 in Refined zones** (70.8 active hours, gaps under 5 min; 5,093 kills):
   Major 215, Greater 27, Superior 9, Grand 1, Ascendant 1, Infinite 0, plus fragments Major 4,
   Greater 2. Condensed two to one upward, the item experience an hour usable at a tier: +4 18.6, +5

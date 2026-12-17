@@ -19,7 +19,7 @@
 //   held      the inventory export, unless a token task line came after it: `given` or `held` says a token is held,
 //             `assigned` or `updated` says none is (a task can only run while you hold none).
 
-import { currencyRowFor, VOID_MOTE, type CurrencyInputs, type CurrencyRow } from './currencyWindow'
+import { currencyRowFor, VOID_BEYOND, VOID_MOTE, type CurrencyInputs, type CurrencyRow } from './currencyWindow'
 import { VOID_MOTES_PER_WEEK } from './planner/voidMotes'
 import { TOKEN_CRAWLS, TOKEN_JOIN_MS } from './levelingGuideToken'
 
@@ -51,6 +51,8 @@ export interface VoidStatus {
   tokenHeld: boolean | null
   /** void motes held (the Currencies row: the export plus given since, at most three); null with no export */
   motesHeld: number | null
+  /** Void Fragments of the Beyond held, the export's count; null with no export */
+  beyondHeld: number | null
 }
 
 export interface CrawlStatus {
@@ -144,7 +146,8 @@ export function tokenStatus(x: TokenInputs, key: Key): TokenStatus {
       week: x.voidGiven.filter((t) => t >= x.weekStart).length,
       cap: VOID_MOTES_PER_WEEK,
       tokenHeld: voidHeld === null ? null : voidHeld > 0,
-      motesHeld: currencyRowFor(VOID_MOTE, motes, key)?.count ?? null
+      motesHeld: currencyRowFor(VOID_MOTE, motes, key)?.count ?? null,
+      beyondHeld: held(x, key, VOID_BEYOND)
     },
     crawl: crawlStatus(x, key),
     plain: held(x, key, PLAIN_TOKEN)

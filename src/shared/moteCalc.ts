@@ -15,8 +15,14 @@
 // EXTRA POINTS CARRY OVER (owner, in game, 2026-12-16: "yes if you are at 15/16 on a +4 and you put 1 major in at +5,
 // it goes to 4/32 as a +5"). Four Majors are 20 points on a 16 point step, so the next one starts at 4.
 //
-// +10 TO +11 is no mote's step: it takes a Void Fragment of the Beyond, on an item whose +10 bar is half full
-// (`PLUS11_HOW_TO`). No mote has a max tier past 10, so only a Void-Touched Potential or spare copies fill that bar.
+// THE VOID MOTES (both windows: `Upgrade: +1 Tier`, `Max Upgrade: 512`, `Max Tier: 10` and `11`). One gives the whole
+// step it is used on, 2^N points, and at most 512. What is banked STAYS (measured: Bloodstar Pendant +7 took one on
+// 2026-11-25 and its window read +8 at 43/256). So 512 is all of +9 to +10 and HALF of the +10 bar's 1,024.
+//
+// +10 TO +11 is no ordinary mote's step: the bar is first filled to 512, by one void mote or spare copies, and a Void
+// Fragment of the Beyond then crosses (`PLUS11_HOW_TO`; the owner's log, 2026-12-12: Engineer's Ring and Wu's Fist each
+// took one use that left them +10 and a second that made +11). A Void-Touched Potential never crosses (its max tier is
+// 10). Assumed, nothing has shown it: a Fragment fills the half as a Potential does, and a spell works as an item does.
 
 import { expToNextTier, ITEM_MERGE_MAX_TIER } from './itemStats'
 
@@ -35,6 +41,8 @@ export const CONDENSE_TOP = 8
 export const BEYOND_LEVEL = ITEM_MERGE_MAX_TIER + 1
 /** The +10 bar an item needs before the Beyond fragment works: 512 of 1,024. */
 export const BEYOND_HALF = 2 ** (ITEM_MERGE_MAX_TIER - 1)
+/** Below this level a void mote is wasted (owner, 2026-11-19: "almost never below +7"). */
+export const VOID_WORTH_FROM = 7
 
 /** The item a family and grade is: `Mote of Major Potential`, `Fragment of Potential`. */
 export function moteItemName(fam: MoteFamily, grade: number): string {
@@ -78,8 +86,10 @@ export interface MoteQuery {
   x: number
   want: number
   fam: MoteFamily
-  /** Void-Touched Potentials to spend, each a whole level; the last steps take them */
+  /** Void-Touched Potentials to spend: half the +10 bar takes the first, then the last steps */
   voids?: number
+  /** Void Fragments of the Beyond to spend: the +10 to +11 step takes the first, the rest are spent as Potentials are */
+  beyonds?: number
   /** points in spare copies of the item (a +N copy is 2^N) */
   copyPoints?: number
   /** the player's own grade for a step, by the step's level */
@@ -102,12 +112,27 @@ export interface MoteStep {
   /** points the step before leaves for this one */
   carried: number
 }
+/** Which void mote: the Void-Touched Potential, or the Void Fragment of the Beyond. */
+export type VoidMote = 'touched' | 'beyond'
 export interface PlainStep {
-  kind: 'copies' | 'void' | 'beyond'
+  /** `beyond` is the crossing from a half full +10 bar to +11 */
+  kind: 'copies' | 'beyond'
   from: number
   need: number
+  /** the first half of the +10 bar */
+  half?: true
 }
-export type CalcStep = MoteStep | PlainStep
+/** One void mote for the whole step, or for the first half of the +10 bar. */
+export interface VoidStep {
+  kind: 'void'
+  from: number
+  need: number
+  by: VoidMote
+  half?: true
+}
+export type CalcStep = MoteStep | PlainStep | VoidStep
+/** A step's own key in a list: +10 has two, the half bar and the crossing. */
+export const stepKey = (r: CalcStep): string => `${String(r.from)}${'half' in r && r.half === true ? '-half' : ''}`
 
 const pointsOf = (t: MoteTable, q: Pick<MoteQuery, 'item' | 'fam'>, g: number): number => (q.item ? t[q.fam][g].item : t[q.fam][g].spell)
 
@@ -141,13 +166,61 @@ function coverSteps(q: MoteQuery, end: number, needOf: (s: number) => number): M
   return out
 }
 
-/** One row per step, +cur to +want. */
-export function moteSteps(t: MoteTable, q: MoteQuery): CalcStep[] {
-  const rows: CalcStep[] = []
+/** How many steps a void mote can go on: the whole steps to +10, half the +10 bar, and the crossing (a Fragment's). */
+export function voidPlaces(q: Pick<MoteQuery, 'cur' | 'x' | 'want'>): { steps: number; half: number; cross: number } {
+  const cross = q.want >= BEYOND_LEVEL ? 1 : 0
+  const half = cross === 1 && (q.cur < ITEM_MERGE_MAX_TIER || q.x < BEYOND_HALF) ? 1 : 0
+  return { steps: Math.max(0, Math.min(ITEM_MERGE_MAX_TIER, q.want) - q.cur), half, cross }
+}
+
+/** The void motes to spend in the order the steps take them, the top one first, the Fragment that crosses left out. */
+function voidQueue(q: MoteQuery, cross: number): VoidMote[] {
+  const beyond = Math.max(0, (q.beyonds ?? 0) - cross)
+  return [...Array.from({ length: q.voids ?? 0 }, (): VoidMote => 'touched'), ...Array.from({ length: beyond }, (): VoidMote => 'beyond')]
+}
+
+/** The +10 bar's first half, when the points so far leave it short: spare copies when they do all of it and no void mote
+ *  is set aside for it, else one void mote. `by`: the void mote set aside. */
+function halfStep(have: number, by: VoidMote | undefined, copyPoints: number): CalcStep[] {
+  const need = BEYOND_HALF - have
+  if (need <= 0) return []
+  if (by === undefined && copyPoints >= need) return [{ kind: 'copies', from: ITEM_MERGE_MAX_TIER, need, half: true }]
+  return [{ kind: 'void', from: ITEM_MERGE_MAX_TIER, need, by: by ?? 'touched', half: true }]
+}
+
+/** The climb laid out: which steps motes do, which void mote takes which of the rest, and what spare copies cover. */
+interface Climb {
+  q: MoteQuery
+  /** the first step a void mote takes; `top` for none */
+  end: number
+  top: number
+  /** the void motes on the steps from `end`, the top one first */
+  queue: VoidMote[]
+  cross: boolean
+  /** the void mote set aside for half the +10 bar, and the copy points set aside when none is */
+  forHalf: VoidMote | undefined
+  halfCopies: number
+  needOf: (s: number) => number
+  covered: Map<number, number>
+}
+
+function layClimb(q: MoteQuery): Climb {
+  const places = voidPlaces(q)
+  const copies = q.copyPoints ?? 0
+  const queue = voidQueue(q, places.cross)
+  const forHalf = places.half === 1 ? queue.shift() : undefined
+  const halfNeed = q.cur === ITEM_MERGE_MAX_TIER ? BEYOND_HALF - q.x : BEYOND_HALF
+  const halfCopies = forHalf === undefined && places.half === 1 && copies >= halfNeed ? halfNeed : 0
   const top = Math.min(ITEM_MERGE_MAX_TIER, q.want)
-  const end = Math.max(q.cur, top - (q.voids ?? 0))
+  const end = Math.max(q.cur, top - queue.length)
   const needOf = (s: number): number => (expToNextTier(s) ?? 0) - (s === q.cur ? q.x : 0)
-  const covered = coverSteps(q, end, needOf)
+  const covered = coverSteps({ ...q, copyPoints: copies - halfCopies }, end, needOf)
+  return { q, end, top, queue, cross: places.cross === 1, forHalf, halfCopies, needOf, covered }
+}
+
+/** The steps motes and spare copies do, and the points left over after the last. */
+function moteRows(t: MoteTable, { q, end, needOf, covered }: Climb): { rows: CalcStep[]; carry: number } {
+  const rows: CalcStep[] = []
   let carry = 0
   for (let s = q.cur; s < end; s++) {
     const need = needOf(s)
@@ -163,9 +236,26 @@ export function moteSteps(t: MoteTable, q: MoteQuery): CalcStep[] {
     rows.push({ kind: 'mote', from: s, need, covered: cov, grade, each, count, carried: carry })
     carry += count * each - (need - cov)
   }
-  for (let s = end; s < top; s++) rows.push({ kind: 'void', from: s, need: needOf(s) })
-  if (q.want >= BEYOND_LEVEL) rows.push({ kind: 'beyond', from: ITEM_MERGE_MAX_TIER, need: 0 })
-  return rows
+  return { rows, carry }
+}
+
+/** One row per step, +cur to +want; the way to +11 is two, half the +10 bar and the crossing. */
+export function moteSteps(t: MoteTable, q: MoteQuery): CalcStep[] {
+  const c = layClimb(q)
+  const { rows, carry } = moteRows(t, c)
+  for (let s = c.end; s < c.top; s++) rows.push({ kind: 'void', from: s, need: c.needOf(s), by: c.queue[c.top - 1 - s] })
+  if (!c.cross) return rows
+  // What the +10 bar starts with: its own points, else what was left over, the points a void mote jumped past included.
+  const jumped = c.end === q.cur && c.end < c.top ? q.x : 0
+  const have = q.cur === ITEM_MERGE_MAX_TIER ? q.x : carry + jumped
+  return [...rows, ...halfStep(have, c.forHalf, c.halfCopies), { kind: 'beyond', from: ITEM_MERGE_MAX_TIER, need: 0 }]
+}
+
+/** What the steps the void motes take would cost in motes: the points, and how many of each grade. */
+export function voidSavings(t: MoteTable, q: MoteQuery, rows: readonly CalcStep[]): { motes: number; points: number; takes: { grade: number; n: number }[] } {
+  const on = new Set(rows.flatMap((r) => (r.kind === 'void' && r.half !== true ? [r.from] : [])))
+  const plain = moteSteps(t, { ...q, voids: 0, beyonds: 0, copyPoints: 0 }).filter((r): r is MoteStep => r.kind === 'mote' && on.has(r.from))
+  return { motes: on.size, points: plain.reduce((a, r) => a + r.need, 0), takes: byGrade(plain, (r) => r.count) }
 }
 
 /** How many of `grade` the step takes on its own, for the grade picker. */
@@ -291,12 +381,14 @@ export function condensePoints(t: MoteTable, q: Pick<MoteQuery, 'item' | 'fam'>,
   return { before: sum(held.slice(0, grade + 1)), after: sum(r.left) + r.made * pointsOf(t, q, grade) }
 }
 
-/** The steps together: the points motes are asked for, how many of each grade, what is missing, and the void motes. */
+/** The steps together: the points motes are asked for, how many of each grade, what is missing, and the void motes of
+ *  each kind. */
 export interface StepTotals {
   points: number
   takes: { grade: number; n: number }[]
   short: { grade: number; n: number }[]
   voids: number
+  beyonds: number
 }
 
 /** `plan` null: no count is known, so nothing is short. */
@@ -305,7 +397,8 @@ export function stepTotals(rows: readonly CalcStep[], plan: readonly StepHeld[] 
     points: rows.reduce((a, r) => a + (r.kind === 'mote' ? r.need - r.covered : 0), 0),
     takes: byGrade(rows, (r) => r.count),
     short: plan === null ? [] : byGrade(rows, (_r, i) => plan[i].short),
-    voids: rows.filter((r) => r.kind === 'void').length
+    voids: rows.filter((r) => r.kind === 'void' && r.by === 'touched').length,
+    beyonds: rows.filter((r) => r.kind === 'beyond' || (r.kind === 'void' && r.by === 'beyond')).length
   }
 }
 
