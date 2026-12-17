@@ -15,7 +15,9 @@ import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { SPELL_SET_OVERLAY_RANKS_KEY } from '../../src/shared/spellSetOverlay'
 import { ARTIFACTS, check, countOf, note, picturesWanted, settle } from './appHarness.mjs'
+import { resizeMainWindow } from './appWindow.mjs'
 import { chipOn } from './chips.mjs'
+import { expectShownWhole } from './layoutGuards.mjs'
 import { FIXTURE_SETS } from './spellSetsFixture.mjs'
 
 /** Where pictures go: EQ_E2E_SHOT_DIR when set, else this run's artifacts folder. */
@@ -336,6 +338,17 @@ async function stepPaletteCard(page: Page): Promise<void> {
 }
 
 /** STEP 3: the Saved Set Workbench: the file's sets listed, the first one's gems, the Save Set line, Copies with Back up sets. */
+/** A narrow window with the side menu open: the set's name is readable and its buttons are there. */
+async function stepWorkbenchWidths(app: ElectronApplication, page: Page): Promise<void> {
+  for (const width of [900, 1000, 1280]) {
+    const sized = await resizeMainWindow(app, page, { width, height: 1000 })
+    const room = await page.$eval('[data-testid="spell-sets-name"]', (el) => el.clientWidth)
+    check(`3. at ${String(width)} px the set name box has room for a full name`, sized && room >= 120, `${String(room)} px`)
+    await expectShownWhole(page, '[data-testid="spell-sets-name"], [data-testid="spell-sets-duplicate"], [data-testid="spell-sets-delete"]', `the workbench at ${String(width)} px`)
+    await shoot(app, page, `3-workbench-${String(width)}`)
+  }
+}
+
 export async function stepSavedSets(app: ElectronApplication, page: Page): Promise<boolean> {
   await page.click('[data-testid="spell-lines-pane-sets"]')
   const want = FIXTURE_SETS.map((s) => s.name)
@@ -352,6 +365,7 @@ export async function stepSavedSets(app: ElectronApplication, page: Page): Promi
   const line =await page.$eval('[data-testid="spell-sets-save-confirm"]', (el) => el.textContent ?? '').catch(() => '')
   check('3. the grey line names Options > Automations > "Save Set"', line.includes('Options > Automations > "Save Set"'), line)
   await shoot(app, page, '3-workbench')
+  await stepWorkbenchWidths(app, page)
   await page.click('[data-testid="spell-sets-copies"]')
   await settle(() => countOf(page, '[data-testid="spell-sets-copies-dialog"]'), (n) => n === 1, { timeoutMs: 5_000 })
   await page.click('[data-testid="spell-sets-backup-now"]')

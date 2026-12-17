@@ -16,6 +16,7 @@ import { join } from 'node:path'
 import type { ElectronApplication, Page } from 'playwright-core'
 import { buildIfStale, check, countOf, dumpArtifacts, failures, reportRun, settle } from './appHarness.mjs'
 import { mainWindow, overlayWindow, resizeMainWindow } from './appWindow.mjs'
+import { expectNoBrokenWords, expectShownWhole } from './layoutGuards.mjs'
 import { launchOnFixture } from './logFixture.mjs'
 import { shootWindow } from './windowShot.mjs'
 
@@ -78,6 +79,16 @@ async function readCounts(page: Page, app: ElectronApplication): Promise<void> {
   await page.click(id('mote-held-put-back'))
   const back = await settle(() => page.inputValue(id('mote-held-2')), (v) => v === '3', { timeoutMs: 10_000 })
   check('one press puts the read count back', back === '3' && (await countOf(page, id('mote-held-put-back'))) === 0, back)
+}
+
+/** A narrow window with the side menu open: every count stays on screen (the owner's one number), nothing scrolls sideways. */
+async function narrow(page: Page, app: ElectronApplication): Promise<void> {
+  for (const width of [900, 1000, 1280]) {
+    check(`the window is ${String(width)} px wide`, await resizeMainWindow(app, page, { width, height: 1000 }))
+    await expectShownWhole(page, '[data-testid^="mote-count-"], [data-testid^="mote-have-"], [data-testid^="mote-held-"]', `Motes at ${String(width)} px`)
+    await expectNoBrokenWords(page, id('motes-view'), `Motes at ${String(width)} px`)
+    await shootWindow(app, page, `n-motes-${String(width)}`)
+  }
 }
 
 async function convert(page: Page, app: ElectronApplication): Promise<void> {
@@ -168,6 +179,7 @@ async function main(): Promise<void> {
     await openMotes(page)
     await stepTable(page, app)
     await readCounts(page, app)
+    await narrow(page, app)
     await convert(page, app)
     const overlay = await overlaySteps(page, app)
     if (overlay !== null) {
