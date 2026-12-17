@@ -22,6 +22,8 @@ pub mod alerts_early;
 /// the fold keeps, and one file would put it past the repo's factoring ceiling.
 pub mod alerts_rules;
 pub mod bazaar;
+mod bazaar_index;
+pub mod bazaar_offers;
 pub mod bazaar_parse;
 pub mod bazaar_words;
 pub mod buff_anchors;

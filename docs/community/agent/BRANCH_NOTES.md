@@ -10724,9 +10724,17 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 
 ## Spells to share (PR #35, requirements/spell-copytext.md)
 
-- Law: what another player typed is never shown. A line is read only when its message OPENS with `Spells available: ` or
-  `EQLCE:SpellsAvail - `, and only spell names the app's own list holds come out (`shared/spellOffers.ts`,
-  `main/spellOfferWatch.ts`). Both markers are a wire format other installs read: never change them, add a new one.
+- Law: what another player typed is never shown: only spell names the app's own list holds, the app's words for the deal and
+  a parsed price (`shared/spellOffers.ts`, `main/spellOfferWatch.ts`). A message that OPENS with `Spells available: ` or
+  `EQLCE:SpellsAvail - ` is the app's own. Both markers are a wire format other installs read: never change them, add a new one.
+- Ordinary chat (2026-12-16): the raw alert also takes a line naming a `Spell:` / `Song:` item, and the ENGINE says whether
+  it offers it: op `knowledge.trade`, `fold/modules/bazaar_offers.rs`, the Bazaar's parser with scrolls in its name list.
+  Law: no trade word is read in TypeScript, and the Bazaar's own index never gets the scrolls (its tab and counts stay as
+  they were). A want must read as nothing: put the line in `bazaar_offers_tests.rs` first, then re-measure with
+  `offers_corpus` (usage in that test's header; numbers: MEASURED.md "Spells offered in ordinary chat").
+- Trap: the parser's tokens part `Spell: X` at the colon, so a plain `ItemIndex::new` key never matches a scroll;
+  `add_as_spoken` keys it by the same tokens.
+- A repeat starts the ten minutes again (`isNewOffer`, one key per player and spell), so an ad every minute is one line.
 - Law: the message is cut at `LINE_MAX` (255), the marker repeated on every line, so each line reads alone.
 - Trap: a fire's `message` is the whole log line, timestamp first. The unit tests passed without it and the app heard nothing
   (2026-12-16); the test lines carry the stamp now.
@@ -10735,4 +10743,4 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - The lines share the quest item warning's list (`eq.questItemLog`); `questStatusLines` leaves them out of the Quests overlay.
   `useLogCharacter` is mounted by `SpellOfferWatcher`, always, for both.
 - Nothing is read until an offer arrives: `Judge` mounts the spellbook and held-count readers for that offer only.
-- Not seen on screen by the owner. Not built: `Song:` scrolls, offers typed by hand or as item links.
+- Not seen on screen by the owner. Not built: `Song:` scrolls in the list to share (offers of them are read).

@@ -2191,3 +2191,22 @@ The owner's logs, Aug 12 to Dec 16, deduped. Ground truth: `<You> has been remov
   was this zone's, at any tier; walking in from another zone lands in the open version (4 of 4 cases: Sky 3, Hate 1).
 - Its known misses: an evac inside the instance (Sebilis, 2026-12-08 17:49:03), and `/pickzone` from the open +0 to the
   instance's own tier within the hour (Lake Nerius 4, 2026-11-08 14:10:13): the log prints the same lines for both.
+
+## Spells offered in ordinary chat (2026-12-16, the owner's log, archives and .bak, Aug 12 to Dec 16, Malkil's Aug 7 to Dec 5)
+
+293,037 different chat lines on every channel, own lines included. For BRANCH_NOTES "Spells to share".
+- A scroll link prints as `Spell: X` / `Song: X`; a linked SPELL prints as its bare name with its rank (`Touch of Night X`).
+  135 different messages hold `Spell:` or `Song:`; read by hand: 13 offer it in words, 2 only state a price (`Spell: Clarity
+  II 5k two more copies`), 3 want it, 30 are merchants (`You look like you could use a Spell: X.`, `That'll be 5 silver per
+  Spell: X.`), 87 are talk (`woot! Spell: Ice Comet`).
+- `bazaar_offers.rs` on them: the 13 offers (9 for sale, 3 free, 1 "anyone want"), 5 with a price and each price right, and
+  nothing else. 8 of the 13 are from the eight days after Rulers of Kunark: expect one a day, not a stream.
+- A bare spell name is never an offer of the scroll: 117 messages with a sale or giveaway word name a spell of two or more words without
+  `Spell:`, and none offers one (`Gauntlets of Fiery Might`, `Kilva's Skin of Flame`, `Potion of the Frost`).
+- Thirteen is too few to trust the words on, so the same code was run with EVERY item counted as a scroll (6,874 offers read).
+  Random samples of different messages, read by hand: WTS / selling 60 of 60 offers (one price wrong: "5k hp clicky for
+  10kpp"); free, giving away, first tell 192 of 200; anyone need / want 197 of 200; for sale without WTS 40 of 42. The
+  misses are nearly all talk (`ooh ... free dps`, `who needs CoS when you have this`); the 2 wants among them (`any friends
+  out there with a free COF?`, `anyoner have X for sale offering 2 k`) are read as wants since.
+- Words that decide "anyone ...": need, want, wanna buy, interested = offers; have, has, got, selling, know, with, giving = asks.
+  `for sale` is an ask with `any` before it or a `?` in the message (`any quivers for sale?`).

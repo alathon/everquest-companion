@@ -64,6 +64,7 @@ const EVERY_OP: RequestOp[] = [
   'knowledge.mob',
   'knowledge.spell',
   'knowledge.search',
+  'knowledge.trade',
   'knowledge.define',
   'resist.levels',
   'resist.spell',
@@ -165,6 +166,8 @@ test('EVERY GUARD IS DISCRIMINATING — no two ops accept each other’s result'
       found: false,
       record: { queried: 'Spell Of Nothing', found: false, illusion: false }
     },
+    // Empty for `resist.levels`'s reason: a message that offers nothing is an answer.
+    'knowledge.trade': { scrolls: [] },
     'knowledge.search': {
       query: 'rune',
       total: 41,
