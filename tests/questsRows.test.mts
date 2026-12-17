@@ -83,7 +83,7 @@ test('the solver finds the shortest lines there are: the same as trying every po
     const gaps: RowGap[] = []
     for (const col of [Array.from({ length: left }, (_, i) => 1 + i), Array.from({ length: right }, (_, i) => 1 + left + i)]) col.forEach((b, i) => gaps.push({ a: i === 0 ? 0 : col[i - 1], b, min: 1 + rnd(2) }))
     const pulls: RowPull[] = []
-    for (let a = 1; a <= left; a++) for (let b = left + 1; b < n; b++) if (rnd(3) > 0) pulls.push({ a, b, w: 1 + rnd(5) })
+    for (let i = 0; i < left * right; i++) if (rnd(3) > 0) pulls.push({ a: 1 + (i % left), b: 1 + left + Math.floor(i / left), w: 1 + rnd(5) })
     for (let b = 1; b < n; b++) pulls.push({ a: 0, b, w: 1 })
     const cost = (at: readonly number[]): number => pulls.reduce((s, p) => s + p.w * Math.abs(at[p.a] - at[p.b]), 0)
     const start = new Array<number>(n).fill(0)
@@ -206,20 +206,18 @@ test("the owner's view: the Charred Scale hand-in stands directly left of Kill G
 test('every quest, folded and with its earlier quests open: chains level, no line through a box, no wasted rows', () => {
   let level = 0
   let links = 0
+  const look = (page: string, g: QuestGraph, grouped: boolean): void => {
+    const l = layoutQuestGraph(g, { grouped, availWidth: 1876 })
+    assert.deepEqual(through(l), [], page)
+    assert.equal(Math.min(...l.nodes.map((n) => n.row)), 0, `${page}: the top row is used`)
+    const chains = chainLinks(g)
+    links += chains.length
+    level += chains.filter(([a, b]) => rowOf(l)(a) === rowOf(l)(b)).length
+  }
   for (const page of BY.keys()) {
     const shut = build(page)({})
     const all = shut.nodes.some((n) => n.kind === 'quest') ? [shut, opened(page)] : [shut]
-    for (const g of all) {
-      for (const grouped of [false, true]) {
-        const l = layoutQuestGraph(g, { grouped, availWidth: 1876 })
-        assert.deepEqual(through(l), [], page)
-        assert.equal(Math.min(...l.nodes.map((n) => n.row)), 0, `${page}: the top row is used`)
-        for (const [a, b] of chainLinks(g)) {
-          links++
-          if (rowOf(l)(a) === rowOf(l)(b)) level++
-        }
-      }
-    }
+    for (const g of all) for (const grouped of [false, true]) look(page, g, grouped)
   }
   assert.ok(links > 2000, String(links))
   // 2026-12-16: all of them in the plain graph, 99.5% with Group by zone, where a zone's own line comes first (before: 78% and 90%)
