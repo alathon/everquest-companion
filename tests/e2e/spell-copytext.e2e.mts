@@ -38,7 +38,25 @@ async function main(): Promise<void> {
     assert.deepEqual(await settle(() => message(page), (m) => m[0]?.startsWith('Spells') === true), ['Spells available: Gate, Minor Healing'])
     await rows.first().click()
     assert.deepEqual(await settle(() => message(page), (m) => m[0]?.includes('Gate') === false), ['Spells available: Minor Healing'], 'an unticked spell leaves the message')
-    await page.locator('[data-testid="spell-copytext-max"]').fill('1')
+    // Typing 10 asks once, when it pauses: the list goes from three to what 10 leaves, never through 1's list or a blank.
+    const max = page.locator('[data-testid="spell-copytext-max"]')
+    const seen = await page.evaluateHandle(() => {
+      const list = document.querySelector('[data-testid="spell-copytext-row"]')?.parentElement
+      const counts: number[] = []
+      if (list) new MutationObserver(() => counts.push(list.childElementCount)).observe(list, { childList: true })
+      return counts
+    })
+    await max.pressSequentially('10', { delay: 60 })
+    assert.equal(await settle(() => rows.count(), (n) => n === 2), 2, 'up to level 10: Gate and Minor Healing')
+    assert.deepEqual([...new Set(await seen.jsonValue())], [2], 'the list went straight from the old to the new')
+    // A minimum over the maximum: said in words, with the last list still up.
+    const min = page.locator('[data-testid="spell-copytext-min"]')
+    await min.fill('20')
+    await page.getByText('The minimum level is above the maximum.').waitFor({ timeout: 10_000 })
+    assert.equal(await rows.count(), 2, 'the last list stays')
+    await shootWindow(app, page, 'spell-copytext-reversed')
+    await min.fill('')
+    await max.fill('1')
     assert.equal(await settle(() => rows.count(), (n) => n === 1), 1, 'the level range narrows the list')
 
     // The filter outlives a tab switch, and the one Clear filters button empties it.

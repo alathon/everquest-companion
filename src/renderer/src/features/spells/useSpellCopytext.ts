@@ -1,38 +1,36 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SpellCopytextFilters, SpellCopytextResult } from '@shared/spellCopytext'
 
-/** A filter or character change invalidates both the visible list and the message made from it. */
+/**
+ * The scrolls that match. A filter change or a fresh export keeps the list that is up until the new one lands; another
+ * character's list goes at once. `null` filters (a range nothing can match) ask nothing and change nothing.
+ */
 export function useSpellCopytext(filters: SpellCopytextFilters | null): {
   result: SpellCopytextResult | null
   refresh: () => void
 } {
-  const [answer, setAnswer] = useState<{ filters: SpellCopytextFilters; result: SpellCopytextResult } | null>(null)
+  const [result, setResult] = useState<SpellCopytextResult | null>(null)
   const sequence = useRef(0)
-  const invalidate = useCallback(() => { ++sequence.current }, [])
   const refresh = useCallback(() => {
     const request = ++sequence.current
-    setAnswer(null)
     if (filters === null) return
-    void window.eq.spellCopytext(filters).then(
-      (result) => {
-        if (sequence.current === request) setAnswer({ filters, result })
-      },
-      () => {
-        if (sequence.current === request) {
-          setAnswer({ filters, result: { status: 'error', rows: [], loadedAt: null } })
-        }
-      }
-    )
+    const land = (next: SpellCopytextResult): void => {
+      if (sequence.current === request) setResult(next)
+    }
+    void window.eq.spellCopytext(filters).then(land, () => land({ status: 'error', rows: [], loadedAt: null }))
   }, [filters])
   useEffect(() => {
     refresh()
     const offInventory = window.eq.onInventoryReload(refresh)
-    const offCharacter = window.eq.onCharacter(refresh)
+    const offCharacter = window.eq.onCharacter(() => {
+      setResult(null)
+      refresh()
+    })
     return () => {
-      invalidate()
+      ++sequence.current
       offInventory()
       offCharacter()
     }
-  }, [refresh, invalidate])
-  return { result: answer?.filters === filters ? answer.result : null, refresh }
+  }, [refresh])
+  return { result, refresh }
 }
