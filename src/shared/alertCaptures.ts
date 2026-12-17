@@ -269,7 +269,7 @@ export function captureNamesIn(trigger: AlertTrigger): string[] {
   const out = new Set<string>()
   const conditions = 'conditions' in trigger ? trigger.conditions : [trigger]
   for (const c of conditions) {
-    if (c.type === 'app') for (const name of APP_SIGNAL_CAPTURES[c.signal]) out.add(name)
+    if (c.type === 'app') for (const name of signalEntry(APP_SIGNAL_CAPTURES, c.signal) ?? []) out.add(name)
     for (const source of conditionRegexSources(c)) {
       for (const m of source.matchAll(GROUP_DECL_RE)) out.add(m[1])
     }
@@ -295,6 +295,9 @@ export const APP_SIGNAL_CAPTURES: Record<AppSignal, readonly string[]> = {
   // A spell scroll offered in chat (shared/spellOffers.ts spellOfferCaptures).
   spellOffer: ['who', 'spells', 'channel']
 }
+
+/** A signal's entry; undefined for a signal this build does not know (an alert shared from a newer one keeps its own). */
+const signalEntry = <T>(table: Record<AppSignal, T>, signal: AppSignal): T | undefined => (Object.keys(table).includes(signal) ? table[signal] : undefined)
 
 /**
  * One example value per token above, for the Alerts tab's Test button: a Test has no firing, and
@@ -325,8 +328,8 @@ export const APP_SIGNAL_SAMPLE_CAPTURES: Record<AppSignal, Record<string, string
  */
 export function sampleCapturesFor(trigger: AlertTrigger): Record<string, string> | undefined {
   if (trigger.type !== 'app') return undefined
-  const sample = APP_SIGNAL_SAMPLE_CAPTURES[trigger.signal]
-  return Object.keys(sample).length > 0 ? sample : undefined
+  const sample = signalEntry(APP_SIGNAL_SAMPLE_CAPTURES, trigger.signal)
+  return sample !== undefined && Object.keys(sample).length > 0 ? sample : undefined
 }
 
 /** Every regex SOURCE one primitive condition carries: its raw pattern, or its `/regex/` matchers. */
