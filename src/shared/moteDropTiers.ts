@@ -119,6 +119,22 @@ function corpses(drops: readonly DropSeen[]): number {
 }
 
 /**
+ * The kills of a mob that could have dropped `item`: every kill, or for a mote tier the kills at its own difficulty;
+ * `inZone` keeps one zone's (two mobs of one name). Undefined when the record does not place every kill.
+ */
+export function killsThatCount(
+  item: string,
+  kill: { count: number; zones?: Readonly<Record<string, number>> },
+  inZone?: (zone: string | undefined) => boolean
+): number | undefined {
+  const kinds = potentialDropKinds(item)
+  if (kinds === undefined && inZone === undefined) return kill.count
+  const eligible = kinds === undefined ? undefined : new Set<DropKind>(kinds)
+  const atTier = (zone: string | undefined): boolean => eligible === undefined || (zone !== undefined && zone !== '' && eligible.has(dropKindOfZone(zone)))
+  return killsInZone(kill, (zone) => atTier(zone) && (inZone === undefined || inZone(zone)))
+}
+
+/**
  * One mob's chance to drop `item`: the corpses that held it (the item's loot events from that mob, one per
  * corpse) over its kills (the kills module's record of it). Undefined when the kills can't say: no kill seen,
  * kills with no zone to judge a mote's difficulty by, or more drops than kills (kills missing from the log).
@@ -130,29 +146,30 @@ export function dropChance(
 ): DropChance | undefined {
   if (kill === undefined || kill.count <= 0 || drops.length === 0) return undefined
   const kinds = potentialDropKinds(item)
+  // every kill, the group's too: "every group member has their complete own loot table" (owner, 2026-12-06)
+  const k = killsThatCount(item, kill)
   let n: number
-  let k: number | undefined
   if (kinds === undefined) {
     n = corpses(drops)
-    // every kill, the group's too: "every group member has their complete own loot table" (owner, 2026-12-06)
-    k = kill.count
   } else {
     // the tier's own difficulty only, on both sides: a drop elsewhere is a stray, left out with its kills
     const eligible = new Set<DropKind>(kinds)
     const at = (zone: string | undefined): boolean => zone !== undefined && zone !== '' && eligible.has(dropKindOfZone(zone))
     n = corpses(drops.filter((d) => at(d.zone)))
-    // K counts the group's kills too (owner, 2026-12-06: "every group member has their complete own loot table")
-    k = killsInZone(kill, at)
   }
   if (k === undefined || k <= 0 || n === 0 || n > k) return undefined
   return k >= DROP_CHANCE_MIN_KILLS ? { n, k, p: n / k } : { n, k }
 }
 
-/** "8 of 120 kills (6.7%)", "3 of 7 kills": the Dropped by row's chance. */
+/** "8 of 120 kills": the count behind the chance, on its hover. */
+export function dropKillsText(c: DropChance): string {
+  return `${String(c.n)} of ${String(c.k)} ${c.k === 1 ? 'kill' : 'kills'}`
+}
+
+/** "6.7% of 120 kills", or "3 of 7 kills" when they are too few for a percent: a dropper's chance on the item page. */
 export function dropChanceText(c: DropChance): string {
-  const base = `${String(c.n)} of ${String(c.k)} kills`
-  if (c.p === undefined) return base
+  if (c.p === undefined) return dropKillsText(c)
   const pct = c.p * 100
   const shown = pct >= 10 ? pct.toFixed(0) : pct >= 1 ? pct.toFixed(1) : pct.toFixed(2)
-  return `${base} (${shown}%)`
+  return `${shown}% of ${String(c.k)} kills`
 }

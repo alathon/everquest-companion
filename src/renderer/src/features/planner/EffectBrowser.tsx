@@ -22,7 +22,7 @@
 // (`PlannerChips.DonorName`). Both affordances at once: the popup answers "what is it", the link
 // answers "and everything else we know about it" — the drill now states the committed DBs' drop
 // sources beside the observed ones, which is what made it a fair destination for a never-looted
-// donor (see PlannerChips' header, and features/loot/ItemDbSources.tsx).
+// donor (see PlannerChips' header, and features/loot/itemPage/ItemDroppers.tsx).
 //
 // …AND SINCE JOS-210 THE OTHER DIRECTION IS A FILTER TOO: name an ITEM and the list becomes the
 // effects that can legally be socketed into it (`itemFits`, plannerPreset.ts — R2's slot and class

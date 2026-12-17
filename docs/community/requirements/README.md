@@ -71,6 +71,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | inventory.md | What the character holds and what each item is for (asked in fork #34; today "Everything you carry" on the Character tab) | `character`, `loot` |
 | install-help.md | Player guide to the browser and Windows warnings at install (`docs/INSTALL.md`, the README step, the release body) | - (documentation) |
 | item-hover-cards.md | Item hover cards | `loot` (shared item card) |
+| item-page.md | The Loot tab's page for one item, and the same page as a dialog (Mobs tab, Loot > Currencies) | `loot` (`itemPage/`, ItemDetailDialog, ItemDetailPane) |
 | item-icons-pack.md | Item icons pack | - (shared, main) |
 | leveling-zones.md | Leveling guide and zones | `leveling` |
 | licensing.md | Licence questions | - |

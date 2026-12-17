@@ -16,12 +16,12 @@
 // (PlannerView). A card opened from the first row of either list lands on those controls and eats
 // the clicks aimed at them. `placement="top"` is what aims it there; removal, not a flip, is the
 // owner's direction. The click survives, and it goes somewhere strictly better: the drill-down
-// states the item window AND what the committed DBs know (ItemDbSources, below).
+// states the item window AND what the committed DBs know (ItemDroppers, below).
 //
 // WHY THE DRILL-DOWN IS NOW A FAIR DESTINATION. It used to be exactly the wrong one — its "Dropped
 // by / Zones" columns were built from OBSERVED loot events alone, so a donor you have never looted
 // answered "Times looted 0 · No source recorded" one click after a planner row told you which mob
-// in which zone drops it. That contradiction is what `features/loot/ItemDbSources.tsx` closes: the
+// in which zone drops it. That contradiction is what `features/loot/itemPage/ItemDroppers.tsx` closes: the
 // drill now also states what the committed DBs know, labelled `db` beside the `observed` columns.
 // With both witnesses on screen, the deep link is a promotion, not a downgrade.
 //

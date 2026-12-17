@@ -1207,7 +1207,7 @@ where one exists.
 - ONE LOOK: `lib/PlaceChips.tsx` (MUI-free pills, the SpellCard era pill's shape, identity hues, not good / bad
   tokens), hover `placeTitle` or the evidence sentence. Drawn on: "You looted it" (`lootedByYou.tsx`, one line per
   place), "Where to get it" (`BisParts.SourceLine` `mob` = `sourceMob(row)`, BiS and Pet Den), the Gear Source card
-  (`SourceGroup.mobs`, aligned with `lines`), the Loot drill-down's `SourceRow`, the wish list's camp line (looked up
+  (`SourceGroup.mobs`, aligned with `lines`), the Loot item page's droppers (`loot/itemPage/ItemDroppers.tsx`), the wish list's camp line (looked up
   once per group, a line of its own under the clipped camp text). No place, no chip.
 - THE CARD FACE (owner, 2026-12-15, Crown of Rile, branch `raid-chip-card-1215`): `shared/mobPlace.ts itemPlace` over the
   row's `dropMobs` (each placed by `mobPlaces`): `raid` when the union of every placed dropper's places is exactly Raid,
@@ -5221,7 +5221,7 @@ where i came from always right?" Cause: a tab is unmounted on every tab switch; 
   Factions F search and every switch; open factions, scroll. Quests: route, trail, page state, scroll,
   panel (its filters are its own storage, own Clear filters). Gear area: stored forms per Back step (Gear,
   Wish list, Exaltations, Plan, Character), Gear's table scroll; Exaltations F owned / hide charged.
-  Mobs F search; mob page. Loot F search, Quest items only, Inventory only; item page, ledger scroll.
+  Mobs F search; mob page. Loot F search, Quest items only, Inventory only; item page (the items behind it, its picks, its scroll), ledger scroll.
   Spellbook F form, tier; scroll. Spell page: its spell. Spell sets F search. Tradeskills: the screen
   (open workbench, planner, plan, the workbench's search and pick) and the table or planner scroll. Maps:
   view, zone. Pets F search, slot. Collections F filter, search; chapter, scroll. Achievements F search,
@@ -7238,7 +7238,7 @@ only: no engine, parser, protocol, network or dependency change.
 
   | Surface | File and component | State | What the player sees |
   | --- | --- | --- | --- |
-  | Loot item page and item dialog | `features/loot/KnowledgeSection.tsx` `CraftedNote`, `RecipeUseChip` | built | Each way in "Crafted:" that names a tradeskill is a `CellLink` (parts from `shared/itemKnowledge.craftedByParts`); each "Used in recipe" chip that names one is clickable and opens the recipe that makes the chip's item |
+  | Loot item page and item dialog | `features/loot/itemPage/ItemUses.tsx` `Crafted`, `RecipeRow` | built | Each way in "Crafted:" that names a tradeskill is a `CellLink` (parts from `shared/itemKnowledge.craftedByParts`); on each recipe the name opens what it makes and the skill opens that recipe in its workbench |
   | Item hover card | `lib/KnownItemTooltip.tsx` `RecipeHow` | built where the card takes the pointer | Depth 0 only (not click-through, not nested): the "Baking 56" beside a "Used in recipe" name is a `CellLink`. Most cards in the app are click-through and are unchanged |
   | Bazaar | `features/bazaar/BazaarControls.tsx` `WorkbenchButton` | built | "<Tradeskill> recipes" beside the Tradeskill picker once one is picked |
   | Skills tab | `features/skills/SkillsView.tsx` `SkillName` | built | A tradeskill's name is a `CellLink` to its workbench (any log spelling, folded by `tradeskillOf`) |
@@ -10782,6 +10782,22 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Left out, with reason: the Gaps tab (its item rows are the wiki's gaps, often the icon id itself); item names inside a
   sentence (quest step text, graph nodes: node boxes are measured from text; chat messages); the Event log overlay and the
   zone loot overlay (no item-marks bridge in the overlay preload); the item card itself (the item window draws the icon).
+
+## The Loot item page (owner, 2026-12-16, branch `item-page-1216`; requirements/item-page.md) — seen in the e2e harness only
+
+- One body, two chromes: `loot/ItemDetailDialog.tsx ItemDetailContent`, in the Loot tab's pane and the Mobs tab's dialog. The
+  panels are `loot/itemPage/`; every list is worked out in `shared/itemPage.ts` (pure), never in a panel.
+- Widths are container queries (`itempage`, `item`), not window breakpoints: the menu and the dialog leave it narrower.
+- A log mob joins a wiki one by `sourceMobId` (case, quotes, article). Where the CATALOG has several pages of that name
+  (`mobNameShared`, not only several that drop the item), by the zone it was looted in: a page of another zone stays its own
+  row, and its kills count in its own zones only, unsaid when its zone names no map (`Various`, `Commonlands`). TRAP: "not
+  killed yet" must come from a kill record that was read (`mobKillsOf`); no snapshot yet says nothing.
+- Cut to a time or zone, `itemDroppers` still reads the item's whole record: a mob that dropped it outside the cut says so,
+  never "none in N kills".
+- "You have" is the Loot table's In inventory number (`row.net`, under the export count source), its lines the export's; "none"
+  names the storages no export has listed. Motes, fragments and runes are in no export.
+- `lootOf` hands the same array back per item until one more is looted (`keepSameRows`), which keeps the page's memos; a
+  fresh `filter` per render undoes them.
 
 ## Spells to share (PR #35, requirements/spell-copytext.md)
 

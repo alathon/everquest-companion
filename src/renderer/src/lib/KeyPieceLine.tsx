@@ -1,7 +1,7 @@
 // lib/KeyPieceLine.tsx — "Piece of the Key of Veeshan (opens Veeshan's Peak)" (owner, 2026-12-08, Q48: should an
 // item show which zone key it is a piece of, from the wiki's key quests? "if we know yes"). One line per key the
 // item is a piece of, shared by the item hover card (lib/KnownItemTooltip) and the item page's "What it's for"
-// (features/loot/KnowledgeSection). The pieces are the items the key quest's own wiki page links
+// (features/loot/itemPage/ItemUses). The pieces are the items the key quest's own wiki page links
 // (shared/zoneKeys.ts `keyPiecesOf`); an item no key quest links draws nothing. The key's name is the caller's
 // (a hoverable card, a link to its item page); the zone opens the Maps tab where the app published that door
 // (lib/mapZoneLink), plain text anywhere else (an overlay window, a nested card).

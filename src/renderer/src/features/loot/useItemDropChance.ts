@@ -12,7 +12,8 @@ import { useMemo } from 'react'
 import type { KillInfo, KillsSnap } from '../../../../shared/kills'
 import { isAcquisition } from '../../../../shared/lootDisposition'
 import { mobKey } from '../../../../shared/mobKey'
-import { dropChance, type DropChance, type DropSeen } from '../../../../shared/moteDropTiers'
+import { sourceMobId } from '../../../../shared/itemSources'
+import { dropChance, killsThatCount, type DropChance, type DropSeen } from '../../../../shared/moteDropTiers'
 import type { LootEvent } from '../../../../shared/types'
 import { useModule } from '../../lib/useModule'
 
@@ -54,9 +55,28 @@ export function dropChanceOf(item: string, dropsBySource: Map<string, DropSeen[]
   }
 }
 
-export function useItemDropChance(item: string, looted: readonly LootEvent[]): DropChanceOf {
+/** A mob's kills that could have dropped the item (in one zone only, with `inZone`): 0 for one never killed, undefined when the
+ *  record cannot say (a mote's mob killed only at other difficulties: killed, but never where it drops). A wiki page may
+ *  leave out the article the log prints. */
+export type MobKillsOf = (mob: string, inZone?: (zone: string | undefined) => boolean) => number | undefined
+
+export function mobKillsOf(item: string, killsByKey: ReadonlyMap<string, KillInfo>): MobKillsOf {
+  const byId = new Map<string, KillInfo>()
+  for (const [key, info] of killsByKey) if (!byId.has(sourceMobId(key))) byId.set(sourceMobId(key), info)
+  return (mob, inZone) => {
+    const info = killsByKey.get(mobKey(mob)) ?? byId.get(sourceMobId(mob))
+    if (info === undefined) return 0
+    const n = killsThatCount(item, info, inZone)
+    return n === 0 && inZone === undefined && info.count > 0 ? undefined : n
+  }
+}
+
+/** Both joins over the one kill record: each seen mob's chance, and the kills of the mobs only the wiki names. */
+export function useItemDropChance(item: string, looted: readonly LootEvent[]): { chanceOf: DropChanceOf; killsOf: MobKillsOf } {
   const kills = useModule<KillsSnap>('kills')
   const killsByKey = useMemo(() => killsByMobKey(kills), [kills])
   const dropsBySource = useMemo(() => dropsBySourceOf(looted), [looted])
-  return useMemo(() => dropChanceOf(item, dropsBySource, killsByKey), [item, dropsBySource, killsByKey])
+  const chanceOf = useMemo(() => dropChanceOf(item, dropsBySource, killsByKey), [item, dropsBySource, killsByKey])
+  const killsOf = useMemo((): MobKillsOf => (kills === null ? () => undefined : mobKillsOf(item, killsByKey)), [item, kills, killsByKey])
+  return useMemo(() => ({ chanceOf, killsOf }), [chanceOf, killsOf])
 }

@@ -41,7 +41,7 @@ test('an ordinary item counts every kill of the mob', () => {
   const drops = Array.from({ length: 47 }, () => ({ zone: 'Befallen' }))
   const c = dropChance('Bone Chips', drops, { count: 100, zones: { Befallen: 60, 'Befallen 4 (Refined)': 40 } })
   assert.deepEqual(c, { n: 47, k: 100, p: 0.47 })
-  assert.equal(dropChanceText(c!), '47 of 100 kills (47%)')
+  assert.equal(dropChanceText(c!), '47% of 100 kills')
 })
 
 test('a Major mote leaves the D0 kills out', () => {
@@ -50,7 +50,7 @@ test('a Major mote leaves the D0 kills out', () => {
   const kill = { count: 1000, zones: { 'The Plane of Hate': 900, 'The Plane of Hate 4 (Refined)': 100 } }
   const c = dropChance('Mote of Major Potential', drops, kill)
   assert.deepEqual(c, { n: 10, k: 100, p: 0.1 })
-  assert.equal(dropChanceText(c!), '10 of 100 kills (10%)')
+  assert.equal(dropChanceText(c!), '10% of 100 kills')
 })
 
 test("a stray drop outside the tier's difficulty is left out with its kills", () => {
@@ -87,8 +87,8 @@ test('few kills give no percent, and the kills must be able to answer', () => {
 })
 
 test('the percent keeps a useful number of digits', () => {
-  assert.equal(dropChanceText({ n: 1, k: 400, p: 1 / 400 }), '1 of 400 kills (0.25%)')
-  assert.equal(dropChanceText({ n: 3, k: 100, p: 0.03 }), '3 of 100 kills (3.0%)')
+  assert.equal(dropChanceText({ n: 1, k: 400, p: 1 / 400 }), '0.25% of 400 kills')
+  assert.equal(dropChanceText({ n: 3, k: 100, p: 0.03 }), '3.0% of 100 kills')
 })
 
 test('corpses, not lines: two copies off one corpse count once, on both the ordinary and the tier path', () => {
