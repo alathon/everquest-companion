@@ -1,5 +1,6 @@
 // lib/mobPlaces.ts — the place chips' lookup for a dropper: open world, Dungeon Crawl, raid (shared/mobPlace.ts says
-// how). Built for an open hover: the player's loot history folded by corpse once per snapshot (and crawl runs), the
+// how), by the player's own loot, else the sightings shipped with the app (shared/sightingsSeed.ts). Built for an
+// open hover: the player's loot history folded by corpse once per snapshot (and crawl runs), the
 // raid roster and the catalog once per window. The card face's item chip (`ItemPlaceChip`) is the player's own loot of the
 // item when it names a place (the hover's "You looted it"), else the same lookup over every dropper of the item
 // (shared/mobPlace.ts `itemPlace`).
@@ -10,6 +11,7 @@ import { perObject } from '@shared/gapMemo'
 import { PLACE_LABEL } from '@shared/lootPlace'
 import { itemPlace, mobPlaces, seenPlacesByMob, type ItemPlace, type MobPlaces } from '@shared/mobPlace'
 import { mobKey, raidFactsOf, type RaidFacts } from '@shared/planner/itemSupply'
+import { seenOrSeed } from '@shared/sightingsSeed'
 import type { LootEvent } from '@shared/types'
 import { getBossData } from '../data'
 import { useLootHistory } from '../features/loot/useLootHistory'
@@ -30,7 +32,7 @@ export function useMobPlaces(): (mob: string) => MobPlaces {
   const crawls = useCrawlStays()
   return useMemo(() => {
     const seen = seenFor(history)(crawls)
-    return (mob: string) => mobPlaces(mob, { mob: catalogMob(mob), roster: roster(), seen: seen.get(mobKey(mob)) })
+    return (mob: string) => mobPlaces(mob, { mob: catalogMob(mob), roster: roster(), seen: seenOrSeed(mob, seen.get(mobKey(mob))) })
   }, [history, crawls])
 }
 

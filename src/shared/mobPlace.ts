@@ -11,11 +11,12 @@
 //               for a raid target, nor for a mob the player has looted but never in the open world (only in raids, only
 //               in Dungeon Crawls, or both: owner, 2026-12-15, "a mob seen only in Dungeon Crawls Dungeon Crawl").
 //               The wiki alone is a GUESS (`openGuess`; owner, 2026-12-16: "say [open world ?] perhaps?"): the chip is
-//               `Open world ?` until the player loots the mob there. The guess still lists the mob under the Maps tab's
+//               `Open world ?` until the player, or the shipped list, looted the mob there. The guess still lists the mob under the Maps tab's
 //               Normal view and still keeps an item from being called raid-only; it is never sent anywhere (the drop
 //               upload reads the log's own zone line, `dropObs/events.ts instanceOf`).
 //   CRAWL       the player looted its corpse in a completed Dungeon Crawl (shared/lootPlace.ts). An instance that
 //               printed no completion is not a place here: it is an instance of an open-world zone.
+//   A mob the player never looted has the shipped sightings of other players in place of their own (sightingsSeed.ts).
 // A mob the catalog does not know and the log never looted says nothing: no chip, never a guess.
 //
 // Pure, relative imports; tests/mobPlace.test.mts.
@@ -32,6 +33,8 @@ import type { LootEvent } from './types'
 export interface SeenPlaces {
   places: Set<DropPlace>
   tiers: string[]
+  /** other players' loot, not this one's (the shipped seed, sightingsSeed.ts): the hover says so */
+  others?: true
 }
 
 /** The player's loot history by corpse (`mobKey`): where each mob was looted. A chest and a row with no place say nothing. */
@@ -69,7 +72,7 @@ export interface MobPlaceFacts {
   /** the catalog row for the mob, when the catalog has it */
   mob: Pick<MobEntry, 'name' | 'zones' | 'raidTarget' | 'raidZones'> | undefined
   roster: Pick<RaidFacts, 'mobs'>
-  /** the player's own loot rows for this mob (`seenPlacesByMob`) */
+  /** the player's own loot rows for this mob (`seenPlacesByMob`), else the shipped seed's (`seenOrSeed`) */
   seen: SeenPlaces | undefined
 }
 
@@ -92,9 +95,10 @@ function raidReasons(name: string, f: MobPlaceFacts): string[] {
 function seenReasons(seen: SeenPlaces | undefined, why: Reasons): void {
   const at = seen?.places ?? new Set<DropPlace>()
   const tiers = seen?.tiers.length ? ` (${seen.tiers.join(', ')})` : ''
-  if (at.has('raid')) (why.raid ??= []).push(`you looted it in a raid instance${tiers}`)
-  if (at.has('open')) (why.open ??= []).push('you looted it in the open world')
-  if (at.has('crawl')) (why.crawl ??= []).push('you looted it in a Dungeon Crawl')
+  const line = (where: string): string => (seen?.others ? `other players looted it ${where} (from their logs, not yours)` : `you looted it ${where}`)
+  if (at.has('raid')) (why.raid ??= []).push(line(`in a raid instance${tiers}`))
+  if (at.has('open')) (why.open ??= []).push(line('in the open world'))
+  if (at.has('crawl')) (why.crawl ??= []).push(line('in a Dungeon Crawl'))
 }
 
 /**

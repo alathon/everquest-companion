@@ -1187,6 +1187,16 @@ where one exists.
   hook is `lib/mobPlaces.tsx` (`useMobPlaces`, `MobPlaceChips`; corpse map folded once per history and runs).
   The wiki's zone alone is a GUESS (owner, 2026-12-16): `openGuess`, chip `Open world ?`. `open` stays in `places`, so the
   Normal view and the card face (never Raid loot beside a guess) read it as before; nothing in main reads `mobPlaces`.
+- OTHER PLAYERS' SIGHTINGS SHIP AS A SEED (owner, 2026-12-16; branch `sightings-seed-1216`): `shared/sightingsSeed.json`,
+  mob names under `open` / `crawl` / `raid`, nothing else (no count, date, zone or item), rebuilt by
+  `scripts/community/sightings-seed.mts` from every log of the game's folder and `player-logs/*/extracted`. Read only through
+  `seenOrSeed`, in the one place the own loot is looked up (`useMobPlaces`): a mob the player has looted never reads it.
+  The seed goes in as `SeenPlaces` with `others`, so every rule of `mobPlaces` treats it as loot and the hover says "other
+  players looted it ... (from their logs, not yours)".
+  The rules are in `shared/sightingsSeed.ts`'s header: two visits an hour apart, one when the wiki names that very zone
+  (open world only), a lone visit kept only where leaving it out would read as "only there". TRAP: key by
+  `planner/itemSupply.ts mobKey` (folds a leading article), as `mobPlaces` does, not `shared/mobKey.ts`'s.
+  ONLY NAMES THE WIKI OR THE ROSTER KNOWS SHIP: a looted player's corpse is a `source` too.
 - ONE LOOK: `lib/PlaceChips.tsx` (MUI-free pills, the SpellCard era pill's shape, identity hues, not good / bad
   tokens), hover `placeTitle` or the evidence sentence. Drawn on: "You looted it" (`lootedByYou.tsx`, one line per
   place), "Where to get it" (`BisParts.SourceLine` `mob` = `sourceMob(row)`, BiS and Pet Den), the Gear Source card

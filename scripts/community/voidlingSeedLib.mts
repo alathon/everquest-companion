@@ -1,8 +1,9 @@
-// voidlingSeedLib.mts — voidling-seed.mts's reading side: each history file's voidling visits, folded once and kept
+// voidlingSeedLib.mts — the seed scripts' reading side (voidling-seed.mts, sightings-seed.mts): each history file's rows
+// (the `voidlings` module's visits, or the loot sightings), folded once and kept
 // (owner, 2026-12-15: "if we can reduce build waste do it"; the same rule as the developer's route, devRouteSplit.mts).
 //
 // THE CACHE (`cache`, kept between runs outside the repo): `files/<key>.json`, one per history file, holding the
-// engine's time zone and the `voidlings` module's visits for that file. The key is sha256(version, the file's own
+// engine's time zone and that script's rows for that file. The key is sha256(version, the file's own
 // sha256), so a file with the same bytes under the same formula is never folded twice; a live log that grew, a new
 // archive or a rewritten `.bak` has a new key and is folded. Every file is folded on its own, as a full run does, so a
 // run that reuses gives the visits of a full run, file by file, by construction.
@@ -22,36 +23,36 @@ export interface SeedSource {
   gz: boolean
 }
 
-export interface FoldedFile {
+export interface FoldedFile<R = VoidlingVisit> {
   tz: string
-  rows: VoidlingVisit[]
+  rows: R[]
 }
 
-export interface SeedRead {
+export interface SeedRead<R = VoidlingVisit> {
   /** each source's fold, in the sources' order */
-  files: FoldedFile[]
+  files: FoldedFile<R>[]
   stats: { folded: number; reused: number; probe: 'none' | 'same' | 'differs: full run' }
 }
 
 const sha256 = (b: Buffer | string): string => createHash('sha256').update(b).digest('hex')
 
 /** Every source folded or taken from the cache; the cache left holding exactly this run's files. */
-export async function readSources(o: {
-  sources: readonly SeedSource[]
+export async function readSources<R = VoidlingVisit, S extends SeedSource = SeedSource>(o: {
+  sources: readonly S[]
   cache: string
   version: string
-  fold: (s: SeedSource) => Promise<FoldedFile>
+  fold: (s: S) => Promise<FoldedFile<R>>
   full?: boolean
-}): Promise<SeedRead> {
+}): Promise<SeedRead<R>> {
   const dir = join(o.cache, 'files')
   if (o.full === true) rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
   const keys = o.sources.map((s) => sha256(`${o.version}\0${sha256(readFileSync(s.path))}`))
-  const kept = (i: number): FoldedFile | null => {
+  const kept = (i: number): FoldedFile<R> | null => {
     const f = join(dir, `${keys[i] ?? ''}.json`)
     if (!existsSync(f)) return null
     try {
-      return JSON.parse(readFileSync(f, 'utf8')) as FoldedFile
+      return JSON.parse(readFileSync(f, 'utf8')) as FoldedFile<R>
     } catch {
       return null
     }
@@ -78,7 +79,7 @@ export async function readSources(o: {
   }
   const live = new Set(keys.map((k) => `${k}.json`))
   for (const n of readdirSync(dir)) if (!live.has(n)) rmSync(join(dir, n), { force: true })
-  return { files: files as FoldedFile[], stats: { folded, reused: o.sources.length - folded, probe } }
+  return { files: files as FoldedFile<R>[], stats: { folded, reused: o.sources.length - folded, probe } }
 }
 
 /** `a.log.gz: 3 visits` per source, as the script prints them. */

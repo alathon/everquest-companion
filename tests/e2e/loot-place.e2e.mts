@@ -4,7 +4,7 @@
  * this spec writes to the log itself:
  *
  *   1. "Drops from": a mob only the wiki places reads `Open world ?`, its hover says it is a guess; one you looted in the
- *      open world keeps the plain chip;
+ *      open world, or other players did by the shipped list, keeps the plain chip;
  *   2. the item window of a weapon whose page states no damage bonus shows the calculated one in italics, at the level
  *      the log states, its hover "Calculated, missing from the wiki".
  *
@@ -52,10 +52,13 @@ async function steps(app: ElectronApplication, page: Page): Promise<void> {
   await page.locator(id('loot-item-name'), { hasText: SWORD }).first().click({ timeout: 30_000 })
   await page.waitForSelector(id('loot-db-source'), { timeout: 20_000 })
 
-  const all = await settle(() => chips(page), (c) => c.some((x) => !x.guess), { timeoutMs: 20_000 })
+  const all = await settle(() => chips(page), (c) => c.some((x) => x.title.includes(': you looted it')), { timeoutMs: 20_000 })
   const proven = all.filter((c) => c.source.startsWith('a bandit'))
   check('the mob you looted in the open world keeps the plain chip', proven.length === 1 && proven[0].text === 'Open world' && !proven[0].guess, JSON.stringify(proven))
-  const guessed = all.filter((c) => !c.source.startsWith('a bandit'))
+  // The shipped sightings (shared/sightingsSeed.ts) prove a mob other players looted there; their chips are checked in seed-places.
+  const others = all.filter((c) => c.title.includes('other players looted it'))
+  check('a mob other players looted is no guess', others.length > 0 && others.every((c) => !c.guess), JSON.stringify(others.slice(0, 2)))
+  const guessed = all.filter((c) => !c.source.startsWith('a bandit') && !others.includes(c))
   check('a mob only the wiki places reads "Open world ?"', guessed.length > 0 && guessed.every((c) => c.text === 'Open world ?' && c.guess), JSON.stringify(guessed.slice(0, 2)))
   check('its hover says it is a guess and why', guessed[0]?.title.includes('a guess') && guessed[0].title.includes('nothing marks it as a raid mob'), guessed[0]?.title)
 
