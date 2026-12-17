@@ -27,7 +27,7 @@ import type { QuestWay } from './questWay'
 import { questFocus, questFocusInputWords, questFocusOutWords, type QuestFocus } from './questFocus'
 import { questInHand, type QuestHandOver } from './questTakes'
 import { questAwayTag } from './questAway'
-import { npcZone } from './questZone'
+import { questStepPlace, questStepZones } from './questZone'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from './types'
 import { questIsWikiDeleted } from './questWikiDeleted'
 import { questNodeSays } from './questSay'
@@ -44,7 +44,15 @@ export interface QuestOverlayRow {
   key: string
   /** "Give Cloth Shirt to Altunic Jartin" */
   verb: string
+  /** the step's zone; of several, the nearest to the player (questOverlayZones.ts) */
   zone?: string
+  /** every zone the step can be done in, when there are several (or one known of more), the nearest first. Optional, as
+   *  the two after it: an older payload has only `zone` */
+  zones?: string[]
+  /** there are more places than the data lists */
+  zonesMore?: true
+  /** how the item is got in `zone` when the step's words name no source there: "drops from A bat" */
+  at?: string
   /** the quest pages the step serves */
   quests: string[]
   /** ready: everything it needs is in hand; done: ticked from the overlay while it is open */
@@ -213,7 +221,9 @@ function sayOf(n: QuestGraphNode, x: QuestOverlayRowsInput): Pick<QuestOverlayRo
 }
 
 function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
-  const zone = n.zone ?? npcZone(n.npc, x.npcs)
+  // every zone it can be done in, its own source's first; the publisher then puts the nearest first
+  const zones = questStepZones(n, x.npcs)
+  const more = questStepPlace(n, x.npcs).zonesMore === true
   const count = questNodeHave(n)
   const npc = npcLine(n, x.npcs)
   const set = questConcurrentKey(n)
@@ -222,7 +232,9 @@ function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' 
   return {
     key: n.key,
     verb: n.verb,
-    ...(zone === undefined ? {} : { zone }),
+    ...(zones.length === 0 ? {} : { zone: zones[0] }),
+    ...(zones.length > 1 || more ? { zones } : {}),
+    ...(more ? { zonesMore: true as const } : {}),
     quests: n.qs,
     ...base,
     ...(count === '' ? {} : { count }),
@@ -328,11 +340,14 @@ function readRow(v: unknown): QuestOverlayRow | null {
 
 /** The row's optional fields, each kept only as a value it can hold. */
 function withOptional(row: QuestOverlayRow, v: Record<string, unknown>): QuestOverlayRow {
-  for (const k of ['zone', 'count', 'inHand', 'npc', 'set', 'for', 'sayTo'] as const) {
+  for (const k of ['zone', 'count', 'inHand', 'npc', 'set', 'for', 'sayTo', 'at'] as const) {
     const t = str(v[k])
     if (t !== undefined) row[k] = t
   }
   if (v.short === true) row.short = true
+  const zones = strs(v.zones).filter((z) => z !== '')
+  if (zones.length > 0) row.zones = zones
+  if (v.zonesMore === true) row.zonesMore = true
   const focus = readFocus(v.focus)
   if (focus !== undefined) row.focus = focus
   if (v.gone === true) row.gone = true

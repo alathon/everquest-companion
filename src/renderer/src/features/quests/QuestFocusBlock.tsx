@@ -25,9 +25,10 @@ import { QuestMarkIcon } from './QuestMarkIcons'
 import { QuestRaiseFold } from './QuestRaiseFold'
 import { useQuestMarkColors } from './questMarkColors'
 import { QuestAwayTag } from './QuestAwayTag'
+import { questZoneList } from '@shared/quests/questZoneWords'
 import { questWarnLines } from '@shared/quests/questPageWarns'
 import { questTakesLines } from '@shared/quests/questWaitTime'
-import { NameLink, QuestWikiLink, ZoneNameLink } from './questUi'
+import { NameLink, QuestWikiLink, ZoneNameLinks } from './questUi'
 
 const dim = { color: 'text.secondary' }
 const LABEL = { ...dim, fontSize: 11, fontWeight: 700, letterSpacing: 0.6, textTransform: 'uppercase' } as const
@@ -160,8 +161,8 @@ function ToLine({ f, n, data, links }: FocusProps): JSX.Element | null {
     <Box data-testid="quest-focus-to" sx={{ mt: 1, fontSize: 13 }}>
       <Box component="span" sx={dim}>{`${to.word}: `}</Box>
       {to.who !== undefined && <NameLink text={to.who} onOpen={() => links.onOpenNpc(to.who ?? '')} />}
-      {to.who !== undefined && zone !== undefined && ' · '}
-      {zone !== undefined && <ZoneNameLink zone={zone} onOpen={() => links.onOpenZone(zone)} />}
+      {to.who !== undefined && questZoneList(to).length > 0 && ' · '}
+      {questZoneList(to).length > 0 && <ZoneNameLinks at={to} onOpen={links.onOpenZone} />}
       {way !== undefined && (
         <Box component="span" sx={dim}>
           {' · '}

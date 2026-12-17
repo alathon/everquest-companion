@@ -18,7 +18,7 @@ import { questMarkBadges, questMarkLines } from '@shared/quests/questMarks'
 import type { QuestOverlayRow } from '@shared/quests/questOverlay'
 import { questSpawnFirstLine, type QuestLack } from '@shared/quests/questReady'
 import { QUEST_FACTION_NOTE_SHORT } from '@shared/quests/questFactionCon'
-import { questOverlayAfterLine, questOverlayWarnLine, questOverlayLackTag, questOverlayRowReady, questOverlaySayLine, questOverlayShort, questOverlayStripe, questOverlayUnknownWord, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
+import { questOverlayAfterLine, questOverlayPlaceLine, questOverlayWarnLine, questOverlayLackTag, questOverlayRowReady, questOverlaySayLine, questOverlayShort, questOverlayStripe, questOverlayUnknownWord, type QuestOverlayViewRow } from '@shared/quests/questOverlayView'
 import { QuestMarkIcon } from '../features/quests/QuestMarkIcons'
 import { HoverCardLayer } from './hoverCardLayer'
 import { ICONS, RowIcon } from './zoneLootIcons'
@@ -26,6 +26,7 @@ import { QuestSayButtons, type QuestSayCopyState } from './questSayCopy'
 import { questSayCommand, questSayTip } from '@shared/quests/questSay'
 import { GOOD_BAD_STANDARD, goodBadVar } from '@shared/goodBad'
 import { questRaidShort } from '@shared/quests/questRaidMark'
+import { questZonesFull } from '@shared/quests/questZoneWords'
 
 const DIM = 'rgba(255,255,255,0.5)'
 const TEXT = '#f2f2f2'
@@ -113,7 +114,7 @@ function RowCard({ row, m }: { row: QuestOverlayViewRow; m: QuestMarkColors }): 
       ))}
       {row.says !== undefined && <div style={{ ...line, color: DIM }}>{`${questSayTip(row.sayTo)}; the /say chip on the row copies it`}</div>}
       {row.npc !== undefined && <div style={{ ...line, color: DIM }}>{`NPC: ${row.npc}`}</div>}
-      {row.zone !== undefined && <div style={{ ...line, color: DIM }}>{`Zone: ${row.zone}`}</div>}
+      {row.zone !== undefined && <div data-testid="quest-overlay-card-zone" style={{ ...line, color: DIM }}>{`${row.zones === undefined ? 'Zone' : 'Zones'}: ${questZonesFull(row)}`}</div>}
       {row.for !== undefined && <div style={{ ...line, color: DIM }}>{`For: ${row.for}`}</div>}
       {row.togetherSize !== undefined && <div style={{ ...line, color: TOGETHER }}>{`Goes with the ${row.togetherSize === 2 ? 'other bracketed step' : `other ${String(row.togetherSize - 1)} bracketed steps`}: any order`}</div>}
     </div>
@@ -274,7 +275,8 @@ function Verb({ row, sub, whole }: { row: QuestOverlayRow; sub: 'zone' | 'for'; 
   return (
     <span style={{ display: 'flex', flexDirection: 'column', flexGrow: 1, flexShrink: 1, minWidth: 0, lineHeight: 1.25 }}>
       <span data-testid="quest-overlay-verb" style={{ ...(whole ? { whiteSpace: 'normal', overflowWrap: 'anywhere' } : TWO_LINES), fontSize: 11, color: done ? DIM : TEXT, opacity: dim ? 0.72 : 1, textDecoration: done ? 'line-through' : undefined }}>{row.verb}</span>
-      {sub === 'zone' && row.zone !== undefined && <span style={{ ...(whole ? {} : CLIP), fontSize: 9, color: DIM }}>{row.zone}</span>}
+      {sub === 'zone' && row.zone !== undefined && <span data-testid="quest-overlay-place" style={{ ...(whole ? {} : CLIP), fontSize: 9, color: DIM }}>{questOverlayPlaceLine(row)}</span>}
+      {sub === 'for' && row.at !== undefined && <span data-testid="quest-overlay-at" style={{ ...CLIP, fontSize: 9, color: DIM }}>{row.at}</span>}
       {sub === 'for' && row.for !== undefined && <span data-testid="quest-overlay-for" style={{ ...CLIP, fontSize: 9, color: DIM }}>{`for: ${row.for}`}</span>}
       <SayLine row={row} />
       <RaidLine row={row} />

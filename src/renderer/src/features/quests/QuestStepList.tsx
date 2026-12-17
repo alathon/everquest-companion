@@ -12,6 +12,7 @@ import type { QuestGraph, QuestGraphNode } from '@shared/quests/questGraphTypes'
 import { questTree, type QuestTreeItem } from '@shared/quests/questGraphView'
 import { questNodeItems } from '@shared/quests/questItemCard'
 import { questZoneGroups, type QuestZoneGroup } from '@shared/quests/questPlan'
+import { questZonesShort } from '@shared/quests/questZoneWords'
 import { questInHand } from '@shared/quests/questTakes'
 import { questNodeSays } from '@shared/quests/questSay'
 import { QUEST_AFTER_GIVE_TITLE } from '@shared/quests/questOverlayView'
@@ -149,6 +150,17 @@ function InHand({ n }: { n: QuestGraphNode }): JSX.Element | null {
   )
 }
 
+/** "· Najena, Befallen and 3 more" after a travel-plan row's verb, on a step that can be done in several zones: its group
+ *  names one of them, or none. */
+function SeveralZones({ n }: { n: QuestGraphNode }): JSX.Element | null {
+  if (n.zones === undefined) return null
+  return (
+    <Box component="span" className="ql-s" data-testid="quest-list-zones" sx={{ color: 'text.secondary', fontSize: 12 }}>
+      {` · ${questZonesShort(n)}`}
+    </Box>
+  )
+}
+
 function ZoneGroup({ group, p }: { group: QuestZoneGroup; p: ListCtx }): JSX.Element {
   const c = p.colors
   const band = bandText(zoneBandFor(group.zone))
@@ -172,6 +184,7 @@ function ZoneGroup({ group, p }: { group: QuestZoneGroup; p: ListCtx }): JSX.Ele
                 <QuestItemText text={n.verb} items={questNodeItems(n)} />
               </span>
               <InHand n={n} />
+              <SeveralZones n={n} />
               <PlanDotRow qs={n.qs} plan={p.plan} colors={c} />
             </span>
           </Row>

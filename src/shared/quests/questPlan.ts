@@ -11,6 +11,7 @@ import type { QuestGraph, QuestGraphNode } from './questGraphTypes'
 import { factionSquash, isIgnored, NO_IGNORED } from './questMarks'
 import { standingRank } from './questState'
 import { itemSourceLine } from './questText'
+import { questZonesShort } from './questZoneWords'
 import type { QuestItemIndex } from './types'
 
 export interface QuestPlanStats {
@@ -37,7 +38,7 @@ export interface QuestStillToGetRow {
   /** still to get: need minus have, never below 0 */
   left: number
   zone?: string
-  /** the zone, else the source line ("Dropped · a giant spider") */
+  /** the zone (the first two of several), else the source line ("Dropped · a giant spider") */
   where: string
   /** plan quests it serves, in plan order */
   for: string[]
@@ -110,7 +111,7 @@ function rowsOf(n: QuestGraphNode, plan: readonly string[], items: QuestItemInde
       have,
       left: Math.max(0, n.need - have),
       ...(n.zone === undefined ? {} : { zone: n.zone }),
-      where: n.zone ?? itemSourceLine(n, items),
+      where: n.zone === undefined ? itemSourceLine(n, items) : questZonesShort(n),
       for: plan.filter((q) => n.qs.includes(q)),
       fromQuest: n.kind !== 'item' && n.kind !== 'kill',
       settled: !isOpen(n)
