@@ -315,8 +315,8 @@ const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** The lines a step with ways adds: "Replaces 12 quest steps", "Faction hit unknown, /con first", "or do the quest, 0 of
  *  12 steps done" (a press takes it), with that way's loss under it; and what makes a planned quest optional. A loss the
- *  wiki states is the step's own mark already. `brief` (a graph box): more than two others are one line, "or 3 others",
- *  and the step's panel has each. */
+ *  wiki states is the step's own mark already. `brief` (a graph box, 160 px a line): "5 of 12 done", and more than
+ *  two others are one line, "or 3 others"; the step's panel has each in full. */
 export function questWayLines(n: Pick<QuestGraphNode, 'ways' | 'optionalFor'>, brief = false): QuestWayLine[] {
   const optional: QuestWayLine[] = n.optionalFor === undefined ? [] : [{ kind: 'optional', text: `Optional for ${n.optionalFor.page}` }]
   return n.ways === undefined ? optional : [...optional, ...ownLines(n.ways), ...otherLines(n.ways.others, brief)]
@@ -331,7 +331,7 @@ function ownLines(w: QuestNodeWays): QuestWayLine[] {
 
 function otherLines(others: readonly QuestOtherWay[], brief: boolean): QuestWayLine[] {
   if (brief && others.length > 2) return [{ kind: 'more', text: `or ${String(others.length)} others` }]
-  return others.flatMap((other): QuestWayLine[] => [{ kind: 'other', text: other.words, other }, ...(other.loss === undefined ? [] : [{ kind: 'loss' as const, text: other.loss }])])
+  return others.flatMap((other): QuestWayLine[] => [{ kind: 'other', text: brief ? other.words.replace(/ steps done$/, ' done') : other.words, other }, ...(other.loss === undefined ? [] : [{ kind: 'loss' as const, text: other.loss }])])
 }
 
 /** The overlay's one line of it: "Replaces 12 quest steps · Faction hit unknown, /con first". */

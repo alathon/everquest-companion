@@ -29,10 +29,12 @@ const overlaps = (page: Page): Promise<string[]> =>
 async function stepDefault(app: App, page: Page): Promise<number> {
   const words = await text(page, KILL)
   check('the kill stands alone for the robe, and says what it replaces', words.startsWith('Kill Brother Zephyl') && words.includes('Replaces 12 quest steps') && words.includes('Faction hit unknown, /con first'), words)
-  check('the other way is on its box, with how far it is', /or do the quest, \d+ of 12 steps done/.test(await text(page, `${KILL} ${OTHER}`)), await text(page, `${KILL} ${OTHER}`))
+  check('the other way is on its box, with how far it is', /or do the quest, \d+ of 12 done/.test(await text(page, `${KILL} ${OTHER}`)), await text(page, `${KILL} ${OTHER}`))
   check('the long way is not drawn', !(await has(page, nodeSel(ROBE))) && !(await has(page, nodeSel('q:Monk Headband Quests'))) && !(await has(page, nodeSel('q:Monk Sash Quests'))))
   const card = await text(page, '[data-testid="quest-next"][data-key$="~or"]')
   check('its Next card says so too, with the level and the spawn', card.includes('kill Brother Zephyl or Brother Qwinn') && card.includes('Replaces 12 quest steps · level 61') && card.includes('Brother Qwinn: Rare spawn'), card)
+  await page.evaluate(() => document.querySelector('[data-testid="quest-next"]')?.scrollIntoView({ block: 'start' }))
+  await capture(app, page, 'ways-next-1300', { still: true })
   check('no item of the long way is asked for', !(await text(page, '[data-testid="quest-items-needed"]')).includes('Silk Swatch'))
   await capture(app, page, 'ways-kill-1300')
   await page.click('[data-testid="quest-zones"]')
@@ -86,6 +88,32 @@ export async function stepWays(app: App, page: Page): Promise<void> {
   await stepOptional(page, steps)
   await stepSwap(app, page, steps)
   await resize(app, 2300, 1500)
+}
+
+/** The quest on the page is in the plan, whatever the steps before left. */
+async function ensurePlanned(page: Page): Promise<void> {
+  const toggle = '[data-testid="quests-plan-toggle"]'
+  await page.waitForSelector(toggle, { timeout: 15_000 })
+  if (!(await text(page, toggle)).includes('In plan')) await page.click(toggle)
+}
+
+/** The plan with the epic and its headband quest, the kill shown: the quest stays, and says what it is optional for. The page
+ *  open is the epic's, with the quest way picked. */
+export async function stepPlanOptional(app: App, page: Page, openBand: () => Promise<boolean>): Promise<void> {
+  await page.click(`[data-testid="quest-node-box"][data-key="${ROBE}"] ${OTHER}`)
+  check('the kill is back', await comes(page, KILL, true))
+  await ensurePlanned(page)
+  if (!check('the headband quest opens', await openBand())) return
+  await ensurePlanned(page)
+  await page.click('[data-testid="quests-nav-plan"]')
+  const chip = '[data-testid="quest-plan-optional"]'
+  const said = await settle(() => text(page, chip), (t) => t !== '', { timeoutMs: 15_000 })
+  check('the plan says the headband quest is optional, and why', said === 'optional for Monk Epic Quest' && (await page.getAttribute(chip, 'title')) === 'Optional for Monk Epic Quest: kill Brother Zephyl or Brother Qwinn instead', said)
+  const box = '[data-testid="quest-node-box"][data-key="r:Monk Headband Quests"]'
+  check('so does its last box', (await text(page, `${box} [data-testid="quest-way-optional"]`)) === 'Optional for Monk Epic Quest')
+  await resize(app, 1300, 1100)
+  await page.evaluate(() => document.querySelector('[data-testid="quest-plan"]')?.scrollIntoView({ block: 'start' }))
+  await capture(app, page, 'ways-plan-1300', { still: true })
 }
 
 /** The Shaman Epic's first kill: one of four, the others in its panel. */

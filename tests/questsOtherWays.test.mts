@@ -80,6 +80,7 @@ test('the Monk Epic: the kill stands alone for the robe, and no step, count or t
   assert.deepEqual([k.lines, k.need, k.optional], [['Kill Brother Zephyl · 1 more', 'Robe of the Lost Circle', 'The Rathe Mountains · L61'], 1, undefined])
   for (const gone of [ROBE, BAND, 'q:Monk Sash Quests', 'i:needle of the void', 'i:the idol', 'i:silk swatch']) assert.equal(g.byKey.has(gone), false, gone)
   assert.deepEqual(questWayLines(k).map((l) => l.text), ['Replaces 12 quest steps', 'Faction hit unknown, /con first', 'or do the quest, 0 of 12 steps done'])
+  assert.equal(questWayLines(k, true).at(-1)?.text, 'or do the quest, 0 of 12 done')
   assert.equal(questStepCount(g).total, g.nodes.length)
   const rows = [...questItemsNeeded(g, [], PACK.items), ...questStillToGet(g, [], PACK.items)].map((r) => r.item)
   assert.ok(rows.includes('Robe of the Lost Circle') && !rows.some((i) => ['Purple Headband', 'The Idol', 'Silk Swatch', 'Needle of the Void'].includes(i)), rows.join(', '))

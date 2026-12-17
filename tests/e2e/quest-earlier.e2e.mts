@@ -17,7 +17,7 @@ import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs
 import { nodeSel, openQuest } from './questsSteps.mjs'
 import { stepLargest } from './questEarlierLargeSteps.mjs'
 import { capture, resize, type App } from './questEarlierShots.mjs'
-import { stepOneOf, stepWays } from './questWaysSteps.mjs'
+import { stepOneOf, stepPlanOptional, stepWays } from './questWaysSteps.mjs'
 import { stepGrab, stepGrabOverlay } from './questGrabSteps.mjs'
 
 const MONK = 'Monk Epic Quest'
@@ -263,6 +263,10 @@ async function secondRun(log: FixtureLog, userData: string): Promise<void> {
     check('after a relaunch the way picked is kept, and the earlier quests are open again', (await openEpic(page)) && (await comes(page, nodeSel('i:gnoll pup scalp'), true)))
     await page.click(BUTTON)
     check('"Fold earlier quests" shuts them all', (await comes(page, nodeSel('i:gnoll pup scalp'), false)) && !(await has(page, nodeSel('r:Monk Sash Quests'))) && (await text(page, BUTTON)) === 'Expand earlier quests (2)')
+    await stepPlanOptional(app.app, page, async () => {
+      await listWithEpics(page, false)
+      return openQuest(page, 'Monk Headband Quests')
+    })
   } finally {
     await app.close()
   }
