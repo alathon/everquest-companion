@@ -3531,6 +3531,15 @@ Laws
   quest: no turn-in to the giver is invented (`combineEnds`); the thing made, held, reads the step held.
 - ONE SUM OF WHAT A PLAN NEEDS: `questItemsNeeded` (questPlan.ts), read by the Keep line, the Sell warnings, the tables and
   the maps' loot list through `questPlanItemNeeds`; a node that is only another way to a copy has no row. Never total needs elsewhere.
+- TWO STEPS OF ONE ITEM NAME ARE NOT ALWAYS ONE (review 2026-12-16, `questsPlaceReview.test.mts`). In one quest: as many
+  hand-ins in a row as steps getting the item take a copy each (`questCopyTaken`, The Emissary). In a plan: two quests'
+  steps giving the item from two people, or one given and one looted, are two nodes (`questGraphApart.ts`), ticked under
+  the key each has on its own page; merged by name, the second quest lost its whole chain. Steps naming no NPC still merge.
+- A QUEST'S BOX GIVES ONE OR SEVERAL ITEMS: asked for two rewards of one quest it carries `yields`, one need row each
+  (Shadow Knight Epic's three Darkforge pieces); in a plan each stands for the step giving it, and a reward no step of the
+  planned quest gives stays a thing to get (`plannedBoxEdges`). Never sum two items into one count.
+- A TICK BELONGS TO ONE NODE: a node that takes another's key (`alsoTicks`) takes it off whoever holds that key
+  (`questTicksApart`); `nodeTickKeys` never writes a `notTicks` key.
 - "KILL X AND LOOT Y OR PERFORM THE FOLLOWING" as a part's name is a step of its own beside the group (`questShortcut.ts`,
   id `<first step>~or`, an edge of 0): never keyed by the item, never a Next tile. Only the Monk Epic has one.
 - EXPAND EARLIER QUESTS (`questEarlier.ts`): the graph is built again a level at a time (2 to 4 builds, at most 30 ms). The

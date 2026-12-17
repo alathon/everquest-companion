@@ -81,7 +81,7 @@ test('Shadow Knight Epic: three pieces from one quest are three items, one each,
   }
   const g = graph(['Shadow Knight Epic Quest'])
   assert.deepEqual(must(g.byKey, 'r:Shadow Knight Epic Quest').gives?.map((x) => x.item), ["Lhranc's Token"])
-  assert.equal(must(g.byKey, 'q:Darkforge Armor Quests').lines[0], 'Quest for Darkforge Breastplate +2 more')
+  assert.equal(must(g.byKey, 'q:Darkforge Armor Quests').lines[0], 'Quest for 3 items')
 })
 
 test('four combines each use up a Geozite Tool, with its quest planned too', () => {

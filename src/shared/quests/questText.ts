@@ -184,8 +184,10 @@ const splitPart = (n: Pick<QuestGraphNode, 'splitOf' | 'splitInto'>): boolean =>
 function questLines(n: QuestGraphNode, ctx: TextCtx): Lines {
   const drop = n.sources?.shown[0]?.name
   const what = drop === undefined ? (n.open ? 'click to fold' : 'click to expand') : `or loot ${drop}`
-  const more = (n.yields?.length ?? 1) > 1 ? ` +${String((n.yields?.length ?? 1) - 1)} more` : ''
-  return [n.item ? 'Quest for ' + shownIn(ctx.items, n.item) + more : 'Quest: do it first', n.quest ?? '', `${n.open ? '▾' : '▸'} ${what}`]
+  // several of its rewards: how many (a name and "+2 more" is cut off); the hover words name them
+  const several = n.yields?.length ?? 0
+  const reward = several > 1 ? `${String(several)} items` : shownIn(ctx.items, n.item ?? '')
+  return [n.item ? 'Quest for ' + reward : 'Quest: do it first', n.quest ?? '', `${n.open ? '▾' : '▸'} ${what}`]
 }
 
 const LINES: Record<QuestNodeKind, (n: QuestGraphNode, ctx: TextCtx, kids: readonly QuestGraphNode[]) => Lines> = {
