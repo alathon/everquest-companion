@@ -21,6 +21,7 @@ import type { QuestPageActions } from './QuestPage'
 import type { QuestLinks } from './questPlaces'
 import { QuestHeldExportNotice, QuestPlanChips, QuestPlanConflicts, QuestPlanStatCards, QuestStillToGet } from './QuestPlanParts'
 import { QuestWhatToDo } from './QuestWhatToDo'
+import { useQuestGrab } from './useQuestGrab'
 import { QuestPlanSellWarnings } from './QuestPlanSellWarnings'
 import { QuestEpicKeepFold } from './QuestEpicKeepFold'
 
@@ -107,6 +108,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
   const ignored = useDontCareFactions().keys
   const summary = useMemo(() => (rg === null ? null : questPlanSummary(rg.graph, rg.quests, data.items, ignored)), [rg, data, ignored])
   const oldSteps = useMemo(() => (rg === null ? [] : questOldSteps(progress, rg.graph, plan)), [rg, progress, plan])
+  const grab = useQuestGrab({ page: null, graph: rg?.graph ?? null, data, progress, evidence: p.evidence })
   if (p.actions.loading) {
     return (
       <Box data-testid="quest-plan">
@@ -153,6 +155,7 @@ export function QuestPlanPage(p: QuestPlanPageProps): JSX.Element {
             plan={plan}
             quests={rg.quests}
             {...(sparseNote(sparse) === undefined ? {} : { sparseNote: sparseNote(sparse) })}
+            grab={{ list: grab, title: 'your plan', onOpenItem: p.links.onOpenItem }}
             pageState={p.pageState}
             onPageState={p.onPageState}
             onOpenNode={p.onOpenNode}
