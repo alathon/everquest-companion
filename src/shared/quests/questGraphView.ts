@@ -136,21 +136,34 @@ export function questUsedBy(quest: QuestEntry, items: QuestItemIndex, quests: re
   return usedByUpTo({ quest, items, quests, details, max: QUEST_USED_BY_MAX })
 }
 
-/** Every quest page that needs this quest's reward, by the same rule, uncapped: the next-in-chain list
- *  (questNextChain.ts) shows five per quest itself, then "+N more". */
-export function questUsedByAll(quest: QuestEntry, items: QuestItemIndex, quests: readonly QuestEntry[], details: QuestDetailIndex = {}): string[] {
-  return usedByUpTo({ quest, items, quests, details, max: Number.POSITIVE_INFINITY })
+/** Every quest page that takes in what this quest ends in (`rewards`: questFinalReward.ts, else every reward its page
+ *  lists), uncapped: the next-in-chain list (questNextChain.ts) shows five per quest itself, then "+N more". A page that
+ *  only names the item takes nothing in (`questTakesIn`). */
+export function questUsedByAll(quest: QuestEntry, x: { items: QuestItemIndex; quests: readonly QuestEntry[]; details?: QuestDetailIndex; rewards?: readonly string[] }): string[] {
+  return usedByUpTo({ ...x, quest, details: x.details ?? {}, max: Number.POSITIVE_INFINITY, takesIn: true })
 }
 
-function usedByUpTo(x: { quest: QuestEntry; items: QuestItemIndex; quests: readonly QuestEntry[]; details: QuestDetailIndex; max: number }): string[] {
+/** Quest page `d` takes `item` in: a step hands it over or needs it, the page's hand-ins list it, or a step that does not
+ *  give it names it ("combine 4 Crystallized Sulfur", "the item from The Regurgitonic quest"). A page with neither steps
+ *  nor hand-ins is taken at its item list (true). A page that only mentions it elsewhere sends nobody for it. */
+export function questTakesIn(d: QuestDetailIndex[string] | undefined, item: string): boolean {
+  const steps = d?.steps ?? []
+  const key = item.toLowerCase()
+  if (steps.length === 0 && (d?.handIns?.length ?? 0) === 0) return !(d?.mentioned ?? []).some((m) => m.toLowerCase() === key)
+  const taken = [...(d?.handIns ?? []), ...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])])]
+  return taken.some((g) => g.item.toLowerCase() === key) || steps.some((s) => s.text.toLowerCase().includes(key) && !(s.receives ?? []).some((r) => r.toLowerCase() === key))
+}
+
+function usedByUpTo(x: { quest: QuestEntry; items: QuestItemIndex; quests: readonly QuestEntry[]; details: QuestDetailIndex; max: number; rewards?: readonly string[]; takesIn?: boolean }): string[] {
   const out: string[] = []
   const add = (page: string): void => {
     if (page !== x.quest.page && !out.includes(page) && out.length < x.max && !questHiddenByDefault(x.details[page])) out.push(page)
   }
   const needing = (name: string): string[] => x.quests.filter((q) => (q.requiredItems ?? []).some((i) => i.toLowerCase() === name)).map((q) => q.page)
-  for (const r of x.quest.rewards ?? []) {
-    const listed = x.items[r.name]?.usedBy
-    ;(listed?.length ? listed : needing(r.name.toLowerCase())).forEach(add)
+  for (const name of x.rewards ?? (x.quest.rewards ?? []).map((r) => r.name)) {
+    const listed = x.items[name]?.usedBy
+    const users = listed?.length ? listed : needing(name.toLowerCase())
+    users.filter((page) => x.takesIn !== true || questTakesIn(x.details[page], name)).forEach(add)
   }
   return out
 }

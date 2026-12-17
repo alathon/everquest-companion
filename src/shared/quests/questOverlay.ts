@@ -25,7 +25,7 @@ import { questOpenSteps, type QuestLack } from './questReady'
 import type { QuestOverlayTreeKind, QuestOverlayTreeRow } from './questOverlayTree'
 import type { QuestWay } from './questWay'
 import { questFocus, questFocusInputWords, questFocusOutWords, type QuestFocus } from './questFocus'
-import { questInHand, type QuestHandOver } from './questTakes'
+import { questInHand, questMakeWords, type QuestHandOver } from './questTakes'
 import { questAwayTag } from './questAway'
 import { npcZone } from './questZone'
 import type { QuestDetailIndex, QuestItemIndex, QuestNpcIndex } from './types'
@@ -214,10 +214,11 @@ function sayOf(n: QuestGraphNode, x: QuestOverlayRowsInput): Pick<QuestOverlayRo
 
 function rowOf(n: QuestGraphNode, base: Pick<QuestOverlayRow, 'state' | 'marks' | 'lacks'>, x: QuestOverlayRowsInput): QuestOverlayRow {
   const zone = n.zone ?? npcZone(n.npc, x.npcs)
-  const count = questNodeHave(n)
   const npc = npcLine(n, x.npcs)
   const set = questConcurrentKey(n)
-  const inHand = questInHand(n)
+  // one count a row (owner 2026-12-16): what is in hand on a step taking several things, else have / need
+  const inHand = [questInHand(n), questMakeWords(n)].filter((w) => w !== '').join(' · ')
+  const count = inHand === '' ? questNodeHave(n) : ''
   const { focus, ...fetch } = focusOf(n, x)
   return {
     key: n.key,

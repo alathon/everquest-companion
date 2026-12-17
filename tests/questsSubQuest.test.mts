@@ -200,7 +200,8 @@ test('the whole pack: a sub-quest node carrying a step is an input of a hand-in 
       if (n.kind !== 'quest' || n.step === undefined || n.item === undefined) continue
       carried++
       const item = n.item.toLowerCase()
-      const takers = n.parents.map((k) => must(g.byKey, k)).filter((p) => (p.gives ?? []).some((x) => x.item.toLowerCase() === item))
+      // a hand-in takes it, or a combine (the Necromancer Skullcap's bookmark goes into a hilt)
+      const takers = n.parents.map((k) => must(g.byKey, k)).filter((p) => (p.gives ?? []).some((x) => x.item.toLowerCase() === item) || (p.kind === 'combine' && p.kidCounts[p.kids.indexOf(n.key)] > 0))
       assert.ok(takers.length > 0, `${q.page}: ${n.key} feeds no hand-in that takes ${n.item}`)
     }
   }

@@ -175,6 +175,9 @@ function rootHeldProves(n: QuestGraphNode, parents: readonly QuestGraphNode[], c
   if (page === undefined || parents.length > 0 || !n.item) return true
   // A quest ending in a swap (questSwap.ts): its rewards are one reward in two forms, and either form held proves it.
   if (swapCoversRewards(n)) return (allYieldsHeld(n) ? [n.item] : (n.swapWith ?? [])).every((i) => rewardProvesQuest(ctx.items[i], page))
+  // A quest that ends in a combine has no turn-in left: what it makes, held, is all there is to do (questStepTree.ts
+  // `combineEnds`). The step reads held, the word for it, never done.
+  if (n.kind === 'combine' && n.rewards?.length === 1) return true
   // One root standing for several rewards (an armour set drawn as one quest): one piece proves nothing.
   if ((n.rewards?.length ?? 1) > 1) return false
   return rewardProvesQuest(ctx.items[n.item], page)

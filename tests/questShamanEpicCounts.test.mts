@@ -43,8 +43,8 @@ for (const combine of [false, true]) {
     for (const k of ['i:black fur boots', 'i:a small gem', 'i:envy', "i:marr's promise", 'i:shield of falsehood', 'i:a broken arrow', 'i:opaque gem', 'i:tiny gem']) {
       assert.equal(must(g.byKey, k).need, 1, k)
     }
-    // the final still names its three rewards: one run of the chain for all of them
-    assert.deepEqual(must(g.byKey, 'r:Shaman Epic Quest').rewards, ['Shield of Falsehood', 'Black Fur Boots', 'Spear of Fate'])
+    // the final names what it gives; the shield and the boots are earlier steps' (owner 2026-12-16, questFinalReward.ts)
+    assert.deepEqual(must(g.byKey, 'r:Shaman Epic Quest').rewards, ['Spear of Fate'])
   })
 
   test(`Shaman Epic Quest (${mode}): the completed booklet is handed in after its combine, one booklet`, () => {

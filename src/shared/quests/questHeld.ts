@@ -121,6 +121,7 @@ export function questNodeHave(n: { have: number; need: number; sameItemNeed?: nu
   if (n.item === undefined || n.state === 'done' || n.kind === 'quest' || n.kind === 'gate' || n.kind === 'coin') return ''
   const have = n.yields !== undefined && n.yields.length > 1 ? Math.min(n.have, ...n.yields.slice(1).map((_, i) => n.yieldsHave?.[i + 1] ?? 0)) : n.have
   const need = questHeldNeed(n)
-  if (need <= 1 && have <= 0) return ''
+  // none held, one needed here: no count ("0 / 2" on each of the two Metal Pipes read as two of each, owner 2026-12-16)
+  if (n.need <= 1 && have <= 0) return ''
   return `${String(have)} / ${String(need)}`
 }

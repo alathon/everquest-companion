@@ -60,6 +60,32 @@ export function questInHand(n: Pick<QuestGraphNode, 'takes' | 'state'>): string 
   return away.length === 0 ? head : `${head} · ${questAwaySummary(away)}`
 }
 
+/** A step that must be done more than once says so in words ("make 2, 1 held"); '' for one. The node's "0 / 2" beside "0 of
+ *  4 in hand" read as two counts of one thing (owner 2026-12-16, "all the number are duplicated lol"). */
+export function questMakeWords(n: Pick<QuestGraphNode, 'takes' | 'state' | 'need' | 'have'>): string {
+  if (questInHand(n) === '' || n.need < 2) return ''
+  return `make ${String(n.need)}` + (n.have > 0 ? `, ${String(n.have)} held` : '')
+}
+
+/**
+ * The ONE count a graph node shows after its name: on a step taking several things how many of them are in hand, cut
+ * shorter until the name keeps its room ("1 of 3 in hand · 1 in bank", "1 of 3 in hand", "1 of 3"; the hover has it all),
+ * else `have` (questNodeHave's "2 / 4"), else the count in the name. `room` in characters, the name's included.
+ */
+export function questNodeTally(n: Pick<QuestGraphNode, 'takes' | 'state'>, x: { name: string; have: string; need: string }, room = NAME_ROOM): { text: string; inHand: boolean } {
+  const full = questInHand(n)
+  if (full === '') return { text: x.have === '' ? x.need : x.have, inHand: false }
+  const bare = full.split(' · ')[0]
+  const short = bare.replace(/ in hand$/, '')
+  const fits = [full, bare].find((w) => x.name.length + w.length * COUNT_WIDTH <= room)
+  return { text: fits ?? short, inHand: true }
+}
+
+/** A node's name line holds about this many of the name's bold characters (160 px at 7 px each). */
+const NAME_ROOM = 23
+/** The count's small characters against the name's bold ones. */
+const COUNT_WIDTH = 0.8
+
 /** One input's mark: ✓ on you, ○ not held, or its place ("In bank") when held but not on you. */
 export const questInputMark = (x: Pick<QuestNodeInput, 'done' | 'away'>): string => (!x.done ? '○' : x.away === undefined ? '✓' : `▲ ${questAwayTag({ place: x.away })}:`)
 

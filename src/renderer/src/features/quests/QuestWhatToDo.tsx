@@ -25,7 +25,7 @@ import type { QuestEntry } from '@shared/types'
 import type { QuestGraph } from '@shared/quests/questGraphTypes'
 import { questNextSteps } from '@shared/quests/questNext'
 import { questRewardItem } from '@shared/quests/questItemCard'
-import { questNextInChain, questNextUndrawn, type QuestNextLink } from '@shared/quests/questNextChain'
+import { questNextInChain, questNextUndrawn, questsBefore, type QuestNextLink } from '@shared/quests/questNextChain'
 import { questOutOfEra } from '@shared/questEra'
 import { useMetVersion } from '../../lib/useMetInLog'
 import { QuestNextList } from './QuestNextList'
@@ -86,7 +86,7 @@ function useNextInChain(p: QuestWhatToDoProps): { links: QuestNextLink[]; expand
   const met = useMetVersion() // the era scope (`questOutOfEra`) moves with it
   const sources = p.quests ?? NO_QUESTS
   const links = useMemo(
-    () => (void met, questNextInChain({ sources, roots: graph.questRoots, items: data.items, quests: data.quests, details: data.details, byPage: data.byPage, skip: new Set(plan ?? NO_PAGES), outOfEra: (q) => questOutOfEra(q), expanded })),
+    () => (void met, questNextInChain({ sources, roots: graph.questRoots, finals: graph.questFinals, before: questsBefore(graph), items: data.items, quests: data.quests, details: data.details, byPage: data.byPage, skip: new Set(plan ?? NO_PAGES), outOfEra: (q) => questOutOfEra(q), expanded })),
     [sources, graph, data, plan, expanded, met]
   )
   const expand = useCallback((via: string) => setExpanded((s) => new Set([...s, via])), [])
@@ -129,7 +129,7 @@ function StepsPane({ p, shown, grouped, mode, width, colors, onNode, usedByName,
   const allDone = shown.nodes.length === 0
   // what the graph cannot draw beside a final step: all of it in the List view, the hidden ones here
   const undrawn = useMemo(() => questNextUndrawn(next, mode === 'graph' && !allDone ? shown.byKey : null), [next, mode, allDone, shown])
-  const list = (title?: string): JSX.Element => <QuestNextList links={undrawn} byPage={p.data.byPage} onOpenQuest={p.onOpenQuest} onExpand={onExpandNext} {...(title === undefined ? {} : { title })} />
+  const list = (title?: string): JSX.Element => <QuestNextList links={undrawn} byPage={p.data.byPage} onOpenQuest={p.onOpenQuest} onExpand={onExpandNext} finals={p.graph.questFinals} {...(title === undefined ? {} : { title })} />
   return (
     <>
       {allDone ? (

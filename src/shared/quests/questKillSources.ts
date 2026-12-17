@@ -103,6 +103,12 @@ export function questKillSources(n: KillNode, items: QuestItemIndex, npcs: Quest
   return { shown: ordered(n, all, own, npcs).slice(0, QUEST_SOURCES_MAX), total }
 }
 
+/** A quest's box whose reward a mob drops too: the other way to the item the step takes (owner 2026-12-16: the Red Sash of
+ *  Order is the Monk Sash Quests', and Ran`Un drops it). Undefined when only quests give it. */
+export function questDropsToo(n: Pick<QuestGraphNode, 'item'>, items: QuestItemIndex): QuestKillSources | undefined {
+  return questGetSources({ kind: 'item', item: n.item, how: 'Loot' }, items)?.sources
+}
+
 function stepNpc(npc: string, zone: string | undefined, npcs: QuestNpcIndex): QuestDropSource {
   const info = npcs[npc]
   const z = zoneDisplay(info?.zones?.[0] ?? zone)
