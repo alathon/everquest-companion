@@ -55,6 +55,7 @@ import {
 // THE TRACKING ALLOW-LIST (JOS-168). The controls are on the Buffs TAB — this window only obeys
 // them, which is why the hook is handed the overlay bridge (no setter on it, by construction).
 import type { BuffAllowPrefs } from '@shared/buffAllow'
+import { buffOverlayRows } from '../../../shared/buffOverlayRows'
 import { useBuffAllow } from '../features/buffs/useBuffAllow'
 import { useSecondsClock } from '../lib/useSecondsClock'
 import { useTimerDismissals } from './useTimerDismissals'
@@ -501,7 +502,8 @@ function drawnRows(
 ): BuffTimerRow[] {
   const mine = rowsForSurface(buildTimerRows(model.buffs, model.timers), model.kind)
   const shown = filterAllowedRows(filterPermanentRows(mine, view.showPermanent), view.allow)
-  return dismissTimerRows(orderTimerRows(shown, view.grouping), view.dismissals)
+  const rows = model.kind === 'buffs' ? buffOverlayRows(shown, model.buffs, view.allow) : shown
+  return dismissTimerRows(orderTimerRows(rows, view.grouping), view.dismissals)
 }
 
 export default function BuffsOverlay({ kind }: { kind: TimerOverlayKind }): JSX.Element {

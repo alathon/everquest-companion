@@ -37,6 +37,7 @@ const ALLOWED = new Map([
   ['features/alerts/BannerBlock.tsx', 'an alert\'s banner'],
   ['features/alerts/SpeechBlock.tsx', 'an alert\'s speech'],
   ['features/bazaar/BazaarWatchPanel.tsx', 'a watch on or off'],
+  ['features/buffs/BuffOverlayOptions.tsx', 'saved timer-window settings, not filters on this page'],
   ['features/buffs/BuffsView.tsx', 'what the timer windows track'],
   ['features/buffs/UnknownSourceSwitch.tsx', 'what the engine tracks'],
   ['features/chat/ChatNoiseDialog.tsx', 'a noise rule on or off'],

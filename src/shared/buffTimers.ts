@@ -221,6 +221,8 @@ export interface BuffTimersSnap {
 export type TimerMode = 'countdown' | 'elapsed' | 'permanent'
 
 export interface BuffTimerRow {
+  /** A checked spell absent from the player, shown as a reminder rather than a live timer. */
+  missing?: true
   /** Stable across ticks so React keys and e2e selectors do not churn. */
   id: string
   kind: 'buff' | 'debuff' | 'cc'
@@ -457,7 +459,7 @@ export function timerDrops(
   opts: { rebuilt: boolean }
 ): TimerDrop[] {
   if (prev === null || opts.rebuilt) return []
-  const onBuffs = (r: BuffTimerRow): boolean => timerRowSurface(r) === 'buffs'
+  const onBuffs = (r: BuffTimerRow): boolean => !r.missing && timerRowSurface(r) === 'buffs'
   const live = new Set(current.filter(onBuffs).map((r) => r.id))
   return prev.filter((r) => onBuffs(r) && !live.has(r.id)).map((r) => ({ id: r.id, name: timerDropLabel(r) }))
 }
