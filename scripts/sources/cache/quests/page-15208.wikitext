@@ -56,7 +56,7 @@ __NOTOC__
 
 == Short Faction Walkthrough ==
 
-'''Faction grinding may no longer be possible. Following all the quests steps gives max ally faction then receiving the Spear gives a -2000 faction penalty.'''
+'''Faction grinding may no longer be possible. Tiny gem turn in caps at +100 (Amiable) on EQL. Following all the quests steps gives max ally faction then receiving the Spear gives a -2000 faction penalty.'''
 
 You can fast track the faction grind by using a gate + resurrection trick near any of the mobs that spawn the lesser spirit for the gem turn in. The method requires three players, the shaman, a cleric, and someone random to hail lock Bondl. Here is how I did it:
 

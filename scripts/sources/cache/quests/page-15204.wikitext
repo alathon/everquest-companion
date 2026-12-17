@@ -351,6 +351,8 @@ You say, 'I am ready to depart.'
 
 '''Head to Firiona Vie.  Around 9 PM game time, Tracker Azeal despawns and reappears in a form indifferent to everyone, then walks out of the outpost.'''
 
+<nowiki>***</nowiki>In EQL, It's now Tomar's Terrorfields and Tracker Azaeal will be up at (-2571, -1559, -3)
+
 : Tracker Azeal says 'I'm going to start my patrol. I'll report back by morning.'
 
 '''He wanders off and ends up near a boulder at -2560, -1520, where he kneels (the sign he said to watch for). He still doesn't respond to hails. At this point you give him the [[Coin]].'''

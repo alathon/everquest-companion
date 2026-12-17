@@ -1,6 +1,6 @@
 {
  "source": "eqlwiki.com — |respawn_time on every page in the committed mob catalog",
- "scrapedAt": "2026-12-16",
+ "scrapedAt": "2026-12-17",
  "rows": [
   {
    "key": "a bandit",
@@ -118,12 +118,6 @@
    "page": "A Di`zok Observer",
    "text": "18 minutes",
    "seconds": 1080
-  },
-  {
-   "key": "a dracoliche",
-   "page": "A dracoliche",
-   "text": "7 Days (+/- 8 Hours)",
-   "seconds": 604800
   },
   {
    "key": "a dusty werebat",
@@ -1323,12 +1317,6 @@
    "seconds": 3600
   },
   {
-   "key": "dread",
-   "page": "Dread",
-   "text": "Every 72 hours +- 8 hours",
-   "seconds": 259200
-  },
-  {
    "key": "dread wraith",
    "page": "Dread Wraith",
    "text": "?"
@@ -1514,12 +1502,6 @@
    "page": "Frebin Tinderhue",
    "text": "7 min",
    "seconds": 420
-  },
-  {
-   "key": "fright",
-   "page": "Fright",
-   "text": "Every 72 hours +- 8 hours",
-   "seconds": 259200
   },
   {
    "key": "froglok chef",
@@ -2881,12 +2863,6 @@
    "page": "Telkorenar",
    "text": "7 days +/- 8 hours",
    "seconds": 604800
-  },
-  {
-   "key": "terror",
-   "page": "Terror",
-   "text": "Every 72 hours +- 8 hours",
-   "seconds": 259200
   },
   {
    "key": "terror wraith",

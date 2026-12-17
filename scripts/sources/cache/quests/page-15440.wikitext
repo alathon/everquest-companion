@@ -35,6 +35,22 @@ These are the quests to get the keys to enter [[Old Sebilis]] and [[Veeshan's Pe
 
 '''For the [[Trakanon Idol]] (key to [[Old Sebilis]]):'''
 
+You say, 'Hail, Emperor Ganak'
+
+: Emperor Ganak says, 'Greetings. It has been long since I was aware on this plane.  Who are you and what do you want of me, Ganak, wyrm scourge and slayer of Jaled-Dar?'
+
+You say, 'Old Sebilis'
+
+: Emperor Ganak says, 'An adventurer who wishes to enter the inner city of Sebilis, you say?  There are only two ways in, either the [glowing orb] in the heart of the ruins in the outer city, or via one of the tortured souls who wander the jungles nearby.'
+
+You say, 'glowing orb'
+
+: Emperor Ganak says, 'The glowing orb is activated by a special key, an idol crafted in the likeness of the dread Trakanon, Reaver of Sebilis.  I have this idol and will give it to you, but only if you give me two [medallions] representing the Iksar tribes of old.'
+
+You say, 'medallions'
+
+: Emperor Ganak says, 'There were five different tribes of my people. The Kunzar, Kylong, Nathsar, Obulus, and Jarsath.  Each of the tribes had a medallion that represented it, but the tribes were crushed long ago by the warriors of the Kunzar and their remains lie buried beneath the rubble of ages.  If you can return to me the medallions of the Kunzar and Nathsar, I will give you the idol of Trakanon.'
+
 * The [[Medallion of the Kunzar]] drops from the [[froglok forager]] in [[Trakanon's Teeth]].
 * The [[Medallion of the Nathsar]] drops from the [[froglok hunter]] in [[Trakanon's Teeth]].
 

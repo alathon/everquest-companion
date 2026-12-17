@@ -48,6 +48,8 @@ Changed your gear? Export and import it again, review your stats and share again
 * '''Choose what to share.''' To send drop reports only, leave '''Drop observations''' on and turn off '''Wiki contributions''' in '''Settings → Features'''. To pause collection and uploads, turn off '''Collect and sync drop observations'''. Saved reports stay queued.
 
 == Edit the wiki ==
+For [[Help:Contents#Item Page Blueprint|item contributions]], use tier 0 values. Preserve <code>|Neg=yes</code> on [[Template:Itempage]] when editing other fields. Add it only if you confirmed that motes make penalties stronger. An empty or omitted field means <code>Neg=no</code>. At +11, check the '''Amplification Exaltation''' slot before comparing stats. The word “Augmented” can refer to other slots.
+
 '''What can happen automatically?''' While you're signed in with '''Wiki contributions''' on, EoZ can add missing loot to a mob page when the source is clear. Optional item reading can also publish a new item page with a screenshot.
 
 '''To read a missing item''', go to '''Settings → Screen reading'''. Turn on '''Enable screen reading''' and use '''Choose source''' to select your game window. Select the missing item in '''Contribute to Wiki''', open its full examine window in game and choose '''Start item reading'''. Use '''Pause reading''' when you're done.

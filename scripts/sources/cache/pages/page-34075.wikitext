@@ -77,7 +77,7 @@ Consider yourself warned!
 |-
 | [[Drolvarg Scoundrel]]
 | N/A
-| {{:Veridix's Shortsword}}, {{:Sarnak Channeler Staff}}, {{:Orchid Bloom Katana}}, {{:Katana of Enduring Stone}}
+| {{:Veridix's Shortsword}}, {{:Sarnak Channeler Staff}}, {{:Orchid Bloom Katana}}, {{:Katana of Enduring Stone}}, {{:Katana of Endurance}}, {{:Blood Orchid Katana}}, {{:Shissar Deathspeaker Staff}}
 |-
 | [[Phara Dar]]
 | Magic Resist

@@ -29,6 +29,8 @@
 </li><li> {{:Occultist Skullcap}} (#5)
 </li><li> {{:Revenant Skullcap}} (#6)
 </li><li> {{:Sorcerer Skullcap}} (#7)
+</li><li> {{:Necromancer Skullcap}} (#8)
+</li><li> {{:Demi Lich Skullcap}} (#9)
 </li></ul>
 
 == Necromancer 1st Rank ==
@@ -160,6 +162,87 @@ It creates the [[Barbed Scale Whip]] (lore of "The Lash of Kozzdavada"). Take th
 : An Iksar hermit takes the flail and vanishes with a brilliant flash!  Within your hands appears a skullcap.  You hear a voice echo through the cave.   'Well done.  You are a formidable necromancer.  We thank you.'
 
 '''You receive the [[Necromancer Skullcap]].'''
+
+The next quest starts outside of Cabilis, so head to [[The Overthere]].
+
+== Necromancer 9th rank ==
+
+To begin the next step, find the Iksar [[Ixpacan]] at (51, -1066, -564) in [[The Overthere]], deep in the southeastern crevasse. 
+
+You say, 'Hail, Ixpacan'
+
+: Ixpacan says, 'Hmm...is there something I can help you with? I am far too [busy] to listen to your problems though so I take that back.'
+
+You say, 'busy'
+
+: Ixpacan says, 'It is none of your concern unless you are truly gifted in the dark art of necromancy. If so, you will have some form of proof to show me.'
+
+Give Ixpacan your [[Necromancer Skullcap]] (he gives it back).
+
+: Ixpacan says, 'Oh, I see you are truly gifted in the dark arts. Well I will explain my dilemma to you now if you [wish to hear].'
+
+You say, 'wish to hear'
+
+: Ixpacan says, 'I have recently found a volume on summoning a great minion from the Great Library of Charasis but I can't find all of the needed items. Being as I am one of the [sages of Cabilis], I request you go and [collect these items] for me.'
+
+You say, 'sages of Cabilis'
+
+: Ixpacan says, 'Ah, they are all but a memory now. We used to be welcome within the city of Cabilis but our quest for greater power led to our exile. No matter now, go retrieve the items and you will be one of the chosen to walk beside greatness.'
+
+You say, 'collect these items'
+
+: Ixpacan says, 'As you should, broodling. The the first is a brittle bone, which was once used for reincarnations. The second item is a poisoned soul, this is from an iksar that died a cruel and twisted death. The death was so awful, its spirit still haunts this world. The third you will find in the burning heat. The final item is a gem of reflection. I have yet to find someone that knows how to create one. Even those fools in Cabilis probably wouldn't know. Maybe you can locate that one yourself. Bring all of these items back to me and I shall do the rest.'
+
+'''You receive [[Ixpacan's Tome]], a 4-slot combinable container.'''
+
+You'll need to combine 4 itmes in the tome:
+* A brittle bone: [[Brittle Bone]] drops from [[a helot skeleton|helot skeletons]] and [[a sepulcher skeleton|sepulcher skeletons]] in [[Howling Stones]]
+* A poisoned soul: [[Poisoned Soul]] drops from [[an angered spirit]] in northern [[Emerald Jungle]]
+* From the burning heat: [[Fiery Orb]] drops from [[a lava walker]] in [[Skyfire Mountains]], in the lake of lava just northeast of the Druid portal spot.
+* A gem of reflection: [[Gem of Reflection]] is a reward from [[Harbinger Glosk]] for a sub-quest:
+
+''Please note that you'll need to get the tome from [[Ixpacan]] before Glosk will respond to your question about the gem!''
+
+Find [[Harbinger Glosk]] in the [[Cabilis]] Necromancer guild. 
+
+You say, 'Gem of Reflection'
+
+: Harbinger Glosk says, 'I have not been asked that in ages, but I can recall the last person that asked me. If you are in league with that scoundrel Ixpacan, I will slay you where you stand! But if you are not, you will not mind ridding your kin of a [menace] as of late.'
+
+You say, 'menace'
+
+: Harbinger Glosk says, 'It seems as though a rogue marauder in a jungle near here has attacked several of our trade suppliers. If you can bring me back his head, I will gladly share the information you have asked for.'
+
+Go to [[Trakanon's Teeth]] and find [[a rogue marauder]], a static spawn in the south of the zone. (His spawn time is over 20 minutes.) Slay him, then take the [[Rogue Marauder's Head]] back to [[Harbinger Glosk]]:
+
+: Harbinger Glosk says, 'You have done well in doing what I have asked. To make a gem of reflection you will need some Mt Death mineral salts, a green goblin skin, spiroc bone dust, essence of rathe, blue slumber fungus, and a vial of pure essence. Combine all of these in this container and you will have what it is you seek.'
+
+Glosk gives you [[Glosk's Sack]], a 6-slot combinable container. Use it to combine the following:
+
+* [[Mt. Death Mineral Salts]]: drops from goblins in [[Frontier Mountains]], [[Temple of Droga]], and [[Mines of Nurga]]
+* [[Green Goblin Skin]]: also drops from goblins in [[Frontier Mountains]], [[Temple of Droga]], and [[Mines of Nurga]]
+* [[Spiroc Bone Dust]]: drops from Spirocs in the [[Timorous Deep]]
+* [[Essence of Rathe]]: drops from level 40-50 mobs throughout Norrath; was previously a spell research item
+* [[Blue Slumber Fungus]]: a ground spawn in [[Lesser Faydark]] at the pixie camp (#2 on the map), and also dropped by myconids in [[Sebilis]]
+* [[Pure Essence]]: drops from [[Marinda Flockwings]], a named drixie that roams [[Tomar's Terrorfields]]
+
+All of this combines into the [[Gem of Reflection]]. 
+
+Once you have it, combine the [[Brittle Bone]], the [[Poisoned Soul]], the [[Fiery Orb]], and the [[Gem of Reflection]] in [[Ixpacan's Tome]], to get [[Ixpacan's Tome-Full]] (the lore is different).
+
+Head back to [[Ixpacan]] in [[The Overthere]] and get ready for a fight. Hand him the [[Ixpacan's Tome-Full]]:
+
+: Ixpacan says, 'Wonderful! You have brought all of the items I have asked for. Your future seems very bright with the rest of the Sages. Step back now as I conjure the child of Charasis.'
+: As Ixpacan starts his incantations, you can see an image begin to appear from the shadows.
+: Ixpacan says, 'It's out of my control! Defeat it before it destroys us both!'
+
+A hostile [[child of Charasis]] spawns and attacks. Defeat it and loot the [[Child of Charasis Remains]]. 
+
+Give the remains to Ixpacan:
+
+: Ixpacan says, 'I see now that I lack the skill necessary to control the Dark Arts. Maybe it would be wiser to allow another such as yourself continue forward. Please accept this token as a reward in your mastering of the Dark Arts.'
+
+'''You receive the [[Demi Lich Skullcap]].'''
 
 [[Category:Quests]]
 [[Category:Cabilis]]

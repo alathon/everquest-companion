@@ -53,7 +53,7 @@ These sections of the quest are the most difficult parts.  Unlike the rest of th
 :* Give [[Giz X`Tin]] in [[Kithicor Forest]] Faelin`s Ring to receive a [[Dark Metal Coin]].
 :* Give [[Telin Darkforest]] in [[Burning Wood]] the Dark Metal Coin to receive [[Worn Dark Metal Coin]].
 :* Give [[Althele]] in [[East Karana]] the Worn Dark Metal Coin to receive [[Braided Grass Amulet]].
-:* Give [[Sionae]] (-2300, -930 in [[East Karana]]) the Braided Grass Amulet. (Amulet is returned)
+:* Give [[Sionae]] (-2300, -930 in [[East Karana]]) the Braided Grass Amulet. (Amulet is returned) Note: it may take a minute or 2 for her to spawn.  She and other people in quest have an * in fornt of name and will appear top of trakcing window sorted by alpha
 :* Give [[Nuien]] (-3650, 300 in [[East Karana]]) the Braided Grass Amulet. (Amulet is returned)
 :* '''CAUTION, THIS STEP SPAWNS AN ENEMY YOU MUST INTERCEPT''': Give [[Teloa]] (-3800, -2860 in [[East Karana]]) the Braided Grass Amulet, spawning the [[Dark Elf Corruptor]] and two [[Dark Elf Reaver]] at (-700, -1450) '''Note: They run really fast when spawned, almost SoW fast'''
 :* Kill the [[Dark Elf Corruptor]], loot [[Fleshbound Tome]].

@@ -54,13 +54,17 @@
 {"pageid":34058,"title":"Kaesora"},
 {"pageid":34059,"title":"Kurn's Tower"},
 {"pageid":34060,"title":"Temple of Droga"},
+{"pageid":34061,"title":"Skyfire Mountains"},
 {"pageid":34062,"title":"The Overthere"},
 {"pageid":34063,"title":"Dalnir"},
 {"pageid":34065,"title":"City of Mist"},
 {"pageid":34066,"title":"Frontier Mountains"},
 {"pageid":34067,"title":"Mines of Nurga"},
+{"pageid":34068,"title":"Howling Stones"},
 {"pageid":34069,"title":"Ak'Anon"},
 {"pageid":34070,"title":"Emerald Jungle"},
+{"pageid":34071,"title":"Trakanon's Teeth"},
+{"pageid":34072,"title":"Burning Wood"},
 {"pageid":34073,"title":"Old Sebilis"},
 {"pageid":34074,"title":"Grobb"},
 {"pageid":34075,"title":"Veeshan's Peak"},
@@ -787,5 +791,6 @@
 {"pageid":74071,"title":"Tier'Dal Chainmail Tunic"},
 {"pageid":74082,"title":"Class Race Quest List/Berserker"},
 {"pageid":74084,"title":"Class Race Quest List/Beastlord"},
-{"pageid":74149,"title":"Unswerving Hammer of Faith Summon"}
+{"pageid":74149,"title":"Unswerving Hammer of Faith Summon"},
+{"pageid":74218,"title":"Reincarnation System"}
 ]

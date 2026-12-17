@@ -63,12 +63,15 @@ Additional Notes: Natasha is always spawned in Timorous Deep in EQL but order is
 
 '''Orb of Vapor (Classic)'''
 
-* Give [[Message to Natasha]] (Received when spawning Ixiblat Fer) to [[Natasha Whitewater]] in [[Timorous Deep]] –- receive [[Shimmering Pearl*]] (This does not despawn Natasha)
+:* Give [[Message to Natasha]] (Received when spawning Ixiblat Fer) to [[Natasha Whitewater]] in [[Timorous Deep]] –- receive [[Shimmering Pearl*]] (This does not despawn Natasha)
 :* Give [[Shimmering Pearl*|Shimmering Pearl]] to [[Zordak Ragefire]] at (-1370, -331) in [[Nagafen's Lair]] -- he will poof and give you [[Swirling Pearl]] and [[Zordak's Box of Bindings]].
-:* Kill Mobs in [[Skyfire Mountains]] to get 4 [[Pearlescent Fragment]]s combine them in the [[Zordak's Box of Bindings]] to create [[Assembled Pearlescent Shard]]
-:* Turn in the [[Assembled Pearlescent Shard]] to [[Warder Cecilia]] at (3033, -3230) NE [Skyfire Mountains] giving you [Pearlescent Seal]] and spawning [[Zordak Ragefire]], killing  him spawns [[Zordakalicus Ragefire]] who you must also kill.
-:* Loot the container [[Impure Heart of Zordak Ragefire]] and inside it combine the [[Swirling Pearl]] and [[Pearlescent Seal]] into the [[Heart of Zordak Ragefire]].
-:* Give [[Heart of Zordak Ragefire]] to [[Omat Vastsea]] – receive Orb of Vapor (Do NOT do this until ready to turn all orbs into Jhassad, as this step spawns Jhassad for the final turn in)
+:* Kill Mobs in [[Skyfire Mountains]] to get 4 [[Pearlescent Fragment]]s 
+::* Combine 4 [[Pearlescent Fragment]]s in the [[Zordak's Box of Bindings]] to create [[Assembled Pearlescent Shard]]
+:* Turn in the [[Assembled Pearlescent Shard]] to [[Warder Cecilia]] at (3033, -3230) NE [[Skyfire Mountains]] giving you [[Pearlescent Seal]] and spawning [[Zordak Ragefire]]
+::* Kill [[Zordak Ragefire]] which spawns [[Zordakalicus Ragefire]].
+::* Kill [[Zordakalicus Ragefire]] and loot the container [[Impure Heart of Zordak Ragefire]]
+:*  Using [[Impure Heart of Zordak Ragefire]], combine the [[Swirling Pearl]] and [[Pearlescent Seal]] into the [[Heart of Zordak Ragefire]].
+:* Give [[Heart of Zordak Ragefire]] to [[Omat Vastsea]] – receive [[Orb of Vapor]] (Do NOT do this until ready to turn all orbs into Jhassad, as this step spawns Jhassad for the final turn in)
 
 '''Water Sprinkler of Nem Ankh'''
 
