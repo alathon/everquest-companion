@@ -41,6 +41,9 @@ export type View =
   // as a 2ndary location?"): a second home for the overlay on/off list and the overlay settings
   // already in the title bar's menu and in Preferences, drawn from the same components.
   | 'overlays'
+  // MOTE CALCULATOR (owner, 2026-12-16: "i am just trying to make the calculator more visible"): the Loot tab's Motes
+  // section (MotesView.tsx) as a page of its own. One component, one store: both show the same thing.
+  | 'motes'
   | 'loot'
   // INVENTORY (fork #34, 2026-12-16; the owner: "I think inventory as a tab"): what the newest inventory
   // export lists, what each item is for, and the player's keep and junk marks.
@@ -147,6 +150,7 @@ export const VIEW_LABELS: Record<View, string> = {
   pets: 'Pets',
   macros: 'Macros',
   overlays: 'Overlays',
+  motes: 'Mote calculator',
   loot: 'Loot',
   inventory: 'Inventory',
   bazaar: 'Auction House',
@@ -227,6 +231,7 @@ const KNOWN_VIEWS: View[] = [
   'pets',
   'macros',
   'overlays',
+  'motes',
   'loot',
   'inventory',
   'bazaar',

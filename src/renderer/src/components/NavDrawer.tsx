@@ -19,6 +19,7 @@ import MilitaryTechIcon from '@mui/icons-material/MilitaryTech'
 import LockOpenIcon from '@mui/icons-material/LockOpen'
 import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive'
 import TimerIcon from '@mui/icons-material/Timer'
+import CalculateIcon from '@mui/icons-material/Calculate'
 import TerminalIcon from '@mui/icons-material/Terminal'
 // The title bar's Overlay button wears this icon; the Overlays row wears the same one.
 import PictureInPictureAltIcon from '@mui/icons-material/PictureInPictureAlt'
@@ -51,7 +52,7 @@ export const DRAWER_WIDTH = NAV_WIDTH
 // Row ORDER is the nav's order. Overview leads, ungrouped: it is the at-a-glance landing surface.
 //
 // THE REST SIT UNDER THREE HEADINGS (owner ask, 2026-09-12): Stats/Data is what your own log says,
-// Research is what the game holds, Config is what the app does for you - in that order, the log
+// Research is what the game holds, Config / Tools is what the app does for you - in that order, the log
 // first (owner, same day: "put stats/data first"). The headings are
 // presentational only - no routing, gating or testid changes - and exist because a dozen rows in
 // one column read as one undifferentiated list. Where a tab could go either way it follows the
@@ -140,8 +141,11 @@ const GROUPS: NavGroup[] = [
   },
 {
     id: 'config',
-    heading: 'Config',
+    // Tools since 2026-12-16 (owner: "Perhaps we just put it under config and relabel it config/tools"), for the calculator.
+    heading: 'Config / Tools',
     rows: [
+      // THE MOTE CALCULATOR, the Loot tab's Motes section on a row of its own, where it is seen; it stays in Loot too.
+      { view: 'motes', icon: <CalculateIcon /> },
       { view: 'alerts', icon: <NotificationsActiveIcon /> },
       // MACROS sits under Alerts: the other thing you set up here for the game to use.
       { view: 'macros', icon: <TerminalIcon /> },
