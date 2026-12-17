@@ -210,9 +210,9 @@ test('Reset alerts brings the alert back, as it does every other alert seeded on
   // store.ts opens the settings file, so the two lists are compared in its text
   const store = readFileSync(new URL('../src/main/store.ts', import.meta.url), 'utf8')
   const reset = /export function resetAlerts\(\)[^]*?\n\}/.exec(store.replace(/\r/g, ''))?.[0] ?? ''
-  const seeded = new Set([...store.matchAll(/\bseed(\w+Alerts?)Once\(/g)].map((m) => m[1]))
+  const seeded = new Set([...store.matchAll(/\bseed(\w+Alerts?)Once\b/g)].map((m) => m[1]))
   assert.ok(seeded.size >= 5 && seeded.has('SpellOfferAlert'), [...seeded].join(', '))
-  assert.deepEqual([...seeded].filter((n) => !reset.includes(`with${n}(`)), [], 'seeded on its own but lost by Reset alerts')
+  assert.deepEqual([...seeded].filter((n) => !new RegExp(`\\bwith${n}\\b`).test(reset)), [], 'seeded on its own but lost by Reset alerts')
 })
 
 test("other players' offers never push the player's own quest item lines out of the list", () => {
