@@ -167,6 +167,13 @@ function neededFactions(full: QuestGraph, x: QuestWaysInput): Set<string> {
 /** A lone kill's losses the wiki does not state (Brother Zephyl, Brother Qwinn): said, never taken for none. */
 export const QUEST_LOSS_UNKNOWN = 'faction hit unknown, /con first'
 
+/** The page's own warning on the step, where the wiki's mob page has no figure: "taking the severe faction hit" (Frostbite's
+ *  Fish: the Koalindl fish is no mob page at all). */
+const SEVERE = /\b(?:severe|brutal|huge|massive|large|big|heavy)\b[^.]{0,30}\bfaction\b/i
+const NOT_SEVERE = /\b(?:no|without|avoid\w*)\b[^.]{0,30}\bfaction\b/i
+export const QUEST_LOSS_SEVERE = 'severe faction hit, the page says'
+const saysSevere = (n: QuestGraphNode): boolean => [n.text, n.note, n.warn].some((t) => t !== undefined && SEVERE.test(t) && !NOT_SEVERE.test(t))
+
 const size = (f: QuestNodeFaction): number => Math.abs(f.amount ?? 0)
 
 /** A way's worst loss in words, a needed faction before a bigger one; a lone kill whose losses the wiki does not state (no
@@ -179,6 +186,7 @@ function lossOf(own: readonly QuestGraphNode[], n: QuestGraphNode, x: { in: Ques
     const by = worst.amount === undefined ? '' : ` by ${String(size(worst))}`
     return { words: `lowers ${worst.faction}${by}${needs(worst) ? ', a faction you need' : ''}`, huge: needs(worst) || size(worst) >= QUEST_HUGE_LOSS }
   }
+  if (n.kind === 'kill' && saysSevere(n)) return { words: QUEST_LOSS_SEVERE, huge: true }
   if (n.kind !== 'kill' || (n.factions ?? []).some((f) => f.amount !== undefined || !f.up)) return undefined
   return { words: QUEST_LOSS_UNKNOWN, huge: false }
 }

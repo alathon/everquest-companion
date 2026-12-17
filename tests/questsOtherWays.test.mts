@@ -145,6 +145,12 @@ test('the plan: the quests that only serve the way not shown stay, each saying w
   assert.ok(!picked.nodes.some((n) => n.shortcut === true))
 })
 
+test('the page\'s own warning of a severe faction hit counts as a huge loss where the wiki has no figure', () => {
+  const fish = waysOn(graph(["Frostbite's Fish"]), 'Koalindl Fish')
+  assert.notEqual(fish.kind, 'kill', 'the way with no loss shows first')
+  assert.ok(fish.ways?.others.some((o) => o.loss === 'severe faction hit, the page says'), JSON.stringify(fish.ways?.others.map((o) => o.loss)))
+})
+
 test('a huge faction loss puts the quest first; don\'t care lifts it; a faction the plan needs counts at any loss', () => {
   const staff = 'Bonethunder Staff Quest'
   const list = (x: Ask = {}): QuestGraphNode => waysOn(graph([staff], x), 'Bayle List II')
