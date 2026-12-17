@@ -18,14 +18,13 @@
 // key rather than writing `[]`, because `[]` is a different statement (gearPrefs.ts's header).
 
 import { useCallback, useMemo, useState } from 'react'
-import type { GearListSortKey, GearSortKey } from './gearFilter'
+import type { GearHideableKey, GearSortKey } from './gearFilter'
 import {
   GEAR_CONTROLS,
   sanitizeColumns,
   sanitizeControls,
-  sanitizeDropCols,
-  hiddenColumnsOrDefault,
   sanitizeWidths,
+  storedHidden,
   type GearColumnWidths,
   type GearControl
 } from './gearPrefs'
@@ -34,7 +33,8 @@ import { sanitizeMotePrefs, type VoidMotePrefs } from './voidMotePrefs'
 const COLUMNS_KEY = 'eq.gear.columns'
 const CONTROLS_KEY = 'eq.gear.controls'
 const WIDTHS_KEY = 'eq.gear.widths'
-const DROPS_KEY = 'eq.gear.dropcols'
+/** The Drop columns chip's own flag until 2026-12-16; read once into the hidden list (`storedHidden`), then removed. */
+const OLD_DROPS_KEY = 'eq.gear.dropcols'
 const HIDDEN_KEY = 'eq.gear.hiddenCols'
 const MOTES_KEY = 'eq.gear.motes'
 
@@ -72,12 +72,10 @@ export interface GearPrefs {
   /** the dragged column widths (fork decision, kaltinril 2026-08-15), or `null` for the automatic layout */
   widths: GearColumnWidths | null
   setWidths: (next: GearColumnWidths | null) => void
-  /** the Zone / Level / Mob columns (fork decision, kaltinril 2026-08-15) — on unless switched off */
-  dropCols: boolean
-  setDropCols: (next: boolean) => void
-  /** the identity columns hidden from the Columns picker (owner, 2026-12-10), in draw order; empty for none */
-  hidden: GearListSortKey[]
-  setHidden: (next: GearListSortKey[]) => void
+  /** the columns before the stats hidden from the Columns picker (owner, 2026-12-10), Zone / Level / Mob
+   *  included since 2026-12-16 (the Drop columns chip writes here too), in draw order; empty for none */
+  hidden: GearHideableKey[]
+  setHidden: (next: GearHideableKey[]) => void
   /** `hidden` as a set, one identity per change: what the table and the sort read */
   hiddenSet: ReadonlySet<string>
 }
@@ -86,8 +84,7 @@ export function useGearPrefs(): GearPrefs {
   const [columns, setColumnsState] = useState<GearSortKey[] | null>(() => sanitizeColumns(readJson(COLUMNS_KEY)))
   const [controls, setControlsState] = useState<GearControl[] | null>(() => sanitizeControls(readJson(CONTROLS_KEY)))
   const [widths, setWidthsState] = useState<GearColumnWidths | null>(() => sanitizeWidths(readJson(WIDTHS_KEY)))
-  const [dropCols, setDropColsState] = useState<boolean>(() => sanitizeDropCols(readJson(DROPS_KEY)))
-  const [hidden, setHiddenState] = useState<GearListSortKey[]>(() => hiddenColumnsOrDefault(readJson(HIDDEN_KEY)))
+  const [hidden, setHiddenState] = useState<GearHideableKey[]>(() => storedHidden(readJson(HIDDEN_KEY), readJson(OLD_DROPS_KEY)))
 
   const setColumns = useCallback((next: GearSortKey[] | null) => {
     setColumnsState(next)
@@ -120,22 +117,17 @@ export function useGearPrefs(): GearPrefs {
     writeJson(CONTROLS_KEY, next === null ? null : { shown: next, vocab: [...GEAR_CONTROLS] })
   }, [])
 
-  // ON is the default, so the key only needs to exist while the answer is the non-default one.
-  const setDropCols = useCallback((next: boolean) => {
-    setDropColsState(next)
-    writeJson(DROPS_KEY, next ? null : false)
-  }, [])
-
   // An explicit `[]` is stored for "nothing hidden": an ABSENT key means "never chose" and gets the
   // lighter default columns (`hiddenColumnsOrDefault`), so a saved choice is never overridden.
-  const setHidden = useCallback((next: GearListSortKey[]) => {
+  const setHidden = useCallback((next: GearHideableKey[]) => {
     setHiddenState(next)
     writeJson(HIDDEN_KEY, next)
+    writeJson(OLD_DROPS_KEY, null)
   }, [])
 
   const hiddenSet = useMemo<ReadonlySet<string>>(() => new Set(hidden), [hidden])
 
-  return { columns, setColumns, controls, setControls, widths, setWidths, dropCols, setDropCols, hidden, setHidden, hiddenSet }
+  return { columns, setColumns, controls, setControls, widths, setWidths, hidden, setHidden, hiddenSet }
 }
 
 /**

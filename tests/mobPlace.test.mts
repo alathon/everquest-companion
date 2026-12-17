@@ -22,7 +22,32 @@ test('caller of Sathir: looted only in a Dungeon Crawl, so a Dungeon Crawl, and 
   const both = seenPlacesByMob([...rows, { ts: 3, item: 'Bone Chips', source: 'caller of Sathir', zone: "Karnor's Castle", place: 'open', stay: 5 }], new Set([1]))
   assert.deepEqual(mobPlaces('caller of Sathir', { mob: caller, roster, seen: both.get(mobKey('caller of Sathir')) }).places, ['open', 'crawl'])
   const never = mobPlaces('caller of Sathir', { mob: caller, roster, seen: undefined })
-  assert.equal(never.titles.open, "Open world: the wiki lists it in Karnor's Castle and marks no raid target", 'never looted: the wiki says open world')
+  assert.deepEqual(never.places, ['open'], 'never looted: the open world by the wiki alone')
+  assert.equal(never.openGuess, true, 'and that is a guess')
+})
+
+// Owner, 2026-12-16, on the wiki mobs with no raid mark and no loot of his: "say [open world ?] perhaps?".
+test('a mob only the wiki places is a guess, said so in its hover; loot in the open world or a raid mark makes it plain', () => {
+  const guess = mobPlaces('caller of Sathir', { mob: caller, roster, seen: undefined })
+  assert.equal(guess.titles.open, "Open world ?: a guess. The wiki lists it in Karnor's Castle, nothing marks it as a raid mob, and you have not looted it in the open world yet")
+  const rows: LootEvent[] = [{ ts: 3, item: 'Bone Chips', source: 'caller of Sathir', zone: "Karnor's Castle", place: 'open', stay: 5 }]
+  const seen = seenPlacesByMob(rows, new Set()).get(mobKey('caller of Sathir'))
+  const proven = mobPlaces('caller of Sathir', { mob: caller, roster, seen })
+  assert.equal(proven.openGuess, undefined)
+  assert.equal(proven.titles.open, "Open world: you looted it in the open world; the wiki lists it in Karnor's Castle and marks no raid target")
+  assert.equal(mobPlaces('Knight of Sathir', { mob: { name: 'Knight of Sathir', zones: ["Karnor's Castle"] }, roster, seen: undefined }).openGuess, undefined, 'a raid mark')
+})
+
+test('the guess hover never says "nothing marks it as a raid mob" of a mob the wiki does mark', () => {
+  const guardian = { name: 'a drolvarg guardian', zones: ["Karnor's Castle"], raidZones: ["Karnor's Castle"] }
+  const at = mobPlaces('drolvarg guardian', { mob: guardian, roster, seen: undefined })
+  assert.equal(at.openGuess, true)
+  assert.equal(at.titles.open, "Open world ?: a guess. The wiki lists it in Karnor's Castle and you have not looted it in the open world yet")
+})
+
+test('a guess beside a raid dropper still keeps the item from being called Raid loot', () => {
+  const of = (m: string): MobPlaces => mobPlaces(m, { mob: m === 'caller of Sathir' ? caller : undefined, roster, seen: undefined })
+  assert.equal(itemPlace(['Knight of Sathir', 'caller of Sathir'], of), null)
 })
 
 test('a raid target is Raid only: the roster, or the wiki Raid Encounters category', () => {

@@ -11,6 +11,8 @@
 // in the open world and in a raid (raid-instance trash) is in both views; its looted copies split by their own place. A
 // copy with no place (a row folded before any zone line) counts in Normal: nothing says raid.
 //
+// A guessed open world (`MobPlaces.openGuess`, the `Open world ?` chip) lists its mob under Normal like a proven one.
+//
 // Pure, relative imports; tests/zonePlace.test.mts.
 
 import { isAcquisition } from './lootDisposition'
@@ -139,7 +141,6 @@ export interface ZoneDropGroup {
   /** the top of its level range, for the order */
   hi: number | null
   section: ZoneLootSection
-  places: DropPlace[]
   /** listed in Normal with no known place */
   unplaced: boolean
   drops: ZoneDropLine[]
@@ -176,7 +177,7 @@ export interface ZoneDropsLookups {
 const SECTION_ORDER: Readonly<Record<ZoneLootSection, number>> = { raid: 0, rare: 1, ph: 2, trash: 3 }
 
 /** A pack mob's own name: the first of a slashed pair (`zoneLootBuild.ts`'s fold). */
-const firstName = (name: string): string => name.split(' / ')[0].trim()
+export const firstName = (name: string): string => name.split(' / ')[0].trim()
 
 /** A mob's lines split for the list: its known table (and what only you looted), then its common loot as its own block. */
 export function commonSplit(lines: readonly ZoneDropLine[]): { known: ZoneDropLine[]; common: ZoneDropLine[] } {
@@ -227,7 +228,7 @@ export function zoneDropsByMob(mobs: readonly ZoneLootMob[], mode: PlaceMode, lo
       continue
     }
     const name = firstName(m.name)
-    const places = [...look.placesOf(name)]
+    const places = look.placesOf(name)
     if (places.includes('raid')) raidData = true
     const v = mobModeVerdict(places, mode)
     const lines = v === 'hidden' ? [] : dropLines(m, seenInMode(look.seenOf(name), mode))
@@ -236,7 +237,7 @@ export function zoneDropsByMob(mobs: readonly ZoneLootMob[], mode: PlaceMode, lo
     const drops = isJunk === undefined ? lines : lines.filter((l) => !isJunk(l.name))
     junk += lines.length - drops.length
     if (drops.length === 0) continue
-    groups.push({ key: m.key, name: m.name, level: m.level, hi: m.hi, section: m.section, places, unplaced: v === 'unplaced', drops })
+    groups.push({ key: m.key, name: m.name, level: m.level, hi: m.hi, section: m.section, unplaced: v === 'unplaced', drops })
   }
   groups.sort((a, b) => SECTION_ORDER[a.section] - SECTION_ORDER[b.section] || (b.hi ?? -1) - (a.hi ?? -1) || a.name.localeCompare(b.name))
   return { groups, raidData, hidden, junk, filtered }

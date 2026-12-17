@@ -17,7 +17,7 @@ import { gearEffectiveHp, gearEffectiveRatio, gearRatio } from './gearScale'
 import { MELEE_REFERENCE_LEVEL, offHandWeight } from './meleeModel'
 // The skill vocabulary is NOT restated here — `weaponType.ts` measured it and folded it, and one
 // fold is what keeps the Gear tab's weapon filter and this policy answering the same question.
-import { WEAPON_CATEGORY_MEMBERS, weaponTypeOf } from './weaponType'
+import { gearHandedness, WEAPON_CATEGORY_MEMBERS, weaponTypeOf } from './weaponType'
 import { isShieldLike } from './shield'
 import type { SkillMod } from './skillMod'
 import { skillModCredit, skillModEstimateNote, type SkillModStandIn } from './skillModWorth'
@@ -869,8 +869,6 @@ export const ROLE_WEAPON_POLICY: Readonly<Record<GearRole, WeaponSlotPolicy>> = 
   dot: {}
 }
 
-const ONE_HAND: ReadonlySet<string> = new Set<string>(WEAPON_CATEGORY_MEMBERS.ONE_HAND)
-const TWO_HAND: ReadonlySet<string> = new Set<string>(WEAPON_CATEGORY_MEMBERS.TWO_HAND)
 const RANGED_TYPES: ReadonlySet<string> = new Set<string>(WEAPON_CATEGORY_MEMBERS.RANGED)
 
 /** A bow or a throwing weapon, by the folded skill — `weaponType.ts` owns the three Throwing spellings. */
@@ -879,18 +877,8 @@ export function isRangedWeapon(skill: string | undefined): boolean {
   return type !== null && RANGED_TYPES.has(type)
 }
 
-/**
- * `'1h'` / `'2h'` / `null` — the handedness of a row, from the skill the wiki stated and the fold
- * `weaponType.ts` already measured. `null` covers "states no skill" and "states a skill that is not
- * a melee weapon" (Archery, Throwing, the one `SHIELD`) with the same answer, because for a
- * weapon-slot constraint neither has been shown to be the thing that was asked for.
- */
-export function gearHandedness(skill: string | undefined): '1h' | '2h' | null {
-  const type = weaponTypeOf(skill)
-  if (type === null) return null
-  if (ONE_HAND.has(type)) return '1h'
-  return TWO_HAND.has(type) ? '2h' : null
-}
+/** The handedness of a row's skill, re-exported from the weapon fold it reads (weaponType.ts). */
+export { gearHandedness }
 
 /** The one shield rule, re-exported so a policy reader has one door — see the census above. */
 export { isShieldLike }
