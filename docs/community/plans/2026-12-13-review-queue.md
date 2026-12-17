@@ -418,3 +418,8 @@ Found by the release's gate:
    left as it is. To do: find which modules are in the batch and whose character they are.
 5. **The release's lint step passed Node's 4 GB heap** on GitHub (run 50029014646). It has 8 GB now; what makes a
    cold lint of the tree that large is worth a look.
+6. **`release-tag.sh` watches the wrong run when a tag is moved.** The second push of `community-0.1.78` was judged by
+   the first, failed run (both carry the tag's name). It should pick the run by the tagged commit (`headSha`).
+
+Released: 0.1.78, run 50033853520, Latest on the owner's word; installer and update path unchanged since 0.1.77, so the
+test install was skipped. Issues #27, #32, #33 and #34 closed, PRs #35 and #36 merged.
