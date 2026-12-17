@@ -3569,7 +3569,19 @@ Laws
 - A TICK BELONGS TO ONE NODE: a node that takes another's key (`alsoTicks`) takes it off whoever holds that key
   (`questTicksApart`); `nodeTickKeys` never writes a `notTicks` key.
 - "KILL X AND LOOT Y OR PERFORM THE FOLLOWING" as a part's name is a step of its own beside the group (`questShortcut.ts`,
-  id `<first step>~or`, an edge of 0): never keyed by the item, never a Next tile. Only the Monk Epic has one.
+  id `<first step>~or`, an edge of 0): never keyed by the item. Only the Monk Epic has one.
+- ONE WAY TO AN ITEM IS DRAWN, THE OTHERS ARE ON ITS BOX (owner 2026-12-16; `questOtherWays.ts`, `questGraphTrim.ts`,
+  `questsOtherWays.test.mts`). The whole graph is built, the ways not shown are cut and the rest is settled again, so Next, counts,
+  tables, overlay and Grab know nothing of ways; never filter a way out in a view. `QuestGraph.full` is the whole graph: old steps, the
+  Wiki guide, the reuse check and the SELL words (`questPlanSellNeeds`) read it; the Keep line must not. First the player's pick
+  (a tick `<page>|w:<step key>`), then one already had, then no huge loss (`QUEST_HUGE_LOSS` 100: 64% of the 703 stated losses
+  on kill steps are 30, 6% are 100 or more; any loss with a faction the quest or plan needs; don't-care ones never), then a kill or
+  loot, then the fewest steps left. A choice needs the page's words (`questWordedOtherWay`), a heading, or the optional mark with
+  an NPC of its own; two unworded sources both stay. A law about the whole graph is tested with `options.everyWay`.
+- THE `optional` MARK PROVES NOTHING (the Shaman Epic's first four kills wore it; one of them is asked: `questOneOf.ts`). A step
+  hides behind "Optional steps" only when its line or heading says the word, or it was read on the page (`questOptionalSteps.ts`
+  `READ_ON_PAGE`), and no drawn step takes an item from it or waits on its spawn; what only passes through it is taken from
+  the step before. Its required kids climb to the step after.
 - EXPAND EARLIER QUESTS (`questEarlier.ts`): the graph is built again a level at a time (2 to 4 builds, at most 30 ms). The
   choice is `questViewPrefs.expandEarlier`; hand marks are page state `open` / `shut`. Quest pages only, not the plan.
 - A HOVERED BOX'S LINES (`QuestGraphHover.tsx`, `questLinks.ts`) are drawn by hand on their own layer and marked by

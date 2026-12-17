@@ -223,7 +223,8 @@ test('a box with ways is taller by a line each, over nothing, its lines still le
     const lay = layoutQuestGraph(g, { grouped, availWidth: 1270 })
     const k = must(lay.byKey, kill(g).key)
     assert.deepEqual([k.h, k.mid], [66 + 3 * WAY_LINE, 33])
-    for (const a of lay.nodes) for (const b of lay.nodes) if (a.key < b.key) assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${a.key} over ${b.key}`)
+    const over = lay.nodes.flatMap((a) => lay.nodes.filter((b) => a.key < b.key && a.x + a.w > b.x && b.x + b.w > a.x && a.y + a.h > b.y && b.y + b.h > a.y).map((b) => `${a.key} over ${b.key}`))
+    assert.deepEqual(over, [])
     const e = lay.edges.find((x) => x.from === k.key)
     assert.equal(e?.y1, k.y + 33)
   }
