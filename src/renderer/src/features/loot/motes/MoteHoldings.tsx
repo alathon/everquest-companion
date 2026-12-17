@@ -51,7 +51,7 @@ export function HeldBox({ grade, held, feed }: { grade: number; held: HeldCounts
       slotProps={{
         htmlInput: { min: 0, max: MOTE_COUNT_MAX, inputMode: 'numeric', 'aria-label': `${MOTE_GRADES[grade]}, how many you hold`, 'data-testid': `mote-held-${String(grade)}` }
       }}
-      sx={{ width: 84, '& input': { textAlign: 'right', py: 0.5, color: unknown ? 'text.disabled' : undefined, fontVariantNumeric: 'tabular-nums' } }}
+      sx={{ width: 78, '& input': { textAlign: 'right', py: 0.5, color: unknown ? 'text.disabled' : undefined, fontVariantNumeric: 'tabular-nums' } }}
     />
   )
 }

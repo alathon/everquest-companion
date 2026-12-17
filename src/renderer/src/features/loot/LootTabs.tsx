@@ -1,8 +1,8 @@
 // loot/LootTabs.tsx — the Loot tab's sections, "Ledger | Currencies | Motes" (owner, 2026-12-06: "we add currencies tab to
 // the loot"). Ledger is LootView, unchanged; Currencies is CurrenciesView; Motes is the mote and fragment calculator
-// (motes/MotesView.tsx, Malkil via the owner, 2026-12-16), which an item's page opens too (lootSection.ts). The leveling/LevelingTabs.tsx shape: the
-// section rides the history entry a link leaves, else the session's last. A deep link to an item opens Ledger, and so
-// does a currency's "Open in Loot" (its item page, the ledger's pane takeover).
+// (motes/MotesView.tsx, Malkil via the owner, 2026-12-16), which an item's page opens too (lootSection.ts).
+// The leveling/LevelingTabs.tsx shape: the section rides the history entry a link leaves, else the session's last.
+// A deep link to an item opens Ledger, and so does a currency's "Open in Loot" (its item page, the ledger's pane takeover).
 //
 // WHY TWO SECTIONS AND NOT A CHIP ON THE LEDGER (owner, 2026-12-06: "maybe currencies ends up just being a chip ...
 // so that it all remains in 1 spot"): the ledger's table is loot EVENTS (when, item, which mob, which zone), windowed

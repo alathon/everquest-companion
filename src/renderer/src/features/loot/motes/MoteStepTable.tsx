@@ -81,7 +81,7 @@ function MoteCells({ table, q, r, held }: { table: MoteTable; q: MoteQuery; r: M
       <TableCell align="right" data-testid={`mote-count-${String(r.from)}`} sx={COUNT_SX}>
         {num(r.count)}
       </TableCell>
-      <TableCell align="right" data-testid={`mote-have-${String(r.from)}`}>
+      <TableCell align="right" data-testid={`mote-have-${String(r.from)}`} sx={{ whiteSpace: 'nowrap' }}>
         {held === null ? (
           <Note>not read</Note>
         ) : (
@@ -173,7 +173,7 @@ export function MoteStepTable({ table }: { table: MoteTable }): JSX.Element {
     <Paper variant="outlined" sx={{ p: 1.5, minWidth: 0 }}>
       <Stack spacing={1}>
         <TableControls s={s} />
-        <Table size="small" data-testid="mote-steps" sx={{ '& td': { verticalAlign: 'top' }, '& td, & th': { px: 1 } }}>
+        <Table size="small" data-testid="mote-steps" sx={{ '& td': { verticalAlign: 'top' }, '& td, & th': { px: 1 }, '& th': { whiteSpace: 'nowrap' } }}>
           <TableHead>
             <TableRow>
               <TableCell>Step</TableCell>

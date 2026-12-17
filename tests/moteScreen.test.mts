@@ -46,6 +46,7 @@ test('the rules on plain reads: one near catalog name wins, a bar that does not 
     ...(o.known === undefined ? {} : { known: o.known })
   })
   assert.equal(moteScreenItems([read('Bloodsoaked Guantlets', [], { known: ['Bloodsoaked Gauntlets'] })])[0].name, 'Bloodsoaked Gauntlets')
+  assert.equal(moteScreenItems([read('Mud Stained Skin Tunic', [], { known: ['Mud Stained Skin Tunic*'] })])[0].name, 'Mud Stained Skin Tunic')
   assert.deepEqual(moteScreenItems([read('A', ['Tier 5 16 / 64'], { tier: 5 })]), [{ name: 'A', tier: 5 }])
   assert.deepEqual(moteScreenItems([read('A', ['Tier 6 2 / 64'], { tier: 5 })]), [{ name: 'A', tier: 5 }], "another tier's bar is not this item's")
   assert.deepEqual(moteScreenItems([read('A', ['Tier 6 2 / 64'])]), [{ name: 'A', tier: 6, fraction: 2 }], 'a +N lost off the name is the bar’s')

@@ -31,8 +31,9 @@ export interface MoteScreenReply {
 /** What the reader saw of one window: the part used here. */
 type WindowRead = Pick<ItemShotReply, 'read' | 'lines' | 'known'>
 
-/** The name as the catalog spells it when only one name is within the reader's slips of it. */
-const nameOf = (w: WindowRead): string => (w.known?.length === 1 ? w.known[0] : (w.read.name ?? 'Name not read'))
+/** The name as the catalog spells it when only one name is within the reader's slips of it; a page's trailing `*`, which
+ *  the game does not print, dropped. */
+const nameOf = (w: WindowRead): string => (w.known?.length === 1 ? w.known[0].replace(/\*$/, '') : (w.read.name ?? 'Name not read'))
 
 /** A mote, a fragment or a void fragment: its own window says what it upgrades. */
 const UPGRADER = /^(?:Item|Max) Upgrade:/m

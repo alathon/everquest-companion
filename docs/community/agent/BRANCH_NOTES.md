@@ -6020,6 +6020,21 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
   a reveal or a kill's brief light. `killedAt` keeps every kill of the visit: "slain" and "may be
   up" stay on the row, so an entry cannot be dropped once its respawn passes.
 
+## Mote calculator (Malkil via the owner, 2026-12-16, branch `mote-calculator-1216`; requirements/mote-calculator.md) — built, seen in e2e only
+
+- Loot > Motes (`features/loot/motes/`) and the `motes` overlay (`overlay/MoteOverlay.tsx`) are ONE calculator over two
+  localStorage keys (`moteStore.ts`): the choices, written by either window, and the feed (counts and points), written
+  only by the main window (`usePublishMoteFeed.ts`: the section while open, `MoteFeedPublisher` while the overlay is).
+  Sums `shared/moteCalc.ts`, state `moteCalcState.ts`, words `moteCalcText.ts`. No points are typed in code: they are
+  the twenty items' own flag lines.
+- LAW: extra points carry over (MEASURED.md, Motes). The table's counts carry the table's leftovers; `planHeld` carries
+  what the player's OWN motes leave, so a row can say "With yours it takes 6" beside a 5.
+- Counts are the Currencies section's screen reads, never the log. With none, rows say "not read", never enough or short.
+  Typed counts are kept apart, for one character, and a Read screen that sees the Currencies window drops them.
+- Read screen: `shotCapture.readGameOnce` shares the wiki capture's grab and its one-at-a-time guard, but answers the
+  caller and keeps nothing for Gaps (`ipc/moteScreen.ts`, `shared/moteScreen.ts`). A linked item's window has no Tier bar.
+- `motesToReach` and friends (`spellUpgrade.ts`) count POINTS whatever their names say; on screen they are "mote points".
+
 ## Overlay on/off list: groups, and the copy in Preferences (owner, 2026-11-28; requirements/overlay-reset.md) — built, not seen on screen
 
 Branch `overlay-groups`.

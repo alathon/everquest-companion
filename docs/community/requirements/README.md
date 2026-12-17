@@ -83,6 +83,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | loot-sort-headers.md | Sortable Loot columns | `loot` |
 | macro-editor.md | Macros tab | `macros` |
 | map-improvements.md | Maps tab | `maps` |
+| mote-calculator.md | Loot tab Motes section: the mote and fragment calculator, its overlay and Read screen | `loot/motes` |
 | map-waypoints.md | Waypoint copy buttons on the map | `maps` |
 | meter-cadence.md | Meter refresh rate | `combat` |
 | meter-dps-clock.md | Meter DPS clock | `combat` |
