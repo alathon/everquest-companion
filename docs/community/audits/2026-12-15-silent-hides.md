@@ -64,6 +64,12 @@ count whole zones only; Plan counts are candidate-pool items; Spell vendor "Show
 count is on the Combat tab only (Overview card and overlays have no scope control); Exaltations' owned/missing chips
 and "No charges" were not audited.
 
+## Loot's tradeskill rule (branch `filter-chips-1216`, 2026-12-16)
+
+| Screen | List | Rule | Control | Count (testid) |
+| --- | --- | --- | --- | --- |
+| Loot | ledger, inventory-only rows, Notable pickups | Hide tradeskill items (off by default; it hid them in the strip alone, by default, before) | "Hide tradeskill items" chip (`loot-hide-tradeskill`, `eq.loot.showTradeskill`, Clear filters) | `loot-tradeskill-hidden` |
+
 ## Fixed in round 3 (branch `maps-review-fixes-1216`, 2026-12-16): the Maps zone view's loot lists
 
 A review of the Maps zone view found its newer lists (Drops by mob, Loot here, the mob card, Closest port) hiding by
