@@ -123,8 +123,8 @@ function ClockLine({
   )
 }
 
-function RungLine({ row }: { row: RespawnRow }): JSX.Element {
-  const basis = respawnBasisLabel(row)
+function RungLine({ row, nowMs }: { row: RespawnRow; nowMs: number }): JSX.Element {
+  const basis = respawnBasisLabel(row, nowMs)
   const over = respawnOverridden(row)
   return (
     <div data-testid="respawn-overlay-rung" style={{ fontSize: 9, color: over ? OVERRIDDEN : 'rgba(255,255,255,0.42)', marginTop: 1 }}>
@@ -241,7 +241,7 @@ function ClockRow({
       )}
       {/* NOTHING RE-BASES ITSELF: the affordance below is the only path to `basis: 'sighting'`. */}
       {r.seen && <SeenLine row={row} nowMs={nowMs} interactive={interactive} onConfirm={onConfirm} />}
-      <RungLine row={row} />
+      <RungLine row={row} nowMs={nowMs} />
       {places}
     </div>
   )

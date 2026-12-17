@@ -36,6 +36,7 @@ use crate::event::{Event, Kind};
 use crate::jsmap::JsMap;
 use crate::message_overlay::message_text_of;
 use crate::modules::loot_place::PlaceTrack;
+use crate::modules::respawn_away::Absences;
 use crate::modules::respawn_learned::{LearnedStore, WikiSays};
 use crate::modules::respawn_seen::seen_names_of;
 use crate::modules::respawn_wiki::wiki;
@@ -128,6 +129,12 @@ pub struct RespawnRow {
     /// The gap the kills agree on, when they do: under `wiki_ms` it is the floor in force.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub agreed_ms: Option<i64>,
+    /// How long you were out of the place since `base_ts`, in absences that ended (`respawn_away.rs`).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub away_ms: Option<i64>,
+    /// Since when you are out of it now.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub away_since: Option<i64>,
 }
 
 /// A mob you recently killed, offered in the view as a one-click watch.
@@ -330,6 +337,8 @@ pub struct RespawnModule {
     /// apart (owner, 2026-11-03: "i'm in an INSTANCE +4 and the timer is showing the time from the
     /// previous kill in the +4 OPEN WORLD non instance"; `entered` in `respawn_places.rs`).
     place: PlaceTrack,
+    /// When you were out of each place: a zone nobody is in runs its respawns slower (`respawn_away.rs`).
+    away: Absences,
 }
 
 impl RespawnModule {
@@ -345,6 +354,7 @@ impl RespawnModule {
             watch_index: std::collections::HashMap::new(),
             awaiting: std::collections::HashSet::new(),
             place: PlaceTrack::default(),
+            away: Absences::default(),
             learned: LearnedStore::default(),
         };
         m.reindex_watches();
@@ -711,6 +721,7 @@ impl EqModule for RespawnModule {
         self.zone = String::new();
         self.zone_since = 0;
         self.place.clear();
+        self.away.clear();
         // Re-read the "wall clock", which here is the pinned construction instant — see the
         // header. Over there this line is `Date.now()`.
         self.now_ms = self.construction_now_ms;
@@ -718,6 +729,7 @@ impl EqModule for RespawnModule {
     }
 
     fn on_event(&mut self, ev: &Event, _live: bool) {
+        self.away.on_line(ev.ts());
         match ev.kind_of() {
             Kind::Epoch => {
                 // A character rebirth invalidates the live clocks and takes the learned gaps with
@@ -731,7 +743,10 @@ impl EqModule for RespawnModule {
             }
             Kind::InstanceCreate => self.instance_created(ev),
             Kind::Zone => self.entered(ev),
-            Kind::SessionStart => self.place.on_login(),
+            Kind::SessionStart => {
+                self.place.on_login();
+                self.away.on_login(ev.ts());
+            }
             Kind::CrawlDone => self.place.on_done(),
             Kind::Unknown | Kind::SelfWho => {
                 self.place.on_line(ev.ts(), message_text_of(ev.raw()));

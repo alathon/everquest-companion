@@ -421,7 +421,7 @@ export function RespawnRowBar({
 }): JSX.Element {
   const r = respawnReading(row, nowMs)
   const hasEstimate = row.estimateMs !== undefined
-  const basis = respawnBasisLabel(row)
+  const basis = respawnBasisLabel(row, nowMs)
   const t = tone(r)
   /** Whether this row's modal is open. Local, because it is a view state about this row's controls. */
   const [editing, setEditing] = useState(false)

@@ -131,6 +131,7 @@ pub mod progression_ledger;
 pub mod quest_reads;
 pub mod resist;
 pub mod respawn;
+pub mod respawn_away;
 pub mod respawn_learned;
 pub mod respawn_seen;
 #[cfg(test)]

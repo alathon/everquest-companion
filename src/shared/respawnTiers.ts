@@ -32,6 +32,7 @@ import {
   type RespawnRow,
   type RespawnSnap
 } from './respawn'
+import { respawnLatestMs } from './respawnLate'
 import type { RespawnOverlaySort } from './respawnOverlayConfig'
 import { zoneBaseName, zoneKey } from './zones'
 
@@ -308,14 +309,16 @@ function clockMmSs(ms: number): string {
 
 /**
  * A grid cell's clock, short: `UP` (the log named it), `up 3m` (the estimate elapsed), `m:ss`
- * (running), `+m:ss` (no estimate yet: time since the death, as the Timers tab's `+` clock counts up),
+ * (running), `m:ss-m:ss` (the earliest and the latest, when you left the zone: `lateMs`), `+m:ss` (no estimate yet: time since the death, as the Timers tab's `+` clock counts up),
  * `await` (no estimate, past the linger window), `long due` (stale). The same facts `respawnClockLabel` spells.
  */
 export function respawnCellLabel(row: RespawnRow, nowMs: number): string {
   const r = respawnReading(row, nowMs)
   if (r.seen) return 'UP'
   if (r.stale) return row.estimateMs === undefined ? 'await' : 'long due'
-  if (r.due) return `up ${String(Math.max(1, Math.round(r.overdueMs / 60_000)))}m`
+  const latest = respawnLatestMs(r)
+  if (latest !== undefined) return `${clockMmSs(r.remainingMs ?? 0)}-${clockMmSs(latest)}`
+  if (r.due) return `up ${String(Math.max(1, Math.round((r.overdueMs - (r.lateMs ?? 0)) / 60_000)))}m`
   if (row.estimateMs === undefined) return `+${clockMmSs(r.elapsedMs)}`
   return clockMmSs(r.remainingMs ?? 0)
 }
