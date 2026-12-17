@@ -4,9 +4,11 @@
 // runs per row: both are called by an open hover.
 
 import type { ItemMarks } from '../itemKnowledge'
-import type { ItemSource } from '../itemSources'
+import { itemSourceOutOfEra, witnessedItemSources, type DropWitness, type ItemSource } from '../itemSources'
+import type { ItemDropSource } from '../types'
 import { ITEM_SOURCE_TITLE } from '../quests/questItemTags'
 import type { QuestItemSourceKind } from '../quests/types'
+import { currentEra, ERA_LABEL, eraFromTag, eraRank, eraVerdict, zoneEra, type Era } from './era'
 import type { GearRow } from './gear'
 
 /** One dropper: `Lower Guk · the froglok king (lvl 47)`, the parts nobody stated left out. */
@@ -67,6 +69,46 @@ function otherRoad(row: SourceFields): string | undefined {
  */
 export function sourceUnknown(row: SourceFields, looted = false): boolean {
   return !looted && (row.dropMobs?.length ?? 0) === 0 && (row.wikiSources?.length ?? 0) === 0 && sourceText(row) === SOURCE_NOT_STATED
+}
+
+/** The item card's droppers (PR #36): each one's line and mob (for its place chips), and how many are left out. */
+export interface CardDrops {
+  lines: { text: string; mob: string }[]
+  total: number
+}
+
+/** Zones a card names for one dropper: a black wolf has eight. */
+const CARD_ZONES = 3
+
+/** The expansion something not in the game yet waits for: the first of `named` still to come (a revamp of a Classic zone
+ *  names none: `a later expansion`). */
+function laterWord(named: readonly (Era | null)[]): string {
+  const era = named.find((e) => e !== null && eraRank(e) > eraRank(currentEra()))
+  return era ? ERA_LABEL[era] : 'a later expansion'
+}
+
+/** The expansion a dropper waits for (`Velious`), undefined for one in the game today (the app's own era verdicts). */
+function laterEra(s: ItemSource): string | undefined {
+  if (!itemSourceOutOfEra(s) && eraVerdict(s.zones) !== 'out-of-era') return undefined
+  return laterWord([s.eraTag === undefined ? null : eraFromTag(s.eraTag), ...s.zones.map(zoneEra)])
+}
+
+/**
+ * The droppers an item card has room for, the surest first: both the item's page and the mob's name it, then the item's
+ * page alone, then a mob page the item's page does not back (`DropWitness`; owner, 2026-12-08: "WHY DOES IT SAY A RHINO
+ * HOOF DROPS FROM A SUCCULENT?"). Same order within each. A dropper not in the game yet comes after every one that is and
+ * names its expansion: a Jacinth's list opened with Kael Drakkel.
+ */
+export function cardDrops(catalog: readonly ItemSource[], wiki: readonly ItemDropSource[] | undefined, max: number): CardDrops {
+  const rank: Record<DropWitness, number> = { both: 0, itemPage: 1, mobPage: 2 }
+  const sources = witnessedItemSources(catalog, wiki)
+  const ranked = sources.map((s) => ({ s, later: laterEra(s) }))
+  ranked.sort((a, b) => Number(a.later !== undefined) - Number(b.later !== undefined) || rank[a.s.witness ?? 'both'] - rank[b.s.witness ?? 'both'])
+  const zonesText = (zones: readonly string[]): string =>
+    zones.length > CARD_ZONES ? `${zones.slice(0, CARD_ZONES).join(', ')} +${String(zones.length - CARD_ZONES)}` : zones.join(', ')
+  // Two pages of one mob read the same: one line.
+  const lines = new Map(ranked.map(({ s, later }) => [`${dropText(zonesText(s.zones), s.mob, s.levelText)}${later === undefined ? '' : ` (${later})`}`, s.mob]))
+  return { lines: [...lines].slice(0, max).map(([text, mob]) => ({ text, mob })), total: lines.size }
 }
 
 /** How many sources of one kind the list names before "and N more". */
