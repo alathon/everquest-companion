@@ -75,7 +75,7 @@ import { opensInQuestsTab } from '@shared/questCatalogUses'
 import { keyPiecesOf } from '@shared/zoneKeys'
 import { KeyPieceLines } from './KeyPieceLine'
 import { LootedByYou } from './lootedByYou'
-import { ItemCardDropSources } from './ItemCardDropSources'
+import { ItemCardSources } from './ItemCardDropSources'
 
 /** How many quest uses / recipes / drop sources the card lists before collapsing to "+N more". */
 const MAX_LISTED = 4
@@ -416,7 +416,7 @@ function KnownItemCard({
           the generic afterword. It never waits on the lookup — it is knowledge we already hold. */}
       {extra}
       <LootedByYou item={name} />
-      {!dropsStated && <ItemCardDropSources item={name} dropsFrom={data?.dropsFrom} maxListed={MAX_LISTED} />}
+      <ItemCardSources item={name} knowledge={data} dropsStated={dropsStated} maxListed={MAX_LISTED} />
       {data && <WhatItsFor data={data} depth={outcomeDepth} />}
       {data?.offline && (
         <Typography sx={{ color: EQ_ITEM_COLORS.label, fontSize: 10, mt: 0.4 }}>

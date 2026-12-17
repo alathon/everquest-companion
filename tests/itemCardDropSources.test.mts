@@ -1,7 +1,7 @@
 // The item card's "Dropped by" lines (PR #36, alathon): shared/planner/sourceText.ts cardDrops over both witnesses.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { cardDrops } from '../src/shared/planner/sourceText.ts'
+import { cardDrops, cardSellers } from '../src/shared/planner/sourceText.ts'
 import type { ItemSource } from '../src/shared/itemSources.ts'
 
 const source = (mob: string, zones: string[] = [], levelText?: string): ItemSource => ({ mob, zones, ...(levelText === undefined ? {} : { levelText }) })
@@ -31,6 +31,35 @@ test('a dropper not in the game yet comes after those that are, with its expansi
   const kael: ItemSource = { ...source('a test protector', ['Kael Drakkel']), outOfEra: true, eraTag: 'Velious' }
   const drops = cardDrops([kael, source('a test rat', ['The Plane of Hate'])], [{ mob: 'a test protector' }], 4)
   assert.deepEqual(drops.lines.map((l) => l.text), ['The Plane of Hate · a test rat', 'Kael Drakkel · a test protector (Velious)'])
+})
+
+test('a dropper of a Classic zone that waits for a revamp is not called Classic', () => {
+  const marsh: ItemSource = { ...source('a test revenant', ['Plane of Hate']), outOfEra: true, eraTag: 'FearHateRevamp' }
+  const cub: ItemSource = { ...source('a test cub', ['The Feerrott']), outOfEra: true, eraTag: 'Luclin' }
+  assert.deepEqual(cardDrops([marsh, cub], undefined, 4).lines.map((l) => l.text), ['Plane of Hate · a test revenant (a later expansion)', 'The Feerrott · a test cub (Luclin)'])
+})
+
+test('the card names merchants of different zones first, and counts the rest', () => {
+  const rows = [
+    { vendor: 'Test Gemcutter', zone: 'Erudin Palace' },
+    { vendor: 'Test Denuen', zone: 'Erudin Palace' },
+    { vendor: 'Test Merchant (South Felwithe)', zone: 'South Felwithe' },
+    { vendor: 'Test Moonspin (NPC)', zone: 'North Freeport' }
+  ]
+  const s = cardSellers(rows, () => false, 3)
+  assert.deepEqual(s.lines, ['Test Gemcutter (Erudin Palace)', 'Test Merchant (South Felwithe)', 'Test Moonspin (North Freeport)'])
+  assert.equal(s.total, 4)
+})
+
+test('a merchant not in the game yet comes last and names its expansion', () => {
+  const rows = [{ vendor: 'Test Outcast', zone: 'Icewell Keep', velious: true as const }, { vendor: 'Test Norkhitter', zone: 'North Kaladim' }]
+  const s = cardSellers(rows, (r) => r.velious === true, 3)
+  assert.deepEqual(s.lines, ['Test Norkhitter (North Kaladim)', 'Test Outcast (Icewell Keep) (Velious)'])
+})
+
+test("a zone heading in the page's list is no merchant, and no list is nothing to draw", () => {
+  assert.deepEqual(cardSellers([{ vendor: 'Rathe Mountains' }, { vendor: 'Test Fleeb' }], () => false, 3), { lines: ['Test Fleeb'], total: 1 })
+  assert.equal(cardSellers(undefined, () => false, 3).total, 0)
 })
 
 test('the list is cut at the cap and counts the rest; a mob of many zones names three', () => {
