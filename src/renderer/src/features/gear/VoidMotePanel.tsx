@@ -1,7 +1,7 @@
-// gear/VoidMotePanel.tsx — where to spend a void mote (Void-Touched Potential): the list the Void
-// motes tab draws (VoidMoteView.tsx).
+// gear/VoidMotePanel.tsx — where to spend a void mote (Void-Touched Potential, Void Fragment of the Beyond): the list the
+// Void motes tab and the Mote calculator's Best use both draw (VoidMoteView.tsx).
 //
-// One row per WORN item below +10: what the next tier gains the chosen target, the hours of play
+// One row per WORN item below +11: what the next tier gains the chosen target, the hours of play
 // it would otherwise cost, and where copies come from; above the list, where the motes on hand go
 // and what a highlight means; beneath it, why. The ranking and every number are
 // `shared/planner/voidMotes.ts` (the supply estimate is
@@ -17,6 +17,8 @@
 import { type JSX, useMemo } from 'react'
 import {
   Box,
+  Button,
+  Link,
   ListSubheader,
   MenuItem,
   Stack,
@@ -31,6 +33,8 @@ import {
   Typography
 } from '@mui/material'
 import type { ClassAbbr } from '@shared/classCombo'
+import { NO_VOID_HELD, type VoidHeld } from '@shared/moteCalcState'
+import { BEYOND_STEP, voidHeldText, VOID_STEP } from '@shared/moteCalcText'
 import { outputKind } from '@shared/outputs/kinds'
 import type { SupplyKind } from '@shared/planner/itemSupply'
 import { planSlotLabel } from '@shared/planner/types'
@@ -42,8 +46,10 @@ import {
   motePlan,
   moteUnranked,
   planMotesOn,
+  planTierOf,
   sortMoteAdvice,
   type MoteAdvice,
+  type MoteHand,
   type MoteOrder,
   type MotePlanStep,
   type MoteTarget
@@ -66,6 +72,7 @@ import {
   moteGainHint,
   moteGainText,
   moteGateText,
+  moteHand,
   moteHoursText,
   moteHoursTitle,
   moteLegendText,
@@ -142,10 +149,10 @@ const MOTE_IDS: readonly MoteCol[] = ['motes', 'item', 'slot', 'gain', 'changes'
 /** `CELL`: 12 px text and 8 px padding a side, header and body alike. */
 const MOTE_METRICS: FitMetrics = { size: 12, headSize: 12, headWeight: 500, pad: 16, headPad: 16 }
 function moteFit(plan: readonly MotePlanStep[], target: MoteTarget): FitColumn<MoteAdvice>[] {
-  const tier = (a: MoteAdvice): string => `+${String(a.tier)}→+${String(a.tier + Math.max(1, planMotesOn(plan, a.cell)))}`
+  const tier = (a: MoteAdvice): string => `+${String(a.tier)}→+${String(planTierOf(plan, a))}`
   return [
     { id: 'motes', label: 'Motes', kind: 'number', sortable: true, cell: (a) => String(planMotesOn(plan, a.cell) || '-') },
-    { id: 'item', label: 'Item', kind: 'name', sortable: true, cell: (a) => [{ text: a.name, weight: 700 }, { text: tier(a), pad: 6 }] },
+    { id: 'item', label: 'Item', kind: 'name', sortable: true, cell: (a) => [{ text: a.name, weight: 700 }, { text: tier(a), pad: 6 }, { text: 'Cost', pad: 6 }] },
     { id: 'slot', label: 'Slot', kind: 'place', sortable: true, cell: (a) => planSlotLabel(a.cell) },
     { id: 'gain', label: 'Gain', kind: 'number', sortable: true, cell: (a) => moteGainText(a, target) },
     { id: 'changes', label: 'Next tier', kind: 'text', sortable: true, cell: (a) => moteChangesText(a) },
@@ -154,42 +161,54 @@ function moteFit(plan: readonly MotePlanStep[], target: MoteTarget): FitColumn<M
   ]
 }
 
+/** How many of one kind there are to spend. */
+function HandPick({ label, title, value, onPick, testId }: { label: string; title: string; value: number; onPick: (n: number) => void; testId: string }): JSX.Element {
+  return (
+    <TextField select size="small" label={label} title={title} value={value} onChange={(e) => onPick(Number(e.target.value))} data-testid={testId} sx={{ width: 108, flexShrink: 0 }}>
+      {MOTES_ON_HAND.map((n) => (
+        <MenuItem key={n} value={n} dense>
+          {n}
+        </MenuItem>
+      ))}
+    </TextField>
+  )
+}
+
+/** The void motes to spend, by kind, and the press that takes the inventory export's counts when they differ. */
+function HandPicks({ motes, setMotes, held }: Pick<ControlsProps, 'motes' | 'setMotes' | 'held'>): JSX.Element {
+  const hand = moteHand(motes, held)
+  const most = MOTES_ON_HAND.length - 1
+  const own: MoteHand = { touched: Math.min(most, held.touched ?? hand.touched), beyond: Math.min(most, held.beyond ?? hand.beyond) }
+  return (
+    <>
+      <HandPick label="Void-Touched" title={`How many ${VOID_STEP}s you have to spend`} value={hand.touched} onPick={(onHand) => setMotes({ ...motes, onHand })} testId="gear-motes-onhand" />
+      <HandPick label="Void Fragments" title={`How many ${BEYOND_STEP} you have to spend`} value={hand.beyond} onPick={(beyond) => setMotes({ ...motes, beyond })} testId="gear-motes-beyond" />
+      {(own.touched !== hand.touched || own.beyond !== hand.beyond) && (
+        <Button size="small" title="Use what your inventory export holds" onClick={() => setMotes({ ...motes, onHand: own.touched, beyond: own.beyond })} data-testid="gear-motes-own">
+          {voidHeldText(held)}
+        </Button>
+      )}
+    </>
+  )
+}
+
 interface ControlsProps {
   motes: VoidMotePrefs
   setMotes: (next: VoidMotePrefs) => void
+  /** the void motes the inventory export holds */
+  held: VoidHeld
   /** Greyed while there is no list: a pick would change nothing on screen. */
   disabled: boolean
 }
 
 /**
- * The three picks: how many motes there are to spend, what a gain is measured in, and what the list
+ * The picks: how many void motes of each kind there are to spend, what a gain is measured in, and what the list
  * is ranked by. The count stays live with no list: it is a fact about the player, not the rows.
  */
-function MoteControls({ motes, setMotes, disabled }: ControlsProps): JSX.Element {
+function MoteControls({ motes, setMotes, held, disabled }: ControlsProps): JSX.Element {
   return (
     <>
-      {/* "On hand", short: the row is the panel title's, and at 1280 px the picks must still share it. */}
-      <Stack direction="row" spacing={0.75} title="How many void motes you have to spend now" sx={{ alignItems: 'center', flexShrink: 0 }}>
-        <Typography variant="caption" sx={{ color: 'text.secondary' }} component="span">
-          On hand
-        </Typography>
-        <ToggleButtonGroup
-          size="small"
-          exclusive
-          data-testid="gear-motes-onhand"
-          value={motes.onHand}
-          onChange={(_e: unknown, v: number | null) => {
-            if (v !== null) setMotes({ ...motes, onHand: v })
-          }}
-          sx={segmented('quiet')}
-        >
-          {MOTES_ON_HAND.map((n) => (
-            <ToggleButton key={n} value={n} title={`You have ${String(n)} void ${n === 1 ? 'mote' : 'motes'} to spend`} data-testid={`gear-motes-onhand-${String(n)}`}>
-              {n}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-      </Stack>
+      <HandPicks motes={motes} setMotes={setMotes} held={held} />
       <TextField
         select
         size="small"
@@ -241,11 +260,24 @@ interface RowProps {
   advice: MoteAdvice
   /** how many of the week's motes land on this item */
   picks: number
+  /** the tier they leave it at; the next one when none do */
+  to: number
   target: MoteTarget
   onOpenLoot?: (item: string) => void
+  onCost?: (item: MoteItem) => void
 }
 
-function MoteRow({ advice, picks, target, onOpenLoot }: RowProps): JSX.Element {
+/** The mote calculator on this row's item. */
+function CostLink({ advice, onCost }: Pick<RowProps, 'advice' | 'onCost'>): JSX.Element | null {
+  if (onCost === undefined) return null
+  return (
+    <Link component="button" variant="inherit" onClick={() => onCost({ name: advice.name, tier: advice.tier })} title="What the next tier takes in motes" data-testid="gear-motes-cost" sx={{ flexShrink: 0 }}>
+      Cost
+    </Link>
+  )
+}
+
+function MoteRow({ advice, picks, to, target, onOpenLoot, onCost }: RowProps): JSX.Element {
   const changes = moteChangesText(advice)
   const opens = advice.opens === undefined ? '' : `opens the ${advice.opens} socket`
   const pick = picks > 0
@@ -261,8 +293,9 @@ function MoteRow({ advice, picks, target, onOpenLoot }: RowProps): JSX.Element {
           <ItemIcon name={advice.name} size={ITEM_ICON_DENSE_PX} inline />
           <DonorName name={advice.name} onOpen={onOpenLoot} bold={pick} />
           <Box component="span" data-testid="gear-motes-tier" sx={{ color: 'text.secondary', flexShrink: 0 }}>
-            +{advice.tier}→+{advice.tier + Math.max(1, picks)}
+            +{advice.tier}→+{to}
           </Box>
+          <CostLink advice={advice} onCost={onCost} />
         </Stack>
       </TableCell>
       <TableCell sx={{ ...CELL, color: 'text.secondary' }} title={planSlotLabel(advice.cell)}>{planSlotLabel(advice.cell)}</TableCell>
@@ -294,14 +327,16 @@ interface ListProps {
   /** the week's plan: always the Recommended one, whatever the order */
   plan: readonly MotePlanStep[]
   motes: VoidMotePrefs
+  hand: MoteHand
   classes: readonly ClassAbbr[]
   onOpenLoot?: (item: string) => void
+  onCost?: (item: MoteItem) => void
 }
 
 /** The table, with the line that says what its highlights mean above it. */
-function MoteList({ list, plan, motes, classes, onOpenLoot }: ListProps): JSX.Element {
+function MoteList({ list, plan, motes, hand, classes, onOpenLoot, onCost }: ListProps): JSX.Element {
   const legend = moteLegendText(motes.order, plan)
-  const reasons = motePlanReasons(plan, motes.target, motes.onHand)
+  const reasons = motePlanReasons(plan, motes.target, hand)
   const sort = useColumnSort(TABLE_SORT_KEYS.voidMotes, SORT)
   const rows = useMemo(() => sortByColumn(list, sort.sort, (a, k) => moteValue(a, k, plan), (a) => a.name), [list, sort.sort, plan])
   const fitCols = useMemo(() => moteFit(plan, motes.target), [plan, motes.target])
@@ -328,7 +363,7 @@ function MoteList({ list, plan, motes, classes, onOpenLoot }: ListProps): JSX.El
           </TableHead>
           <TableBody>
             {rows.map((a) => (
-              <MoteRow key={a.cell} advice={a} picks={planMotesOn(plan, a.cell)} target={motes.target} onOpenLoot={onOpenLoot} />
+              <MoteRow key={a.cell} advice={a} picks={planMotesOn(plan, a.cell)} to={planTierOf(plan, a)} target={motes.target} onOpenLoot={onOpenLoot} onCost={onCost} />
             ))}
           </TableBody>
         </Table>
@@ -348,6 +383,12 @@ function MoteList({ list, plan, motes, classes, onOpenLoot }: ListProps): JSX.El
   )
 }
 
+/** The item a row's "Cost" is asked for. */
+export interface MoteItem {
+  name: string
+  tier: number
+}
+
 export interface VoidMotePanelProps {
   /** what is worn, and the corpus by key — the hover card's own join */
   compare: GearCompareData
@@ -358,16 +399,22 @@ export interface VoidMotePanelProps {
   classes: readonly ClassAbbr[]
   motes: VoidMotePrefs
   setMotes: (next: VoidMotePrefs) => void
+  /** the void motes the inventory export holds */
+  held?: VoidHeld
   onOpenLoot?: (item: string) => void
+  /** a row's "Cost": the mote calculator on that item; no link without it */
+  onCost?: (item: MoteItem) => void
 }
 
-export default function VoidMotePanel({ compare, indexReady, indexRefused, classes, motes, setMotes, onOpenLoot }: VoidMotePanelProps): JSX.Element {
+export default function VoidMotePanel({ compare, indexReady, indexRefused, classes, motes, setMotes, held = NO_VOID_HELD, onOpenLoot, onCost }: VoidMotePanelProps): JSX.Element {
   const { equipped, byKey } = compare
   const hosts = useMemo(() => [...equipped.values()], [equipped])
   const manaStat = useManaSide(classes)
-  const opts = useMemo(() => ({ target: motes.target, classes, manaStat }), [motes.target, classes, manaStat])
+  const { touched, beyond } = moteHand(motes, held)
+  const hand = useMemo(() => ({ touched, beyond }), [touched, beyond])
+  const opts = useMemo(() => ({ target: motes.target, classes, manaStat, hand }), [motes.target, classes, manaStat, hand])
   const list = useMemo(() => sortMoteAdvice(moteAdvice(hosts, byKey, opts), motes.order), [hosts, byKey, opts, motes.order])
-  const plan = useMemo(() => motePlan(hosts, byKey, opts, motes.onHand), [hosts, byKey, opts, motes.onHand])
+  const plan = useMemo(() => motePlan(hosts, byKey, opts, hand), [hosts, byKey, opts, hand])
   const unranked = useMemo(() => moteUnranked(hosts, byKey), [hosts, byKey])
 
   return (
@@ -386,13 +433,13 @@ export default function VoidMotePanel({ compare, indexReady, indexRefused, class
         <Typography
           variant="body2"
           data-testid="gear-motes-plan"
-          title={list.length === 0 ? HINT : `${motePlanLine(plan, motes.onHand)}. ${HINT}`}
+          title={list.length === 0 ? HINT : `${motePlanLine(plan, hand)}. ${HINT}`}
           noWrap
           sx={{ flex: '1 1 0', minWidth: 160 }}
         >
-          {list.length === 0 ? 'One lifts a worn item a full tier' : motePlanLine(plan, motes.onHand)}
+          {list.length === 0 ? 'One lifts a worn item a full tier' : motePlanLine(plan, hand)}
         </Typography>
-        <MoteControls motes={motes} setMotes={setMotes} disabled={list.length === 0} />
+        <MoteControls motes={motes} setMotes={setMotes} held={held} disabled={list.length === 0} />
       </Stack>
       {list.length === 0 ? (
         <Typography variant="body2" data-testid="gear-motes-empty" sx={{ color: 'text.secondary', px: 1, pb: 1 }}>
@@ -407,7 +454,7 @@ export default function VoidMotePanel({ compare, indexReady, indexRefused, class
           })}
         </Typography>
       ) : (
-        <MoteList list={list} plan={plan} motes={motes} classes={classes} onOpenLoot={onOpenLoot} />
+        <MoteList list={list} plan={plan} motes={motes} hand={hand} classes={classes} onOpenLoot={onOpenLoot} onCost={onCost} />
       )}
       {/* A worn piece with no row in the item data is named, never dropped in silence. */}
       {unranked.length > 0 && (

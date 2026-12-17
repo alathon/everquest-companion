@@ -25,6 +25,7 @@ import {
   motePlan,
   moteUnranked,
   planMotesOn,
+  planTierOf,
   sortMoteAdvice
 } from '../src/shared/planner/voidMotes'
 import {
@@ -33,9 +34,11 @@ import {
   moteGainHint,
   moteGainText,
   moteGateText,
+  moteHand,
   moteHoursText,
   moteHoursTitle,
   motePlanLine,
+  motePlanReasons,
   moteSourceText,
   moteSourceTitle,
   moteTargetLabel,
@@ -251,12 +254,12 @@ test("THE OWNER'S EXCEPTION: the Plane of Sky ranger bow is allowed at +5 or +6,
 
 // ---- the advice ---------------------------------------------------------------------------------
 
-test('moteAdvice: one row per worn item below +10, read at the tier its name states', () => {
+test('moteAdvice: one row per worn item below +11, read at the tier its name states', () => {
   const plate = gear('Plate', { stats: { AC: 30, STR: 20 } })
-  const { hosts, byKey } = worn([plate, gear('Capped'), gear('Unknown To Corpus')], [3, 10, 2])
+  const { hosts, byKey } = worn([plate, gear('Capped'), gear('Unknown To Corpus')], [3, 11, 2])
   byKey.delete('unknown to corpus')
   const list = moteAdvice(hosts, byKey, OPTS)
-  assert.equal(list.length, 1, 'a +10 item and an item the corpus does not know are left out')
+  assert.equal(list.length, 1, 'a +11 item and an item the corpus does not know are left out')
   const [a] = list
   assert.ok(a)
   // Worn on the chest: the +4 Proc socket is not named there (the Proc test below).
@@ -302,7 +305,7 @@ test('moteAdvice: a Proc socket is named only where a proc can fire (the Exaltat
 })
 
 test('moteUnranked: a worn item the item data does not know is named, not dropped in silence', () => {
-  const { hosts, byKey } = worn([gear('Plate'), gear('Capped'), gear('Unknown To Corpus')], [3, 10, 8])
+  const { hosts, byKey } = worn([gear('Plate'), gear('Capped'), gear('Unknown To Corpus')], [3, 11, 8])
   assert.deepEqual(moteUnranked(hosts, byKey), [], 'every worn item has its row')
   byKey.delete('unknown to corpus')
   assert.deepEqual(
@@ -311,7 +314,7 @@ test('moteUnranked: a worn item the item data does not know is named, not droppe
   )
   assert.equal(moteAdvice(hosts, byKey, OPTS).length, 1, 'the ranked list still leaves it out')
   byKey.delete('capped')
-  assert.equal(moteUnranked(hosts, byKey).length, 1, 'an unknown item at +10 can take no mote, so it is not listed')
+  assert.equal(moteUnranked(hosts, byKey).length, 1, 'an unknown item at +11 can take no mote, so it is not listed')
   assert.deepEqual(moteUnranked(hosts, new Map()), [], 'item data with nothing in it is unread, not a list of unknown items')
 })
 
@@ -407,6 +410,55 @@ test("THE OWNER'S WORDS: \"I wouldn't use it on a crushbone belt\": a common pie
   const none = worn([gear('Crushbone Belt')], [3])
   assert.deepEqual(motePlan(none.hosts, none.byKey, OPTS), [])
   assert.equal(motePlanLine([]), 'Nothing you wear is ready for a mote yet: hold them')
+})
+
+// ---- +10 to +11, the Fragment of the Beyond (owner, 2026-12-16) -----------------------------------
+
+const hand = (touched: number, beyond: number): { touched: number; beyond: number } => ({ touched, beyond })
+
+test('a +10 piece is ready only with a Fragment and one more void mote, and is priced as a +9 one', () => {
+  const { hosts, byKey } = worn([gear('Bloodstar Pendant')], [10])
+  const gateWith = (h?: { touched: number; beyond: number }): string | undefined => moteAdvice(hosts, byKey, { ...OPTS, hand: h })[0]?.gate
+  assert.deepEqual([gateWith(), gateWith(hand(3, 0)), gateWith(hand(0, 1)), gateWith(hand(1, 1)), gateWith(hand(0, 2))], ['noFragment', 'noFragment', 'noFragment', 'cross', 'cross'])
+  const [ten] = moteAdvice(hosts, byKey, OPTS)
+  const nine = moteAdvice(hosts.map((h) => ({ ...h, tier: 9 })), byKey, OPTS)[0]
+  assert.equal(ten?.hours, nine?.hours)
+  assert.ok((ten?.gain ?? 0) > 0)
+  assert.equal(isMoteReady({ gain: 3, gate: 'noFragment' }), false)
+  assert.match(moteGateText({ gate: 'noFragment', gain: 3 }), /takes a Void Fragment of the Beyond and one more void mote/)
+})
+
+test('motePlan: a pair of a Potential and a Fragment takes a +10 piece to +11, the rest go on as before', () => {
+  const { hosts, byKey } = worn([gear('Bloodstar Pendant', { stats: { AC: 60 } }), gear('Shield of Rainbow Hues', { stats: { AC: 10 } })], [10, 8])
+  const plan = motePlan(hosts, byKey, OPTS, hand(2, 1))
+  assert.deepEqual(plan.map((s) => [s.name, s.tier, s.uses]), [
+    ['Bloodstar Pendant', 10, hand(1, 1)],
+    ['Shield of Rainbow Hues', 8, hand(1, 0)]
+  ])
+  assert.deepEqual([planMotesOn(plan, 'CHEST'), planTierOf(plan, { cell: 'CHEST', tier: 10 })], [2, 11])
+  assert.equal(motePlanLine(plan, hand(2, 1)), 'This week: Bloodstar Pendant +10→+11 (2 motes, 1 a Fragment) · Shield of Rainbow Hues +8→+9 (1 mote)')
+  assert.match(motePlanReasons(plan, 'AC', hand(2, 1))[0] ?? '', /^2 motes, 1 a Fragment on Bloodstar Pendant, \+10 to \+11: .*only a Fragment crosses to \+11/)
+})
+
+test('motePlan: one item can go +9 to +11, and a Fragment alone waits for a +10 piece', () => {
+  const one = worn([gear('Bloodstar Pendant')], [9])
+  const climb = motePlan(one.hosts, one.byKey, OPTS, hand(2, 1))
+  assert.equal(motePlanLine(climb, hand(2, 1)), 'This week: Bloodstar Pendant +9→+11 (3 motes, 1 a Fragment)')
+  const two = worn([gear('Bloodstar Pendant'), gear('Shield of Rainbow Hues')], [10, 8])
+  const alone = motePlan(two.hosts, two.byKey, OPTS, hand(0, 1))
+  assert.deepEqual(alone, [], 'it is not spent on the +8 while a +10 piece is worn')
+  assert.equal(motePlanLine(alone, hand(0, 1)), 'Nothing you wear is ready for a mote yet: hold them')
+  const low = worn([gear('Shield of Rainbow Hues')], [8])
+  assert.deepEqual(motePlan(low.hosts, low.byKey, OPTS, hand(0, 1)).map((s) => s.uses), [hand(0, 1)], 'with nothing at +10 it does what a Potential does')
+})
+
+test('the Fragments on hand: the pick, else what the export holds, and an old saved choice is kept', () => {
+  assert.deepEqual(moteHand({ onHand: 1 }, { beyond: 2 }), hand(1, 2))
+  assert.deepEqual(moteHand({ onHand: 1, beyond: 0 }, { beyond: 2 }), hand(1, 0))
+  assert.deepEqual(moteHand({ onHand: 1 }, { beyond: null }), hand(1, 0))
+  assert.deepEqual(sanitizeMotePrefs({ target: 'tank', order: 'gain', onHand: 2 }), { target: 'tank', order: 'gain', onHand: 2 })
+  assert.equal(sanitizeMotePrefs({ beyond: 2 }).beyond, 2)
+  assert.equal(sanitizeMotePrefs({ beyond: 9 }).beyond, undefined)
 })
 
 // ---- the stored choice and the words ------------------------------------------------------------

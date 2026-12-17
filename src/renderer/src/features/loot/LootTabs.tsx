@@ -67,7 +67,7 @@ export default function LootTabs(props: LootViewProps): JSX.Element {
       </SectionTabs>
       <Box sx={{ flex: 1, minHeight: 0 }}>
         {section === 'currencies' && <CurrenciesView onOpenLoot={openInLedger} />}
-        {section === 'motes' && <MotesView />}
+        {section === 'motes' && <MotesView onOpenLoot={openInLedger} />}
         {section === 'ledger' && <LootView {...props} focusItem={focus.item} focusNonce={focus.n} onFocusConsumed={consumed} />}
       </Box>
     </Stack>

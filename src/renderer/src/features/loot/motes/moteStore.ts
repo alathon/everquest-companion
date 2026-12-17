@@ -75,5 +75,26 @@ export const setMoteCalc = calc.set
 export const useMoteFeed = feed.use
 export const setMoteFeed = (next: (now: MoteFeed) => MoteFeed): void => feed.set(next)
 
-/** Fill the calculator with one item: an item window read off the screen, or an item's page. */
-export const fillMoteCalc = (item: { name: string; tier: number; fraction?: number }): void => calc.set((s: MoteCalcState) => moteCalcFor(s, item))
+// ---- which view of the page is open, for the session ----
+export type MotesPane = 'upgrade' | 'convert' | 'best'
+let pane: MotesPane = 'upgrade'
+const paneListeners = new Set<() => void>()
+export function setMotesPane(next: MotesPane): void {
+  pane = next
+  paneListeners.forEach((l) => l())
+}
+export const useMotesPane = (): MotesPane =>
+  useSyncExternalStore(
+    (l) => {
+      paneListeners.add(l)
+      return () => paneListeners.delete(l)
+    },
+    () => pane
+  )
+
+/** Fill the calculator with one item (an item window read off the screen, an item's page, a Best use row) and show its
+ *  steps. */
+export function fillMoteCalc(item: { name: string; tier: number; fraction?: number }): void {
+  calc.set((s: MoteCalcState) => moteCalcFor(s, item))
+  setMotesPane('upgrade')
+}

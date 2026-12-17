@@ -211,7 +211,7 @@ function PlainView({
       <PetsTab view={view} viewKey={viewKey} routing={routing} />
       <ChatTab view={view} viewKey={viewKey} />
       {/* MACROS (fork #11). Its view check lives in its own file; not keyed by character. */}
-      <MotesTab view={view} />
+      <MotesTab view={view} viewKey={viewKey} onOpenLoot={routing.openLoot} />
       <MacrosTab view={view} />
       {/* The Plan tab (its place in the gear area's tab bar comes from appViews, not this list).
           Its routes out (user rulings, 2026-08-18): item names to the Loot drill-down, zone chips

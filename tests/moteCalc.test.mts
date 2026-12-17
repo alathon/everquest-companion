@@ -6,9 +6,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { bestGrade, byGrade, condenseAll, condensePoints, countWith, GRADE_COUNT, moteItemName, motePointsOf, moteSteps, moteTable, planHeld, type MoteFamily, type MoteQuery, type MoteStep, type MoteTable } from '../src/shared/moteCalc.ts'
-import { EMPTY_MOTE_FEED, heldCounts, MOTE_CALC_DEFAULT, moteCalcFor, moteQuery, parseMoteCalc, parseMoteFeed, putBackCounts, settleMoteCalc, typeCount, withKind } from '../src/shared/moteCalcState.ts'
-import { beyondNote, heldNotes, stepTakes } from '../src/shared/moteCalcText.ts'
+import { bestGrade, byGrade, condenseAll, condensePoints, countWith, GRADE_COUNT, moteItemName, motePointsOf, moteSteps, moteTable, planHeld, stepKey, stepTotals, voidSavings, type MoteFamily, type MoteQuery, type MoteStep, type MoteTable } from '../src/shared/moteCalc.ts'
+import { beyondRoom, EMPTY_MOTE_FEED, heldCounts, MOTE_CALC_DEFAULT, moteCalcFor, moteQuery, parseMoteCalc, parseMoteFeed, putBackCounts, settleMoteCalc, typeCount, voidRoom, withKind } from '../src/shared/moteCalcState.ts'
+import { beyondNote, halfNote, heldNotes, savingsText, stepName, stepTakes, voidCount, voidHeldText } from '../src/shared/moteCalcText.ts'
 import { isPotentialItem } from '../src/shared/currencyLedger.ts'
 import { CURRENCY_WINDOW } from '../src/shared/currencyWindow.ts'
 import { expToNextTier } from '../src/shared/itemStats.ts'
@@ -87,14 +87,71 @@ test('a picked grade is used where it works and ignored where it does not', () =
   assert.equal(countWith(TABLE, q({ cur: 4, want: 6 }), motes({ cur: 4, want: 6 })[0], 9), 2)
 })
 
-test('void motes take the last steps, spare copies the steps under them, and +11 is the Beyond fragment', () => {
-  const rows = moteSteps(TABLE, q({ cur: 8, x: 43, want: 11, voids: 1, copyPoints: 16 }))
-  assert.deepEqual(rows.map((r) => [r.kind, r.from]), [['mote', 8], ['void', 9], ['beyond', 10]])
+test('void motes take the last steps, and spare copies the steps under them', () => {
+  const rows = moteSteps(TABLE, q({ cur: 8, x: 43, want: 10, voids: 1, copyPoints: 16 }))
+  assert.deepEqual(rows.map((r) => [r.kind, r.from]), [['mote', 8], ['void', 9]])
   const first = rows[0] as MoteStep
   assert.deepEqual([first.need, first.covered, first.count], [213, 16, 22])
   assert.equal(moteSteps(TABLE, q({ cur: 3, want: 5, copyPoints: 16 }))[1].kind, 'copies')
-  assert.match(beyondNote('item', 0), /^First fill the \+10 bar to 512 \/ 1,024\. Motes stop at \+10/)
-  assert.match(beyondNote('item', 512), /ready/)
+})
+
+const shape = (o: Partial<MoteQuery>): string[] => moteSteps(TABLE, q(o)).map((r) => `${stepKey(r)} ${r.kind}${r.kind === 'void' ? ` ${r.by}` : ''}`)
+
+test('+10 to +11 is two steps, half the bar and a Fragment (owner, 2026-12-12; his log: one use stayed +10, the next made +11)', () => {
+  assert.deepEqual(shape({ cur: 10, want: 11 }), ['10-half void touched', '10 beyond'], 'nothing to spend yet: what it takes all the same')
+  assert.deepEqual(shape({ cur: 10, x: 512, want: 11 }), ['10 beyond'], 'a half full bar is ready')
+  assert.deepEqual(shape({ cur: 8, want: 11, voids: 1 }), ['8 mote', '9 mote', '10-half void touched', '10 beyond'], 'motes stop at +10, so the first Potential fills the half')
+  assert.deepEqual(shape({ cur: 8, want: 11, voids: 2, beyonds: 1 }), ['8 mote', '9 void touched', '10-half void touched', '10 beyond'])
+  assert.deepEqual(shape({ cur: 10, want: 11, beyonds: 2 }), ['10-half void beyond', '10 beyond'], 'two Fragments')
+  assert.deepEqual(shape({ cur: 10, want: 11, copyPoints: 512 }), ['10-half copies', '10 beyond'], 'a +9 copy fills it too')
+  assert.deepEqual(shape({ cur: 10, want: 11, copyPoints: 512, voids: 1 }), ['10-half void touched', '10 beyond'])
+  assert.deepEqual(moteSteps(TABLE, q({ cur: 10, x: 100, want: 11 }))[0].need, 412)
+  const t = stepTotals(moteSteps(TABLE, q({ cur: 9, want: 11, voids: 2, beyonds: 1 })), null)
+  assert.deepEqual([t.points, t.voids, t.beyonds], [0, 2, 1])
+})
+
+test('both void motes do any whole step to +10, the Potentials on the dearest', () => {
+  assert.deepEqual(shape({ cur: 6, want: 10, voids: 1, beyonds: 2 }), ['6 mote', '7 void beyond', '8 void beyond', '9 void touched'])
+})
+
+test('what the bar holds stays when a void mote does the step (measured: +7 at 43 went to +8 at 43 / 256)', () => {
+  // +9 at 300 of 512, jumped: 300 of the +10 bar's 512 is there already
+  const half = moteSteps(TABLE, q({ cur: 9, x: 300, want: 11, voids: 2, beyonds: 1 }))[1]
+  assert.deepEqual([stepKey(half), half.need], ['10-half', 212])
+})
+
+test('what the void motes save, in points and in the motes those steps take', () => {
+  const query = q({ cur: 7, want: 10, voids: 2 })
+  const s = voidSavings(TABLE, query, moteSteps(TABLE, query))
+  assert.deepEqual([s.motes, s.points, s.takes], [2, 768, [{ grade: 8, n: 29 }, { grade: 9, n: 51 }]])
+  assert.equal(savingsText(s), 'The 2 void motes save 768 points: 29 Ascendant, 51 Infinite.')
+  assert.equal(savingsText({ motes: 0, points: 0, takes: [] }), '')
+  // the climb's points are the saved ones and the rest, whatever is spent
+  for (let v = 0; v <= 3; v++) {
+    const o = q({ cur: 6, x: 20, want: 10, voids: v })
+    const rows = moteSteps(TABLE, o)
+    assert.equal(stepTotals(rows, null).points + voidSavings(TABLE, o, rows).points, 1023 - 63 - 20, String(v))
+  }
+})
+
+test('the words for the void steps mark what is assumed', () => {
+  assert.equal(stepName({ from: 10, half: true }), '+10 → half')
+  assert.equal(halfNote('item', 'touched'), '+11 needs the +10 bar at 512 / 1,024 first. Motes stop at +10.')
+  assert.match(halfNote('item', 'beyond'), /Assumed: a Fragment fills it/)
+  assert.match(halfNote('spell', 'touched'), /Assumed to work as on an item/)
+  assert.match(beyondNote(512), /ready/)
+  assert.equal(voidCount(2, 1), '2 Void-Touched Potentials and 1 Void Fragment of the Beyond')
+  assert.equal(voidHeldText({ touched: 3, beyond: 2 }), 'You have 3 and 2')
+  assert.equal(voidHeldText({ touched: null, beyond: null }), '')
+})
+
+test('the void motes to spend never pass the places there are for them', () => {
+  assert.deepEqual([voidRoom({ cur: 9, x: 0, want: 10 }), beyondRoom({ cur: 9, x: 0, want: 10, voids: 1 })], [1, 0])
+  assert.deepEqual([voidRoom({ cur: 10, x: 0, want: 11 }), beyondRoom({ cur: 10, x: 0, want: 11, voids: 1 })], [1, 1])
+  assert.deepEqual([voidRoom({ cur: 10, x: 600, want: 11 }), beyondRoom({ cur: 10, x: 600, want: 11, voids: 0 })], [0, 1])
+  // a choice saved before the Fragments were there is kept as it was
+  const old = parseMoteCalc(JSON.stringify({ kind: 'item', cur: 7, x: 5, want: 10, voids: 2 }))
+  assert.deepEqual([old.voids, old.beyonds], [2, 0])
 })
 
 const plan = (o: Partial<MoteQuery>, inv: Record<number, number>, condense = false): ReturnType<typeof planHeld> => {
@@ -191,7 +248,8 @@ test('an item read from the screen or its page fills the calculator one step up'
 })
 
 test('counts: read ones, typed over for one character, put back with one press', () => {
-  const feed = parseMoteFeed(JSON.stringify({ ...EMPTY_MOTE_FEED, who: 'Ab_srv', m: [6, null, 2], at: 5, table: TABLE }))
+  const feed = parseMoteFeed(JSON.stringify({ ...EMPTY_MOTE_FEED, who: 'Ab_srv', m: [6, null, 2], at: 5, voidHeld: { touched: 3, beyond: 'x' }, table: TABLE }))
+  assert.deepEqual(feed.voidHeld, { touched: 3, beyond: null })
   assert.deepEqual(feed.table, TABLE)
   assert.equal(heldCounts(MOTE_CALC_DEFAULT, EMPTY_MOTE_FEED).blank, true)
   const typed = typeCount(MOTE_CALC_DEFAULT, feed, 0, 50)

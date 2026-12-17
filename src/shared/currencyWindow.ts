@@ -55,8 +55,11 @@ export const CURRENCY_WINDOW: readonly CurrencyItem[] = [
 
 /** The void mote: an inventory item, the weekly raids' reward. */
 export const VOID_MOTE = 'Void-Touched Potential'
+/** The void mote of the Kunark raids: the same, and the only way from +10 to +11. No line says one was given (owner's log
+ *  to 2026-12-16), so it is the export's count alone. */
+export const VOID_BEYOND = 'Void Fragment of the Beyond'
 
-/** The tokens and the void mote, which sit in the bags or bank, so the export holds them. */
+/** The tokens and the void motes, which sit in the bags or bank, so the export holds them. */
 export const EXPORT_TOKENS: readonly CurrencyItem[] = [
   'Token of Reincarnation',
   'Dungeon Crawlers Reincarnation Token',
@@ -64,7 +67,8 @@ export const EXPORT_TOKENS: readonly CurrencyItem[] = [
   'Primary Class Unlock Token',
   'Race Unlock Token',
   'Deity Unlock Token',
-  VOID_MOTE
+  VOID_MOTE,
+  VOID_BEYOND
 ].map((item) => ({ item, shown: item, group: 'token' }))
 
 export type CurrencySource = 'screen' | 'ledger' | 'export' | 'estimate' | 'unknown'
@@ -226,6 +230,7 @@ export function currencyUse(c: CurrencyItem): string {
   if (c.group === 'rune') return 'Plane of Sky tests'
   if (c.group === 'mote' || c.group === 'fragment') return 'Spell and gear upgrades'
   if (c.item === VOID_MOTE) return 'Lifts an item a full tier'
+  if (c.item === VOID_BEYOND) return 'Lifts an item a full tier, and +10 to +11'
   if (/reincarnation token|token of reincarnation/i.test(c.item)) return 'Reincarnation'
   const unlock = /^(primary class|race|deity) unlock token$/i.exec(c.item)
   if (unlock !== null) return `Unlocks a ${unlock[1].toLowerCase() === 'primary class' ? 'class' : unlock[1].toLowerCase()}`
