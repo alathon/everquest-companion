@@ -8797,6 +8797,14 @@ what a later change must know. Each fix has a unit test that failed before it.
     fold time, medians 6.92 s against 6.96 s over 1.76 million lines). The model has no shortest
     duration to filter on, and an instant spell draws nothing because it states none. Left out until
     the owner wants those rows or a rule against short ones.
+- DOT TIMERS, THE PASS (2026-12-16, a player's report on Pox of Bertoxxulous): 76 of the installed game's
+  85 player dots (to level 60) open a counting row. The nine that do not: the four ranger arrows (above),
+  and five with no wiki page, so no catalog row (Anathema, Ancient: Scourge of Nife, Imprecation,
+  Zevfeer's Theft of Vitae, Fire Swarm); no log has any of the five, so whether they are in the game is
+  not known, and a delta brings each in with its page. Five were silent until the wording corrections of
+  release 0.1.73 (Pox, Funeral Pyre of Kelador, Winged Death, Selo's Chords of Cessation, Fufil's
+  Diminishing Dirge). Guard: `fold/tests/dot_timers.rs`; its ignored half reads the install
+  (CLIENT_FILES.md step 4). A bard's song under Symphonic Aura prints no cast line, so no row opens.
 - The pointer to Spells > Spell sets > Buffs (fork #19) is a chip in the header row since
   2026-12-05 (`SpellSetsPointer`, testid `buffs-spellsets-link`; owner: "more obvious, maybe put it
   as a chip"), not a caption under it. The row wraps (`flexWrap`) so the chip and the two switches
