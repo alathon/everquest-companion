@@ -18,10 +18,10 @@ const BAR = src('../src/renderer/src/components/TitleBar.tsx')
 const LIST = src('../src/renderer/src/components/OverlayToggleList.tsx')
 const PAGE = src('../src/renderer/src/features/overlays/OverlaysView.tsx')
 
-test('the Config group lists Alerts, Macros, Overlays, Timers, in that order', () => {
+test('the Config / Tools group lists the Mote calculator, Alerts, Macros, Overlays, Timers, in that order', () => {
   const config = NAV.slice(NAV.indexOf("id: 'config'"), NAV.indexOf('const groupOpenKey'))
   const rows = [...config.matchAll(/\{ view: '(\w+)'/g)].map((m) => m[1])
-  assert.deepEqual(rows, ['alerts', 'macros', 'overlays', 'timers'])
+  assert.deepEqual(rows, ['motes', 'alerts', 'macros', 'overlays', 'timers'])
 })
 
 test('the Overlays row wears the title bar Overlay button icon', () => {

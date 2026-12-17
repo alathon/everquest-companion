@@ -214,7 +214,7 @@ async function stepHide(page: Page): Promise<void> {
   check('the eye hides the Maps row', await gone(page, nav('maps')))
   check('…without navigating', await selected(page, nav('overview')))
   check('…and the foot says "Show hidden (1)"', (await text(page, FOOT)).includes('Show hidden (1)'), await text(page, FOOT))
-  for (const id of ['alerts', 'macros', 'overlays', 'timers']) await hideRow(page, id)
+  for (const id of ['motes', 'alerts', 'macros', 'overlays', 'timers']) await hideRow(page, id)
   check('a group with every tab hidden loses its heading', await gone(page, nav('group-config')))
   await page.click('[data-testid="overview-open-leveling"]')
   await hideRow(page, 'leveling')
