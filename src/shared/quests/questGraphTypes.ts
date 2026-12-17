@@ -120,6 +120,9 @@ export interface QuestGraphNode {
   yields?: string[]
   /** held count of each of `yields`, parallel to it */
   yieldsHave?: number[]
+  /** how many of each of `yields` the steps taking them use up (one run of the step may give several: a Pick and two
+   *  Dwarven Ales in one buy), set where it is not `need` (questYieldSplit.ts `questYieldsAsked`) */
+  yieldsNeed?: number[]
   /** a quest ending in a swap: the other form of this step's item, all held together (questSwap.ts) */
   swapWith?: string[]
   /** held count of each of `swapWith`, parallel to it */

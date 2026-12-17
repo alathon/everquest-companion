@@ -6,8 +6,23 @@ import type { QuestGraphInput, QuestGraphNode } from './questGraphTypes'
 import { questDropsToo, questKillSources } from './questKillSources'
 import { questRaidMobs } from './questRaidMark'
 import { itemSourceWords } from './questText'
+import { questZoneList } from './questZoneWords'
 import type { TNode } from './questTemplate'
 import type { QuestItemIndex, QuestNpcIndex } from './types'
+
+/** Reverse post-order from the roots: every parent before its kids. */
+export function parentsFirst<T extends { key: string; kidKeys: readonly string[] }>(roots: readonly T[], map: ReadonlyMap<string, T>): T[] {
+  const post: T[] = []
+  const seen = new Set<string>()
+  const visit = (n: T | undefined): void => {
+    if (n === undefined || seen.has(n.key)) return
+    seen.add(n.key)
+    for (const k of n.kidKeys) visit(map.get(k))
+    post.push(n)
+  }
+  roots.forEach(visit)
+  return post.reverse()
+}
 
 /** The quests a step is the whole of, and whether it is the page's quicker way (questPrereqPlace.ts, questShortcut.ts). */
 export function placeFields(t: TNode): Pick<QuestGraphNode, 'folds' | 'shortcut'> {
@@ -15,8 +30,8 @@ export function placeFields(t: TNode): Pick<QuestGraphNode, 'folds' | 'shortcut'
 }
 
 /** Whom the step spawns, and the steps spawning its NPC (by key, read once the tree is keyed). */
-export function spawnFields(t: TNode): Pick<QuestGraphNode, 'spawns' | 'spawnedBy'> {
-  return { ...(t.spawns === undefined ? {} : { spawns: t.spawns }), ...(t.spawnedBy === undefined ? {} : { spawnedBy: t.spawnedBy.map((x) => x.key) }) }
+export function spawnFields(t: TNode, keyOf: (x: TNode) => string): Pick<QuestGraphNode, 'spawns' | 'spawnedBy'> {
+  return { ...(t.spawns === undefined ? {} : { spawns: t.spawns }), ...(t.spawnedBy === undefined ? {} : { spawnedBy: t.spawnedBy.map(keyOf) }) }
 }
 
 /** A step yielding several items: what split or combined mode left on its nodes (questYieldSplit.ts); a step whose item
@@ -46,6 +61,9 @@ export function addKillSources(nodes: readonly QuestGraphNode[], input: QuestGra
     const sources = n.kind === 'quest' ? (usedHere(n) ? questDropsToo(n, input.items) : undefined) : questKillSources(n, input.items, input.npcs)
     const own = ownSources(n, nodes, sources)
     if (own !== undefined) n.sources = own
+    // the mob's zones are the box's too: "This zone" showed the loot step there before the quest took its place
+    const there = n.kind === 'quest' ? [...new Set((own?.shown ?? []).flatMap((s) => questZoneList(s)))] : []
+    if (there.length > 0) n.otherZones = there
     const raid = questRaidMobs(n, input.npcs)
     if (raid.length > 0) n.raid = raid
   }
@@ -86,6 +104,16 @@ export function shareSameItem(nodes: readonly QuestGraphNode[], byKey: ReadonlyM
       const total = list.reduce((t, e) => t + e.n, 0)
       for (const { k } of list) k.sameItemNeed = Math.max(k.sameItemNeed ?? 0, total)
     }
+  }
+}
+
+/** Two quests' steps giving items of one name, drawn apart (questGraphApart.ts): the held count is by name, so each reads held
+ *  only at what they all need, as the two Metal Pipes do. */
+export function shareApart(groups: readonly (readonly string[])[], byKey: ReadonlyMap<string, QuestGraphNode>): void {
+  for (const keys of groups) {
+    const all = keys.flatMap((k) => byKey.get(k) ?? [])
+    const total = all.reduce((sum, n) => sum + n.need, 0)
+    for (const n of all) n.sameItemNeed = Math.max(n.sameItemNeed ?? 0, total)
   }
 }
 

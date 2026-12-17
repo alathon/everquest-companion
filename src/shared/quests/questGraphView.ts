@@ -140,14 +140,21 @@ export function questUsedByAll(quest: QuestEntry, x: { items: QuestItemIndex; qu
 
 /** Quest page `d` takes `item` in: a step hands it over or needs it, the page's hand-ins list it, or a step that does not
  *  give it names it ("combine 4 Crystallized Sulfur", "the item from The Regurgitonic quest"). A page with neither steps
- *  nor hand-ins is taken at its item list (true). A page that only mentions it elsewhere sends nobody for it. */
+ *  nor hand-ins is taken at its item list (true). A page that only mentions it elsewhere sends nobody for it, nor does one
+ *  whose own steps get it under a longer name ("Torn Parchment (Letter to Hyrill Pon)"). */
 export function questTakesIn(d: QuestDetailIndex[string] | undefined, item: string): boolean {
-  const steps = d?.steps ?? []
-  const key = item.toLowerCase()
-  if (steps.length === 0 && (d?.handIns?.length ?? 0) === 0) return !(d?.mentioned ?? []).some((m) => m.toLowerCase() === key)
-  const taken = [...(d?.handIns ?? []), ...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])])]
-  return taken.some((g) => g.item.toLowerCase() === key) || steps.some((s) => s.text.toLowerCase().includes(key) && !(s.receives ?? []).some((r) => r.toLowerCase() === key))
+  const key = plainName(item)
+  const { steps = [], handIns = [], mentioned = [] } = d ?? {}
+  if (steps.length === 0 && handIns.length === 0) return !mentioned.some((m) => plainName(m) === key)
+  const taken = [...handIns, ...steps.flatMap((s) => [...(s.gives ?? []), ...(s.needs ?? [])])]
+  const gets = steps.map((s) => ({ text: plainName(s.text), items: (s.receives ?? []).map(plainName) }))
+  if (gets.some((s) => s.items.some((r) => r.startsWith(key + ' (')))) return false
+  return taken.some((g) => plainName(g.item) === key) || gets.some((s) => s.text.includes(key) && !s.items.includes(key))
 }
+
+/** An item's name as the pages and the held counts spell it alike: "Crow's Special Brew" is the Crows Special Brew Gharin
+ *  takes. */
+const plainName = (s: string): string => s.toLowerCase().replace(/['`]/g, '')
 
 function usedByUpTo(x: { quest: QuestEntry; items: QuestItemIndex; quests: readonly QuestEntry[]; details: QuestDetailIndex; max: number; rewards?: readonly string[]; takesIn?: boolean }): string[] {
   const out: string[] = []

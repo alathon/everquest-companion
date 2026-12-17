@@ -13,6 +13,7 @@ import { buildIfStale, check, dumpArtifacts, failures, reportRun, settle } from 
 import { makeUserData, mainWindow, removeUserData } from './appWindow.mjs'
 import { launchOnFixture, stageFixture, type FixtureLog } from './logFixture.mjs'
 import { nodeSel, openQuest } from './questsSteps.mjs'
+import { stepLargest } from './questEarlierLargeSteps.mjs'
 import { capture, resize, type App } from './questEarlierShots.mjs'
 
 const MONK = 'Monk Epic Quest'
@@ -189,6 +190,8 @@ async function firstRun(log: FixtureLog, userData: string): Promise<void> {
     await stepHandAndList(page)
     await page.click('[data-testid="quest-mode-graph"]')
     await shots(app.app, page)
+    await resize(app.app, 2300, 1500)
+    await stepLargest(app.app, page, log)
     if ((process.env.EQ_E2E_SHOTS ?? '') !== '') await planShots(app.app, page)
     if (failures.length) await dumpArtifacts(page, 'quest-earlier-FAIL')
   } finally {
