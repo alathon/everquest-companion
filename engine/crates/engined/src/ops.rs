@@ -27,8 +27,8 @@ use protocol::generated::{
     ResistSpellRequestOp, ResistSpellResult, SpellCatalogueRow, SpellCategoryFacet,
     SpellClassLevel, SpellSort, SpellTableState, SpellsSearchRequestOp, SpellsSearchResult,
 };
+use protocol::generated::{KnowledgeTradeParams, OfferedScroll, ScrollDeal};
 use protocol::generated::{LogsListRequestOp, LogsListResult, LogsSetDirRequestOp};
-use protocol::generated::{OfferedScroll, ScrollDeal};
 
 use fold::modules::bazaar_offers::{Deal, ScrollOffer};
 
@@ -765,14 +765,7 @@ impl Session {
             }
 
             ClientMessage::KnowledgeTradeRequest(request) => {
-                let params = request.params;
-                let offered = (world.knowledge()).offered_scrolls(&params.message, &params.spells);
-                reply(
-                    request.id,
-                    ReplyResult::KnowledgeTradeResult(KnowledgeTradeResult {
-                        scrolls: offered.into_iter().map(offered_scroll).collect(),
-                    }),
-                )
+                trade_reply(world, request.id, &request.params)
             }
 
             // `applied` is pinned true by the schema, and the shape refuses the impossible:
@@ -945,6 +938,17 @@ fn knowledge_reply(
 /// honest fallback rather than a panic in an op table.
 fn record_of(value: &serde_json::Value) -> KnowledgeRecord {
     KnowledgeRecord(value.as_object().cloned().unwrap_or_default())
+}
+
+/// `knowledge.trade`: a corpus question, so it is always an answer.
+fn trade_reply(world: &World, id: RequestId, params: &KnowledgeTradeParams) -> Outcome {
+    let offered = (world.knowledge()).offered_scrolls(&params.message, &params.spells);
+    reply(
+        id,
+        ReplyResult::KnowledgeTradeResult(KnowledgeTradeResult {
+            scrolls: offered.into_iter().map(offered_scroll).collect(),
+        }),
+    )
 }
 
 /// One offered scroll as the wire says it: a deal the message did not name is left out.

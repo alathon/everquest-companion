@@ -15,14 +15,14 @@ const message = (page: Page): Promise<string[]> => page.locator('[data-testid="s
 const logged = (page: Page): Promise<string[]> =>
   page.evaluate(() => ((JSON.parse(localStorage.getItem('eq.questItemLog') ?? '{}') as { entries?: { signal: string; line: string }[] }).entries ?? []).filter((e) => e.signal === 'spellOffer').map((e) => e.line))
 
-/** One row of the game's own spell file: a spell the wiki's list has no page for, Enchanter 60. */
-const OWN_FILE_ROW = ['1704', 'Wind of Tashanian', ...Array.from({ length: 34 }, () => '0'), ...Array.from({ length: 16 }, (_, i) => (i === 13 ? '60' : '255')), ...Array.from({ length: 140 }, () => '0')].join('^')
+/** One row of the game's own spell file, Enchanter 60, for a spell the wiki's list lacks. */
+const ownFileRow = (id: number, name: string): string => [String(id), name, ...Array.from({ length: 34 }, () => '0'), ...Array.from({ length: 16 }, (_, i) => (i === 13 ? '60' : '255')), ...Array.from({ length: 140 }, () => '0')].join('^')
 
 async function main(): Promise<void> {
   buildIfStale()
   const { app, close, log } = await launchOnFixture('e2e-planner.log')
   writeInventoryItems(log.installDir, ['Spell: Gate', 'Spell: Minor Healing', 'Spell: Gate', 'Song: Selo’s Accelerando', 'Spell: Wind of Tashanian'])
-  writeFileSync(join(log.installDir, 'spells_us.txt'), `${OWN_FILE_ROW}\n`)
+  writeFileSync(join(log.installDir, 'spells_us.txt'), [ownFileRow(1704, 'Wind of Tashanian'), ownFileRow(90001, 'Breath of Testing')].join('\n'))
   try {
     const page = await mainWindow(app)
     await page.locator('[data-testid="nav-spells"]').click({ timeout: 60_000 })
@@ -91,6 +91,9 @@ async function main(): Promise<void> {
     const off = await settle(() => logged(page), (l) => l.length > 4, { timeoutMs: 20_000 })
     assert.match(off[4], /^Genektik has Spell: Harvest/)
     await chatBox.click()
+    log.append("Xarann tells General:1, 'WTS Spell: Breath of Testing 5k / Spell: Nobody Knows This 1k'")
+    const own = await settle(() => logged(page), (l) => l.length > 5, { timeoutMs: 20_000 })
+    assert.equal(own[5], 'Xarann has Spell: Breath of Testing (ENC 60) for sale at 5k that you want (General)')
 
     await alertBox.click()
     await settle(() => page.evaluate(async () => (await (window as unknown as { eq: { listAlerts: () => Promise<{ id: string; enabled: boolean }[]> } }).eq.listAlerts()).some((a) => a.id === 'spell-offer' && a.enabled)), (on) => on, { timeoutMs: 10_000 })
