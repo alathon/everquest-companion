@@ -22,7 +22,7 @@ import { defaultBisPrefs, sanitizeBisPrefs } from '../src/renderer/src/features/
 import type { GearRow } from '../src/shared/planner/gear'
 import { SOURCE_NOT_STATED, sourceText, sourceUnknown } from '../src/shared/planner/sourceText'
 import { playerMarket } from '../src/shared/itemTrade'
-import { CHIP_KEYS, uniformBoard } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, uniformBoard } from '../src/shared/planner/tierChips'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
 
 const page = (notes: string, head = '{{Kunark Era}}\n\n'): string => `${head}<onlyinclude>{{Itempage\n|notes       = ${notes}\n|itemname    = X\n|statsblock  = \nMAGIC ITEM<br>\nSlot: EAR<br>\n}}</onlyinclude>`
@@ -106,7 +106,7 @@ function row(name: string, over: Partial<GearRow> = {}): GearRow {
 
 function flatModel(): TierModel {
   const conv = conversionsFor([], 60)
-  return { conv, melee: { level: 60, classes: [], ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
+  return { conv, melee: { level: 60, classes: [], ambidexterity: false }, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
 }
 
 test('a replaced item is off the sheet and its Next best lists unless held, and then only as many copies as held', () => {

@@ -48,6 +48,8 @@
  *  17. a button's tooltip is never under the compare (owner, 2026-12-15: "sometimes the hover text appears behind the
  *      comparison"): on a pick and on a Next best row, the pointer on the lock shuts the compare and the lock's tooltip
  *      is what the window draws at its centre, on a layer above the compare's (bisTipSteps.mts).
+ *  18. Mana is two chips (owner, 2026-12-16): each in its own lane, one Mana row in the totals, and a board line from
+ *      before the split gives the same picks (bisManaSteps.mts).
  *
  * Runs on the committed `Primitive_freeport-Inventory.txt` dump, as gear.e2e.mts does, for a pinned
  * WAR/MNK/SHM at +11.
@@ -67,6 +69,7 @@ import { stepSwap, stepSwapKept, type Swapped } from './bisSwapSteps.mjs'
 import { hoverDetails, stepSkillModHover } from './bisHoverSteps.mjs'
 import { stepLock, stepLockKept, type Locked } from './bisLockSteps.mjs'
 import { stepTradeable } from './bisTradeSteps.mjs'
+import { stepManaChips } from './bisManaSteps.mjs'
 import { stepLockTipOverHover } from './bisTipSteps.mjs'
 
 const NAV = '[data-testid="nav-gear"]'
@@ -518,6 +521,7 @@ async function main(): Promise<void> {
       await stepTradeable(page)
       await stepLockTipOverHover(page)
       await stepBuffs(page, () => rmSync(book, { force: true }))
+      await stepManaChips(page, shoot)
       await stepNextBestWords(page)
       await stepPacked(page)
       await stepLooted(page, (...lines) => log.append(...lines))

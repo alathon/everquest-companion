@@ -12,7 +12,8 @@ import { CellLink } from '../../lib/CellLink'
 import { SortHeadCell } from '../../lib/SortHeadCell'
 import { useColumnSort, type ColumnSortSpec } from '../../lib/useTableSort'
 import { HitList } from './FactionReceipt'
-import { ShowAllButton, ZoneLink, type WorkPanelLinks } from './FactionWorkPanel'
+import { ShowAllButton } from '../../components/ShowAllButton'
+import { ZoneLink, type WorkPanelLinks } from './FactionWorkPanel'
 
 /** How many mobs a family shows before "Show all N". */
 export const MOB_CAP = 10

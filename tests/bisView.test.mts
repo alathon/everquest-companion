@@ -5,7 +5,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { GearRow } from '../src/shared/planner/gear'
-import { CHIP_KEYS, boardToText, uniformBoard, type TierChip } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, CHIP_KEYS, boardToText, laneOf, uniformBoard, type TierChip } from '../src/shared/planner/tierChips'
 import { sourceText } from '../src/shared/planner/sourceText'
 import { defaultBoard } from '../src/shared/planner/tierDefaults'
 import { conversionsFor, deriveChips, type TierModel } from '../src/shared/planner/tierWeights'
@@ -17,7 +17,7 @@ import type { GearOwnershipMap } from '../src/renderer/src/features/gear/gearOwn
 
 function model(classes: GearRow['classes'] = []): TierModel {
   const conv = conversionsFor(classes, 60)
-  return { conv, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv) }
+  return { conv, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv) }
 }
 
 function row(name: string, over: Partial<GearRow> = {}): GearRow {
@@ -58,9 +58,9 @@ test('the Level box: emptied to retype, it keeps the stored level instead of put
 
 test('the board in force follows the classes until the player edits it', () => {
   assert.equal(activeSetup(defaultBisPrefs(), ['RNG']).board.DEX, 'S')
-  assert.equal(activeSetup(defaultBisPrefs(), ['WAR']).board.MANA, 'Off')
+  assert.equal(laneOf(activeSetup(defaultBisPrefs(), ['WAR']).board, 'MANA'), 'Off')
   const own = { ...defaultBisPrefs(), board: uniformBoard('C') }
-  assert.equal(activeSetup(own, ['WAR']).board.MANA, 'C', 'an edited board is the player\'s')
+  assert.equal(laneOf(activeSetup(own, ['WAR']).board, 'MANA'), 'C', 'an edited board is the player\'s')
 })
 
 test('split resists: the five take the RESISTS lane, joined RESISTS takes the best of the five', () => {
@@ -113,7 +113,7 @@ test('owned copies count every wearable copy the dump names', () => {
 test('totals: summed, haste the best one, the best lane first, a reached cap marked', () => {
   const m = model(['WAR'])
   const rows = [{ stats: { DEX: 5, HASTE: 21 } }, { stats: { DEX: 7, HASTE: 36, AC: 10 } }]
-  const totals = loadoutTotals(rows, m, false)
+  const totals = loadoutTotals(rows, m, { board: uniformBoard('C'), split: false })
   assert.deepEqual(totals, { DEX: 12, HASTE: 36, AC: 10 })
   const setup = { board: { ...uniformBoard('Off'), DEX: 'S' as const, AC: 'C' as const, HASTE: 'A' as const }, step: 4 as const, split: false, caps: { DEX: 12 } }
   const out = totalsRows(totals, { DEX: 3 }, setup)
@@ -121,7 +121,7 @@ test('totals: summed, haste the best one, the best lane first, a reached cap mar
   assert.equal(out[0].cap, '12 capped')
   assert.equal(out[0].worn, '3')
   assert.equal(out[2].worn, '-')
-  assert.equal(loadoutTotals(rows, m, false, 25).HASTE, 25, 'item haste down to the room left under the cap')
+  assert.equal(loadoutTotals(rows, m, { board: uniformBoard('C'), split: false }, 25).HASTE, 25, 'item haste down to the room left under the cap')
 })
 
 test('spell haste: 0 by default, stored whole between 0 and 100 (owner, 2026-11-25)', () => {
@@ -194,7 +194,7 @@ test('the Diff column: signed, at the places each stat is written to, and it add
 
 test('the hover compare says what is inside HP and Mana, as the cards do (owner 2026-12-12: where did the STA go)', () => {
   const m = model()
-  const setup = { board: { ...uniformBoard('Off'), HP: 'A' as const, MANA: 'B' as const, STR: 'C' as const }, step: 4 as const, split: false, caps: {} }
+  const setup = { board: { ...uniformBoard('Off'), HP: 'A' as const, MANA_INT: 'B' as const, MANA_WIS: 'B' as const, STR: 'C' as const }, step: 4 as const, split: false, caps: {} }
   const hammerhead = row('Hammerhead Helm', { stats: { STR: 17, STA: 17, AC: 26 } })
   const crown = row('Crown of Rile', { stats: { STR: 40, INT: 24, WIS: 24, MANA: 90, HP: 150 } })
   const rows = compareRows(m.valuesOf(crown), m.valuesOf(hammerhead), setup, { ratioShown: () => false, best: crown, worn: hammerhead })

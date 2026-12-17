@@ -122,6 +122,14 @@ export function lookupItemCached(name: string): Promise<ItemKnowledge | null> {
   return p
 }
 
+/** The record already in hand for a name, if any: the Loot item page opens on it and asks again behind it. */
+export const heldItemKnowledge = (name: string): ItemKnowledge | null => ITEM_KNOWLEDGE.get(name.toLowerCase()) ?? null
+
+/** Keep a fresh answer for the next hover or page of that name. */
+export function rememberItemKnowledge(name: string, k: ItemKnowledge): void {
+  ITEM_KNOWLEDGE.set(name.toLowerCase(), k)
+}
+
 /** Drop every cached item record. For tests, and for anything that knows the dataset changed. */
 export function clearItemKnowledgeCache(): void {
   ITEM_KNOWLEDGE.clear()

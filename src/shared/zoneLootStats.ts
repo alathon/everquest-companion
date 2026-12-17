@@ -4,7 +4,7 @@
 import type { ClassAbbr } from './classCombo'
 import { sourceItemKey } from './itemSources'
 import { isAcquisition } from './lootDisposition'
-import type { Tier, TierBoard, TierChip } from './planner/tierChips'
+import { laneOf, type ScoredChip, type Tier, type TierBoard } from './planner/tierChips'
 import { MANA_STAT } from './planner/tierWeights'
 import type { LootEvent } from './types'
 import { ZONE_LOOT_TIERS, type ZoneLootDrop, type ZoneLootStat } from './zoneLoot'
@@ -95,7 +95,7 @@ export function tierLens(board: TierBoard, classes: readonly ClassAbbr[], split:
   return { board, manaStats: manaStatsOf(classes), split }
 }
 
-const PLAIN: Readonly<Record<string, TierChip>> = {
+const PLAIN: Readonly<Record<string, ScoredChip>> = {
   AC: 'AC',
   HP: 'HP',
   STA: 'HP',
@@ -113,14 +113,14 @@ const PLAIN: Readonly<Record<string, TierChip>> = {
   'END REGEN': 'END_REGEN'
 }
 
-/** The board stat an item stat counts toward, or null when the board does not rank it. */
-export function statChip(key: string, lens: Pick<TierLens, 'manaStats' | 'split'>): TierChip | null {
+/** The board stat an item stat counts toward, or null when the board does not rank it: INT and WIS their own Mana chip, plain Mana the higher of the two. */
+export function statChip(key: string, lens: Pick<TierLens, 'manaStats' | 'split'>): ScoredChip | null {
   const k = key.trim().toUpperCase()
-  if (k === 'INT' || k === 'WIS') return lens.manaStats.includes(k) ? 'MANA' : null
+  if (k === 'INT' || k === 'WIS') return lens.manaStats.includes(k) ? `MANA_${k}` : null
   const sv = /^SV (FIRE|COLD|MAGIC|DISEASE|POISON|VOID)$/.exec(k)
   if (sv) {
     if (sv[1] === 'VOID') return 'SV_VOID'
-    return lens.split ? (`SV_${sv[1]}` as TierChip) : 'RESISTS'
+    return lens.split ? (`SV_${sv[1]}` as ScoredChip) : 'RESISTS'
   }
   return PLAIN[k] ?? null
 }
@@ -141,7 +141,7 @@ export function tieredStats(stats: readonly ZoneLootStat[], lens: TierLens, tier
   for (const s of stats) {
     const chip = statChip(s.key, lens)
     if (chip === null) continue
-    const tier = lens.board[chip] as Tier | undefined
+    const tier = laneOf(lens.board, chip) as Tier | undefined
     const rank = tierRank(tier)
     if (tier === undefined || tier === 'Off' || rank > tierMax) continue
     out.push({ ...s, tier })

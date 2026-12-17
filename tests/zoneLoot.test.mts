@@ -204,7 +204,7 @@ test('looted counts come from the loot log by item key, coin left out', () => {
 test('statChip maps item stats to the board, mana by the class and resists by the split', () => {
   const caster = { manaStats: ['INT'] as const, split: false }
   assert.equal(statChip('STA', caster), 'HP')
-  assert.equal(statChip('INT', caster), 'MANA')
+  assert.equal(statChip('INT', caster), 'MANA_INT')
   assert.equal(statChip('WIS', caster), null, 'a wizard has no use for WIS')
   assert.equal(statChip('INT', { manaStats: [], split: false }), null)
   assert.equal(statChip('SV FIRE', caster), 'RESISTS')

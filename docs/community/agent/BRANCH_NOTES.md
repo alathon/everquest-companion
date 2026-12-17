@@ -278,8 +278,15 @@ where one exists.
     hover's worn score is `bisSheet.cellScore`: haste only above `BisCell.otherHaste` (the best haste
     of the picks in the other cells). The budget ranks nothing; it is shown only in the hover.
   - LAW: nothing on the board reads `roleWeights.ts` but `hasteCredit` and the weapon-kind helpers
-    (owner: "without my old calculations"). INT/WIS live only inside MANA, STA only inside HP, by the
+    (owner: "without my old calculations"). INT/WIS live only inside Mana, STA only inside HP, by the
     game formulas (MEASURED.md, "BiS sheet research"). Resists are their average unless split.
+  - MANA IS TWO CHIPS, `MANA_INT` and `MANA_WIS` (owner, 2026-12-16: "split Mana (with INT/WIS) into two options").
+    LAWS: plain Mana counts once, in the higher lane (`tierChips.laneOf(board, 'MANA')`), the lower chip gives its attribute alone
+    (`tierWeights.onBoard`); in one lane the two score as one `MANA` (`scoredChips`), to the digit the chip before them.
+    Unit, cap, target and total stay one, keyed `MANA` (`BoardStat`); read a lane through `laneOf`, never `board.MANA`.
+    Stored boards and the `bis2:` text still carry a `MANA` lane for older apps; the text adds two letters only when
+    the lanes differ. A cap over two lanes is `CapRules.pair` (the higher lane fills it first). An attribute that gives
+    the classes no mana starts Unassigned, yet a target typed on it still counts (`aimStats.aimSetup`).
   - HP AND MANA A POINT FROM THE CLIENT'S OWN TABLE (2026-12-15, owner: "sure if we know them"; branch
     `sheet-pools-1215`; MEASURED.md "Class pools and AC soft caps"). Main reads the install's
     `Resources/basedata.txt` (`main/ipc/classPools.ts`, kept by the file's stamp, never shipped); the renderer asks
@@ -305,7 +312,7 @@ where one exists.
     stats.
   - Kept laws: ratios only in the hands (1H, 2H) and RANGE (ranged), never ANY or other cells; a 1H
     ratio in SECONDARY only for a dual-wield class; Lore = any flag starting "Lore" (`LORE EQUPPED`
-    too), one cell in the whole sheet; `CHIP_KEYS` order IS the text format: append, never insert.
+    too), one cell in the whole sheet; `TEXT_KEYS` order IS the text format: append, never insert.
   - TRAP: branch and bound over the cells blew a 400k-node budget (ANY cells double-count lore picks
     in the bound). The assignment (Hungarian) plus enumeration is exact and fast.
   - AMMO GIVES NO STATS (owner, 2026-12-13: "all ammo slot items give no stats when in ammo"; chat example: Shissar
@@ -320,7 +327,7 @@ where one exists.
     and its stats count there. Tests: `bisSheet.test.mts`, `characterSheet.test.mts`, `gearCompareText.test.mts`.
   - SKILL MODS CHIP (owner, 2026-12-13: "maybe add it as a item to drag between the tiers? F->S", in place of a "use
     skill mods" button). `SKILL_MOD` is the last chip in `CHIP_KEYS` (board text one letter longer; an older line leaves
-    it where it was). ONE MODEL WITH THE PLAN TAB, the owner-asked exception to the "nothing reads roleWeights" law:
+    it where it was; the text's own order is `TEXT_KEYS` since 2026-12-16). ONE MODEL WITH THE PLAN TAB, the owner-asked exception to the "nothing reads roleWeights" law:
     `skillModWorth.skillModWorth` gives a mod's stand-in points (Offense 5% = 11 ATK, measured since 2026-12-16 and never worded as an
     estimate, `isSkillModMeasured`; every other skill keeps the 0.3 share and its "(est.)"); the Plan prices them at its focus's
     weight on the stand-in, `planner/bisSkillMods.ts` at the board's lane for the stand-in (ATTACK, AC, BACKSTAB, DEX, or
@@ -1200,7 +1207,7 @@ where one exists.
 - ONE LOOK: `lib/PlaceChips.tsx` (MUI-free pills, the SpellCard era pill's shape, identity hues, not good / bad
   tokens), hover `placeTitle` or the evidence sentence. Drawn on: "You looted it" (`lootedByYou.tsx`, one line per
   place), "Where to get it" (`BisParts.SourceLine` `mob` = `sourceMob(row)`, BiS and Pet Den), the Gear Source card
-  (`SourceGroup.mobs`, aligned with `lines`), the Loot drill-down's `SourceRow`, the wish list's camp line (looked up
+  (`SourceGroup.mobs`, aligned with `lines`), the Loot item page's droppers (`loot/itemPage/ItemDroppers.tsx`), the wish list's camp line (looked up
   once per group, a line of its own under the clipped camp text). No place, no chip.
 - THE CARD FACE (owner, 2026-12-15, Crown of Rile, branch `raid-chip-card-1215`): `shared/mobPlace.ts itemPlace` over the
   row's `dropMobs` (each placed by `mobPlaces`): `raid` when the union of every placed dropper's places is exactly Raid,
@@ -5223,7 +5230,7 @@ where i came from always right?" Cause: a tab is unmounted on every tab switch; 
   Factions F search and every switch; open factions, scroll. Quests: route, trail, page state, scroll,
   panel (its filters are its own storage, own Clear filters). Gear area: stored forms per Back step (Gear,
   Wish list, Exaltations, Plan, Character), Gear's table scroll; Exaltations F owned / hide charged.
-  Mobs F search; mob page. Loot F search, Quest items only, Inventory only; item page, ledger scroll.
+  Mobs F search; mob page. Loot F search, Quest items only, Inventory only; item page (the items behind it, its picks, its scroll), ledger scroll.
   Spellbook F form, tier; scroll. Spell page: its spell. Spell sets F search. Tradeskills: the screen
   (open workbench, planner, plan, the workbench's search and pick) and the table or planner scroll. Maps:
   view, zone. Pets F search, slot. Collections F filter, search; chapter, scroll. Achievements F search,
@@ -5970,8 +5977,8 @@ Branch `zone-loot-overlay`. The spec was the approved clickable mockup (revision
 - Rare only = magic gear (`isMagicItem`): no drop rates are committed. A real rate in the data
   would replace it there.
 - Stats: `tieredStats` over the Best in Slot board in force (`eq.gear.tiers` via `activeSetup`,
-  re-read on a `storage` event) and the combo module's resolved classes; INT/WIS count as Mana
-  only for `MANA_STAT` of the class. No classes resolved: the board's no-class default.
+  re-read on a `storage` event) and the combo module's resolved classes; INT and WIS count as their own Mana chip,
+  only for `MANA_STAT` of the class; plain Mana at the higher of the two. No classes resolved: the board's no-class default.
 - Groups: a drop naming a dropGroups.json group opens into its members; an item in a group is
   filed under it; else the guess (gems list, spell-research names, recipe reagent, quest part).
   Some catalog drops name a group dropGroups.json lacks ("Classic High Tier Treasures" in
@@ -7240,7 +7247,7 @@ only: no engine, parser, protocol, network or dependency change.
 
   | Surface | File and component | State | What the player sees |
   | --- | --- | --- | --- |
-  | Loot item page and item dialog | `features/loot/KnowledgeSection.tsx` `CraftedNote`, `RecipeUseChip` | built | Each way in "Crafted:" that names a tradeskill is a `CellLink` (parts from `shared/itemKnowledge.craftedByParts`); each "Used in recipe" chip that names one is clickable and opens the recipe that makes the chip's item |
+  | Loot item page and item dialog | `features/loot/itemPage/ItemUses.tsx` `Crafted`, `RecipeRow` | built | Each way in "Crafted:" that names a tradeskill is a `CellLink` (parts from `shared/itemKnowledge.craftedByParts`); on each recipe the name opens what it makes and the skill opens that recipe in its workbench |
   | Item hover card | `lib/KnownItemTooltip.tsx` `RecipeHow` | built where the card takes the pointer | Depth 0 only (not click-through, not nested): the "Baking 56" beside a "Used in recipe" name is a `CellLink`. Most cards in the app are click-through and are unchanged |
   | Bazaar | `features/bazaar/BazaarControls.tsx` `WorkbenchButton` | built | "<Tradeskill> recipes" beside the Tradeskill picker once one is picked |
   | Skills tab | `features/skills/SkillsView.tsx` `SkillName` | built | A tradeskill's name is a `CellLink` to its workbench (any log spelling, folded by `tradeskillOf`) |
@@ -10784,6 +10791,22 @@ https://claude.ai/artifact/5Jc9WGRqrMKVWzcYzr8QtS.
 - Left out, with reason: the Gaps tab (its item rows are the wiki's gaps, often the icon id itself); item names inside a
   sentence (quest step text, graph nodes: node boxes are measured from text; chat messages); the Event log overlay and the
   zone loot overlay (no item-marks bridge in the overlay preload); the item card itself (the item window draws the icon).
+
+## The Loot item page (owner, 2026-12-16, branch `item-page-1216`; requirements/item-page.md) — seen in the e2e harness only
+
+- One body, two chromes: `loot/ItemDetailDialog.tsx ItemDetailContent`, in the Loot tab's pane and the Mobs tab's dialog. The
+  panels are `loot/itemPage/`; every list is worked out in `shared/itemPage.ts` (pure), never in a panel.
+- Widths are container queries (`itempage`, `item`), not window breakpoints: the menu and the dialog leave it narrower.
+- A log mob joins a wiki one by `sourceMobId` (case, quotes, article). Where the CATALOG has several pages of that name
+  (`mobNameShared`, not only several that drop the item), by the zone it was looted in: a page of another zone stays its own
+  row, and its kills count in its own zones only, unsaid when its zone names no map (`Various`, `Commonlands`). TRAP: "not
+  killed yet" must come from a kill record that was read (`mobKillsOf`); no snapshot yet says nothing.
+- Cut to a time or zone, `itemDroppers` still reads the item's whole record: a mob that dropped it outside the cut says so,
+  never "none in N kills".
+- "You have" is the Loot table's In inventory number (`row.net`, under the export count source), its lines the export's; "none"
+  names the storages no export has listed. Motes, fragments and runes are in no export.
+- `lootOf` hands the same array back per item until one more is looted (`keepSameRows`), which keeps the page's memos; a
+  fresh `filter` per render undoes them.
 
 ## Spells to share (PR #35, requirements/spell-copytext.md)
 

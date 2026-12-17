@@ -8,6 +8,7 @@
 
 import type { ClassAbbr } from '../../../../shared/classCombo'
 import {
+  BOARD_STATS,
   CHIP_KEYS,
   DEFAULT_STEP,
   SKILL_MOD_DEFAULT_TIER,
@@ -15,9 +16,12 @@ import {
   TIERS,
   TIER_STEPS,
   boardFromText,
+  isManaChip,
   isRatioChip,
+  laneOf,
   uniformBoard,
   type AimStat,
+  type BoardStat,
   type SplitResistChip,
   type Tier,
   type TierBoard,
@@ -42,7 +46,7 @@ export interface BisPrefs {
   board: TierBoard | null
   step: TierStep
   split: boolean
-  caps: Partial<Record<TierChip, number>>
+  caps: Partial<Record<BoardStat, number>>
   /** the level the HP and mana conversions read */
   level: number
   /** hide out-of-era items (the Gear tab's own "Current era" verdict) */
@@ -110,18 +114,22 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 /**
  * A stored board, or null when it is not one. A chip added after the board was saved takes its starting
  * tier, so a new chip never wipes the player's lanes (the Skill mods chip, owner 2026-12-13: it starts in
- * `SKILL_MOD_DEFAULT_TIER` on every board saved before it).
+ * `SKILL_MOD_DEFAULT_TIER` on every board saved before it). A board from before Mana was two chips (2026-12-16) holds
+ * one `MANA` lane: both chips take it, which scores as the one chip did.
  */
 function sanitizeBoard(raw: unknown): TierBoard | null {
   if (!isRecord(raw)) return null
   const board = {} as Record<TierChip, Tier>
   for (const chip of CHIP_KEYS) {
-    const t = chip === 'SKILL_MOD' && raw[chip] === undefined ? SKILL_MOD_DEFAULT_TIER : raw[chip]
+    const t = raw[chip] ?? (isManaChip(chip) ? raw.MANA : chip === 'SKILL_MOD' ? SKILL_MOD_DEFAULT_TIER : undefined)
     if (typeof t !== 'string' || !(TIERS as readonly string[]).includes(t)) return null
     board[chip] = t as Tier
   }
   return board
 }
+
+/** A board as stored: with the one `MANA` lane an app from before the two Mana chips needs to read it at all. */
+const storedBoard = (board: TierBoard): TierBoard & { MANA: Tier } => ({ ...board, MANA: laneOf(board, 'MANA') })
 
 /** The numbers a stored record gives for `keys`; anything else is dropped. */
 function sanitizeNumbers<K extends string>(raw: unknown, keys: readonly K[]): Partial<Record<K, number>> {
@@ -134,9 +142,9 @@ function sanitizeNumbers<K extends string>(raw: unknown, keys: readonly K[]): Pa
   return out
 }
 
-const CAP_KEYS = CHIP_KEYS.filter((c) => !isRatioChip(c) && c !== 'SKILL_MOD')
+const CAP_KEYS = BOARD_STATS.filter((c) => !isRatioChip(c) && c !== 'SKILL_MOD')
 const AIM_KEYS: readonly AimStat[] = [...new Set([...aimStats(false), ...aimStats(true)])]
-const sanitizeCaps = (raw: unknown): Partial<Record<TierChip, number>> => sanitizeNumbers(raw, CAP_KEYS)
+const sanitizeCaps = (raw: unknown): Partial<Record<BoardStat, number>> => sanitizeNumbers(raw, CAP_KEYS)
 
 /** 1 to the level cap (55); a stored level above it comes down. */
 export function clampLevel(n: number): number {
@@ -198,10 +206,10 @@ export function sanitizeBisPrefs(raw: unknown): BisPrefs {
  * Several targets at once (a target IS the board's cap: the stat counts only up to it across the
  * loadout). `undefined` clears one. The board becomes the player's own, as a single cap does.
  */
-export function withCaps(prefs: BisPrefs, setup: TierSetup, change: Partial<Record<TierChip, number | undefined>>): BisPrefs {
+export function withCaps(prefs: BisPrefs, setup: TierSetup, change: Partial<Record<BoardStat, number | undefined>>): BisPrefs {
   const touched = new Set(Object.keys(change))
-  const caps: Partial<Record<TierChip, number>> = Object.fromEntries(Object.entries(prefs.caps).filter(([k]) => !touched.has(k)))
-  for (const [chip, v] of Object.entries(change) as [TierChip, number | undefined][]) {
+  const caps: Partial<Record<BoardStat, number>> = Object.fromEntries(Object.entries(prefs.caps).filter(([k]) => !touched.has(k)))
+  for (const [chip, v] of Object.entries(change) as [BoardStat, number | undefined][]) {
     if (v !== undefined && Number.isFinite(v) && !isRatioChip(chip)) caps[chip] = v
   }
   return { ...prefs, caps, board: { ...setup.board } }
@@ -273,7 +281,7 @@ export function presetAims(preset: AimPreset, { cap, split }: { cap: number; spl
 }
 
 /** The attributes the board shows as their own stats; STA lives inside HP and INT/WIS inside Mana, so they cannot take one. */
-export const CAPPED_ATTRIBUTES: readonly TierChip[] = ['STR', 'DEX', 'AGI', 'CHA']
+export const CAPPED_ATTRIBUTES: readonly BoardStat[] = ['STR', 'DEX', 'AGI', 'CHA']
 
 /** The board in force: the player's own, or the preset's default for the classes picked. */
 export function activeSetup(prefs: Pick<BisPrefs, 'preset' | 'board' | 'step' | 'split' | 'caps'>, classes: readonly ClassAbbr[]): TierSetup {
@@ -316,7 +324,7 @@ export interface SavedBoard {
   board: TierBoard
   step: TierStep
   split: boolean
-  caps: Partial<Record<TierChip, number>>
+  caps: Partial<Record<BoardStat, number>>
 }
 
 export const SAVED_NAME_MAX = 40
@@ -348,7 +356,7 @@ export function withLoadedBoard(prefs: BisPrefs, saved: SavedBoard): BisPrefs {
 
 /** Is the board in force still the saved one, lane for lane, with its step, split and caps? */
 export function matchesSaved(saved: SavedBoard, setup: TierSetup): boolean {
-  return saved.step === setup.step && saved.split === setup.split && CHIP_KEYS.every((c) => saved.board[c] === setup.board[c] && saved.caps[c] === setup.caps[c])
+  return saved.step === setup.step && saved.split === setup.split && CHIP_KEYS.every((c) => saved.board[c] === setup.board[c]) && BOARD_STATS.every((c) => saved.caps[c] === setup.caps[c])
 }
 
 export function readSavedBoards(): SavedBoard[] {
@@ -362,7 +370,7 @@ export function readSavedBoards(): SavedBoard[] {
 
 export function writeSavedBoards(list: readonly SavedBoard[]): void {
   try {
-    localStorage.setItem(SAVED_KEY, JSON.stringify(list))
+    localStorage.setItem(SAVED_KEY, JSON.stringify(list.map((s) => ({ ...s, board: storedBoard(s.board) }))))
   } catch {
     // Kept for this session only.
   }
@@ -379,7 +387,7 @@ export function readBisPrefs(): BisPrefs {
 
 export function writeBisPrefs(prefs: BisPrefs): void {
   try {
-    localStorage.setItem(BIS_KEY, JSON.stringify(prefs))
+    localStorage.setItem(BIS_KEY, JSON.stringify(prefs.board === null ? prefs : { ...prefs, board: storedBoard(prefs.board) }))
   } catch {
     // A choice that cannot be persisted still applies to this session.
   }

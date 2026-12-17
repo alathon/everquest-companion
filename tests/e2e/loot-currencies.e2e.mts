@@ -104,17 +104,17 @@ async function searchAndOpen(page: Page): Promise<void> {
 
 /**
  * DROP CHANCE (owner, 2026-12-06: "not just times seen, but also drop chance (times killed vs times seen)"): the item
- * page's Dropped by row says the mob's drops of the item against its kills (shared/moteDropTiers.ts; the rule's tests
- * are tests/moteDropTiers.test.mts). One azarack killed, one rune looted from it: "1 of 1 kills", no percent on so few.
+ * page's Who drops it row says the mob's drops of the item against its kills (shared/moteDropTiers.ts; the rule's tests
+ * are tests/moteDropTiers.test.mts). One azarack killed, one rune looted from it: "1 of 1 kill", no percent on so few.
  */
 async function dropChanceRow(page: Page): Promise<void> {
   await page.fill('[data-testid="currency-search"]', 'heda')
   await settle(() => page.evaluate(() => document.querySelectorAll('[data-testid="currency-row"]').length), (n) => n === 1, { timeoutMs: 10_000 })
   await page.click('[data-testid="currency-row"][data-item="Wind Rune Heda"]')
   const dialog = await page.waitForSelector('[role="dialog"]', { timeout: 15_000 }).then(async (d) => {
-    return settle(() => d.textContent(), (t) => t?.includes('of 1 kills') === true, { timeoutMs: 30_000 })
+    return settle(() => d.textContent(), (t) => t?.includes('of 1 kill') === true, { timeoutMs: 30_000 })
   }, () => null)
-  check("the item page's Dropped by row gives the mob's drops against its kills", dialog?.includes('1× seen · 1 of 1 kills') === true && !dialog.includes('1 of 1 kills ('), String(dialog).slice(0, 300))
+  check("the item page's Who drops it row gives the mob's drops against its kills", dialog?.includes('once 1 of 1 kill') === true && !dialog.includes('% of 1 kill'), String(dialog).slice(0, 300))
   await page.keyboard.press('Escape')
   await page.fill('[data-testid="currency-search"]', '')
 }

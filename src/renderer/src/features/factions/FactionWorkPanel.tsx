@@ -26,6 +26,7 @@ import type { ZoneShort } from '@shared/maps'
 import type { PlannerTarget } from '@shared/factionPlanner'
 import { wikiPageUrl } from '@shared/wiki'
 import { zoneShortName, zoneShortNameFromCatalog } from '@shared/zones'
+import { ShowAllButton } from '../../components/ShowAllButton'
 import Tooltip from '../../lib/Tooltip'
 import { itemCountKey } from '../../lib/itemName'
 import { ItemIcon } from '../../lib/ItemIcon'
@@ -391,39 +392,6 @@ function EffortLine({ quest, effortOf }: { quest: FactionQuestRef; effortOf: Eff
 
 /** How many raising quests the section shows before "Show all N" (owner, 2026-12-04: the best 8). */
 export const QUEST_CAP = 8
-
-/** The cap's toggle under a list: "Show all N <noun>" / "Show the best N". */
-export function ShowAllButton({
-  all,
-  total,
-  cap,
-  noun,
-  onToggle,
-  testId
-}: {
-  all: boolean
-  total: number
-  cap: number
-  noun: string
-  onToggle: () => void
-  testId: string
-}): JSX.Element | null {
-  if (total <= cap) return null
-  return (
-    <Button
-      size="small"
-      variant="text"
-      data-testid={testId}
-      onClick={(e) => {
-        e.stopPropagation()
-        onToggle()
-      }}
-      sx={{ alignSelf: 'flex-start', textTransform: 'none', px: 0, minWidth: 0 }}
-    >
-      {all ? `Show the best ${String(cap)}` : `Show all ${String(total)} ${noun}`}
-    </Button>
-  )
-}
 
 /** What a quest list in the panel reads. */
 export interface QuestListProps {

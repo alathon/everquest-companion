@@ -2,8 +2,8 @@
 // them without a window (plans/2026-11-24-bis-sheet.md "Version 2 design"; mockup v2 is the reference).
 
 import { isGearStatKey, type GearRow, type GearStatKey } from '../../../../shared/planner/gear'
-import { chipGroup, chipLabel, isRatioChip, isSplitResist, activeChips, RANKED_TIERS, type FoldedStat, type TierChip, type TierSetup } from '../../../../shared/planner/tierChips'
-import type { Conversions, ItemBudget, TierModel, TierTerm } from '../../../../shared/planner/tierWeights'
+import { boardStats, chipGroup, chipLabel, isManaChip, isRatioChip, isSplitResist, laneOf, lowerMana, scoredChips, MANA_CHIPS, RANKED_TIERS, type BoardStat, type FoldedStat, type ScoredChip, type TierBoard, type TierChip, type TierSetup } from '../../../../shared/planner/tierChips'
+import { onBoard, statOnBoard, type ChipValues, type Conversions, type ItemBudget, type TierModel, type TierTerm } from '../../../../shared/planner/tierWeights'
 import { BENCHMARK_HIT, BONUS_FROM_LEVEL, HAND_MODIFIER, type OffHand, type WeaponSkillGap } from '../../../../shared/planner/meleeModel'
 import { planSlotLabel, type PlanSlotId } from '../../../../shared/planner/types'
 import type { CapRules } from '../../../../shared/planner/bisCaps'
@@ -15,6 +15,7 @@ import { skillModsText, type SkillMod } from '../../../../shared/planner/skillMo
 import { isSkillModMeasured, skillModScoreText } from '../../../../shared/planner/skillModWorth'
 import { skillModPairs, type SkillModPart } from '../../../../shared/planner/bisSkillMods'
 import type { GearOwnershipMap } from './gearOwnership'
+import { bothManaHint, manaAttribute, manaHint, manaParts, manaRowName, manaStats } from './bisManaText'
 
 /** The reference image's lane colours (sampled, plan "The images"); Off is the app's grey. */
 export const LANE_COLOUR: Readonly<Record<string, string>> = {
@@ -32,7 +33,7 @@ export const LANE_INK = '#1b1c17'
 export const LANE_TRAY = '#1a1b16'
 
 /** A chip's value as the board writes it: ratios to two places, haste as a percent, resists as an average. */
-export function chipValueText(chip: TierChip, v: number): string {
+export function chipValueText(chip: ScoredChip, v: number): string {
   if (isRatioChip(chip)) return v.toFixed(2)
   if (chip === 'HASTE') return `${String(Math.round(v))}%`
   if (chip === 'RESISTS') return `${v > 0 ? '+' : ''}${v.toFixed(1)} avg`
@@ -41,9 +42,12 @@ export function chipValueText(chip: TierChip, v: number): string {
 }
 
 /** The short name, without the "(with STA)" a chip label carries. */
-export function shortLabel(chip: TierChip): string {
+export function shortLabel(chip: ScoredChip): string {
   return chipLabel(chip).replace(/ \(.*\)$/, '')
 }
+
+/** A term's or a row's short name: the Mana chip in the lower lane, which counts its attribute alone, is `WIS inside Mana`. */
+const countedLabel = (chip: ScoredChip, attributeOnly: boolean | undefined): string => (attributeOnly === true && isManaChip(chip) ? `${manaAttribute(chip)} inside Mana` : shortLabel(chip))
 
 /** A ratio's parts in a reason: `(0.55 + 0.25 damage bonus)` in the main hand, `(0.55 x 52% off hand)` in the off hand. */
 function ratioParts(term: Pick<TierTerm, 'ratio'>): string {
@@ -58,7 +62,7 @@ function ratioParts(term: Pick<TierTerm, 'ratio'>): string {
  * own tier on this board (`planner/bisSkillMods.ts`).
  */
 const SKILL_MOD_HINT =
-  'A combat skill mod counts as points of the stat it stands in for, as on the Plan tab (Offense 5% as 11 Attack, about 5% more melee damage, tested in game; Defense, Dodge, Parry, Block and Riposte as AC; a melee weapon skill as Attack; Archery and Throwing as DEX while Ranged ratio is in a tier; Channeling as Mana; Backstab as Backstab), at that stat\'s own tier. In C it counts exactly that; each tier up or down scales it as it does any stat. Unassigned leaves skill mods out. All but Offense are estimates until tested in game.'
+  'A combat skill mod counts as points of the stat it stands in for, as on the Plan tab (Offense 5% as 11 Attack, about 5% more melee damage, tested in game; Defense, Dodge, Parry, Block and Riposte as AC; a melee weapon skill as Attack; Archery and Throwing as DEX while Ranged ratio is in a tier; Channeling as Mana, by the attribute your classes cast from; Backstab as Backstab), at that stat\'s own tier. In C it counts exactly that; each tier up or down scales it as it does any stat. Unassigned leaves skill mods out. All but Offense are estimates until tested in game.'
 
 /** A card's note when its score counts skill mods: the Plan hover's words, capitalised. Undefined when none count. */
 export function skillModNote(mods: readonly SkillMod[] | undefined): string | undefined {
@@ -74,7 +78,7 @@ function amountNumber(v: number): string {
 }
 
 /** What a skill mod counts as, in its stand-in's points: `≈ +1 AC`. */
-export function skillModAmountText(amount: number, chip: TierChip): string {
+export function skillModAmountText(amount: number, chip: ScoredChip): string {
   return `\u2248 ${amount < 0 ? '\u2212' : '+'}${amountNumber(amount)} ${shortLabel(chip)}`
 }
 
@@ -91,26 +95,23 @@ export function skillModLabel(parts: readonly SkillModPart[]): string | undefine
   return parts.map((p) => `${modName(p)} ${skillModAmountText(p.amount, p.chip)}${isSkillModMeasured(p.mod.skill) ? '' : ' (est.)'}`).join(', ')
 }
 
-/** One reason in a cell: `HP +69 (STA 7)`, `Mana +338 (WIS 15, INT 15)`, `DEX +9`, `1H ratio 0.80 (0.55 + 0.25 damage bonus)`. */
-export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'counted' | 'mods'>): string {
+/** One reason in a cell: `HP +69 (STA 7)`, `Mana +338 (WIS 15, INT 15)` (one attribute per Mana chip when they are in lanes of their own: `Mana +248 (INT 15)`, `WIS inside Mana +90 (WIS 15)`), `DEX +9`, `1H ratio 0.80 (0.55 + 0.25 damage bonus)`. */
+export function termText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'counted' | 'mods' | 'attributeOnly'>): string {
   return `${statedText(row, term)}${term.counted === undefined ? '' : `, counts ${String(Math.round(term.counted))}`}`
 }
 
 /** The reason without its cap note. */
-function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'mods'>): string {
+function statedText(row: Pick<GearRow, 'stats'>, term: Pick<TierTerm, 'chip' | 'stat' | 'value' | 'ratio' | 'mods' | 'attributeOnly'>): string {
   // The Skill mods chip states no number of its own: the mods themselves, marked as an estimate where one is.
   if (term.chip === 'SKILL_MOD') return `${skillModsText(term.mods)}${term.mods?.every((m) => isSkillModMeasured(m.skill)) === true ? '' : ' (estimate)'}`
   // A target's stat stands on its own: `STA +15`, not the HP it gives.
   if (term.stat !== undefined) return `${aimLabel(term.stat)} ${chipValueText(term.chip, term.value)}`
-  const base = `${shortLabel(term.chip)} ${chipValueText(term.chip, term.value)}`
+  const base = `${countedLabel(term.chip, term.attributeOnly)} ${chipValueText(term.chip, term.value)}`
   if (isRatioChip(term.chip)) return `${base}${ratioParts(term)}`
-  const { STA, WIS, INT } = row.stats
+  const { STA } = row.stats
   if (term.chip === 'HP' && STA !== undefined && STA !== 0) return `${base} (STA ${String(STA)})`
-  if (term.chip === 'MANA') {
-    const parts = [WIS === undefined ? '' : `WIS ${String(WIS)}`, INT === undefined ? '' : `INT ${String(INT)}`].filter((p) => p !== '')
-    if (parts.length > 0) return `${base} (${parts.join(', ')})`
-  }
-  return base
+  const parts = manaParts(row.stats, term.chip)
+  return parts.length > 0 ? `${base} (${parts.join(', ')})` : base
 }
 
 /** What the damage bonus adds to a ratio at `level` for a weapon of DMG at most the level and delay at most 50: `hand x level^2 / 4000 / 2`. */
@@ -152,14 +153,10 @@ const poolWords = (conv: Conversions): readonly [pools: string, source: string] 
   conv.hpPools === undefined ? ['', ''] : [conv.hpPools.length > 1 ? ` (the two largest HP pools count, ${conv.hpPools.join(' and ')})` : '', " From your EverQuest's own class table (basedata.txt), found through TrioForge."]
 
 /** What a chip's menu explains: how the game turns it into something, for the classes picked. `offHand` words the 1H ratio's off hand. */
-export function chipHint(chip: TierChip, conv: Conversions, level: number, offHand?: OffHand): string | undefined {
+export function chipHint(chip: ScoredChip, conv: Conversions, level: number, offHand?: OffHand): string | undefined {
   if (chip === 'HP') return `Includes STA: 1 STA is ${conv.hpPerSta.toFixed(1)} HP for your classes at level ${String(level)}${poolWords(conv)[0]}.${poolWords(conv)[1]}`
-  if (chip === 'MANA') {
-    const p = [conv.manaPerWis > 0 ? `WIS ${conv.manaPerWis.toFixed(1)}` : '', conv.manaPerInt > 0 ? `INT ${conv.manaPerInt.toFixed(1)}` : ''].filter((s) => s !== '')
-    return p.length > 0
-      ? `Includes ${p.join(' and ')} mana a point (the stat between 100 and 200). INT and WIS do nothing else for damage.${poolWords(conv)[1]}`
-      : 'No picked class gets mana from INT or WIS.'
-  }
+  if (chip === 'MANA') return bothManaHint(conv, poolWords(conv)[1])
+  if (isManaChip(chip)) return manaHint(chip, conv, poolWords(conv)[1])
   if (chip === 'STR') return 'Melee hit and damage. Does nothing for a bow in Legends.'
   if (chip === 'DEX') return 'Bow damage (archery uses DEX in place of STR), proc rate, ranger archery crits.'
   if (chip === 'AGI') return 'Avoidance up to 200; below 75 it costs AC.'
@@ -170,7 +167,7 @@ export function chipHint(chip: TierChip, conv: Conversions, level: number, offHa
 }
 
 /** The weapon chips' hints: the wiki's damage bonus and off hand (2026-12-12), and why DMG bonus scores nothing. */
-function weaponHint(chip: TierChip, level: number, offHand: OffHand | undefined): string | undefined {
+function weaponHint(chip: ScoredChip, level: number, offHand: OffHand | undefined): string | undefined {
   if (chip === 'RATIO_RANGED') return "A bow's plain DMG/delay: archery uses the main hand's damage bonus, not the bow's (eqlwiki Game Mechanics). Never counted in an Any slot."
   if (chip === 'RATIO_2H') return `${mainHandText(level)} Never counted in an Any slot.`
   if (chip === 'RATIO_1H') return `${mainHandText(level)}${offHand === undefined ? '' : ` ${offHandText(offHand)}`} Never counted in an Any slot.`
@@ -230,7 +227,7 @@ export function writtenDiffText(best: number, worn: number, o: { places?: number
 }
 
 /** A chip's Diff. */
-function chipDiffText(chip: StatKey, best: number, worn: number): string {
+function chipDiffText(chip: StatKey | ScoredChip, best: number, worn: number): string {
   return writtenDiffText(best, worn, { places: chip.startsWith('RATIO_') ? 2 : chip === 'RESISTS' ? 1 : 0, unit: chip === 'HASTE' ? '%' : '' })
 }
 
@@ -272,7 +269,7 @@ function ampNote(plus: number, worn: WornTier, amplified: boolean): string {
 
 /** One line of the hover's compare: a stat, the best item's value, the worn item's, the change and who is ahead. */
 export interface CompareRow {
-  chip: TierChip
+  chip: ScoredChip
   label: string
   best: string
   worn: string
@@ -323,23 +320,25 @@ export function skillModRows(best: readonly SkillModPart[], worn: readonly Skill
  * does-it-swing-here verdict.
  */
 export function compareRows(
-  best: Partial<Record<TierChip, number>>,
-  worn: Partial<Record<TierChip, number>>,
+  best: ChipValues,
+  worn: ChipValues,
   setup: TierSetup,
   /**
    * `ratioShown`: the does-it-swing-here verdict. `best`/`worn`: the two items, so HP and Mana cells carry the `(STA 15)` /
    * `(WIS 24, INT 24)` the cards do. `mods`: each side's skill mods on this board (`skillModParts`), drawn as rows at the
    * Skill mods chip's lane.
    */
-  items: { ratioShown: (chip: TierChip) => boolean; best?: Pick<GearRow, 'stats'>; worn?: Pick<GearRow, 'stats'>; mods?: { best: readonly SkillModPart[]; worn: readonly SkillModPart[] } }
+  items: { ratioShown: (chip: ScoredChip) => boolean; best?: Pick<GearRow, 'stats'>; worn?: Pick<GearRow, 'stats'>; mods?: { best: readonly SkillModPart[]; worn: readonly SkillModPart[] } }
 ): CompareRow[] {
   const ratioShown = items.ratioShown
-  const chips = activeChips(setup.split).filter(
-    (c) => setup.board[c] !== 'Off' && (best[c] !== undefined || worn[c] !== undefined) && (!isRatioChip(c) || ratioShown(c))
+  const low = lowerMana(setup.board)
+  const [bestOf, wornOf] = [best, worn].map((side) => (c: ScoredChip) => onBoard(side, c, low))
+  const chips = scoredChips(setup).filter(
+    (c) => laneOf(setup.board, c) !== 'Off' && (bestOf(c) !== undefined || wornOf(c) !== undefined) && (!isRatioChip(c) || ratioShown(c))
   )
-  const rank = (c: TierChip): number => RANKED_TIERS.indexOf(setup.board[c] as never)
+  const rank = (c: ScoredChip): number => RANKED_TIERS.indexOf(laneOf(setup.board, c) as never)
   chips.sort((a, b) => rank(a) - rank(b))
-  const cell = (item: Pick<GearRow, 'stats'> | undefined, chip: TierChip, v: number | undefined): string => {
+  const cell = (item: Pick<GearRow, 'stats'> | undefined, chip: ScoredChip, v: number | undefined): string => {
     if (v === undefined) return '-'
     const value = chipValueText(chip, v)
     if (item === undefined) return value
@@ -349,14 +348,14 @@ export function compareRows(
     return full.startsWith(plain) ? `${value}${full.slice(plain.length)}` : value
   }
   const rows: CompareRow[] = chips.map((chip) => {
-    const b = best[chip] ?? 0
-    const w = worn[chip] ?? 0
+    const b = bestOf(chip) ?? 0
+    const w = wornOf(chip) ?? 0
     const eps = isRatioChip(chip) ? 0.005 : 0.05
     return {
       chip,
-      label: shortLabel(chip),
-      best: cell(items.best, chip, best[chip]),
-      worn: cell(items.worn, chip, worn[chip]),
+      label: countedLabel(chip, chip === low),
+      best: cell(items.best, chip, bestOf(chip)),
+      worn: cell(items.worn, chip, wornOf(chip)),
       diff: chipDiffText(chip, b, w),
       ahead: Math.abs(b - w) < eps ? 'same' : b > w ? 'best' : 'worn'
     }
@@ -372,7 +371,7 @@ export function compareRows(
 export function compareHints(rows: readonly CompareRow[], conv: Conversions, level: number | undefined): string[] {
   if (level === undefined) return []
   const hints: string[] = []
-  for (const chip of ['HP', 'MANA'] as const) {
+  for (const chip of ['HP', 'MANA', ...MANA_CHIPS] as const) {
     if (!rows.some((r) => r.chip === chip && (r.best.includes('(') || r.worn.includes('(')))) continue
     const h = chipHint(chip, conv, level)
     if (h !== undefined) hints.push(h)
@@ -395,14 +394,14 @@ export function ownedCopies(map: GearOwnershipMap | null): Map<string, number> {
   return out
 }
 
-/** A loadout's value per chip: summed, haste the best single one (down to the item haste cap), ratios left out. */
-export function loadoutTotals(rows: readonly Pick<GearRow, 'stats'>[], model: TierModel, split: boolean, hasteCap?: number): Partial<Record<TierChip, number>> {
-  const totals: Partial<Record<TierChip, number>> = {}
-  const chips = activeChips(split).filter((c) => !isRatioChip(c))
+/** A loadout's value per stat on the board: summed, haste the best single one (down to the item haste cap), ratios left out. */
+export function loadoutTotals(rows: readonly Pick<GearRow, 'stats'>[], model: TierModel, { board, split }: Pick<TierSetup, 'board' | 'split'>, hasteCap?: number): Partial<Record<BoardStat, number>> {
+  const totals: Partial<Record<BoardStat, number>> = {}
+  const chips = boardStats(split).filter((c) => !isRatioChip(c))
   for (const row of rows) {
     const values = model.valuesOf(row)
     for (const chip of chips) {
-      const v = values[chip]
+      const v = statOnBoard(values, chip, board)
       if (v === undefined) continue
       totals[chip] = chip === 'HASTE' ? Math.max(totals.HASTE ?? v, v) : (totals[chip] ?? 0) + v
     }
@@ -424,8 +423,9 @@ export function outsideText(attr: Attribute, o: OutsideStats): string {
 export const ITEM_AC_NOTE = 'AC here is item AC, the "AC: N" an item and the "Increase AC by N" a buff state, not the AC your inventory window shows.'
 
 /** The stat a capped chip's surplus sits in: HP's is STA, Mana's WIS or INT. */
-function surplusLabel(chip: TierChip): string {
+function surplusLabel(chip: ScoredChip): string {
   if (chip === 'HP') return 'STA'
+  if (isManaChip(chip)) return manaAttribute(chip)
   return chip === 'MANA' ? 'WIS/INT' : shortLabel(chip)
 }
 
@@ -437,11 +437,11 @@ export const countedText = (n: number): string => String(Math.round(n * 10) / 10
  * because an item is usually only PARTLY past it ("STR counts 20%" read as all of it; owner's hover,
  * 2026-12-12, where 3 of 31 were).
  */
-export function pastCapText(name: string, terms: readonly Pick<TierTerm, 'chip' | 'value' | 'counted'>[], rules: CapRules | undefined): string | undefined {
+export function pastCapText(name: string, terms: readonly Pick<TierTerm, 'chip' | 'value' | 'counted' | 'attributeOnly'>[], rules: CapRules | undefined): string | undefined {
   const over = terms.filter((t) => t.counted !== undefined)
   if (over.length === 0 || rules === undefined) return undefined
-  const rate = (chip: TierChip): number => rules.caps.get(chip)?.over ?? rules.folded?.find((f) => f.chip === chip)?.cap.over ?? 0
-  const words = over.map((t) => `${countedText(t.counted ?? 0)} of its ${countedText(t.value)} ${shortLabel(t.chip)} (${surplusLabel(t.chip)} past your cap ${rate(t.chip) > 0 ? `counts ${String(Math.round(rate(t.chip) * 100))}%` : 'counts nothing'})`)
+  const rate = (chip: ScoredChip): number => rules.caps.get(chip)?.over ?? rules.folded?.find((f) => f.chip === chip)?.cap.over ?? 0
+  const words = over.map((t) => `${countedText(t.counted ?? 0)} of its ${countedText(t.value)} ${countedLabel(t.chip, t.attributeOnly)} (${surplusLabel(t.chip)} past your cap ${rate(t.chip) > 0 ? `counts ${String(Math.round(rate(t.chip) * 100))}%` : 'counts nothing'})`)
   return `${name}: the sheet counts ${words.join(', ')}.`
 }
 
@@ -449,7 +449,7 @@ export function pastCapText(name: string, terms: readonly Pick<TierTerm, 'chip' 
 export interface CapsSide {
   who: string
   name: string
-  terms: readonly Pick<TierTerm, 'chip' | 'value' | 'counted'>[]
+  terms: readonly Pick<TierTerm, 'chip' | 'value' | 'counted' | 'attributeOnly'>[]
 }
 
 /**
@@ -463,14 +463,14 @@ export function capsLine(sides: readonly CapsSide[], rules: CapRules | undefined
   const part = (s: CapsSide): string =>
     `${cut.length > 1 || s !== sides[0] ? `${s.who} ` : ''}counts ${s.terms
       .filter((t) => t.counted !== undefined)
-      .map((t) => `${String(Math.round(t.counted ?? 0))} of ${String(Math.round(t.value))} ${shortLabel(t.chip)}`)
+      .map((t) => `${String(Math.round(t.counted ?? 0))} of ${String(Math.round(t.value))} ${countedLabel(t.chip, t.attributeOnly)}`)
       .join(', ')}`
   const title = cut.map((s) => pastCapText(s.name, s.terms, rules)).filter((t): t is string => t !== undefined).join(' ')
   return { text: `Caps: ${cut.map(part).join('; ')}`, title }
 }
 
 /** What a totals row is about: a board chip, or (aiming for targets) an attribute the board folds away. */
-export type StatKey = TierChip | FoldedStat
+export type StatKey = BoardStat | FoldedStat
 
 export interface TotalsRow {
   chip: StatKey
@@ -515,7 +515,7 @@ export function totalText(chip: StatKey, v: number | undefined): string {
 }
 
 /** An attribute's cap as a rule for the whole character; the worn caps (End regen) are the gear's alone. */
-const ruleOf = (chip: TierChip, cap: number | undefined, over: number): StatCap | undefined => (cap === undefined || !isAttribute(chip) ? undefined : { value: cap, over })
+const ruleOf = (chip: BoardStat, cap: number | undefined, over: number): StatCap | undefined => (cap === undefined || !isAttribute(chip) ? undefined : { value: cap, over })
 
 /** The change from worn to best. */
 export function changeOf(chip: StatKey, best: number, worn: number, bothFull: boolean): Pick<TotalsRow, 'diff' | 'ahead'> {
@@ -527,7 +527,7 @@ export function changeOf(chip: StatKey, best: number, worn: number, bothFull: bo
 export const fillOf = (total: number, cap: number | undefined): Pick<TotalsRow, 'fill'> => (cap === undefined || cap <= 0 ? {} : { fill: Math.min(1, total / cap) })
 
 /** A row's two buff columns: what is not gear, and the gear plus that. */
-function withBuffsOf(chip: TierChip, best: number | undefined, { n, why }: { n: number; why?: string }, rule: StatCap | undefined): Pick<TotalsRow, 'outside' | 'outsideN' | 'outsideWhy' | 'withBuffs' | 'withBuffsWhy'> {
+function withBuffsOf(chip: BoardStat, best: number | undefined, { n, why }: { n: number; why?: string }, rule: StatCap | undefined): Pick<TotalsRow, 'outside' | 'outsideN' | 'outsideWhy' | 'withBuffs' | 'withBuffsWhy'> {
   const total = (best ?? 0) + n
   return {
     ...(n === 0 ? {} : { outside: `${n > 0 ? '+' : ''}${totalText(chip, n)}`, outsideN: n }),
@@ -539,18 +539,23 @@ function withBuffsOf(chip: TierChip, best: number | undefined, { n, why }: { n: 
 
 /** What the totals are held to: the default cap per chip, and the attribute points that are not gear. */
 export interface TotalsCaps {
-  defaults?: Partial<Record<TierChip, number>>
+  defaults?: Partial<Record<BoardStat, number>>
   outside?: OutsideStats
   /** what the counted buffs give, per chip (`loadoutTotals` of `OutsideStats.buffStats`) */
-  buffs?: Partial<Record<TierChip, number>>
+  buffs?: Partial<Record<BoardStat, number>>
   /** what a point past a default cap is worth (the soft cap's fifth); 0 = nothing */
   over?: number
 }
 
-/** The item stats a board chip is made of: which buffs' names go with it. */
-function statsOfChip(chip: StatKey): readonly GearStatKey[] {
+/** A totals row's name and its hover. */
+function rowName(stat: BoardStat, board: TierBoard): Pick<TotalsRow, 'label' | 'labelWhy'> {
+  return stat === 'MANA' ? manaRowName(board) : { label: chipLabel(stat), ...(stat === 'AC' ? { labelWhy: ITEM_AC_NOTE } : {}) }
+}
+
+/** The item stats a board stat is made of: which buffs' names go with it. */
+function statsOfChip(chip: StatKey, board?: TierBoard): readonly GearStatKey[] {
   if (chip === 'HP') return ['HP', 'STA']
-  if (chip === 'MANA') return ['MP', 'WIS', 'INT']
+  if (chip === 'MANA') return manaStats(board)
   if (chip === 'RESISTS') return ['SV_ALL', 'SV_FIRE', 'SV_COLD', 'SV_MAGIC', 'SV_DISEASE', 'SV_POISON']
   return isGearStatKey(chip) ? [chip] : []
 }
@@ -567,11 +572,11 @@ export function buffWords(keys: readonly GearStatKey[] | undefined, chip: StatKe
 }
 
 /** The points beside the gear for one row, with their words: a row no counted buff gives still names the skipped ones. */
-function besideGear(chip: TierChip, { outside, buffs }: Pick<TotalsCaps, 'outside' | 'buffs'>): { n: number; why?: string } {
+function besideGear(chip: BoardStat, board: TierBoard, { outside, buffs }: Pick<TotalsCaps, 'outside' | 'buffs'>): { n: number; why?: string } {
   if (outside === undefined) return chip === 'AC' ? { n: 0, why: ITEM_AC_NOTE } : { n: 0 }
   if (isAttribute(chip)) return { n: Math.round(outside.total[chip] ?? 0), why: outsideText(chip, outside) }
   const n = buffs?.[chip] ?? 0
-  const why = buffWords(undefined, chip, outside)
+  const why = buffWords(statsOfChip(chip, board), chip, outside)
   return why === '' ? { n } : { n, why }
 }
 
@@ -587,27 +592,26 @@ function overCapText(total: number, cap: StatCap | undefined): string | undefine
  * target wins over a default cap. An attribute's cap holds the WHOLE character: gear plus `outside`.
  */
 export function totalsRows(
-  best: Partial<Record<TierChip, number>>,
-  worn: Partial<Record<TierChip, number>>,
+  best: Partial<Record<BoardStat, number>>,
+  worn: Partial<Record<BoardStat, number>>,
   setup: TierSetup,
   { defaults = {}, outside, buffs, over = 0 }: TotalsCaps = {}
 ): TotalsRow[] {
-  const chips = activeChips(setup.split).filter(
-    (c) => !isRatioChip(c) && setup.board[c] !== 'Off' && (best[c] !== undefined || worn[c] !== undefined || buffs?.[c] !== undefined || setup.caps[c] !== undefined)
+  const chips = boardStats(setup.split).filter(
+    (c) => !isRatioChip(c) && laneOf(setup.board, c) !== 'Off' && (best[c] !== undefined || worn[c] !== undefined || buffs?.[c] !== undefined || setup.caps[c] !== undefined)
   )
-  const rank = (c: TierChip): number => RANKED_TIERS.indexOf(setup.board[c] as never)
+  const rank = (c: BoardStat): number => RANKED_TIERS.indexOf(laneOf(setup.board, c) as never)
   chips.sort((a, b) => rank(a) - rank(b))
   return chips.map((chip) => {
     const cap = setup.caps[chip] ?? defaults[chip]
-    const { n, why } = besideGear(chip, { outside, buffs })
+    const { n, why } = besideGear(chip, setup.board, { outside, buffs })
     const reaches = (gear: number | undefined): boolean => cap !== undefined && (gear ?? 0) + (isAttribute(chip) ? n : 0) >= cap
     const capped = reaches(best[chip])
     const rule = ruleOf(chip, cap, cap === defaults[chip] ? over : 0)
     return {
       chip,
-      label: chipLabel(chip),
-      ...(chip === 'AC' ? { labelWhy: ITEM_AC_NOTE } : {}),
-      tier: setup.board[chip],
+      ...rowName(chip, setup.board),
+      tier: laneOf(setup.board, chip),
       best: totalText(chip, best[chip]),
       worn: totalText(chip, worn[chip]),
       ...withBuffsOf(chip, best[chip], { n, why }, rule),

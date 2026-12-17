@@ -16,11 +16,12 @@ const PLACE_COLOR: Readonly<Record<DropPlace, string>> = {
   raid: '#c9a0e8'
 }
 
-const pill = (color: string, gap: number, guess: boolean): React.CSSProperties => ({
+/** The one small pill: the place chips', and the Loot item page's "on the wiki" and "comes with Velious". */
+export const pillStyle = (color: string, gap = 4, guess = false, fontSize = 9): React.CSSProperties => ({
   color,
   border: `1px ${guess ? 'dashed' : 'solid'} ${color}66`,
   borderRadius: 3,
-  fontSize: 9,
+  fontSize,
   lineHeight: 1.4,
   padding: '0 3px',
   marginLeft: gap,
@@ -28,8 +29,8 @@ const pill = (color: string, gap: number, guess: boolean): React.CSSProperties =
   verticalAlign: 'middle'
 })
 
-/** One chip per place, in `PLACE_ORDER`; `titles` overrides a place's hover (a raid's tiers, the evidence). `gap`: px before each chip (0 in a row that spaces its own). `openGuess`: the open world is only the wiki's word (shared/mobPlace.ts). */
-export function PlaceChips({ places, titles = {}, gap = 4, openGuess = false }: { places: readonly DropPlace[]; titles?: Partial<Record<DropPlace, string>>; gap?: number; openGuess?: boolean | undefined }): JSX.Element | null {
+/** One chip per place, in `PLACE_ORDER`; `titles` overrides a place's hover (a raid's tiers, the evidence). `gap`: px before each chip (0 in a row that spaces its own). `openGuess`: the open world is only the wiki's word (shared/mobPlace.ts). `counts`: how many of the copies dropped there, after the word. */
+export function PlaceChips({ places, titles = {}, gap = 4, openGuess = false, counts, fontSize }: { places: readonly DropPlace[]; titles?: Partial<Record<DropPlace, string>>; gap?: number; openGuess?: boolean | undefined; counts?: Partial<Record<DropPlace, number>> | undefined; fontSize?: number | undefined }): JSX.Element | null {
   const shown = PLACE_ORDER.filter((p) => places.includes(p))
   if (shown.length === 0) return null
   return (
@@ -37,8 +38,9 @@ export function PlaceChips({ places, titles = {}, gap = 4, openGuess = false }: 
       {shown.map((p) => {
         const guess = openGuess && p === 'open'
         return (
-          <span key={p} data-testid="place-chip" data-place={p} data-guess={guess ? 'true' : undefined} title={titles[p] ?? placeTitle(p)} style={pill(PLACE_COLOR[p], gap, guess)}>
+          <span key={p} data-testid="place-chip" data-place={p} data-guess={guess ? 'true' : undefined} title={titles[p] ?? placeTitle(p)} style={pillStyle(PLACE_COLOR[p], gap, guess, fontSize)}>
             {guess ? OPEN_GUESS_LABEL : PLACE_LABEL[p]}
+            {counts?.[p] === undefined ? '' : ` ${String(counts[p])}`}
           </span>
         )
       })}

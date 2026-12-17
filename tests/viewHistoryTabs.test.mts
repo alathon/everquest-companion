@@ -60,7 +60,7 @@ const EXPECTED: Record<string, readonly string[]> = {
   character: ['eq.character.search'],
   mobs: ['drill', 'query'],
   // The era is the tab's Era chip since 2026-12-12: a remembered choice (lib/useEraFilter.ts), not a step of the history.
-  loot: ['currencySearch', 'epicOnly', 'inventoryOnly', 'item', 'questOnly', 'scroll', 'search', 'section', 'zone'],
+  loot: ['currencySearch', 'epicOnly', 'inventoryOnly', 'item', 'itemScroll', 'itemTrail', 'itemViews', 'questOnly', 'scroll', 'search', 'section', 'zone'],
   spells: ['query', 'scroll', 'tier'],
   spell: ['name'],
   spellCopytext: ['classes', 'levels'],

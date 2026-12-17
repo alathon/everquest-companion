@@ -29,7 +29,7 @@ import type { MobEntry } from '@shared/types'
 // RELATIVE value import (house law, the mobSearch.ts precedent): the `@shared` alias exists only
 // inside the vite build, and `tests/plannerSourceIndex.test.mts` reaches this module under the
 // node runner. Type-only imports are erased, so they keep the alias.
-import { buildSourceIndex, type ItemSource, type SourceIndex } from '../../../shared/itemSources'
+import { buildSourceIndex, sourceMobId, type ItemSource, type SourceIndex } from '../../../shared/itemSources'
 import { mobKey } from '../../../shared/planner/itemSupply'
 import mobsJson from '../data/eqlegends/mobs.json'
 
@@ -85,4 +85,15 @@ function byMob(): Map<string, MobEntry> {
 export function catalogMob(name: string): MobEntry | undefined {
   BY_MOB ??= byMob()
   return BY_MOB.get(mobKey(name))
+}
+
+/** The names several catalog pages share (four mobs are called `a bandit`), as `sourceMobId` matches them. */
+let SHARED_NAMES: Set<string> | null = null
+
+export function mobNameShared(name: string): boolean {
+  if (SHARED_NAMES === null) {
+    const seen = new Set<string>()
+    SHARED_NAMES = new Set((catalog.mobs ?? []).map((m) => sourceMobId(m.name)).filter((id) => seen.has(id) || !seen.add(id)))
+  }
+  return SHARED_NAMES.has(sourceMobId(name))
 }

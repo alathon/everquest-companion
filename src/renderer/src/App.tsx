@@ -142,7 +142,7 @@ function PlainView({
           focusItem={routing.lootItem}
           focusNonce={routing.lootNonce}
           onFocusConsumed={routing.clearLootFocus}
-          nav={routing.nav} onOpenMob={routing.openMob} onOpenMapZone={routing.openMapZone} onOpenQuest={routing.openQuest}
+          nav={routing.nav} onOpenMob={routing.openMob} onOpenMapZone={routing.openMapZone} onOpenMapAt={routing.openMapAt} onOpenQuest={routing.openQuest}
         />
       )}
       {/* Maps remounts per character rebuild like the rest: the zone it auto-opens comes from

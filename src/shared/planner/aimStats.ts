@@ -4,7 +4,8 @@
 // item gives towards it, and how close a loadout is. The search over loadouts is `bisAims.ts`.
 //
 // EVERY STAT ON ITS OWN: the tier board folds STA into HP and INT and WIS into Mana; here they are their
-// own targets, so HP and Mana are the points the items STATE (STA's HP is already STA's target).
+// own targets, so HP and Mana are the points the items STATE (STA's HP is already STA's target). INT and WIS each
+// take their own Mana chip's lane; the one Mana target takes the higher of the two, where plain Mana counts.
 //
 // WHAT COUNTS TOWARDS A TARGET is the totals table's "Best with buffs" column: the gear, plus what the
 // counted buffs give, plus race, classes and Innate Eminence on the seven attributes (`aimBeside`). The
@@ -19,25 +20,45 @@
 import type { GearRow } from './gear'
 import type { OutsideStats } from './statOutside'
 import { WORN_CAPS, isAttribute } from './statCaps'
-import { SPLIT_RESISTS, activeChips, chipLabel, isRatioChip, tierWeight, type AimStat, type FoldedStat, type TierChip, type TierSetup } from './tierChips'
-import type { TierModel, TierTerm } from './tierWeights'
+import { SPLIT_RESISTS, boardStats, chipLabel, isRatioChip, laneOf, tierWeight, type AimStat, type BoardStat, type FoldedStat, type ScoredChip, type Tier, type TierSetup } from './tierChips'
+import type { Conversions, TierModel, TierTerm } from './tierWeights'
 import { statsWithWorn } from './wornEffect'
 
 export type AimTargets = Readonly<Partial<Record<AimStat, number>>>
 
-/** The stats the board folds into a pool, and the chip whose lane they take. */
-const FOLDED_IN: Readonly<Record<FoldedStat, TierChip>> = { STA: 'HP', WIS: 'MANA', INT: 'MANA' }
+/** The stats the board folds into a pool: the pool, and the chip whose lane they take. */
+const FOLDED_IN: Readonly<Record<FoldedStat, { pool: BoardStat; chip: ScoredChip }>> = {
+  STA: { pool: 'HP', chip: 'HP' },
+  WIS: { pool: 'MANA', chip: 'MANA_WIS' },
+  INT: { pool: 'MANA', chip: 'MANA_INT' }
+}
 
 const isFolded = (stat: AimStat): stat is FoldedStat => stat in FOLDED_IN
 
 /** Every stat a target can be set on, the folded ones after their pool. Ratios, the DMG bonus and the skill mods estimate take none. */
 export function aimStats(split: boolean): AimStat[] {
-  const folded = Object.entries(FOLDED_IN) as [FoldedStat, TierChip][]
-  return activeChips(split).flatMap((c) => (isRatioChip(c) || c === 'DMG_BONUS' || c === 'SKILL_MOD' ? [] : [c, ...folded.flatMap(([stat, pool]) => (pool === c ? [stat] : []))]))
+  const folded = Object.entries(FOLDED_IN) as [FoldedStat, { pool: BoardStat }][]
+  return boardStats(split).flatMap((c) => (isRatioChip(c) || c === 'DMG_BONUS' || c === 'SKILL_MOD' ? [] : [c, ...folded.flatMap(([stat, { pool }]) => (pool === c ? [stat] : []))]))
 }
 
 /** The board chip whose lane decides how much a stat's target matters. */
-export const laneChip = (stat: AimStat): TierChip => (isFolded(stat) ? FOLDED_IN[stat] : stat)
+export const laneChip = (stat: AimStat): ScoredChip => (isFolded(stat) ? FOLDED_IN[stat].chip : stat)
+
+/** The lane a stat's target takes on this board. */
+export const aimLane = (stat: AimStat, { board }: Pick<TierSetup, 'board'>): Tier => laneOf(board, laneChip(stat))
+
+/**
+ * THE BOARD AS TARGETS READ IT. The Mana chip of an attribute that gives these classes no mana starts in Unassigned
+ * (`tierDefaults`), but a target typed on that attribute ("553 all stats") is still the player's own ask: it
+ * takes the other Mana chip's lane, as it did while the two were one chip.
+ */
+export function aimSetup<T extends Pick<TierSetup, 'board'>>(setup: T, conv: Pick<Conversions, 'manaPerInt' | 'manaPerWis'>): T {
+  const { board } = setup
+  const lane = laneOf(board, 'MANA')
+  const fill = (own: Tier, perPoint: number): Tier => (own === 'Off' && perPoint === 0 ? lane : own)
+  const [MANA_INT, MANA_WIS] = [fill(board.MANA_INT, conv.manaPerInt), fill(board.MANA_WIS, conv.manaPerWis)]
+  return MANA_INT === board.MANA_INT && MANA_WIS === board.MANA_WIS ? setup : { ...setup, board: { ...board, MANA_INT, MANA_WIS } }
+}
 
 /** The stat's plain name: STA, HP, Mana, SV Fire. */
 export const aimLabel = (stat: AimStat): string => (isFolded(stat) ? stat : chipLabel(stat).replace(/ \(.*\)$/, ''))
@@ -81,7 +102,7 @@ export interface Aim {
 
 /** The targets that count on this board, best lane first; a stat in Unassigned is not aimed for. */
 export function aimsInForce(setup: Pick<TierSetup, 'board' | 'step' | 'split'>, targets: AimTargets, beside: AimTargets = {}): Aim[] {
-  const weightOf = (stat: AimStat): number => tierWeight(setup.board[laneChip(stat)], setup.step)
+  const weightOf = (stat: AimStat): number => tierWeight(aimLane(stat, setup), setup.step)
   const stats = aimStats(setup.split).filter((s) => (targets[s] ?? 0) > 0 && weightOf(s) > 0)
   const top = Math.max(...stats.map(weightOf))
   return stats.map((stat) => ({ stat, target: targets[stat] ?? 0, beside: beside[stat] ?? 0, weight: weightOf(stat) / top })).sort((a, b) => b.weight - a.weight)

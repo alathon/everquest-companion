@@ -28,7 +28,7 @@ import { buildBisSheet, cellScore, type BisSheet } from '../src/shared/planner/b
 import { aimStats } from '../src/shared/planner/aimStats'
 import { roleValue, skillModEstimate } from '../src/shared/planner/roleWeights'
 import { skillModWorth } from '../src/shared/planner/skillModWorth'
-import { CHIP_KEYS, SKILL_MOD_DEFAULT_TIER, boardFromText, boardToText, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
+import { BOARD_STATS, SKILL_MOD_DEFAULT_TIER, boardFromText, boardToText, uniformBoard, type Tier, type TierChip, type TierSetup } from '../src/shared/planner/tierChips'
 import { TIER_PRESETS, defaultBoard } from '../src/shared/planner/tierDefaults'
 import { conversionsFor, deriveChips, tierTerms, type TierModel } from '../src/shared/planner/tierWeights'
 import type { PlanSlotId } from '../src/shared/planner/types'
@@ -50,7 +50,7 @@ function setup(lanes: Partial<Record<TierChip, Tier>>, over: Partial<TierSetup> 
 /** Units of 1, so points read as lane weight x value (S 64, B 4, C 1). */
 function flatModel(classes: readonly ClassAbbr[] = []): TierModel {
   const conv = conversionsFor(classes, 60)
-  return { conv, melee: { level: 60, classes, ambidexterity: false }, units: Object.fromEntries(CHIP_KEYS.map((c) => [c, 1])) as Record<TierChip, number>, typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
+  return { conv, melee: { level: 60, classes, ambidexterity: false }, units: Object.fromEntries(BOARD_STATS.map((c) => [c, 1])) as TierModel['units'], typicalBudget: new Map(), valuesOf: (it) => deriveChips(it, conv, 60) }
 }
 
 const score = (r: GearRow, s: TierSetup, cell: PlanSlotId = 'HANDS', classes: ClassAbbr[] = []): number =>
@@ -111,7 +111,7 @@ test("the Plan's gates read off the board: a stand-in in Unassigned, no mana cla
   // Offense stands in for ATK: with Attack in Unassigned it counts nothing, as for a focus weighing ATK at 0.
   assert.equal(score(PAW, setup({ STR: 'B', SKILL_MOD: 'S' })), score(PLAIN, setup({ STR: 'B', SKILL_MOD: 'S' })))
   const channel = row('Channel', { stats: {}, skillMods: [{ skill: 'Channeling', percent: 3 }] })
-  const caster = setup({ MANA: 'S', SKILL_MOD: 'C' })
+  const caster = setup({ MANA_INT: 'S', MANA_WIS: 'S', SKILL_MOD: 'C' })
   assert.ok(score(channel, caster, 'HANDS', ['WIZ']) > 0)
   assert.equal(score(channel, caster, 'HANDS', ['WAR']), 0, 'a warrior has no mana to keep')
   const archery = row('Archery', { stats: {}, skillMods: [{ skill: 'Archery', percent: 5 }] })
@@ -153,7 +153,7 @@ test('the chip starts in C on every fresh board, and a board saved before it kee
 test('board text: the chip is one more letter at the end; an older line leaves it where it was', () => {
   const s = setup({ DEX: 'S', SKILL_MOD: 'A' })
   const line = boardToText(s)
-  assert.equal(line.split(':')[2].length, CHIP_KEYS.length)
+  assert.equal(line.split(':')[2].length, BOARD_STATS.length)
   assert.equal(boardFromText(line)?.lanes.SKILL_MOD, 'A')
   const older = line.slice(0, -1)
   assert.equal(boardFromText(older)?.lanes.SKILL_MOD, undefined)

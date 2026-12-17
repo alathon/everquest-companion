@@ -14,7 +14,7 @@
 // PURE, relative value imports (the shared/planner house rule) so the node test runner loads it.
 
 import { countedAmount, type Attribute, type StatCap } from './statCaps'
-import type { TierChip } from './tierChips'
+import { lowerMana, type ScoredChip, type TierBoard } from './tierChips'
 import type { GearRow } from './gear'
 import { tierTerms, type TierContext, type TierTerm } from './tierWeights'
 import { wornRepeats, wornSource, type WornSource } from './wornEffect'
@@ -75,7 +75,7 @@ export interface CapCell {
 /** An attribute that counts inside a chip (STA in HP, INT and WIS in mana) and its cap. */
 export interface FoldedCap {
   attr: Attribute
-  chip: TierChip
+  chip: ScoredChip
   cap: StatCap
   /** the chip's value per attribute point */
   perPoint: number
@@ -83,13 +83,18 @@ export interface FoldedCap {
 
 export interface CapRules {
   /** chip -> cap on the loadout's total value */
-  caps: ReadonlyMap<TierChip, StatCap>
+  caps: ReadonlyMap<ScoredChip, StatCap>
+  /**
+   * The two Mana chips in lanes of their own under the one Mana cap: each is in `caps` with that cap, and the cap
+   * holds the two together, the higher lane's Mana filling it first (`underOneCap`). Absent = no such pair.
+   */
+  pair?: ManaPair
   /** attribute caps inside HP and mana; their chips are in `perValue` */
   folded?: readonly FoldedCap[]
   /** points a candidate's `prio` is worth (the damage-first weight), so the pass keeps damage first */
   prioWeight?: number
   /** points one value unit of a capped chip is worth (lane weight / unit) */
-  perValue: ReadonlyMap<TierChip, number>
+  perValue: ReadonlyMap<ScoredChip, number>
   /** points one haste percent is worth; 0 when HASTE is Off */
   hastePerPercent: number
   /** the cap on haste, if any */
@@ -97,6 +102,37 @@ export interface CapRules {
   /** the haste one item must keep (`bisSheet.hasteFloor`): a loadout that holds it never gives it up */
   hasteFloor?: number
 }
+
+export interface ManaPair {
+  high: ScoredChip
+  low: ScoredChip
+}
+
+/** The two Mana chips in lanes of their own with a Mana cap on them: one cap over the two (`CapRules.pair`). */
+export function manaPair(board: TierBoard, caps: ReadonlyMap<ScoredChip, StatCap>): { pair?: ManaPair } {
+  const low = lowerMana(board)
+  if (low === undefined || !caps.has(low)) return {}
+  return { pair: { high: low === 'MANA_INT' ? 'MANA_WIS' : 'MANA_INT', low } }
+}
+
+/** Two totals under one cap: what does not fit comes off the lower lane's first. */
+function underOneCap(high: number, low: number, cap: StatCap | undefined): { high: number; low: number } {
+  const past = high + low - countedAmount(high + low, cap)
+  const offLow = Math.min(past, Math.max(0, low))
+  return { high: high - (past - offLow), low: low - offLow }
+}
+
+/** The pair's points under its one cap. */
+function pairPoints({ caps, perValue }: CapRules, pair: ManaPair, high: number, low: number): number {
+  const counted = underOneCap(high, low, caps.get(pair.high))
+  return counted.high * (perValue.get(pair.high) ?? 0) + counted.low * (perValue.get(pair.low) ?? 0)
+}
+
+const inPair = (chip: string, pair: ManaPair | undefined): pair is ManaPair => pair !== undefined && (chip === pair.high || chip === pair.low)
+
+/** What the cap on a chip holds: its total, or the pair's together. */
+const heldTotal = (totals: ReadonlyMap<string, number>, chip: string, pair: ManaPair | undefined): number =>
+  inPair(chip, pair) ? (totals.get(pair.high) ?? 0) + (totals.get(pair.low) ?? 0) : (totals.get(chip) ?? 0)
 
 /** A loadout added up: uncapped points, capped chips' and folded attributes' totals, the best haste and the penalties. */
 export interface Sums {
@@ -154,10 +190,15 @@ function foldedLoss(sums: Sums, rules: CapRules): Map<string, number> {
 export function cappedValue(cells: readonly CapCell[], choice: readonly number[], rules: CapRules): number {
   const sums = sumLoadout(cells, choice, rules)
   const lost = foldedLoss(sums, rules)
-  const rate = (chip: string): number => rules.perValue.get(chip as TierChip) ?? 0
+  const rate = (chip: string): number => rules.perValue.get(chip as ScoredChip) ?? 0
+  const { pair } = rules
   let points = sums.points
-  for (const [chip, v] of lost) if (!rules.caps.has(chip as TierChip)) points -= v * rate(chip)
-  for (const [chip, total] of sums.totals) points += countedAmount(total - (lost.get(chip) ?? 0), rules.caps.get(chip as TierChip)) * rate(chip)
+  for (const [chip, v] of lost) if (!rules.caps.has(chip as ScoredChip)) points -= v * rate(chip)
+  for (const [chip, total] of sums.totals) if (!inPair(chip, pair)) points += countedAmount(total - (lost.get(chip) ?? 0), rules.caps.get(chip as ScoredChip)) * rate(chip)
+  if (pair !== undefined) {
+    const net = (chip: string): number => (sums.totals.get(chip) ?? 0) - (lost.get(chip) ?? 0)
+    points += pairPoints(rules, pair, net(pair.high), net(pair.low))
+  }
   const haste = Math.min(sums.bestHaste, rules.hasteCap ?? sums.bestHaste) + sums.penalty
   return points + haste * rules.hastePerPercent
 }
@@ -168,7 +209,7 @@ export function cappedValue(cells: readonly CapCell[], choice: readonly number[]
  */
 export function capsBind(cells: readonly CapCell[], choice: readonly number[], rules: CapRules): boolean {
   const sums = sumLoadout(cells, choice, rules)
-  for (const [chip, total] of sums.totals) if (total > (rules.caps.get(chip as TierChip)?.value ?? Number.POSITIVE_INFINITY)) return true
+  for (const chip of sums.totals.keys()) if (heldTotal(sums.totals, chip, rules.pair) > (rules.caps.get(chip as ScoredChip)?.value ?? Number.POSITIVE_INFINITY)) return true
   if ((rules.folded ?? []).some((f) => (sums.attrs.get(f.attr) ?? 0) > f.cap.value)) return true
   // Two picks giving one worn effect: the exact search counted it twice, so the pass must run.
   if (wornRepeatCells(cells.map((cell, i) => (choice[i] >= 0 ? cell.list[choice[i]] : undefined))).size > 0) return true
@@ -199,20 +240,40 @@ export function restOfEach(picks: readonly (CapCandidate | undefined)[], rules: 
   })
 }
 
-/** How much of one term counts on top of the other cells' picks. */
-export function countedBeside(term: Pick<TierTerm, 'chip' | 'value'>, attrs: CapCandidate['attrs'], rest: LoadoutRest): number {
-  const { caps, folded = [] } = rest.rules
+type CountedTerm = Pick<TierTerm, 'chip' | 'value'>
+
+/** A chip's total in the other cells and with the term on top, each less what its attributes' caps take. */
+function beforeAndAfter(term: CountedTerm, attrs: CapCandidate['attrs'], rest: LoadoutRest): { before: number; after: number } {
   const lost = { before: 0, after: 0 }
-  for (const f of folded) {
+  for (const f of rest.rules.folded ?? []) {
     if (f.chip !== term.chip) continue
     const had = rest.attrs.get(f.attr) ?? 0
     const now = had + (attrs?.[f.attr] ?? 0)
     lost.before += (had - countedAmount(had, f.cap)) * f.perPoint
     lost.after += (now - countedAmount(now, f.cap)) * f.perPoint
   }
-  const cap = caps.get(term.chip)
   const had = rest.totals.get(term.chip) ?? 0
-  return countedAmount(had + term.value - lost.after, cap) - countedAmount(had - lost.before, cap)
+  return { before: had - lost.before, after: had + term.value - lost.after }
+}
+
+/**
+ * How much of one term counts on top of the other cells' picks; `item` is the item's terms. The Mana pair under its one
+ * cap: the item's higher lane goes on first, then its lower, so the two add up to what the item adds; higher-lane Mana
+ * that pushes lower-lane Mana out of the cap counts the difference.
+ */
+export function countedBeside(term: CountedTerm, attrs: CapCandidate['attrs'], rest: LoadoutRest, item: readonly CountedTerm[] = []): number {
+  const { caps, pair, perValue } = rest.rules
+  const { before, after } = beforeAndAfter(term, attrs, rest)
+  if (inPair(term.chip, pair)) {
+    const other = term.chip === pair.high ? pair.low : pair.high
+    const beside = beforeAndAfter(item.find((t) => t.chip === other) ?? { chip: other, value: 0 }, attrs, rest)
+    const points = (high: number, low: number): number => pairPoints(rest.rules, pair, high, low)
+    const added = term.chip === pair.high ? points(after, beside.before) - points(before, beside.before) : points(beside.after, after) - points(beside.after, before)
+    const rate = perValue.get(term.chip) ?? 0
+    return rate === 0 ? 0 : added / rate
+  }
+  const cap = caps.get(term.chip)
+  return countedAmount(after, cap) - countedAmount(before, cap)
 }
 
 /**
@@ -226,9 +287,11 @@ export function countedBeside(term: Pick<TierTerm, 'chip' | 'value'>, attrs: Cap
 export function pastCapPoints(c: CapCandidate, points: number, sums: Pick<LoadoutRest, 'totals' | 'attrs'>, rules: CapRules): number {
   let out = points
   /** What a chip's points still count: its `over` rate past its cap, else all of them. */
-  const left = (chip: TierChip): number => {
+  const left = (chip: ScoredChip): number => {
     const cap = rules.caps.get(chip)
-    return cap !== undefined && (sums.totals.get(chip) ?? 0) > cap.value ? cap.over : 1
+    // The higher of the Mana pair is past the cap only when it fills it alone: before that it pushes the lower out.
+    const held = chip === rules.pair?.high ? (sums.totals.get(chip) ?? 0) : heldTotal(sums.totals, chip, rules.pair)
+    return cap !== undefined && held > cap.value ? cap.over : 1
   }
   for (const t of c.terms) out -= t.points * (1 - left(t.chip))
   for (const f of rules.folded ?? []) {
