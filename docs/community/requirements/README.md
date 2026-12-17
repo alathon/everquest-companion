@@ -28,7 +28,7 @@ folder of its own (a cross-cutting, engine, main-process, build or documentation
 | alt-advancement.md | Alt. Advancement tab | `aa` |
 | auto-update-toggle.md | "Update automatically" switch in Preferences | `preferences` |
 | back-navigation.md | Back and Forward across tabs (mouse buttons, Alt+Left / Alt+Right): each tab put back as it was left; searches and filters kept by every door, with one Clear filters button | - (shell: `appRouting.ts`, `navOrigin.ts`, `lib/viewHistory.ts`) |
-| bazaar-tab.md | Bazaar tab and watchlist | `bazaar` |
+| bazaar-tab.md | Auction House tab (the Bazaar tab until 2026-12-16; view id `bazaar`) and the trade chat watchlist | `bazaar` |
 | bis-sheet.md | Best in slot tab (tier board) | `gear` (Bis*.tsx) |
 | branding.md | The Community Edition's logo (the compass; every icon file, `npm run gen:icon`) and the credit to the original author | - (`build/logo/`, `scripts/gen-icon.mts`, `preferences` ThanksSetting, README, `site/`) |
 | buff-conflicts.md | Buffs tab: conflicting buffs | `buffs` |

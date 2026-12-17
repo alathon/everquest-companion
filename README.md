@@ -58,8 +58,9 @@ Everything is per-character: switch characters and the app re-reads that log.
   you die. Healing has its own meters.
 - **Loot:** a running history of what you looted, and what each item is for: which quests use
   it, what it turns in for, which recipes consume it.
-- **Bazaar:** what trade chat asks and offers, per item: price by day and by time of day, a
-  predicted price, who is buying or selling, and a watchlist that alerts.
+- **Auction House:** what you sold and bought there, with a running total, beside what trade chat
+  asks and offers, per item: price by day and by time of day, a predicted price, who is buying or
+  selling, and a watchlist that alerts.
 - **Wiki Gaps:** the names your log mentions that the wiki data has no record of, with a Copy
   button that drafts the wiki page.
 - **Buffs:** remaining time on your buffs and debuffs, learned from the log, and which of your
@@ -122,7 +123,7 @@ you play.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="docs/screenshots/bazaar.png"><img src="docs/screenshots/bazaar.png" alt="The Bazaar tab: Mithril Champion Arrows with the asking price, a predicted price, price by day and by time of day, and who has been buying"></a><br><b>Bazaar.</b> Trade-chat prices per item, by day and by time of day, a predicted price, and who is buying or selling.</td>
+    <td width="50%" valign="top"><a href="docs/screenshots/bazaar.png"><img src="docs/screenshots/bazaar.png" alt="The Bazaar tab: Mithril Champion Arrows with the asking price, a predicted price, price by day and by time of day, and who has been buying"></a><br><b>Auction House (before it read your own sales).</b> Trade-chat prices per item, by day and by time of day, a predicted price, and who is buying or selling.</td>
     <td width="50%" valign="top"><a href="docs/screenshots/leveling.png"><img src="docs/screenshots/leveling.png" alt="The Leveling tab: AA points earned, spent and unspent, AA pace, level over time, the best spells at level 50, and the AA abilities held"></a><br><b>Leveling.</b> Level and AA pace, the AA ranks you hold, and your best spells at your level.</td>
   </tr>
   <tr>

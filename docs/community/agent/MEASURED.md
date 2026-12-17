@@ -2237,3 +2237,17 @@ The owner's logs, Aug 12 to Dec 16, deduped. Ground truth: `<You> has been remov
   out there with a free COF?`, `anyoner have X for sale offering 2 k`) are read as wants since.
 - Words that decide "anyone ...": need, want, wanna buy, interested = offers; have, has, got, selling, know, with, giving = asks.
   `for sale` is an ask with `any` before it or a `?` in the message (`any quivers for sale?`).
+
+## Auction House lines (2026-12-16, the owner's log, archives and .bak, Aug 12 to Dec 16 18:18)
+
+- A sale while logged in: `Your Auction House listing of Spell: Aegis of Ro x18 sold for 1,350 platinum. After
+  commission, 1,282 platinum has been sent to your parcels.` (38). The money is `floor(0.95 * price)` on all 38.
+- Its money, and that of a sale made while logged off, one line each at the parcel merchant: `Trooper Zishrin hands
+  you the Money (950p) that was sent from Auction House.` (108; 38 pair with a sale line, 70 name no item).
+- A purchase, three lines in one second: the parcel line, `You send80 platinum to <seller>.` (no space), `You
+  successfully purchased 4 Spell: Manastorm(s) from <seller>. The item has been sent to your parcels.` (89 of 89).
+- `Your listing has been taken down. The item is on its way to your parcels.` (21; the parcel line after it names the
+  item, 21 of 21). `Your item is now listed at the Auction House.` (172) and `Your listing's price has been changed.`
+  (38) name nothing. Nobody else's listing is ever printed.
+- Totals: 108 sales +279,008p (70 away, 228,802p), 89 purchases -13,481p. Up to Dec 16 02:00: 102 / +270,363p
+  (65 away, 220,347p). Re-measure: `AH_LOG=<lines> cargo test -p fold --test auction_house_lines -- --ignored --nocapture`.
