@@ -63,8 +63,15 @@ const FOLDED: readonly ColumnKey[] = ['count', 'src', 'who']
 const WIDTH: Record<ColumnKey, number | undefined> = { when: 100, item: undefined, count: 66, src: 108, dir: 104, price: 92, net: 88, balance: 84, who: 92, msg: undefined }
 const WIDTH_FOLDED: Partial<typeof WIDTH> = { when: 64, dir: 112, price: 84, net: 80, balance: 80 }
 
+/** A short cell's words, which every width draws whole (the e2e spec's guard finds them by this id). */
+const Whole = ({ children }: { children: ReactNode }): JSX.Element => <span data-testid="bazaar-ledger-cell">{children}</span>
+
 /** Platinum for one: exact for his own, in italics when worked out from the money; as chat writes it for an offer. */
-function Each({ r }: { r: LedgerRow }): JSX.Element {
+function Each({ r }: { r: LedgerRow }): JSX.Element | null {
+  return r.dir === 'down' ? null : <Whole>{priceOf(r)}</Whole>
+}
+
+function priceOf(r: LedgerRow): JSX.Element {
   if (r.price === null) return <Box component="span" sx={{ color: 'text.disabled' }}>{r.src === 'chat' ? 'no price' : '?'}</Box>
   if (r.src === 'ah') return r.away ? <i title="Worked out from what you got, for the whole listing: the log does not say how many it held">{coinText(r.price)}</i> : <>{coinText(r.price)}</>
   return (
@@ -125,9 +132,6 @@ interface RowProps {
   onPick: (item: string, tier: number) => void
 }
 
-/** A short cell's words, which every width draws whole (the e2e spec's guard finds them by this id). */
-const Whole = ({ children }: { children: ReactNode }): JSX.Element => <span data-testid="bazaar-ledger-cell">{children}</span>
-
 /** Memoized: a tab redraw that changes no line redraws no row. */
 const LedgerTableRow = memo(function LedgerTableRow({ r, iconId, shown, narrow, onPick }: RowProps): JSX.Element {
   return (
@@ -156,7 +160,7 @@ const LedgerTableRow = memo(function LedgerTableRow({ r, iconId, shown, narrow, 
           <DirText dir={r.dir} />
         </Whole>
       </TableCell>
-      <TableCell align="right">{r.dir !== 'down' && <Whole><Each r={r} /></Whole>}</TableCell>
+      <TableCell align="right"><Each r={r} /></TableCell>
       {shown.has('net') && <TableCell align="right">{r.net !== null && <Whole><Money pp={r.net} bold /></Whole>}</TableCell>}
       {shown.has('balance') && <TableCell align="right">{r.balance !== null && <Whole>{coinText(r.balance)}</Whole>}</TableCell>}
       {shown.has('who') && <TableCell title={r.who ?? undefined}>{r.who ?? ''}</TableCell>}

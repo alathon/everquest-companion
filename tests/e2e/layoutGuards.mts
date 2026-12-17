@@ -182,11 +182,15 @@ export async function expectShownWhole(page: Page, selector: string, label: stri
         const b = p.getBoundingClientRect()
         const where = p.getAttribute('data-testid') ?? p.tagName.toLowerCase()
         if (Math.max(b.left - r.left, r.right - b.right) > 1) why.push(`${name} is cut by ${where}`)
-        const s = getComputedStyle(p)
-        if (s.textOverflow === 'ellipsis' && Math.max(b.left + parseFloat(s.paddingLeft) - r.left, r.right - b.right + parseFloat(s.paddingRight)) > 0.5) why.push(`${name} ends in dots in ${where}`)
         if (p.scrollWidth > p.clientWidth + 1) why.push(`${where} scrolls sideways`)
       }
-      return why
+      const dots = Array.from(document.querySelectorAll('*')).filter((b) => b !== el && b.contains(el) && getComputedStyle(b).textOverflow === 'ellipsis')
+      const ends = dots.filter((p) => {
+        const s = getComputedStyle(p)
+        const b = p.getBoundingClientRect()
+        return Math.max(b.left + parseFloat(s.paddingLeft) - r.left, r.right - b.right + parseFloat(s.paddingRight)) > 0.5
+      })
+      return [...why, ...ends.map((p) => `${name} ends in dots in ${p.getAttribute('data-testid') ?? p.tagName.toLowerCase()}`)]
     })
     return { n: els.length, cut: [...new Set(cut)] }
   }, selector)
