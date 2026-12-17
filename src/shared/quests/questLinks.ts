@@ -45,7 +45,8 @@ const TIP_GAP = 14
  * even), never over the box; the other side when they do not fit there. Centred on the box and kept inside the window.
  */
 export function questTipPlace(box: Area, tip: { w: number; h: number }, links: QuestLinks | undefined, win: { w: number; h: number }): { left: number; top: number; side: 'above' | 'below' } {
-  const slopes = [...(links?.into ?? []).map((e) => e.y1 - e.y2), ...(links?.out ?? []).map((e) => e.y2 - e.y1)]
+  // a line that skips columns heads to where it passes the column beside the box, not straight to its far end
+  const slopes = [...(links?.into ?? []).map((e) => (e.via?.at(-1)?.y ?? e.y1) - e.y2), ...(links?.out ?? []).map((e) => (e.via?.[0]?.y ?? e.y2) - e.y1)]
   const up = slopes.filter((d) => d < 0).length
   const down = slopes.filter((d) => d > 0).length
   const room = { above: box.top - TIP_GAP - tip.h >= 0, below: box.bottom + TIP_GAP + tip.h <= win.h }
